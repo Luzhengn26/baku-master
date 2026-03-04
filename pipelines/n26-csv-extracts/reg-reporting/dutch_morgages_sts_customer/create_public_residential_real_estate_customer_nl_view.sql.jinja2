@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.residential_real_estate_customer_nl CASCADE;
+
+CREATE VIEW public.residential_real_estate_customer_nl AS
+SELECT
+    loan_identifier_number,
+    loan_identifier_part,
+    loan_identifier,
+    property_identifier_old,
+    property_identifier,
+    collateral_type,
+    geographic_region_list,
+    occupancy_type,
+    lien,
+    property_type,
+    energy_performance_certificate_value,
+    energy_performance_certificate_provider_name,
+    current_loan_to_value,
+    current_valuation_amount,
+    current_valuation_amount_currency,
+    current_valuation_type,
+    current_valuation_date,
+    original_loan_to_value,
+    valuation_amount,
+    valuation_amount_currency,
+    original_valuation_type,
+    valuation_date,
+    date_of_sale,
+    sale_price_lower_limit,
+    sale_price_lower_limit_currency,
+    type_of_guarantee_provider,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.residential_real_estate_customer_nl
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.residential_real_estate_customer_nl OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.residential_real_estate_customer_nl TO {{ reader }};
+{%- endfor %}

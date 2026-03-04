@@ -1,0 +1,55 @@
+name: adrenaline_reverification_process
+description: Table that keeps information about reverification process
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, UUID of the reverification process
+- name: user_id
+  description: UUID of the N26 user for which the process is created
+- name: state
+  description: Current state of the process. IN_REVERIFICATION - user is in the reverification
+    flow, if they have an account seized date then they are seized as well; DATA_UP_TO_DATE
+    - user has completed reverification; MANUALLY_CANCELLED - triggered on Dash, usually
+    used when the customer is seized and CS needs to unseize so they can withdraw
+    funds; USER_CLOSED - user has closed their account during reverification.
+- name: process_started
+  description: Timestamp when the process was created & state set to IN_REVERIFICATION
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when was the row updated
+- name: notification_sent
+  description: Timestamp when the last notification was sent to user
+- name: user_answer_id
+  description: UUID of the user answer
+- name: account_seized
+  description: Timestamp when Adrenaline tried to seize the account
+- name: account_unseized
+  description: Timestamp when Adrenaline tried to un-seize the account
+- name: type
+  description: Type of the re-verification process (USER_CORE_DATA | TIN | BOIT22)
+- name: boit22_module_state
+  description: States, as JSONB, of the modules for the BOIT22 re-verification process.
+- name: tps_block_ids
+  description: Transaction block ids for the reverification process.
+- name: tps_block_added_at
+  description: Transaction block added timestamp for the reverification process.
+- name: last_updated_by
+  description: Service or user that made the last update to the row
+- name: process_completed
+  description: Timestamp when the process was completed & state set to DATA_UP_TO_DATE
+- name: kyc_status_reset_at
+  description: Timestamp when the KYC status was reset
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

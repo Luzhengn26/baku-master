@@ -1,0 +1,71 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    account                                                 VARCHAR(512),
+    khoros_post_id                                          VARCHAR(1024),
+    account_set                                             VARCHAR(64),
+    account_set_id                                          VARCHAR(1024),
+    channel                                                 VARCHAR(64),
+    published_date                                          VARCHAR(1024),
+    media_type                                              VARCHAR(64),
+    permalink                                               VARCHAR(1024),
+    post_title                                              VARCHAR(1024),
+    link                                                    VARCHAR(1024),
+    labels                                                  VARCHAR(512),
+    fb_post_impr                                            VARCHAR(64),
+    fb_post_impr_organic                                    VARCHAR(64),
+    fb_post_impr_paid                                       VARCHAR(64),
+    fb_post_ipmr_viral                                      VARCHAR(64),
+    fb_post_reach                                           VARCHAR(64),
+    fb_post_reach_organic                                   VARCHAR(64),
+    fb_post_reach_paid                                      VARCHAR(64),
+    fb_post_reach_viral                                     VARCHAR(64),
+    fb_post_video_avg_watch_time                            VARCHAR(64),
+    fb_post_video_3s_watchers                               VARCHAR(64),
+    fb_post_engaged_users                                   VARCHAR(64),
+    fb_react_likes                                          VARCHAR(64),
+    fb_react_love                                           VARCHAR(64),
+    fb_react_haha                                           VARCHAR(64),
+    fb_react_wow                                            VARCHAR(64),
+    fb_react_sad                                            VARCHAR(64),
+    fb_react_angry                                          VARCHAR(64),
+    fb_comments                                             VARCHAR(64),
+    fb_shares                                               VARCHAR(64),
+    fb_post_link_click                                      VARCHAR(64),
+    insta_likes                                             VARCHAR(64),
+    insta_comments                                          VARCHAR(64),
+    linkedin_impr                                           VARCHAR(64),
+    linkedin_likes                                          VARCHAR(64),
+    linkedin_comments                                       VARCHAR(64),
+    linkedin_shares                                         VARCHAR(64),
+    linkedin_link_clicks                                    VARCHAR(64),
+    twitter_likes                                           VARCHAR(64),
+    twitter_replies                                         VARCHAR(64),
+    twitter_retweets                                        VARCHAR(64),
+    youtube_video_views                                     VARCHAR(64),
+    youtube_likes                                           VARCHAR(64),
+    youtube_comments                                        VARCHAR(64),
+    youtube_dislikes                                        VARCHAR(64),
+    insta_impressions                                       VARCHAR(64),
+    insta_reach                                             VARCHAR(64),
+    insta_saves                                             VARCHAR(64),
+    post_engagement                                         VARCHAR(64),
+    fb_post_reactions                                       VARCHAR(64),
+    engagement_rate                                         VARCHAR(64),
+    batch_id                                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                         VARCHAR(256),
+    etl_updated                                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

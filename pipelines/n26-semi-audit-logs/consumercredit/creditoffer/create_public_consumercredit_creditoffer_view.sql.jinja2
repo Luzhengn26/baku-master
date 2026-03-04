@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.consumercredit_creditoffer CASCADE;
+
+CREATE VIEW public.consumercredit_creditoffer AS
+SELECT
+    id,
+    created,
+    duration,
+    effective_rate,
+    --ekf_url,
+    instalment_amount,
+    insurance_fee,
+    interest,
+    is_success,
+    last_instalment_amount,
+    loan,
+    loan_asked,
+    more_info_needed,
+    provider,
+    --provider_approved,
+    provider_custom_1,
+    provider_custom_2,
+    rate,
+    selected,
+    status,
+    total_payout,
+    total_to_repay,
+    updated,
+    --creditdraft_id,
+    commission_fee,
+    --additional_account_required,
+    batch_id,
+    etl_updated
+FROM etl_reporting.consumercredit_creditoffer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.consumercredit_creditoffer OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.consumercredit_creditoffer TO {{ reader }};
+{%- endfor %}

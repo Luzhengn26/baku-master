@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS sys.svv_table_info;
+
+CREATE VIEW sys.svv_table_info AS
+SELECT
+    svv.database,
+    svv.schema,
+    svv.table_id,
+    svv.table,
+    svv.encoded,
+    svv.diststyle,
+    svv.sortkey1,
+    svv.max_varchar,
+    svv.sortkey1_enc,
+    svv.sortkey_num,
+    svv.size,
+    svv.pct_used,
+    svv.empty,
+    svv.unsorted,
+    svv.stats_off,
+    svv.tbl_rows,
+    svv.skew_sortkey1,
+    svv.skew_rows,
+    svv.estimated_visible_rows,
+    svv.risk_event,
+    svv.vacuum_sort_benefit,
+    svv.create_time,
+    svv.snapshot_dt
+
+FROM sys.svv_table_info_hist AS svv
+WHERE snapshot_dt = (SELECT MAX(snapshot_dt) FROM sys.svv_table_info_hist)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE sys.svv_table_info_hist OWNER TO data_admin;

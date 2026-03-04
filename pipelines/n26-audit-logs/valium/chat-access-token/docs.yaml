@@ -1,0 +1,48 @@
+name: valium_chat_access_token
+description: Storing chat access token along with expiry timestamp and used at details.
+  Also stores device pairing information from which chat conversation has started
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: user_id
+  description: Unique identifier of the user
+- name: chat_certification_id
+  description: Chat conversation authentication certification ID
+- name: used_at
+  description: Timestamp of the chat token used for conversation
+- name: expires
+  description: Timestamp of the expiry of chat token for conversation
+- name: app_version
+  description: Android or iOS App version installed on user's device
+- name: device_pairing_status
+  description: Pairing status of device used by the customer for chat conversation
+- name: device_token
+  description: A unique identifier representing the app-device combination
+- name: user_ip
+  description: IP address of the user
+- name: user_location_city_name
+  description: City name of the user's location
+- name: user_location_country_name
+  description: Country name of the user's location
+- name: user_location_latitude
+  description: Latitude of the user's location
+- name: user_location_longitude
+  description: Longitude of the user's location
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,118 @@
+name: Tonbeller_CL_GWGKBEA_Import
+schedule: "25 */4 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWGKBEA table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 510m
+  memory: 237Mi
+jobs:
+  create-cl-gwgkbea-table-20220930:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwgkbea.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwgkbea_raw_20220930
+        view_name: tonbeller_cl_gwgkbea
+
+  extract-cl-gwgkbea-20220930:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwgkbea-table-20220930
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWGKBEA
+        source_columns:
+        - MONITORENDEJN
+        - VORLAGEDAT
+        - FREITEXT
+        - ORGEINHEIT
+        - KD_ERFASSER
+        - KD_ERFDATTIME
+        - HISTVON
+        - HISTBIS
+        - KD_INSTITUTSNR
+        - KD_KUNDNR
+        - CREATED_ETL
+        - UPDATED_ETL
+        - KOMPONENTE
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwgkbea-to-redshift-20220930:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwgkbea-20220930
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwgkbea_raw_20220930
+      manifest_path: rdbms/Tonbeller_CL_GWGKBEA_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWGKBEA_Import
+      source_job_name: extract-cl-gwgkbea-20220930
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - monitorendejn
+        - vorlagedat
+        - freitext
+        - orgeinheit
+        - kd_erfasser
+        - kd_erfdattime
+        - histvon
+        - histbis
+        - kd_institutsnr
+        - kd_kundnr
+        - created_etl
+        - updated_etl
+        - komponente
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

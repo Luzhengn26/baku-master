@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.mti_user_balance CASCADE;
+
+CREATE VIEW public.mti_user_balance  AS
+SELECT
+    mt.audit_rev_timestamp,
+    mt.audit_operation,
+
+    mt.user_id,
+    mt.balance_in_cents,
+    mt.updated_at,
+    mt.created,
+    mt.updated,
+
+    mt.etl_updated
+FROM etl_reporting.mithril_user_balance AS mt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mti_user_balance OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mti_user_balance TO {{ reader }};
+{%- endfor %}

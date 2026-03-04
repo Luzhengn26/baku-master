@@ -1,0 +1,33 @@
+name: magneton_investments_account_holder
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: account_id
+  description: Identifier of the investment account
+- name: person_id
+  description: The person identifier in N26 (as in Kalium)
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: created_at
+  description: Timestamp the row was created in the database
+- name: updated_at
+  description: Timestamp of when the row was last updated
+- name: role
+  description: The role of the account holder
+- name: user_id
+  description: The user identifier in N26
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

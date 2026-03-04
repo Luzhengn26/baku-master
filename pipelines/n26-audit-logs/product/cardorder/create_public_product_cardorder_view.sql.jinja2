@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.product_cardorder CASCADE;
+
+CREATE VIEW public.product_cardorder AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    order_id,
+    order_status,
+    delivery_mode,
+    reissue_reason,
+    price_override,
+    created,
+    updated,
+    replaced_card_id,
+    incident_description,
+    incident_location,
+    design_type,
+    issued_by,
+    physical_card_type,
+    physical_card_design,
+    initial_reissue_reason,
+    hydra_card_id,
+    order_requested_date,
+    created_at,
+    base_price,
+    issue_price,
+    delivery_price,
+    card_country,
+    user_membership_id
+FROM etl_reporting.product_cardorder
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_cardorder OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.product_cardorder TO {{ reader }};
+{%- endfor %}

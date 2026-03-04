@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.pt_customer CASCADE;
+
+CREATE VIEW etl_reporting.pt_customer  AS
+SELECT
+    pt.audit_rev_timestamp,
+    pt.audit_operation,
+
+    pt.id,
+    pt.user_id,
+    pt.stripe_id,
+    pt.created,
+    pt.updated,
+
+    pt.etl_updated
+FROM etl_reporting.platinum_customer AS pt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pt_customer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pt_customer TO {{ reader }};
+{%- endfor %}

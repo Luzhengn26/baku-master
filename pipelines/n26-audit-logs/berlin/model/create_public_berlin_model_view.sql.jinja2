@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.berlin_model CASCADE;
+
+CREATE VIEW public.berlin_model AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    purpose,
+    locale,
+    created,
+    updated,
+    model_created,
+    version,
+    training_type,
+    passed_dialogue_tests,
+    passed_nlu_tests,
+    train_test_split_seed,
+    training_data_hash,
+    training_config,
+    etl_updated
+FROM etl_reporting.berlin_model
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.berlin_model OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.berlin_model TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.berlin_model
+ORDER BY 1 LIMIT 0;

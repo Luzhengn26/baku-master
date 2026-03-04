@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.np_outgoing_credit_recall CASCADE;
+
+CREATE VIEW etl_reporting.np_outgoing_credit_recall  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.original_transaction_id,
+    np.reason,
+    np.status,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_outgoing_credit_recall AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.np_outgoing_credit_recall OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.np_outgoing_credit_recall TO {{ reader }};
+{%- endfor %}

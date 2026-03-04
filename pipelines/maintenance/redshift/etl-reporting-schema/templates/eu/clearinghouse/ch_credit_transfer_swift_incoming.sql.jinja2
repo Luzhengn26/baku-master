@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS etl_reporting.ch_credit_transfer_swift_incoming CASCADE;
+
+CREATE VIEW etl_reporting.ch_credit_transfer_swift_incoming AS
+SELECT
+    id,
+    debitor_account,
+    debitor_bic,
+    debitor_name,
+    creditor_iban,
+    creditor_bic,
+    creditor_name,
+    amount,
+    currency,
+    settlement_date,
+    reference_text,
+    message,
+    created,
+    filename,
+    updated,
+    submission_date_time,
+    ordering_institution,
+    details_of_charges,
+    reference_number,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_swift_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ch_credit_transfer_swift_incoming OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_credit_transfer_swift_incoming TO {{ reader }};
+{%- endfor %}

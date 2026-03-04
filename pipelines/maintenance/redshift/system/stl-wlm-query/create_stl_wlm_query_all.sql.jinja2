@@ -1,0 +1,52 @@
+DROP VIEW IF EXISTS sys.stl_wlm_query_all;
+
+CREATE VIEW sys.stl_wlm_query_all AS
+SELECT
+    h.userid,
+    h.xid,
+    h.task,
+    h.query,
+    h.service_class,
+    h.slot_count,
+    h.service_class_start_time,
+    h.queue_start_time,
+    h.queue_end_time,
+    h.total_queue_time,
+    h.exec_start_time,
+    h.exec_end_time,
+    h.total_exec_time,
+    h.service_class_end_time,
+    h.final_state,
+    h.est_peak_mem,
+    h.query_priority,
+    h.service_class_name
+FROM sys.stl_wlm_query_hist AS h
+
+UNION ALL
+
+SELECT
+    swq.userid,
+    swq.xid,
+    swq.task,
+    swq.query,
+    swq.service_class,
+    swq.slot_count,
+    swq.service_class_start_time,
+    swq.queue_start_time,
+    swq.queue_end_time,
+    swq.total_queue_time,
+    swq.exec_start_time,
+    swq.exec_end_time,
+    swq.total_exec_time,
+    swq.service_class_end_time,
+    swq.final_state::varchar(16),
+    swq.est_peak_mem,
+    swq.query_priority::varchar(20),
+    swq.service_class_name::varchar(64)
+FROM stl_wlm_query AS swq
+LEFT JOIN sys.stl_wlm_query_hist AS h
+    USING (query, service_class)
+WHERE h.userid IS NULL;
+
+ALTER TABLE sys.stl_wlm_query_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.stl_wlm_query_all TO GROUP admins;

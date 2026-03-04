@@ -1,0 +1,49 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                     VARCHAR(23),
+    OwnerId                VARCHAR(23),
+    IsDeleted              BOOLEAN,
+    Name                   VARCHAR(331),
+    CurrencyIsoCode        VARCHAR(3),
+    CreatedDate            TIMESTAMP WITH TIME ZONE,
+    CreatedById            VARCHAR(23),
+    LastModifiedDate       TIMESTAMP WITH TIME ZONE,
+    LastModifiedById       VARCHAR(23),
+    SystemModstamp         TIMESTAMP WITH TIME ZONE,
+    LastViewedDate         TIMESTAMP WITH TIME ZONE,
+    LastReferencedDate     TIMESTAMP WITH TIME ZONE,
+    MessagingChannelId     VARCHAR(23),
+    MessageType            VARCHAR(331),
+    MessagingPlatformKey   VARCHAR(331),
+    Locale                 VARCHAR(26),
+    ProfilePictureUrl      VARCHAR(331),
+    HasInitialResponseSent BOOLEAN,
+    AccountId              VARCHAR(23),
+    ContactId              VARCHAR(23),
+    IsoCountryCode         VARCHAR(2),
+    MessagingConsentStatus VARCHAR(331),
+    IsFullyOptedIn         BOOLEAN,
+    Employee__c            VARCHAR(23),
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.hexane_interest_intent CASCADE;
+
+CREATE VIEW public.hexane_interest_intent AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    account_id,
+    interest_transaction_id,
+    interest_transaction_amount,
+    interest_transaction_currency,
+    interest_transaction_value_date,
+    interest_transaction_rate,
+    interest_transaction_period_start,
+    interest_transaction_period_end,
+    tax_transaction_id,
+    tax_transaction_amount,
+    tax_transaction_currency,
+    tax_transaction_value_date,
+    tax_transaction_rate,
+    status,
+    idempotency_key,
+    created,
+    updated,
+    interest_transaction_is_closure,
+    tax_transaction_is_closure,
+    etl_updated
+FROM etl_reporting.hexane_interest_intent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.hexane_interest_intent OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.hexane_interest_intent TO {{ reader }};
+{%- endfor %}

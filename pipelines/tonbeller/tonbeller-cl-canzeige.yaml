@@ -1,0 +1,171 @@
+name: Tonbeller_CL_CANZEIGE_Import
+schedule: "55 17 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller CANZEIGE table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 220m
+  memory: 197Mi
+jobs:
+  create-cl-canzeige-table-20220930:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_canzeige.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_canzeige_raw_20220930
+        view_name: tonbeller_cl_canzeige
+
+  extract-cl-canzeige-20220930:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-canzeige-table-20220930
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: CANZEIGE
+        source_columns:
+        - LFD_NR
+        - ANZTEXT
+        - ERFASSER
+        - ERFDATTIME
+        - ERSTATTER
+        - ERSTDATTIME
+        - SPERREBIS
+        - SPERREDURCH
+        - KOMMENTAR
+        - PERSAUSG_JN
+        - EILFALL_JN
+        - HISTVON
+        - HISTBIS
+        - INSTITUTSNR
+        - VFA_LFD_NR
+        - VST_LFD_NR
+        - DRF_LFD_NR
+        - USERHAG
+        - INST_LFD_NR
+        - INST_GEPRUEFT_JN
+        - INST_ANWEND_KZ
+        - DATEINAME
+        - EVA_VANR
+        - EVA_AKTZ
+        - EXPTYP
+        - AZT_KUERZEL
+        - CREATED_ETL
+        - UPDATED_ETL
+        - VERDACHT_START
+        - ANALYSE_ENDE
+        - SOLL_BETRAG
+        - SOLL_WAEISO
+        - HABEN_BETRAG
+        - HABEN_WAEISO
+        - BAR_BETRAG
+        - BAR_WAEISO
+        - RUECK_BETRAG
+        - RUECK_WAEISO
+        - HINWEIS
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-canzeige-to-redshift-20220930:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-canzeige-20220930
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_canzeige_raw_20220930
+      manifest_path: rdbms/Tonbeller_CL_CANZEIGE_Import/manifest
+      source_pipeline_name: Tonbeller_CL_CANZEIGE_Import
+      source_job_name: extract-cl-canzeige-20220930
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - lfd_nr
+        - anztext
+        - erfasser
+        - erfdattime
+        - erstatter
+        - erstdattime
+        - sperrebis
+        - sperredurch
+        - kommentar
+        - persausg_jn
+        - eilfall_jn
+        - histvon
+        - histbis
+        - institutsnr
+        - vfa_lfd_nr
+        - vst_lfd_nr
+        - drf_lfd_nr
+        - userhag
+        - inst_lfd_nr
+        - inst_geprueft_jn
+        - inst_anwend_kz
+        - dateiname
+        - eva_vanr
+        - eva_aktz
+        - exptyp
+        - azt_kuerzel
+        - created_etl
+        - updated_etl
+        - verdacht_start
+        - analyse_ende
+        - soll_betrag
+        - soll_waeiso
+        - haben_betrag
+        - haben_waeiso
+        - bar_betrag
+        - bar_waeiso
+        - rueck_betrag
+        - rueck_waeiso
+        - hinweis
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

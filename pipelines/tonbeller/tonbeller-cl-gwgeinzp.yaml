@@ -1,0 +1,133 @@
+name: Tonbeller_CL_GWGEINZP_Import
+schedule: "55 21 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWGEINZP table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-cl-gwgeinzp-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwgeinzp.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwgeinzp_raw
+        view_name: tonbeller_cl_gwgeinzp
+
+  extract-cl-gwgeinzp:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwgeinzp-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWGEINZP
+        source_columns:
+        - OPERATOR
+        - LFDNR
+        - WERTVON
+        - WERTBIS
+        - WERTVON_FELD_JN
+        - AUTOSEQ
+        - FK_LFD_NR
+        - FK_INSTITUTSNR
+        - FK_INDIZID
+        - FK_INSTITUTSNR02
+        - FK_KATNR
+        - HISTVON
+        - HISTBIS
+        - FK_GEPRUEFT_JN
+        - FK_GEPRUEFT_JN02
+        - FK_GEPRUEFT_JN03
+        - FK_VARIABLE_JN
+        - ANWEND_KZ
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwgeinzp-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwgeinzp
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwgeinzp_raw
+      manifest_path: rdbms/Tonbeller_CL_GWGEINZP_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWGEINZP_Import
+      source_job_name: extract-cl-gwgeinzp
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - operator
+        - lfdnr
+        - wertvon
+        - wertbis
+        - wertvon_feld_jn
+        - autoseq
+        - fk_lfd_nr
+        - fk_institutsnr
+        - fk_indizid
+        - fk_institutsnr02
+        - fk_katnr
+        - histvon
+        - histbis
+        - fk_geprueft_jn
+        - fk_geprueft_jn02
+        - fk_geprueft_jn03
+        - fk_variable_jn
+        - anwend_kz
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

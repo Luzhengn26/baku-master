@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    loan_identifier_number                                           VARCHAR(50),
+    loan_identifier_part                                             VARCHAR(50),
+    loan_identifier                                                  VARCHAR(50),
+    property_identifier_old                                          VARCHAR(50),
+    property_identifier                                              VARCHAR(50),
+    collateral_type                                                  VARCHAR(50),
+    geographic_region_list                                           VARCHAR(50),
+    occupancy_type                                                   VARCHAR(50),
+    lien                                                             VARCHAR(50),
+    property_type                                                    VARCHAR(50),
+    energy_performance_certificate_value                             VARCHAR(50),
+    energy_performance_certificate_provider_name                     VARCHAR(50),
+    current_loan_to_value                                            VARCHAR(50),
+    current_valuation_amount                                         VARCHAR(50),
+    current_valuation_amount_currency                                VARCHAR(50),
+    current_valuation_type                                           VARCHAR(50),
+    current_valuation_date                                           VARCHAR(50),
+    original_loan_to_value                                           VARCHAR(50),
+    valuation_amount                                                 VARCHAR(50),
+    valuation_amount_currency                                        VARCHAR(50),
+    original_valuation_type                                          VARCHAR(50),
+    valuation_date                                                   VARCHAR(50),
+    date_of_sale                                                     VARCHAR(50),
+    sale_price_lower_limit                                           VARCHAR(50),
+    sale_price_lower_limit_currency                                  VARCHAR(50),
+    type_of_guarantee_provider                                       VARCHAR(50),
+    batch_id                                                         VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                                  VARCHAR(256),
+    etl_updated                                                      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

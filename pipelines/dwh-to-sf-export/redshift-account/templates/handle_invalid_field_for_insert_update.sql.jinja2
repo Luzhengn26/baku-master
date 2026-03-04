@@ -1,0 +1,11 @@
+INSERT INTO salesforce_exports.{{ blacklist_table }} (user_id, notes, expires_at)
+SELECT
+    user_id,
+    '{{ error }}' AS notes,
+    SYSDATE + INTERVAL '{{ expires_in }} seconds' AS expires_at
+FROM salesforce_exports.{{ export_table }}
+WHERE
+    (firstname IS NULL OR firstname = '' OR firstname ILIKE '%n/a%')
+    OR (lastname IS NULL OR lastname = '' OR lastname ILIKE '%n/a%');
+
+ANALYZE salesforce_exports.{{ blacklist_table }};

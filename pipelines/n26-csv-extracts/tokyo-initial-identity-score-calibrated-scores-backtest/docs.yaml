@@ -1,0 +1,27 @@
+name: initial_identity_score_calibrated_scores_backtest
+description: Table that stores backfilled users' probability with the same calibration
+  strategy
+columns:
+- name: user_id
+  description: Identifier of the user with IIS score
+- name: tnc_country
+  description: Terms and Condition country of user
+- name: signup_completed_timestamp
+  description: Timestamp of when the user completed the sign-up funnel (also known
+    as user_created, but in this case multiple can have the same timestamp)
+- name: kyc_first_initiated
+  description: Timestamp for the first time the customer initiated KYC
+- name: kyc_first_completed
+  description: Timestamp for the first time the customer completed KYC
+- name: model_version
+  description: Model used to backfill calibrated scores historically
+- name: score_created_at
+  description: Timestamp of the score computation
+- name: score
+  description: Probability of risk used to derive a rating with (between 0-1)
+- name: calibrated_score
+  description: Calibrated probability to the HRC Rate Central Trend (between 0-1)
+- name: batch_id
+  description: ID of the imported batch
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,126 @@
+name: Mambu_Role_Import
+schedule: 30 8,16 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu role table from Mambu DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 450m
+  memory: 192Mi
+jobs:
+  create-role-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - role.sql.jinja2
+      template_variables:
+        table_name: mmbr_role_raw
+        sortkeys: none
+        diststyle: ALL
+  extract-role:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-role-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: role
+        source_columns:
+        - ENCODEDKEY
+        - ID
+        - NAME
+        - PERMISSIONS_ENCODEDKEY_OID
+        - CAST(ISADMINISTRATOR AS UNSIGNED)
+        - CAST(ISTELLER AS UNSIGNED)
+        - CAST(ISCREDITOFFICER AS UNSIGNED)
+        - ACCESSRIGHTS
+        - NOTES
+        - CREATIONDATE
+        - LASTMODIFIEDDATE
+        - CAST(ISSUPPORT AS UNSIGNED)
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 10000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-role-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-role
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_role_raw
+      manifest_path: rdbms/Mambu_Role_Import/manifest
+      source_pipeline_name: Mambu_Role_Import
+      source_job_name: extract-role
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - id
+      - name
+      - permissions_encoded_key_oid
+      - is_administrator
+      - is_teller
+      - is_credit_officer
+      - access_rights
+      - notes
+      - creation_date
+      - last_modified_date
+      - is_support
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-role-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_role_view.sql.jinja2
+      run_mode: on-change

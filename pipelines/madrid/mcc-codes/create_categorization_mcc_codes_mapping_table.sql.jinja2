@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    mcc_group              INTEGER           NOT NULL,
+    mcc_code               INTEGER           NOT NULL,
+    category               VARCHAR(256)      NOT NULL,
+    detailed_category      VARCHAR(256)      NOT NULL,
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

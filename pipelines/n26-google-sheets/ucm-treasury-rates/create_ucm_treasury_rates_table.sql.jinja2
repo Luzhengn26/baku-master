@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time        TIMESTAMP NOT NULL,
+    month                VARCHAR(256),
+    country              VARCHAR(256),
+    ratio_value          NUMERIC(32, 16),
+    ratio_description    VARCHAR(256),
+    ecb_rate             NUMERIC(32, 16),
+    ecb_rate_description VARCHAR(256),
+    business_owner       VARCHAR(256),
+    batch_id             VARCHAR(256),
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

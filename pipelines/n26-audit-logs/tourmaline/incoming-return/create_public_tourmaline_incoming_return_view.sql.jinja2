@@ -1,0 +1,47 @@
+DROP VIEW IF EXISTS public.tourmaline_incoming_return CASCADE;
+
+CREATE VIEW public.tourmaline_incoming_return AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    outgoing_payment_id,
+    fee_id,
+    outgoing_payment_initiator_user_id,
+    outgoing_payment_initiator_account_id,
+    status_id,
+    internal_payment_id,
+    refund_fee_id,
+    conversion_amount,
+    source_amount,
+    returned_amount,
+    total_fee,
+    partner_reference_text,
+    credit_suspense_account_reason_id,
+    created_at,
+    updated_at,
+    internal_account_id,
+    internal_account_user_id,
+    suspense_account_id,
+    suspense_account_user_id,
+    suspense_account_internal_payment_id,
+    -- outgoing_payment_beneficiary_name,
+    amount_returned_to_customer,
+    outgoing_payment_target_amount,
+    amount_returned_to_suspense_account,
+    outgoing_payment_source_currency_id,
+    outgoing_payment_target_currency_id,
+    outgoing_payment_external_exchange_rate,
+    internal_expenses,
+    fee_expense_booking_id,
+    etl_updated
+FROM etl_reporting.tourmaline_incoming_return
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tourmaline_incoming_return OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tourmaline_incoming_return TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,59 @@
+name: customer_address
+description: customer_address contains address information of the user, to the exception
+  of the tnc address, which is in cmd_n26_tnc_address. Beware that there are several
+  rows per user, i.e. you should filter on the type column to not have several rows
+  per user (unless you want to).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: ''
+- name: type
+  description: The different values for address types can be LEGAL, FIRST_SHIPPING,
+    SHIPPING, and PASSPORT. Further information can be found [here](https://number26-jira.atlassian.net/wiki/spaces/NBPD/pages/157745667/07.+Addresses)
+- name: country
+  description: Country. Use dwh_country_codes to "translate" between different ways
+    of describing countries (eg 2 letter to 3 letter codes, etc)
+- name: city
+  description: City entered by the user. Please note that values can be in lower/upper
+    case or misspelt.
+- name: zip_code
+  description: The user's zip or postal code
+- name: house_number_block
+  description: ''
+- name: street
+  description: ''
+- name: address_line1
+  description: ''
+- name: address_line2
+  description: ''
+- name: state
+  description: ''
+- name: is_co_address
+  description: A boolean value that describes if the address provided is a C/O address.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: verification_status
+  description: ''
+- name: verification_reason
+  description: ''
+- name: verified_at
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

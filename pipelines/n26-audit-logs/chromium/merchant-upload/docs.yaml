@@ -1,0 +1,45 @@
+name: chromium_merchant_upload
+description: Store all merchants uploaded to chromium, this will be later processed
+  asynchronously and converted into _chromium_match_rules_
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: identifier of the entry (merchant upload id)
+- name: source_batch_id
+  description: ''
+- name: external_id
+  description: partner merchant id
+- name: unclean_name
+  description: Merchant name as provided by the merchant., e.g. E.REICHELT RIEBE is
+    the unclean name for Edeka
+- name: country
+  description: country to which the merchant belongs
+- name: clean_name
+  description: ''
+- name: logo
+  description: logo uri for the brand provided by the partner, will be used by the
+    apps to display the brand logo.
+- name: status
+  description: 'PENDING: waiting to be processed by chromium, PROCESSED: processed
+    and available in chromium database'
+- name: created
+  description: when the entry is created in the database
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: batch_id
+  description: identifies the file to which this merchant upload belongs.
+- name: name
+  description: also called brand name, brand to which a merchant belongs and is identifiable
+    by customers, e.g. Edeka
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

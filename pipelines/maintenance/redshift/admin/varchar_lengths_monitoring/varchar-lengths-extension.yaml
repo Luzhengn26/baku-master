@@ -1,0 +1,26 @@
+name: Redshift_Varchar_Lengths_Extension
+owner: dataengineering-dwh@n26.com
+schedule: "*/5 * * * *"
+tags:
+  - Maintenance
+description: Check stl_load_errors for varchar length mismatch errors, and increase col length if needed
+environments:
+  - live
+regions:
+  - fra
+
+resources:
+  cpu: 470m
+  memory: 213Mi
+jobs:
+  extend-varchar-lengths:
+    job_type: RedshiftVarcharLengthExtensionJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      schemas:
+        - public
+        - private
+        - etl_reporting
+        - ods

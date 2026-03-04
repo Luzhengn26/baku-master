@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.salesforce_callbackattempt__c CASCADE;
+
+CREATE VIEW public.salesforce_callbackattempt__c AS
+SELECT
+    id,
+    owner_id,
+    --is_deleted,
+    --name,
+    --currency_iso_code,
+    created_date,
+    created_by_id,
+    --last_modified_date,
+    --last_modified_by_id,
+    system_modstamp,
+    --last_viewed_date,
+    --last_referenced_date,
+    --is_cbr_blank_c,
+    --comment_c,
+    status_c,
+    callback_request_c,
+    --is_called_c,
+    --invalid_reason_c,
+    --callback_request_type_c,
+    --priority_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_callbackattempt__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_callbackattempt__c OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_callbackattempt__c TO {{ reader }};
+{%- endfor %}

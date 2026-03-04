@@ -1,0 +1,270 @@
+name: &name DWH_To_Salesforce_Account_Export_EU_Redshift
+owner: anna.lakhmakova@n26.com,salesforce-guild@n26.com,afc-sme@n26.com
+schedule: "9-59/15 * * * *"
+tags:
+  - Export
+  - Salesforce
+description: Collect user data from Redshift DWH and export to the Salesforce "Account" object.
+allow_parallel_pipelines: false
+pipeline_lock_time_minutes: 90
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 392Mi
+jobs:
+  # DDL for table used in last job of this pipeline
+  # it's queried in prepare-user-batch so the DDL must run here
+  create-salesforce-export-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/DDL/create_export_table.sql.jinja2
+        - templates/DDL/create_blacklist_table.sql.jinja2
+        - templates/DDL/create_tmp_user_batch_table.sql.jinja2
+        - templates/DDL/create_tmp_batch_table.sql.jinja2
+        - templates/DDL/create_tmp_account_type_data_table.sql.jinja2
+        - templates/DDL/create_tmp_cerium_data_table.sql.jinja2
+        - templates/DDL/create_tmp_kyc_data_table.sql.jinja2
+        - templates/DDL/create_tmp_user_activity_data_table.sql.jinja2
+        - templates/DDL/create_tmp_misc_data_table.sql.jinja2
+        - templates/DDL/create_tmp_combined_user_data_table.sql.jinja2
+      template_variables:
+        export_table: sf_account_export
+        export_log_table: sf_account_export_log
+        export_log_view: sf_account_export_log
+        blacklist_table: sf_account_export_blacklist
+        tmp_user_batch_table: sf_account_export_user_batch
+        tmp_batch_table: sf_account_export_cmd_lr
+        tmp_account_type_data_table: sf_account_export_account_type
+        tmp_cerium_data_table: sf_account_export_cerium
+        tmp_kyc_data_table: sf_account_export_kyc
+        tmp_user_activity_data_table: sf_account_export_activity
+        tmp_misc_data_table: sf_account_export_misc
+        tmp_combined_user_data_table: sf_account_export_combined
+
+  truncate-tmp-tables:
+    job_type: RunSqlJob
+    depends_on:
+      - create-salesforce-export-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/truncate_tmp_tables.sql.jinja2
+      template_variables:
+        tmp_tables:
+          - sf_account_export_user_batch
+          - sf_account_export_cmd_lr
+          - sf_account_export_account_type
+          - sf_account_export_cerium
+          - sf_account_export_kyc
+          - sf_account_export_activity
+          - sf_account_export_misc
+          - sf_account_export_combined
+
+  get-user-batch:
+    job_type: RunSqlJob
+    depends_on:
+      - truncate-tmp-tables
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/get_user_batch.sql.jinja2
+      template_variables:
+        queue_name: sf_account_export_queue
+        blacklist_table: sf_account_export_blacklist
+        batch_size: 50000
+        user_batch_table: sf_account_export_user_batch
+        export_log_table: sf_account_export_log
+        table_owner: data_admin
+
+  collect-cmd-data:
+    job_type: RunSqlJob
+    depends_on:
+      - get-user-batch
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_cmd_and_monolith_data.sql.jinja2
+      template_variables:
+        queue_name: sf_account_export_queue
+        sf_regex: $sf_regex$^\w[\.\w!#$%&'*+/=`{|}~-]*@\w+([\.\w!#$%&'*+/=`{|}~-]+)+$$sf_regex$
+        new_line_chars: "`!`!`"
+        queue_batch_table: sf_account_export_user_batch
+        table_name: sf_account_export_cmd_lr
+        table_owner: data_admin
+
+  collect-account-type-data:
+    job_type: RunSqlJob
+    depends_on:
+      - collect-cmd-data
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_account_type_data.sql.jinja2
+      template_variables:
+        batch_table: sf_account_export_cmd_lr
+        table_name: sf_account_export_account_type
+        table_owner: data_admin
+
+  collect-cerium-data:
+    job_type: RunSqlJob
+    depends_on:
+      - collect-cmd-data
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_cerium_data.sql.jinja2
+      template_variables:
+        batch_table: sf_account_export_cmd_lr
+        table_name: sf_account_export_cerium
+        table_owner: data_admin
+
+  collect-kyc-data:
+    job_type: RunSqlJob
+    depends_on:
+      - collect-cmd-data
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_kyc_data.sql.jinja2
+      template_variables:
+        batch_table: sf_account_export_cmd_lr
+        table_name: sf_account_export_kyc
+        table_owner: data_admin
+
+  collect-activity-data:
+    job_type: RunSqlJob
+    depends_on:
+      - collect-cmd-data
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_activity_data.sql.jinja2
+      template_variables:
+        batch_table: sf_account_export_cmd_lr
+        table_name: sf_account_export_activity
+        table_owner: data_admin
+
+  collect-misc-data:
+    job_type: RunSqlJob
+    depends_on:
+      - collect-cmd-data
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_misc_data.sql.jinja2
+      template_variables:
+        batch_table: sf_account_export_cmd_lr
+        table_name: sf_account_export_misc
+        table_owner: data_admin
+
+# ------------------------------------------------------------------------------------
+
+  combine-user-data:
+    job_type: RunSqlJob
+    depends_on:
+      - collect-account-type-data
+      - collect-activity-data
+      - collect-cerium-data
+      - collect-kyc-data
+      - collect-misc-data
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/combine_user_data.sql.jinja2
+      template_variables:
+        table_name: sf_account_export_combined
+        table_owner: data_admin
+        queue_batch_table: sf_account_export_user_batch
+        cmd_table: sf_account_export_cmd_lr
+        cerium_table: sf_account_export_cerium
+        account_type_table: sf_account_export_account_type
+        activity_table: sf_account_export_activity
+        kyc_table: sf_account_export_kyc
+        misc_table: sf_account_export_misc
+
+  upsert-to-export-table:
+    job_type: RunSqlJob
+    depends_on:
+      - combine-user-data
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/upsert_to_export_table.sql.jinja2
+      template_variables:
+        combine_table: sf_account_export_combined
+        export_table: sf_account_export
+
+  export-to-salesforce:
+    job_type: ExportToSalesforceJob
+    depends_on:
+      - upsert-to-export-table
+    source:
+      type: service
+      service_name: redshift_dwh
+    destination:
+      type: service
+      service_name: salesforce
+    params:
+      salesforce_object: Account
+      external_id_field_name: UserID__c
+      timeout: 3600
+      polling_interval: 3
+      upload_query:
+        template_file: templates/get_export_data.sql.jinja2
+        template_variables:
+          export_table: sf_account_export
+      on_failure:
+        INVALID_FIELD_FOR_INSERT_UPDATE:
+          level: warning
+          template_file: templates/handle_invalid_field_for_insert_update.sql.jinja2
+          template_variables:
+            blacklist_table: sf_account_export_blacklist
+            export_table: sf_account_export
+            expires_in: 86400 # 24 hours
+        INVALID_EMAIL_ADDRESS:
+          level: warning
+          template_file: templates/handle_invalid_email_address.sql.jinja2
+          template_variables:
+            blacklist_table: sf_account_export_blacklist
+            export_table: sf_account_export
+            expires_in: 86400 # 24 hours
+
+  bookkeeping:
+    job_type: RunSqlJob
+    depends_on:
+      - export-to-salesforce
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/archive_exported_rows.sql.jinja2
+      template_variables:
+        export_table: sf_account_export
+        export_log_table: sf_account_export_log

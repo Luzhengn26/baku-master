@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.salesforce_casefeed CASCADE;
+
+CREATE VIEW public.salesforce_casefeed AS
+SELECT
+    id,
+    parent_id,
+    type,
+    created_by_id,
+    created_date,
+    is_deleted,
+    last_modified_date,
+    system_modstamp,
+    comment_count,
+    like_count,
+    --title,
+    --body,
+    --link_url,
+    is_rich_text,
+    related_record_id,
+    inserted_by_id,
+    network_scope,
+    visibility,
+    best_comment_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_casefeed
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_casefeed OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.salesforce_casefeed TO {{ reader }};
+{%- endfor %}

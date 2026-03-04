@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.sr_collection_process CASCADE;
+
+CREATE VIEW etl_reporting.sr_collection_process  AS
+SELECT
+    sr.audit_rev_timestamp,
+    sr.audit_operation,
+
+    sr.id,
+    sr.loan_id,
+    sr.start_date,
+    sr.end_date,
+    sr.created,
+    sr.updated,
+
+    sr.etl_updated
+FROM etl_reporting.strontium_collection_process AS sr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sr_collection_process OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sr_collection_process TO {{ reader }};
+{%- endfor %}

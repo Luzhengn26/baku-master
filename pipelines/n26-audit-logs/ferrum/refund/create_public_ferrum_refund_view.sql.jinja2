@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.ferrum_refund CASCADE;
+
+CREATE VIEW public.ferrum_refund AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    refund_id,
+    charge_id,
+    percentage,
+    amount_cents,
+    currency,
+    refund_status,
+    created,
+    updated,
+    transaction_date,
+
+    etl_updated
+FROM etl_reporting.ferrum_refund
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ferrum_refund OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ferrum_refund TO {{ reader }};
+{%- endfor %}

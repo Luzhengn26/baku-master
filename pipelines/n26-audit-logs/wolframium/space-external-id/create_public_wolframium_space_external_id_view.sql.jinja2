@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.wolframium_space_external_id CASCADE;
+
+CREATE VIEW public.wolframium_space_external_id AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    space_id,
+    --external_id,
+    status,
+    etl_updated
+FROM etl_reporting.wolframium_space_external_id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wolframium_space_external_id OWNER TO {{ default_owner }};

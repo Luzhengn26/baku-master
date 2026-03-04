@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.mmbr_gl_account CASCADE;
+CREATE VIEW public.mmbr_gl_account AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_gl_account_20250317135200_raw
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.activated,
+    t.creation_date,
+    t.description,
+    t.gl_code,
+    t.last_modified_date,
+    t.type,
+    t.usage,
+    t.migration_event_key,
+    t.name,
+    t.allow_manual_journal_entries,
+    t.strip_trailing_zeros,
+    t.currency_code,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.mmbr_gl_account_20250317135200_raw AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_gl_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_gl_account TO {{ reader }};
+{%- endfor %}

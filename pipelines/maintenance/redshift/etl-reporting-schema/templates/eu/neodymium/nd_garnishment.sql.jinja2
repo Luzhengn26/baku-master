@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.nd_garnishment CASCADE;
+
+CREATE VIEW etl_reporting.nd_garnishment AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    external_id,
+    transfer_file_number,
+    language,
+    status,
+    currency,
+    original_amount,
+    rules,
+    internal_file_number,
+    type,
+    origin_date,
+    delivery_date,
+    notify_customer,
+    legacy_id,
+    district_court_file_number,
+    legacy_garnishment_details,
+    is_yellow_envelope
+FROM etl_reporting.neodymium_garnishment
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_garnishment OWNER TO {{ default_owner }};

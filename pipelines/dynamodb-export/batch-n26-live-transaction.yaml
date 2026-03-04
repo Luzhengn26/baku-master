@@ -1,0 +1,121 @@
+name: Batch_Live_Transaction
+tags:
+  - Import
+  - DynamoDB
+description: Transform data from n26-live-Transaction DynamoDB table.
+allow_parallel_pipelines: false
+regions:
+  - fra
+resources:
+  cpu: 32
+  memory: 4gb
+jobs:
+  transform-raw-data:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name:
+        - Batch_Live_Transaction_Seg_0
+        - Batch_Live_Transaction_Seg_1
+        - Batch_Live_Transaction_Seg_2
+        - Batch_Live_Transaction_Seg_3
+        - Batch_Live_Transaction_Seg_4
+        - Batch_Live_Transaction_Seg_5
+        - Batch_Live_Transaction_Seg_6
+        - Batch_Live_Transaction_Seg_7
+        - Batch_Live_Transaction_Seg_8
+        - Batch_Live_Transaction_Seg_9
+        - Batch_Live_Transaction_Seg_10
+        - Batch_Live_Transaction_Seg_11
+        - Batch_Live_Transaction_Seg_12
+        - Batch_Live_Transaction_Seg_13
+        - Batch_Live_Transaction_Seg_14
+        - Batch_Live_Transaction_Seg_15
+        - Batch_Live_Transaction_Seg_16
+        - Batch_Live_Transaction_Seg_17
+        - Batch_Live_Transaction_Seg_18
+        - Batch_Live_Transaction_Seg_19
+      source_job_name:
+        - extract-dynamodb-table
+      source_schema: raw
+      destination_schema: csv
+      max_files_per_batch: 200
+      max_records_per_batch: 20000000
+      parallel_files: 32
+      data_level: level_3
+      input:
+        header: true
+        source_type: csv
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        ignore_null_byte: true
+      output:
+        format: csv
+        fields:
+          - eventName
+          - eventTimestamp
+          - id
+          - user_id
+          - event_user_id
+          - event_id
+          - createdTS
+          - updatedTS
+          - visibleTS
+          - smartCreatedTS
+          - userCertified
+          - account_id
+          - card_id
+          - cardProductType
+          - cardWalletType
+          - description
+          - ecbMarkupRate
+          - exchangeRate
+          - issuerFee
+          - amount
+          - mcc
+          - mccGroup
+          - merchantCity
+          - merchantCountry
+          - merchantCountryCode
+          - merchantName
+          - n26Iban
+          - negativeAmount
+          - originalAmount
+          - originalCurrency
+          - partnerAccountIsSepa
+          - partnerBic
+          - partnerIban
+          - partnerName
+          - primaryEventId
+          - recurring
+          - referenceText
+          - rejectionReason
+          - responseCode
+          - terminalId
+          - transferwiseQuoteId
+          - txnCondition
+          - currencyCode
+          - paymentScheme
+          - smartLastModifiedTS
+          - systemCategory
+          - transactionNature
+          - type
+          - linker
+          - linkid
+          - pending
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        escapechar: "\\"
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N

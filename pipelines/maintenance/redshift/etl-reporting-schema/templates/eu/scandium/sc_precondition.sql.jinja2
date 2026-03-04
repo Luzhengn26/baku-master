@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.sc_precondition CASCADE;
+
+CREATE VIEW etl_reporting.sc_precondition  AS
+SELECT
+    sc.audit_rev_timestamp,
+    sc.audit_operation,
+
+    sc.id,
+    sc.created,
+    sc.precondition_set_id,
+    sc.name,
+
+    sc.etl_updated
+FROM etl_reporting.scandium_precondition AS sc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sc_precondition OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sc_precondition TO {{ reader }};
+{%- endfor %}

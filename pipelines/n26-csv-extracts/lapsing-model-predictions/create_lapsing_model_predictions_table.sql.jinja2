@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    user_id                     VARCHAR(4000),
+    market                      VARCHAR(4000),
+    observation_date            VARCHAR(4000),
+    predicted_lapse_probability VARCHAR(4000),
+    model_version               VARCHAR(4000),
+    batch_id                    VARCHAR(36) NOT NULL,
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file             VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

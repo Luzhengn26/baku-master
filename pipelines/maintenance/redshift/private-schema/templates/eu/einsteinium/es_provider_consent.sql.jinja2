@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS private.es_provider_consent CASCADE;
+
+CREATE VIEW private.es_provider_consent  AS
+SELECT
+    es.audit_rev_timestamp,
+    es.audit_operation,
+
+    es.id,
+    es.created,
+    es.updated,
+    es.user_id,
+    es.granted_on,
+    es.provider,
+
+    es.etl_updated
+FROM private.einsteinium_provider_consent AS es
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.es_provider_consent OWNER TO {{ default_owner }};

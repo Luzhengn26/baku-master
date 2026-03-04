@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.sf_survey CASCADE;
+
+CREATE VIEW etl_reporting.sf_survey AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to etl_reporting.salesforce_survey. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    total_versions_count,
+    developer_name,
+    description,
+    active_version_id,
+    survey_type,
+    latest_version_id,
+    --namespace_prefix,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_survey
+WHERE is_deleted IS false
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_survey OWNER TO {{ default_owner }};

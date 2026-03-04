@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.chlorine_user_access_token CASCADE;
+
+CREATE VIEW public.chlorine_user_access_token AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    --access_token,
+    --item_id,
+    --request_id,
+    status,
+    --next_cursor,
+    expiration_time,
+    etl_updated
+FROM etl_reporting.chlorine_user_access_token
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chlorine_user_access_token OWNER TO {{ default_owner }};

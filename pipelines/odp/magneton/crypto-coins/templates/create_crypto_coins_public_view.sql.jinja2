@@ -1,0 +1,12 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    coin_id,
+    coin_code,
+    coin_name,
+    created,
+    updated,
+    coin_type,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

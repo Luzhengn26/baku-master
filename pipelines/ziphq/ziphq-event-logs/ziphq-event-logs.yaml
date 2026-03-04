@@ -1,0 +1,177 @@
+name: Ziphq_Event_Logs
+schedule: "0 17 * * 6"
+tags:
+- Ziphq
+description: >-
+  Extract Event Logs from the Zip Hq's API. Due to the nature of the API we're always
+  doing a full extract and exposing only the latest snapthost through the etl_reporting view's logic.
+regions:
+  - fra
+active_deadline_seconds: 7200
+pipeline_lock_time_minutes: 120
+resources:
+  cpu: 570m
+  memory: 272Mi
+jobs:
+  extract-ziphq-api:
+    job_type: ExtractZiphqJob
+    depends_on: []
+    source:
+      type: service
+      service_name: ziphq
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        endpoint: event_logs
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-ziphq-api]
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Ziphq_Event_Logs
+      source_job_name:
+      - extract-ziphq-api
+      source_schema: api
+      destination_schema: api
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      parallel_files: 1
+      data_level: level_3
+      input:
+        source_type: csv
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        nullchar: ""
+        include_source: true
+        fields:
+        - row_data
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        encoding: utf8
+        nullchar: ""
+        compression: gzip
+        fields:
+        - row_data.id
+        - row_data.type
+        - row_data.event_type
+        - row_data.accessed_from
+        - row_data.user_ip_address
+        - row_data.timestamp
+        - row_data.description
+        - row_data.data
+        - row_data.user
+        - row_data.api_key
+        - batch_id
+        - etl_source_file
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_ziphq_event_logs_table.sql.jinja2
+      - ../ziphq_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_event_logs
+        view_schema: etl_reporting
+        view_name: ziphq_event_logs
+        sortkeys: ['etl_updated']
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ziphq_event_logs_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ziphq_event_logs
+      manifest_path: api/Ziphq_Event_Logs/import-to-redshift/manifest
+      source_pipeline_name: Ziphq_Event_Logs
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 200
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - EMPTYASNULL
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - id
+      - type
+      - event_type
+      - accessed_from
+      - user_ip_address
+      - timestamp
+      - description
+      - data
+      - '"user"'
+      - api_key
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  remove-historical-data-snapshots:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../remove_historical_data_snapshots.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_event_logs
+        snapshots_to_keep: 3

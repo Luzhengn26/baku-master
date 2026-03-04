@@ -1,0 +1,46 @@
+name: technetium_initiated_payment
+description: Table capturing payments initiated through Technetium (currently fallback
+  only).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: internal_id
+  description: Internal ID of this payment within Technetium (auto-generated)
+- name: payment_type_id
+  description: The type of the payment
+- name: user_id
+  description: The id of the user who initiated the payment
+- name: tpp_name
+  description: The name of the TPP who initiated the payment
+- name: interface_type_id
+  description: The type of the PSD2 interface (e.g. fallback interface)
+- name: details
+  description: Any additional data specific to this payment
+- name: status_id
+  description: The status of the initiation (has it successfully reached the payment
+    source or not)
+- name: payment_source_id
+  description: The source of the payment (e.g. the standing orders endpoint in monolith)
+- name: payment_id
+  description: The ID of the payment that the source returned (if not available, this
+    may mean something went wrong)
+- name: error_message
+  description: If the initiation failed, any error message associated with this
+- name: partitioning_timestamp
+  description: Timestamp used for database partitioning (may be useful for troubleshooting)
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

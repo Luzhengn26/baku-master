@@ -1,0 +1,174 @@
+name: Gadolinium_Disputed_Transactions
+schedule: 45 14 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Gadolinium
+description: Extract audit logs from Gadolinium and filter data from the "disputed_transactions"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1910m
+  memory: 460Mi
+jobs:
+  create-table-20230511085140:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_gadolinium_disputed_transactions_20230511085140_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gadolinium_disputed_transactions_20230511085140_audit_log
+        source_primary_keys:
+        - chargeback_request_id
+        - transaction_id
+        view_name: gadolinium_disputed_transactions
+        view_schema: etl_reporting
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: chargeback_request_id
+  transform-raw-to-csv-20230511085140:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Gadolinium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2020-08-11
+      - extract-postgresql-table-restored-2021-07-23
+      source_file_filter: (\_\_|public/)disputed_transactions(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.chargeback_request_id
+        - row_data.transaction_id
+        - row_data.transaction_link_id
+        - row_data.transaction_type
+        - row_data.user_id
+        - row_data.status
+        - row_data.bo_ticket
+        - row_data.created
+        - row_data.updated
+        - row_data.credit_transaction_id
+        - row_data.rule_name
+        - row_data.rule_engine_outcome
+        - row_data.rule_criteria_name
+        - row_data.rule_name_shadow_mode
+        - row_data.rule_engine_outcome_shadow_mode
+        - row_data.rule_criteria_name_shadow_mode
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20230511085140:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230511085140
+    - transform-raw-to-csv-20230511085140
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gadolinium_disputed_transactions_20230511085140_audit_log
+      manifest_path: rdbms/Gadolinium_Disputed_Transactions/import-to-redshift-20230511085140/manifest
+      source_pipeline_name: Gadolinium_Disputed_Transactions
+      source_job_name: transform-raw-to-csv-20230511085140
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT as 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - chargeback_request_id
+      - transaction_id
+      - transaction_link_id
+      - transaction_type
+      - user_id
+      - status
+      - bo_ticket
+      - created
+      - updated
+      - credit_transaction_id
+      - rule_name
+      - rule_engine_outcome
+      - rule_criteria_name
+      - rule_name_shadow_mode
+      - rule_engine_outcome_shadow_mode
+      - rule_criteria_name_shadow_mode
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20230511085140:
+    depends_on:
+    - create-table-20230511085140
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_gadolinium_disputed_transactions_view.sql.jinja2
+      run_mode: on-change

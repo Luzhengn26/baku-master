@@ -1,0 +1,48 @@
+DROP VIEW IF EXISTS etl_reporting.w_space_user CASCADE;
+
+CREATE VIEW etl_reporting.w_space_user  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.wolframium_space_user.' AS _WARNING,
+    wolf.user_id,
+    cmd_user.user_created,
+    wolf.created,
+    wolf.updated,
+    wolf.is_tnc_notified,
+    NULL AS product_tier,
+    wolf.display_name,
+    wolf.is_protected_account_user,
+    NULL AS space_image_card_design,
+    wolf.product_configuration::VARCHAR(65535),
+    wolf.last_seen_space_creation_tnc_version::VARCHAR(256)
+FROM etl_reporting.wolframium_space_user AS wolf
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON wolf.user_id = cmd_user.id
+WHERE wolf.created > '2023-06-12'
+
+UNION ALL
+
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.wolframium_space_user.' AS _WARNING,
+    cmd_user.id AS user_id,
+    depr.user_created,
+    depr.created,
+    depr.updated,
+    depr.is_tnc_notified,
+    depr.product_tier,
+    depr.display_name,
+    depr.is_protected_account_user,
+    depr.space_image_card_design,
+    depr.product_configuration,
+    depr.last_seen_space_creation_tnc_version
+FROM etl_reporting_depr.w_space_user AS depr
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON depr.user_created = cmd_user.user_created
+WHERE depr.created <= '2023-06-12'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.w_space_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.w_space_user TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.onboardium_onboarding_hub_actions CASCADE;
+
+CREATE VIEW public.onboardium_onboarding_hub_actions AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    action_type,
+    action_state,
+    created,
+    updated
+--id
+FROM etl_reporting.onboardium_onboarding_hub_actions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.onboardium_onboarding_hub_actions OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.onboardium_onboarding_hub_actions TO {{ reader }};
+{%- endfor %}

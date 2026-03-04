@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.carbonium_seizure_reason CASCADE;
+
+CREATE VIEW public.carbonium_seizure_reason AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    value,
+    etl_updated
+FROM etl_reporting.carbonium_seizure_reason
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.carbonium_seizure_reason OWNER TO {{ default_owner }};

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.neodymium_comment CASCADE;
+
+CREATE VIEW public.neodymium_comment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    --author,
+    statement,
+    garnishment_id,
+    updated,
+    etl_updated
+FROM etl_reporting.neodymium_comment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_comment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.neodymium_comment TO {{ reader }};
+{%- endfor %}

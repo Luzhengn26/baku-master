@@ -1,0 +1,31 @@
+name: test26_device
+description: ''
+columns:
+- name: audit_event_id
+  description: audit event identifier
+- name: audit_rev_timestamp
+  description: audit revision timestamp
+- name: audit_tbl_schema
+  description: audit table schema
+- name: audit_tbl_name
+  description: audit table name
+- name: audit_operation
+  description: audit operation type
+- name: id
+  description: ''
+- name: status
+  description: ''
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: key_type
+  description: ''
+- name: initial_paired_on
+  description: ''
+- name: repaired_on
+  description: ''
+- name: batch_id
+  description: batch identifier during the ETL process
+- name: etl_updated
+  description: timestamp of the last ETL update for the record

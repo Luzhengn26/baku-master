@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                  VARCHAR(36),
+    name                VARCHAR(256),
+    email               VARCHAR(256),
+    deactivated         VARCHAR(8),
+    json                SUPER,
+    updatedat           BIGINT,
+    updatedby           VARCHAR(256),
+    deleted             BOOLEAN,
+    namehash            VARCHAR(256),
+    isbot               BOOLEAN,
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO
+SORTKEY AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

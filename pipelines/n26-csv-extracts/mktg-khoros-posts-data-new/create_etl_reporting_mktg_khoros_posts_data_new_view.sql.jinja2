@@ -1,0 +1,125 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH relevant_row AS (
+    SELECT
+        khoros_post_id,
+        MAX(etl_source_file) AS etl_source_file
+    FROM
+        {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY
+        khoros_post_id
+),
+
+latest_file AS (
+    SELECT
+        t.khoros_post_id,
+        t.etl_source_file,
+        MAX(t.etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+    INNER JOIN relevant_row
+        USING (khoros_post_id, etl_source_file)
+    GROUP BY t.khoros_post_id, t.etl_source_file
+)
+
+SELECT
+    t.khoros_post_id,
+    t.channel_post_id,
+    t.initiative,
+    t.account_set,
+    t.account_set_id,
+    t.account,
+    t.channel_account_id,
+    t.channel,
+    t.dark,
+    t.published_date,
+    t.media_type,
+    t.permalink,
+    t.image_link,
+    t.post_title,
+    t.post_text,
+    t.link,
+    t.labels,
+    t.facebook_post_impressions,
+    t.facebook_post_impressions_organic,
+    t.facebook_post_impressions_paid,
+    t.facebook_post_impressions_viral,
+    t.facebook_post_reach,
+    t.facebook_post_reach_organic,
+    t.facebook_post_reach_paid,
+    t.facebook_post_reach_viral,
+    t.facebook_post_video_average_watch_time,
+    t.facebook_post_video_views_3s,
+    t.facebook_post_video_viewers_3s,
+    t.facebook_post_video_views_3s_organic,
+    t.facebook_post_video_views_3s_paid,
+    t.facebook_post_engaged_users,
+    t.facebook_post_reactions_like,
+    t.facebook_post_reactions_love,
+    t.facebook_post_reactions_haha,
+    t.facebook_post_reactions_wow,
+    t.facebook_post_reactions_sad,
+    t.facebook_post_reactions_angry,
+    t.facebook_post_comments,
+    t.facebook_post_shares,
+    t.facebook_post_clicks_link_click,
+    t.facebook_post_negative_feedback,
+    t.instagram_post_likes,
+    t.instagram_post_comments,
+    t.linkedin_post_impressions,
+    t.linkedin_post_likes,
+    t.linkedin_post_comments,
+    t.linkedin_post_shares,
+    t.linkedin_post_clicks,
+    t.twitter_post_likes,
+    t.twitter_post_replies,
+    t.twitter_post_native_retweets,
+    t.twitter_post_native_retweet_audience,
+    t.youtube_post_video_views,
+    t.youtube_post_likes,
+    t.youtube_post_comments,
+    t.youtube_post_dislikes,
+    t.instagram_post_video_views,
+    t.instagram_post_impressions,
+    t.instagram_post_reach,
+    t.instagram_post_saves,
+    t.post_link_shortener_clicks,
+    t.post_engagement,
+    t.facebook_post_reactions,
+    t.post_engagement_rate,
+    t.twitter_post_impressions_advanced,
+    t.twitter_post_reach_advanced,
+    t.twitter_post_video_views_advanced,
+    t.twitter_post_clicks_url_clicks_advanced,
+    t.twitter_post_retweets_quoted_advanced,
+    t.twitter_post_retweets_unquoted_advanced,
+    t.twitter_post_video_views_25_percent_advanced,
+    t.twitter_post_video_views_50_percent_advanced,
+    t.twitter_post_video_views_75_percent_advanced,
+    t.twitter_post_video_views_95_percent_advanced,
+    t.twitter_post_retweets_advanced,
+    t.twitter_post_likes_advanced,
+    t.twitter_post_replies_advanced,
+    t.linkedin_post_video_views_3s,
+    t.linkedin_post_video_viewers,
+    t.instagram_story_exits,
+    t.instagram_story_impressions,
+    t.instagram_story_reach,
+    t.instagram_story_replies,
+    t.instagram_story_taps_back,
+    t.instagram_story_taps_forward,
+    t.instagram_post_shares_reels,
+    t.instagram_post_video_plays_reels,
+    t.batch_id,
+    t.etl_source_file
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_file AS lf
+    ON
+        t.khoros_post_id = lf.khoros_post_id
+        AND t.etl_source_file = lf.etl_source_file
+        AND t.etl_updated = lf.etl_updated
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

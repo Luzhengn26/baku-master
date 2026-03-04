@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.cr_account CASCADE;
+
+CREATE VIEW etl_reporting.cr_account AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    type,
+    legal_entity,
+    currency,
+    status,
+    role AS account_role,
+    opened_at,
+    closed_at
+FROM etl_reporting.carbonium_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cr_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cr_account TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,255 @@
+name: Consumercredit_Creditoffer
+owner: jose.armas@n26.com
+tags:
+- Import
+- N26_Semi_Audit_Log
+- RDBMS
+- Creditoffer
+description: Extract semi audit logs from Consumercredit and filter data from the
+  "creditoffer" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 128Mi
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: consumercredit_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: creditoffer
+        source_columns:
+        - id
+        - created
+        - updated
+        - creditdraft_id
+        - is_success
+        - provider
+        - duration
+        - loan
+        - loan_asked
+        - rate
+        - effective_rate
+        - interest
+        - insurance_fee
+        - instalment_amount
+        - ekf_url
+        - more_info_needed
+        - provider_custom_1
+        - provider_custom_2
+        - total_payout
+        - total_to_repay
+        - last_instalment_amount
+        - status
+        - provider_approved
+        - selected
+        - commission_fee
+        - additional_account_required
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_interval_seconds: 600
+        default_fetch_start: '''0'''
+        terminate_long_running_transactions: true
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+        partition_keys: []
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-postgresql-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Consumercredit_Creditoffer
+      source_job_name:
+      - extract-postgresql-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - id
+        - created
+        - updated
+        - creditdraft_id
+        - is_success
+        - provider
+        - duration
+        - loan
+        - loan_asked
+        - rate
+        - effective_rate
+        - interest
+        - insurance_fee
+        - instalment_amount
+        - ekf_url
+        - more_info_needed
+        - provider_custom_1
+        - provider_custom_2
+        - total_payout
+        - total_to_repay
+        - last_instalment_amount
+        - status
+        - provider_approved
+        - selected
+        - commission_fee
+        - additional_account_required
+      output:
+        format: csv
+        fields:
+        - id
+        - created
+        - updated
+        - creditdraft_id
+        - is_success
+        - provider
+        - duration
+        - loan
+        - loan_asked
+        - rate
+        - effective_rate
+        - interest
+        - insurance_fee
+        - instalment_amount
+        - ekf_url
+        - more_info_needed
+        - provider_custom_1
+        - provider_custom_2
+        - total_payout
+        - total_to_repay
+        - last_instalment_amount
+        - status
+        - provider_approved
+        - selected
+        - commission_fee
+        - additional_account_required
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_consumercredit_creditoffer_table.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: consumercredit_creditoffer_semi_audit_log
+        view_schema: etl_reporting
+        view_name: consumercredit_creditoffer
+        source_primary_keys:
+        - id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: consumercredit_creditoffer_semi_audit_log
+      manifest_path: rdbms/Consumercredit_Creditoffer/import-to-redshift/manifest
+      source_pipeline_name: Consumercredit_Creditoffer
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - created
+      - updated
+      - creditdraft_id
+      - is_success
+      - provider
+      - duration
+      - loan
+      - loan_asked
+      - rate
+      - effective_rate
+      - interest
+      - insurance_fee
+      - instalment_amount
+      - ekf_url
+      - more_info_needed
+      - provider_custom_1
+      - provider_custom_2
+      - total_payout
+      - total_to_repay
+      - last_instalment_amount
+      - status
+      - provider_approved
+      - selected
+      - commission_fee
+      - additional_account_required
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_consumercredit_creditoffer_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,126 @@
+name: CopyToIcebergPipeline
+description: Test writing output files in Iceberg format
+owner: test
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - EU
+
+jobs:
+  extract-file:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    catalog:
+      type: service
+      service_name: baku_db
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/source/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        unpack_archive: false
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-file]
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    database:
+      service_name: baku_db
+    params:
+      source_pipeline_name: CopyToIcebergPipeline
+      source_job_name:
+      - extract-file
+      source_schema: test
+      destination_schema: test
+      max_files_per_batch: 5
+      max_records_per_batch: 100
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - _c1
+          - _c2
+          - _c3
+          - _c4
+          - created_date
+          - created_ts
+          - observation_end
+      output:
+        format: csv
+        fields:
+        - _c1
+        - _c2
+        - _c3
+        - _c4.foo
+        - created_date
+        - created_ts
+        - observation_end
+        - batch_id
+        delimiter: "\t"
+        header: true
+        encoding: utf8
+        compression: gzip
+        filters:
+          - # operation != 'Event.start'
+            field: _c3
+            operator: ne
+            value: Event.start
+          # AND
+          - # operation != 'Event.end'
+            field: _c3
+            operator: ne
+            value: Event.end
+          - # _c4 != 'REMOVED'
+            field: _c4.foo
+            operator: ne
+            value: REMOVED
+
+  import-to-iceberg-table:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: raw_ods
+      table_name: test_iceberg_audit_log
+      source_pipeline_name: CopyToIcebergPipeline
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      input:
+        format: csv
+        fields:
+          - _c1
+          - _c2
+          - _c3
+          - _c4.foo
+          - created_ts
+          - observation_end
+          - batch_id
+        timestamp_formatter: ["%Y%m%d"]
+        delimiter: "\t"

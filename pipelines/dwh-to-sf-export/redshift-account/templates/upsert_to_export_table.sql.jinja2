@@ -1,0 +1,198 @@
+-- Truncate export table to clean stale rows and avoid accumulating more rows than batch limit.
+TRUNCATE salesforce_exports.{{ export_table }};
+
+-- INSERT updated rows to the export table.
+INSERT INTO salesforce_exports.{{ export_table }} (
+    user_id,
+    etl_uploaded,
+    etl_updated,
+    source_etl_updated,
+    source_table_name,
+    ----------------
+    -- cmd_mono_data
+    ----------------
+    UserID__c,
+    UserID__pc,
+    FirstName,
+    Lastname,
+    -- Gender__pc,
+    -- Salutation,
+    -- PersonBirthdate,
+    -- birthPlace__pc,
+    -- PersonMobilephone,
+    -- Phone,
+    nationality__pc,
+    -- PersonEmail,
+    accountCreatedDateTime__pc,
+    cardActivatedDateTime__pc,
+    Account_Closed__pc,
+    language__pc,
+    Newsletter_OptIn__pc,
+    PersonMailingPostalCode,
+    PersonMailingCity,
+    PersonMailingStreet,
+    -- country__pc,
+    PersonMailingCountry,
+    TC_country__pc,
+    Device__pc,
+    OS__pc,
+    App_Version__pc,
+    Shadow_id__pc,
+    Landing_Page__pc,
+    hashed_email__pc,
+    monetary_incentive_activated__pc,
+    emailVerifiedDateTime__pc,
+    ----------------
+    -- cerium_data
+    ----------------
+    mobilePairedDateTime__pc,
+    pinDefinedDateTime__pc,
+    ----------------
+    -- account_type
+    ----------------
+    Account_Type__pc,
+    ----------------
+    -- activity data
+    ----------------
+    LastTransaction__pc,
+    no_transactions_30days__pc,
+    amount_transactions_30days__pc,
+    avg_balance_30days__pc,
+    Activity_Status__pc,
+    First_Load__pc,
+    ----------------
+    --  kyc_data
+    ----------------
+    kycType__pc,
+    kyc_initiated__pc,
+    kycCompletedDateTime__pc,
+    KYC_ID_Type__pc,
+    KYC_fail_reason__pc,
+    kyc_status__pc,
+    ----------------
+    -- misc data
+    ----------------
+    MC_Token__pc,
+    MC_Token_2__pc,
+    MAE_Token__pc,
+    -- Legal_Entity__pc,
+    -- Account_Id__pc,
+    -- IBAN__pc,
+    Promocode__pc,
+    Is_Crypto_User__c,
+    IBAN_Migration_Timestamp__c,
+    Avg_90_days_Euro_balance__pc,
+    Balance_valid_from__pc,
+    Balance_valid_Until__pc,
+    Card_Amount_Euro_30_days__pc,
+    Card_Valid_from__pc,
+    Card_Valid_Until__pc,
+    HVC_Start_Date__pc,
+    HVC_End_Date__pc,
+    IS_HVC__pc,
+    Recently_Dropped__pc,
+    IsPAU__pc
+)
+WITH combined_data AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY etl_updated DESC) AS row_num
+    FROM
+        salesforce_exports.tmp_{{ combine_table }}
+)
+
+SELECT
+    user_id,
+    NULL AS etl_uploaded,
+    CURRENT_TIMESTAMP AS etl_updated,
+    source_etl_updated,
+    source_table_name,
+    ----------------
+    -- cmd_mono_data
+    ----------------
+    UserID__c,
+    UserID__pc,
+    FirstName,
+    Lastname,
+    -- Gender__pc,
+    -- Salutation,
+    -- PersonBirthdate,
+    -- birthPlace__pc,
+    -- PersonMobilephone,
+    -- Phone,
+    nationality__pc,
+    -- PersonEmail,
+    accountCreatedDateTime__pc,
+    cardActivatedDateTime__pc,
+    Account_Closed__pc,
+    language__pc,
+    Newsletter_OptIn__pc,
+    PersonMailingPostalCode,
+    PersonMailingCity,
+    PersonMailingStreet,
+    -- country__pc,
+    PersonMailingCountry,
+    TC_country__pc,
+    Device__pc,
+    OS__pc,
+    App_Version__pc,
+    Shadow_id__pc,
+    Landing_Page__pc,
+    hashed_email__pc,
+    monetary_incentive_activated__pc,
+    emailVerifiedDateTime__pc,
+    ----------------
+    -- cerium_data
+    ----------------
+    mobilePairedDateTime__pc,
+    pinDefinedDateTime__pc,
+    ----------------
+    -- account_type
+    ----------------
+    Account_Type__pc,
+    ----------------
+    -- activity data
+    ----------------
+    LastTransaction__pc,
+    no_transactions_30days__pc,
+    amount_transactions_30days__pc,
+    avg_balance_30days__pc,
+    Activity_Status__pc,
+    First_Load__pc,
+    ----------------
+    --  kyc_data
+    ----------------
+    kycType__pc,
+    kyc_initiated__pc,
+    kycCompletedDateTime__pc,
+    KYC_ID_Type__pc,
+    KYC_fail_reason__pc,
+    kyc_status__pc,
+    ----------------
+    -- misc data
+    ----------------
+    MC_Token__pc,
+    MC_Token_2__pc,
+    MAE_Token__pc,
+    -- Legal_Entity__pc,
+    -- Account_Id__pc,
+    -- IBAN__pc,
+    Promocode__pc,
+    Is_Crypto_User__c,
+    IBAN_Migration_Timestamp__c,
+    Avg_90_days_Euro_balance__pc,
+    Balance_valid_from__pc,
+    Balance_valid_Until__pc,
+    Card_Amount_Euro_30_days__pc,
+    Card_Valid_from__pc,
+    Card_Valid_Until__pc,
+    HVC_Start_Date__pc,
+    HVC_End_Date__pc,
+    IS_HVC__pc,
+    Recently_Dropped__pc,
+    IsPAU__pc
+FROM
+    combined_data
+WHERE row_num = 1;
+
+ANALYZE salesforce_exports.{{ export_table }};

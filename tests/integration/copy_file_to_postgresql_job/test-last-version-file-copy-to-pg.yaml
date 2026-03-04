@@ -1,0 +1,124 @@
+name: Test_Last_Version_File_Copy_To_Postgres
+tags:
+  - Import
+  - S3
+  - Copy
+description:
+  Blah.
+regions:
+  - local
+
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: aurora_odp
+    params:
+      sql_template_paths:
+        - DDL_create_test_target_table.sql
+
+  extract-file:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_other
+    destination:
+      type: service
+      service_name: baku_s3_another
+    catalog:
+      type: service
+      service_name: baku_db
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/test_file_\\d{6}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-extracted-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-file
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    database:
+      service_name: baku_db
+    params:
+      source_pipeline_name: Test_Last_Version_File_Copy_To_Postgres
+      source_job_name:
+        - extract-file
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - id
+          - external_id
+          - broken_field
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - id
+          - external_id
+          - broken_field
+          - etl_source_file
+          - etl_batch_id
+
+  copy-to-postgres:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-target-table
+      - extract-file
+      - transform-extracted-files
+    source:
+      type: service
+      service_name: baku_s3_another
+    database:
+      service_name: baku_db
+    destination:
+      service_name: aurora_odp
+    params:
+      schema_name: public
+      table_name: test_copy_last_file_version_table
+      source_pipeline_name: Test_Last_Version_File_Copy_To_Postgres
+      source_job_name: transform-extracted-files
+      max_records_per_batch: 200000
+      max_files_per_batch: 100
+      copy_columns:
+        - id
+        - external_id
+        - broken_field
+        - etl_source_file
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: utf8

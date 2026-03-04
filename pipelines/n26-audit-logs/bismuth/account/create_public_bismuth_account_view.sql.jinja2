@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.bismuth_account CASCADE;
+
+CREATE VIEW public.bismuth_account AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    created,
+    updated,
+    account_type,
+    currency,
+    user_ids,
+    preferred_account,
+    opened_at,
+    status,
+    product_id,
+    etl_updated
+FROM etl_reporting.bismuth_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bismuth_account OWNER TO {{ default_owner }};

@@ -1,0 +1,80 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_version_file AS (
+    SELECT
+        TRIM(ad_id) AS ad_id,
+        platform,
+        device,
+        position,
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY TRIM(ad_id), platform, device, position, etl_source_file
+)
+
+SELECT
+    t.channel,
+    t.image_link,
+    t.link,
+    t.labels,
+    t.plan,
+    TRIM(t.ad_id) AS ad_id,
+    t.ad_name,
+    t.ad_account,
+    t.ad_account_currency,
+    t.ad_set_id,
+    t.ad_set,
+    t.ad_created_date,
+    t.delivery_start_date,
+    t.ad_set_end_date,
+    t.ad_set_start_date,
+    t.status,
+    t.buying_type,
+    t.ad_text,
+    t.ad_title,
+    t.ad_campaign_id,
+    t.ad_campaign,
+    t.objective,
+    t.optimization_goal,
+    t.budget,
+    t.social_account,
+    t.budget_type,
+    t.platform,
+    t.position,
+    t.device,
+    t.ad_clicks_all,
+    t.ad_comments,
+    t.ad_engagement,
+    t.ad_impressions,
+    t.ad_link_clicks,
+    t.ad_reactions,
+    t.ad_shares,
+    t.ad_video_plays,
+    t.ad_video_views_10s,
+    t.ad_video_views_10s_cost,
+    t.ad_video_views_3s,
+    t.ad_video_views_3s_cost,
+    t.page_engagement_rate_from_ads,
+    t.page_engagement_from_ads,
+    t.page_likes,
+    t.spend,
+    t.ad_media_engagements,
+    t.ad_saves,
+    t.batch_id,
+    t.etl_updated,
+    t.etl_source_file
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_version_file AS lvf
+    ON
+        TRIM(t.ad_id) = lvf.ad_id
+        AND t.platform = lvf.platform
+        AND t.device = lvf.device
+        AND t.position = lvf.position
+        AND t.etl_updated = lvf.etl_updated
+        AND t.etl_source_file = lvf.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

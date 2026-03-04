@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        {{ source_primary_keys | join(', ') }},
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY {{ source_primary_keys | join(', ') }}
+)
+SELECT
+    t.user_id,
+    t.audience_name,
+    t.audience_id,
+    t.etl_source_file,
+    t.etl_updated,
+    t.batch_id
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING ({{ source_primary_keys | join(', ') }}, etl_updated);
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

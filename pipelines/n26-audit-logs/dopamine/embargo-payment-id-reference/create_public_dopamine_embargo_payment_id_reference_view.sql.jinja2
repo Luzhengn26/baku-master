@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.dopamine_embargo_payment_id_reference CASCADE;
+
+CREATE VIEW public.dopamine_embargo_payment_id_reference AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    embargo_id,
+    payment_id,
+    seized_amount,
+    created,
+    updated,
+    failed,
+    etl_updated
+FROM etl_reporting.dopamine_embargo_payment_id_reference
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dopamine_embargo_payment_id_reference OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dopamine_embargo_payment_id_reference TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.cr_account_external_id CASCADE;
+
+CREATE VIEW etl_reporting.cr_account_external_id AS
+SELECT
+    cr.etl_updated,
+    SHA2(LOWER(cr.external_id) || salt.hash_salt, 256) AS external_id_sha2,
+    cr.external_id,
+    cr.external_id_type,
+    cr.account_id,
+    cr.created,
+    cr.updated
+FROM etl_reporting.carbonium_account_external_id AS cr
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cr_account_external_id OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cr_account_external_id TO {{ reader }};
+{%- endfor %}

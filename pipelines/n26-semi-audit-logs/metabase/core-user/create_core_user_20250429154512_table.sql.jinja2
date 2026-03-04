@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER,
+    email                  VARCHAR(256),
+    first_name             VARCHAR(256),
+    last_name              VARCHAR(256),
+    date_joined            TIMESTAMP,
+    last_login             TIMESTAMP,
+    is_superuser           BOOLEAN,
+    is_active              BOOLEAN,
+    reset_triggered        BIGINT,
+    is_qbnewb              BOOLEAN,
+    login_attributes       VARCHAR(256),
+    updated_at             TIMESTAMP,
+    sso_source             VARCHAR(256),
+    locale                 VARCHAR(256),
+    is_datasetnewb         BOOLEAN,
+    settings               VARCHAR(1024),
+    type                   VARCHAR(64),
+    entity_id              CHAR(21),
+    deactivated_at         TIMESTAMP,
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(id)
+SORTKEY(updated_at);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.kalium_person_relationship CASCADE;
+
+CREATE VIEW public.kalium_person_relationship AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    from_person_id,
+    to_related_person_id,
+    relationship_type,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.kalium_person_relationship
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_person_relationship OWNER TO {{ default_owner }};

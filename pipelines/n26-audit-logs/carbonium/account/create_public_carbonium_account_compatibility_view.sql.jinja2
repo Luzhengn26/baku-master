@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.carbonium_account CASCADE;
+
+CREATE VIEW public.carbonium_account AS
+SELECT
+    batch_id,
+    etl_updated,
+    id,
+    type,
+    legal_entity,
+    currency,
+    status,
+    created,
+    updated,
+    role,
+    closed_at,
+    profile_id,
+    opened_at,
+    product_id,
+    is_internal
+FROM etl_reporting.carbonium_account
+WITH NO SCHEMA BINDING;
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.carbonium_account
+ORDER BY 1 LIMIT 0;

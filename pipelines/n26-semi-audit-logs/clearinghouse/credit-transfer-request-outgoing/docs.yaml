@@ -1,0 +1,77 @@
+name: clearinghouse_credit_transfer_request_outgoing
+description: This table still needs a description
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: amount
+  description: ''
+- name: clearer_bic
+  description: Clearer BIC
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: creditor_bic
+  description: Bic of the Creditor of the Operation
+- name: creditor_iban
+  description: Iban of the Creditor of the Operation (PII)
+- name: creditor_name
+  description: Name of the Creditor of the Operation (PII)
+- name: currency
+  description: Original currency of transaction
+- name: debitor_bic
+  description: Bic of the Debitor of the Operation
+- name: debitor_iban
+  description: Iban of the Debitor of the Operation (PII)
+- name: debitor_name
+  description: Name of the Debitor of the Operation (PII)
+- name: end_to_end_id
+  description: End to End Id.
+- name: file_cycle_number
+  description: File cycle number.
+- name: file_ref
+  description: File Reference.
+- name: instructing_agent
+  description: Instructing agent.
+- name: purpose_code
+  description: Operation purpose.
+- name: reference_text
+  description: Reference text (PII)
+- name: settlement_date
+  description: Settlement Date.
+- name: submission_date_time
+  description: Date and time when record was submitted to EBICS.
+- name: instruction_id
+  description: Instruction Id
+- name: msg_id
+  description: Message Id.
+- name: transaction_id
+  description: SEPA Transaction Id.
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: expected_submission_date_time
+  description: ''
+- name: attempt
+  description: A number of how many attempts were made with the same transaction id
+- name: bulk_id
+  description: Id of the associeated bulk
+- name: is_from_neptunium
+  description: True if is was originated in Neptunium. False if it was originated
+    in TPS
+- name: operation_id
+  description: Id of the operation
+- name: confirmation_date_time
+  description: Date and time when record was confirmed and sent to downstream service
+- name: debtor_country
+  description: Debtor transfer originator country (PII)
+- name: debtor_address_line_1
+  description: Debtor transfer originator address line 1 (PII)
+- name: debtor_address_line_2
+  description: Debtor transfer originator address line 2 (PII)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: amount_cents
+  description: Amount of transaction in euro cents
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

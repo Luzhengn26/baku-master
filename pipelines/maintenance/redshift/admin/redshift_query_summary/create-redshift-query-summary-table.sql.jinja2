@@ -1,0 +1,38 @@
+CREATE TABLE IF NOT EXISTS admin.redshift_query_summary (
+    db_user_id integer,
+    db_user_name varchar(50),
+    query_type varchar(13),
+    is_superuser varchar(1),
+    label varchar(320),
+    query_id integer,
+    database_name varchar(32),
+    query_text varchar(4000),
+    start_date_utc date,
+    end_date_utc date,
+    start_time_utc timestamp without time zone,
+    end_time_utc timestamp without time zone,
+    alerts integer,
+    aborted integer,
+    used_concurrency_scaling integer,
+    used_result_caching integer,
+    query_execution_time_secs numeric(26,6),
+    query_blocks_read_mb bigint,
+    query_temp_blocks_to_disk_mb bigint,
+    actual_spectrum_scan_size_mb bigint,
+    rated_spectrum_scan_size_mb bigint,
+    query_cpu_time_secs numeric(26,6),
+    query_cpu_usage_percent numeric(38,2),
+    query_queue_time_secs numeric(26,6),
+    nested_loop_join_row_count bigint,
+    service_class integer,
+    queue_name varchar(64),
+    service_class_category varchar(20),
+    query_slot_count integer,
+    event_timestamp_utc timestamp,
+    event_date_utc date
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY(event_timestamp_utc)
+ENCODE AUTO;
+
+ALTER TABLE admin.redshift_query_summary OWNER TO {{ default_owner }};

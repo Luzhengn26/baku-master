@@ -1,0 +1,77 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    position_id                             VARCHAR(256) NOT NULL,
+    secondary_id                            VARCHAR(256),
+    counterparty_id                         VARCHAR(256) NOT NULL,
+    instrument_type                         VARCHAR(256),
+    currency                                VARCHAR(256),
+    coupon_type                             VARCHAR(256),
+    maturity                                DATE,
+    notional_amount                         NUMERIC(32, 2),
+    settlement_date                         DATE,
+    trade_date                         		DATE,
+    purchase_price                          NUMERIC(32, 8),
+    book_quote                              NUMERIC(32, 8),
+    market_value                            NUMERIC(32, 8),
+    market_price                            NUMERIC(32, 8),
+    accrued_interest                        NUMERIC(32, 8),
+    market_value_eur                        NUMERIC(32, 8),
+    accrued_interest_eur                    NUMERIC(32, 8),
+    book_value_ccy                          NUMERIC(32, 8),
+    book_value_eur                          NUMERIC(32, 8),
+    notional_amount_eur                     NUMERIC(32, 2),
+    lcr_class                               VARCHAR(256),
+    instrument                              VARCHAR(256) NOT NULL,
+    coupon_frequency                        VARCHAR(256),
+    collateral                              NUMERIC(32, 2),
+    coupon_rate                             NUMERIC(32, 5),
+    risk_weight_overwrite                   NUMERIC(32, 5),
+    seniority                               VARCHAR(256),
+    coupon_benchmark                        VARCHAR(256),
+    coupon_margin_bps                       NUMERIC(32, 5),
+    next_coupon_date                        DATE,
+    coupon_floor                            VARCHAR(256),
+    coupon_reset_frequency                  VARCHAR(256),
+    principal_paydown                       NUMERIC(32, 2),
+    nco_thirty                              NUMERIC(32, 6),
+    rating_note_moodys                      VARCHAR(256),
+    date_ratings_moodys                     DATE,
+    rating_note_s_and_p                     VARCHAR(256),
+    date_ratings_ratings_s_and_p            DATE,
+    rating_note_fitch                       VARCHAR(256),
+    date_ratings_ratings_fitch              DATE,
+    rating_type                             VARCHAR(256) NOT NULL,
+    scra_cluster                            VARCHAR(1),
+    senior_non_preferred_flag               VARCHAR(1),
+    issue_description                       VARCHAR(256) DEFAULT NULL,
+    ecb_eligible                            VARCHAR(3) DEFAULT NULL,
+    pd                                      NUMERIC(32, 8),
+    principal_payment_start_date            DATE,
+    issue_date                              DATE DEFAULT NULL,
+    business_day_count                      VARCHAR(30) NOT NULL,
+    counterparty_name                       VARCHAR(256) NOT NULL,
+    country                                 VARCHAR(3) DEFAULT NULL,
+    issued_currency                         VARCHAR(3),
+    issued_notional                         NUMERIC(32, 8),
+    entity                                  VARCHAR(3) NOT NULL,
+    reporting_date                          DATE NOT NULL,
+    position_id_mambu					  	VARCHAR(256),
+    batch_id                                VARCHAR(256) NOT NULL,
+    original_ccy                            VARCHAR(3),
+    etl_source_file                         VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

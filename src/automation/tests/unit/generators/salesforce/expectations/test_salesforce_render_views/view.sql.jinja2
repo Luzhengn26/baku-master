@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.salesforce_test_view CASCADE;
+
+CREATE VIEW public.salesforce_test_view AS
+SELECT
+    --test_column_alias,
+    --test_column_alias,
+    --test_column_alias,
+    --test_column_alias,
+    --test_column_alias,
+    --test_column_alias,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_test_view
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_test_view OWNER TO {{ default_owner }};

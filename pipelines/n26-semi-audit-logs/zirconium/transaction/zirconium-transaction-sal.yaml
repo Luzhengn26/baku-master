@@ -1,0 +1,309 @@
+name: Zirconium_Transaction
+schedule: 3-59/15 * * * *
+owner: bank-integrity@n26.com
+tags:
+- Import
+- N26_Semi_Audit_Log
+- RDBMS
+- Zirconium
+- Keep_Schedule
+description: Extract semi audit logs from Zirconium and filter data from the "transaction"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- dev
+- live
+resources:
+  cpu: 550m
+  memory: 192Mi
+jobs:
+# TODO: remove it completely in the next step. For now we want to switch the view to audit-log version of the pipeline
+#       but keep the old semi-audit table extraction for a bit, so we can roll-back in case of issues
+#  create-public-view:
+#    depends_on:
+#    - create-table-20240213182400
+#    database:
+#      service_name: redshift_dwh
+#    job_type: RunSqlJob
+#    params:
+#      sql_template_paths:
+#      - create_public_zirconium_transaction_view.sql.jinja2
+#      run_mode: on-change
+
+  extract-postgresql-table-20240213182400:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: zirconium_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: transaction
+        source_columns:
+        - id
+        - created
+        - updated
+        - account_id
+        - payment_scheme
+        - type
+        - currency
+        - user_certified
+        - bank_balance_impact
+        - partner_name
+        - partner_bic
+        - partner_iban
+        - reference_text
+        - reference_to_original_operation
+        - mcc_group
+        - merchant_name
+        - exchange_rate
+        - original_amount
+        - original_currency
+        - card_type
+        - partner_account_number
+        - partner_routing_number
+        - merchant_country
+        - merchant_state
+        - merchant_city
+        - value_date
+        - display_date
+        - creditor_id
+        - mandate_id
+        - terminal_id
+        - partner_bank_name
+        - link_id
+        - sepa_product_type
+        - chain_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: timestamptz
+        source_latency_interval_seconds: 600
+        default_fetch_start: '''2010-01-01 00:00:00+00'''
+        terminate_long_running_transactions: true
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+        partition_keys: []
+  transform-raw-to-csv-20240213182400:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-postgresql-table-20240213182400
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Zirconium_Transaction
+      source_job_name:
+      - extract-postgresql-table-20240213182400
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - id
+        - created
+        - updated
+        - account_id
+        - payment_scheme
+        - type
+        - currency
+        - user_certified
+        - bank_balance_impact
+        - partner_name
+        - partner_bic
+        - partner_iban
+        - reference_text
+        - reference_to_original_operation
+        - mcc_group
+        - merchant_name
+        - exchange_rate
+        - original_amount
+        - original_currency
+        - card_type
+        - partner_account_number
+        - partner_routing_number
+        - merchant_country
+        - merchant_state
+        - merchant_city
+        - value_date
+        - display_date
+        - creditor_id
+        - mandate_id
+        - terminal_id
+        - partner_bank_name
+        - link_id
+        - sepa_product_type
+        - chain_id
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - id
+        - created
+        - updated
+        - account_id
+        - payment_scheme
+        - type
+        - currency
+        - user_certified
+        - bank_balance_impact
+        - partner_name
+        - partner_bic
+        - partner_iban
+        - reference_text
+        - reference_to_original_operation
+        - mcc_group
+        - merchant_name
+        - exchange_rate
+        - original_amount
+        - original_currency
+        - card_type
+        - partner_account_number
+        - partner_routing_number
+        - merchant_country
+        - merchant_state
+        - merchant_city
+        - value_date
+        - display_date
+        - creditor_id
+        - mandate_id
+        - terminal_id
+        - partner_bank_name
+        - link_id
+        - sepa_product_type
+        - chain_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20240213182400:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_zirconium_transaction_table_20240213182400.sql.jinja2
+      template_variables:
+        table_name: zirconium_transaction_20240213182400_semi_audit_log
+        view_name: zirconium_transaction
+  import-to-redshift-20240213182400:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240213182400
+    - transform-raw-to-csv-20240213182400
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: zirconium_transaction_20240213182400_semi_audit_log_landing
+      manifest_path: rdbms/Zirconium_Transaction/import-to-redshift-20240213182400/manifest
+      source_pipeline_name: Zirconium_Transaction
+      source_job_name: transform-raw-to-csv-20240213182400
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - created
+      - updated
+      - account_id
+      - payment_scheme
+      - type
+      - currency
+      - user_certified
+      - bank_balance_impact
+      - partner_name
+      - partner_bic
+      - partner_iban
+      - reference_text
+      - reference_to_original_operation
+      - mcc_group
+      - merchant_name
+      - exchange_rate
+      - original_amount
+      - original_currency
+      - card_type
+      - partner_account_number
+      - partner_routing_number
+      - merchant_country
+      - merchant_state
+      - merchant_city
+      - value_date
+      - display_date
+      - creditor_id
+      - mandate_id
+      - terminal_id
+      - partner_bank_name
+      - link_id
+      - sepa_product_type
+      - chain_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  merge:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift-20240213182400]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../merge_and_potentially_archive.sql.jinja2
+      - ../../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: false
+        table_schema: ods
+        table_name: zirconium_transaction_20240213182400_semi_audit_log
+        primary_keys:
+        - id
+        fetch_column: updated

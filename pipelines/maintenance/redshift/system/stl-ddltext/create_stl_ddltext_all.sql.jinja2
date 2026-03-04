@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS sys.stl_ddltext_all;
+
+CREATE VIEW sys.stl_ddltext_all AS
+SELECT
+    h.userid,
+    h.xid,
+    h.pid,
+    h.label,
+    h.starttime,
+    h.endtime,
+    h.sequence,
+    h.text
+FROM sys.stl_ddltext_hist AS h
+
+UNION ALL
+
+SELECT DISTINCT
+    sd.userid,
+    sd.xid,
+    sd.pid,
+    sd.label::varchar(320),
+    sd.starttime,
+    sd.endtime,
+    sd.sequence,
+    sd.text::varchar(200)
+FROM stl_ddltext AS sd
+LEFT JOIN sys.stl_ddltext_hist AS h
+    USING(xid, sequence, starttime)
+WHERE h.userid IS NULL;
+
+ALTER TABLE sys.stl_ddltext_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.stl_ddltext_all TO GROUP admins;

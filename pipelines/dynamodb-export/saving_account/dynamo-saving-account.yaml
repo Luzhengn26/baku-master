@@ -1,0 +1,282 @@
+name: Dynamo_Saving_Account
+tags:
+  - Dynamo
+  - GDPR
+  - Deprecated_Source
+description: Import 'etl_reporting.ddb_saving_account' from Postgres DWH
+regions:
+  - fra
+environments:
+  - live
+resources:
+  cpu: 510m
+  memory: 211Mi
+jobs:
+  create-table-20250502133000:
+    job_type: RunSqlJob
+    on_failure: warning
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_ddb_saving_account_table.sql.jinja2
+        - templates/create_etl_reporting_ddb_saving_account_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ddb_saving_account_20250502133000
+        view_schema: etl_reporting
+        view_name: ddb_saving_account
+
+  extract-table-20250502133000:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: baku_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: etl_reporting
+        source_table_name: ddb_saving_account
+        source_columns:
+          - removed
+          - user_created
+          - id
+          - starting_date
+          - next_date
+          - day_of_month
+          - can_open_more
+          - balance
+          - initial_amount_cents
+          - monthly_amount_cents
+          - performance
+          - profit_cents
+          - total_deposit_cents
+          - name
+          - option_id
+          - status
+          - bank_id
+          - customer_id
+          - months
+          - offer_id
+          - user_certification_date
+          - user_status
+          - account_activation_date
+          - additional_notes
+          - marital_status
+          - profession
+          - tax_country_usa
+          - tax_country
+          - birth_date
+          - gender_code
+          - country_code
+          - postal_code
+          - nationality_code
+          - user_id
+          - etl_updated
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: etl_updated
+        fetch_column_type: timestamptz
+        source_latency_interval_seconds: 600
+        default_fetch_start: "'2010-01-01 00:00:00'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  transform-raw-to-csv-20250502133000:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-table-20250502133000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Dynamo_Saving_Account
+      source_job_name:
+        - extract-table-20250502133000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - removed
+          - user_created
+          - id
+          - starting_date
+          - next_date
+          - day_of_month
+          - can_open_more
+          - balance
+          - initial_amount_cents
+          - monthly_amount_cents
+          - performance
+          - profit_cents
+          - total_deposit_cents
+          - name
+          - option_id
+          - status
+          - bank_id
+          - customer_id
+          - months
+          - offer_id
+          - user_certification_date
+          - user_status
+          - account_activation_date
+          - additional_notes
+          - marital_status
+          - profession
+          - tax_country_usa
+          - tax_country
+          - birth_date
+          - gender_code
+          - country_code
+          - postal_code
+          - nationality_code
+          - user_id
+          - etl_updated
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - removed
+          - user_created
+          - id
+          - starting_date
+          - next_date
+          - day_of_month
+          - can_open_more
+          - balance
+          - initial_amount_cents
+          - monthly_amount_cents
+          - performance
+          - profit_cents
+          - total_deposit_cents
+          - name
+          - option_id
+          - status
+          - bank_id
+          - customer_id
+          - months
+          - offer_id
+          - user_certification_date
+          - user_status
+          - account_activation_date
+          - additional_notes
+          - marital_status
+          - profession
+          - tax_country_usa
+          - tax_country
+          - birth_date
+          - gender_code
+          - country_code
+          - postal_code
+          - nationality_code
+          - user_id
+          - etl_updated
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-redshift-20250502133000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-20250502133000
+      - transform-raw-to-csv-20250502133000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ddb_saving_account_20250502133000
+      manifest_path: rdbms/Dynamo_Saving_Account/transform-raw-to-csv-20250502133000/manifest
+      source_pipeline_name: Dynamo_Saving_Account
+      source_job_name: transform-raw-to-csv-20250502133000
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - removed
+        - user_created
+        - id
+        - starting_date
+        - next_date
+        - day_of_month
+        - can_open_more
+        - balance
+        - initial_amount_cents
+        - monthly_amount_cents
+        - performance
+        - profit_cents
+        - total_deposit_cents
+        - name
+        - option_id
+        - status
+        - bank_id
+        - customer_id
+        - months
+        - offer_id
+        - user_certification_date
+        - user_status
+        - account_activation_date
+        - additional_notes
+        - marital_status
+        - profession
+        - tax_country_usa
+        - tax_country
+        - birth_date
+        - gender_code
+        - country_code
+        - postal_code
+        - nationality_code
+        - user_id
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\\\N"
+        header: true
+        encoding: UTF8
+        compression: GZIP

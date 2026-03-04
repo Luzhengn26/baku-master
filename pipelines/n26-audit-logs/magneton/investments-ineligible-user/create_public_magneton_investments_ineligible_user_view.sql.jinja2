@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.magneton_investments_ineligible_user CASCADE;
+
+CREATE VIEW public.magneton_investments_ineligible_user AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    feature,
+    reason,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.magneton_investments_ineligible_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_investments_ineligible_user OWNER TO {{ default_owner }};

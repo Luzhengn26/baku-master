@@ -1,0 +1,62 @@
+name: bismuth_user_budget
+description: Contains the latest monthly budget configuration set by the user, its
+  latest calculated expenses, and the information needed by the expense calculation
+  batch process to pick up or not the budget during its following executions.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the budget
+- name: created
+  description: Timestamp when the record was created
+- name: updated
+  description: Timestamp when the record was updated
+- name: user_id
+  description: Unique identifier of the user
+- name: monthly_budget
+  description: Budget amount set by the user
+- name: account_currency
+  description: Budget amount currency
+- name: enabled
+  description: Whether the budget is enabled or not
+- name: exclude_savings
+  description: Whether budget expenses include or exclude SAVINGS_AND_INVESTMENTS
+    transactions transactions.
+- name: enable_notifications
+  description: ''
+- name: timezone
+  description: User timezone, used to calculate the start of the month for budget
+    tracking
+- name: locale
+  description: ''
+- name: last_alert_level
+  description: Last alert level notified to the user WARNING, ALERT, DEFAULT
+- name: last_expenses_update
+  description: Timestamp of expenses last update
+- name: expenses_amount
+  description: Expenses amount tracked for this budget period
+- name: savings_amount
+  description: Savings and investments amount tracked for this budget period
+- name: notify_at
+  description: Timestamp when the user should be notified about budget status change
+- name: update_expenses_at
+  description: Timestamp when the expenses amount should be updated
+- name: due_update
+  description: Indicates if current budget expenses need to be updated or not, ie
+    new expense was done after last update
+- name: account_id
+  description: Unique identifier of the budget account
+- name: account_type
+  description: Type of account, JOINT or PRIMARY
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_offers CASCADE;
+
+CREATE VIEW etl_reporting.ghr_offers AS
+SELECT
+    id,
+    application_id,
+    status,
+    created_at,
+    sent_at,
+    resolved_at,
+    start_date,
+    created_by,
+    updated_at
+FROM etl_reporting.greenhouse_offers
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_offers OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_offers TO {{ reader }};
+{%- endfor %}

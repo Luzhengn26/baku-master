@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    interval_id            INTEGER NOT NULL,
+    interval_name          VARCHAR(84),
+    halfhour_name          VARCHAR(128),
+    hour_name              VARCHAR(128),
+    interval_start         TIMESTAMP,
+    interval_end           TIMESTAMP,
+    datasource_id          INTEGER,
+    insert_date            TIMESTAMP,
+    update_date            TIMESTAMP,
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (interval_id)
+SORTKEY (insert_date)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

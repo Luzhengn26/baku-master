@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public_depr.salesforce_et4ae5__senddefinition__c CASCADE;
+
+CREATE VIEW public_depr.salesforce_et4ae5__senddefinition__c AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    record_type_id,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    et4ae5_ab_test_c,
+    et4ae5_business_unit_c,
+    et4ae5_created_date_time_c,
+    et4ae5_email_name_c,
+    et4ae5_from_email_c,
+    et4ae5_from_name_c,
+    et4ae5_notification_recipients_c,
+    et4ae5_notify_owner_on_error_c,
+    et4ae5_send_automation_c,
+    et4ae5_send_status_c,
+    et4ae5_send_automation_disp_c,
+    et4ae5_status_date_time_c,
+    et4ae5_f_business_unit_c,
+    et4ae5_subject_blob_c,
+    et4ae5_email_asset_id_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting_depr.salesforce_et4ae5__senddefinition__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.salesforce_et4ae5__senddefinition__c OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public_depr.salesforce_et4ae5__senddefinition__c TO {{ reader }};
+{%- endfor %}

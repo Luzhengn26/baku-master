@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.chlorine_external_transaction CASCADE;
+
+CREATE VIEW public.chlorine_external_transaction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    external_account_id,
+    --provider_transaction_id,
+    amount,
+    currency,
+    transaction_datetime,
+    external_category,
+    external_merchant,
+    --created,
+    --updated,
+    --year_month,
+    payment_channel,
+    --original_description,
+    --target_account_number,
+    etl_updated
+FROM etl_reporting.chlorine_external_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chlorine_external_transaction OWNER TO {{ default_owner }};

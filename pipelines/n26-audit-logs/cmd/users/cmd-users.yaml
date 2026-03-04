@@ -1,0 +1,222 @@
+name: Customer_Users
+schedule: 5-59/15 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- CMD
+- SparkDataDep
+description: Extract audit logs from CMD and filter data from the "users" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- dev
+- live
+- staging
+resources:
+  cpu: 470m
+  memory: 238Mi
+jobs:
+  create-table-20241202155832:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_cmd_users_20241202155832_table.sql.jinja2
+      - ../../audit_log_current_status_materialized.sql.jinja2
+      - create_cmd_users_audit_log.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cmd_users_20241202155832_audit_log
+        view_schema: etl_reporting
+        view_name: customer_users
+        historical_view_schema: etl_reporting
+        historical_view_name: customer_users_audit_log
+        source_primary_keys:
+        - id
+        mv_distkey: id
+        mv_sortkey:
+        - audit_rev_timestamp
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20241202155832:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: CMD_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)users(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 5000
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.phone_number
+        - row_data.email
+        - row_data.first_name
+        - row_data.last_name
+        - row_data.birth_date
+        - row_data.birth_place
+        - row_data.gender
+        - row_data.nationality
+        - row_data.first_ip
+        - row_data.created_old
+        - row_data.updated_old
+        - row_data.closed_at
+        - row_data.national_identification_number
+        - row_data.card_name
+        - row_data.spouse_name
+        - row_data.preferred_name
+        - row_data.middle_name
+        - row_data.birth_country
+        - row_data.is_us_tax_liable
+        - row_data.has_us_citizenship
+        - row_data.previous_name
+        - row_data.created
+        - row_data.updated
+        - row_data.legal_entity_id
+        - row_data.deceased_on
+        - row_data.is_authorised_party_only
+        - row_data.self_declared_gender
+        - row_data.created_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20241202155832:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20241202155832
+    - transform-raw-to-csv-20241202155832
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cmd_users_20241202155832_audit_log
+      manifest_path: rdbms/Cmd_Users/import-to-redshift-20241202155832/manifest
+      source_pipeline_name: Customer_Users
+      source_job_name: transform-raw-to-csv-20241202155832
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - phone_number
+      - email
+      - first_name
+      - last_name
+      - birth_date
+      - birth_place
+      - gender
+      - nationality
+      - first_ip
+      - created_old
+      - updated_old
+      - closed_at
+      - national_identification_number
+      - card_name
+      - spouse_name
+      - preferred_name
+      - middle_name
+      - birth_country
+      - is_us_tax_liable
+      - has_us_citizenship
+      - previous_name
+      - created
+      - updated
+      - legal_entity_id
+      - deceased_on
+      - is_authorised_party_only
+      - self_declared_gender
+      - created_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20241202155832:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20241202155832
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_cmd_users_view.sql.jinja2
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20241202155832
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+        - ods.customer_users_latest_update_mv
+        - etl_reporting.customer_users_mv

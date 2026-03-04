@@ -1,0 +1,43 @@
+name: Unit_Test_Pipeline
+schedule: 0-59/15 * * * *
+owner: owner.email@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Unit_Test
+description: Extract audit logs from Test_Db and filter data from the "test_table"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1
+  memory: 6gb
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_test_db_test_table_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: test_db_test_table_audit_log
+        source_primary_keys:
+        - id
+        distkey: id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        view_schema: etl_reporting
+        view_name: test_db_test_table
+        table_name_suffixes:
+        - current
+        - landing
+        - history

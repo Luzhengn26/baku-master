@@ -1,0 +1,291 @@
+name: Khoros_Data_Import
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Khoros
+description: "Import data from the Khoros-platform on post level"
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - khoros_data_import.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting_depr
+        table_name: mktg_khoros_posts_data
+        sortkeys: ['khoros_post_id', 'etl_updated', 'published_date']
+        distkey: khoros_post_id
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/fargo/khoros/posts_to_dwh/khoros_\\d{4}\\d{2}\\d{2}.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Khoros_Data_Import
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - account
+          - khoros_post_id
+          - account_set
+          - account_set_id
+          - channel
+          - published_date
+          - media_type
+          - permalink
+          - post_title
+          - link
+          - labels
+          - fb_post_impr
+          - fb_post_impr_organic
+          - fb_post_impr_paid
+          - fb_post_ipmr_viral
+          - fb_post_reach
+          - fb_post_reach_organic
+          - fb_post_reach_paid
+          - fb_post_reach_viral
+          - fb_post_video_avg_watch_time
+          - fb_post_video_3s_watchers
+          - fb_post_engaged_users
+          - fb_react_likes
+          - fb_react_love
+          - fb_react_haha
+          - fb_react_wow
+          - fb_react_sad
+          - fb_react_angry
+          - fb_comments
+          - fb_shares
+          - fb_post_link_click
+          - insta_likes
+          - insta_comments
+          - linkedin_impr
+          - linkedin_likes
+          - linkedin_comments
+          - linkedin_shares
+          - linkedin_link_clicks
+          - twitter_likes
+          - twitter_replies
+          - twitter_retweets
+          - youtube_video_views
+          - youtube_likes
+          - youtube_comments
+          - youtube_dislikes
+          - insta_impressions
+          - insta_reach
+          - insta_saves
+          - post_engagement
+          - fb_post_reactions
+          - engagement_rate
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - account
+          - khoros_post_id
+          - account_set
+          - account_set_id
+          - channel
+          - published_date
+          - media_type
+          - permalink
+          - post_title
+          - link
+          - labels
+          - fb_post_impr
+          - fb_post_impr_organic
+          - fb_post_impr_paid
+          - fb_post_ipmr_viral
+          - fb_post_reach
+          - fb_post_reach_organic
+          - fb_post_reach_paid
+          - fb_post_reach_viral
+          - fb_post_video_avg_watch_time
+          - fb_post_video_3s_watchers
+          - fb_post_engaged_users
+          - fb_react_likes
+          - fb_react_love
+          - fb_react_haha
+          - fb_react_wow
+          - fb_react_sad
+          - fb_react_angry
+          - fb_comments
+          - fb_shares
+          - fb_post_link_click
+          - insta_likes
+          - insta_comments
+          - linkedin_impr
+          - linkedin_likes
+          - linkedin_comments
+          - linkedin_shares
+          - linkedin_link_clicks
+          - twitter_likes
+          - twitter_replies
+          - twitter_retweets
+          - youtube_video_views
+          - youtube_likes
+          - youtube_comments
+          - youtube_dislikes
+          - insta_impressions
+          - insta_reach
+          - insta_saves
+          - post_engagement
+          - fb_post_reactions
+          - engagement_rate
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: mktg_khoros_posts_data
+      manifest_path: import/Khoros_Data_Import/import-files-to-redshift/manifest
+      source_pipeline_name: Khoros_Data_Import
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - account
+        - khoros_post_id
+        - account_set
+        - account_set_id
+        - channel
+        - published_date
+        - media_type
+        - permalink
+        - post_title
+        - link
+        - labels
+        - fb_post_impr
+        - fb_post_impr_organic
+        - fb_post_impr_paid
+        - fb_post_ipmr_viral
+        - fb_post_reach
+        - fb_post_reach_organic
+        - fb_post_reach_paid
+        - fb_post_reach_viral
+        - fb_post_video_avg_watch_time
+        - fb_post_video_3s_watchers
+        - fb_post_engaged_users
+        - fb_react_likes
+        - fb_react_love
+        - fb_react_haha
+        - fb_react_wow
+        - fb_react_sad
+        - fb_react_angry
+        - fb_comments
+        - fb_shares
+        - fb_post_link_click
+        - insta_likes
+        - insta_comments
+        - linkedin_impr
+        - linkedin_likes
+        - linkedin_comments
+        - linkedin_shares
+        - linkedin_link_clicks
+        - twitter_likes
+        - twitter_replies
+        - twitter_retweets
+        - youtube_video_views
+        - youtube_likes
+        - youtube_comments
+        - youtube_dislikes
+        - insta_impressions
+        - insta_reach
+        - insta_saves
+        - post_engagement
+        - fb_post_reactions
+        - engagement_rate
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_khoros_posts_data_view.sql.jinja2

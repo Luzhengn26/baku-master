@@ -1,0 +1,103 @@
+name: ODP_Consumercredit_Creditdraft
+schedule: 3-59/15 * * * *
+owner:
+tags:
+  - Import
+  - N26_Semi_Audit_Log
+  - RDBMS
+  - Consumercredit
+  - ODP
+description: Extract semi audit logs from Consumercredit and filter data from the "creditdraft" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 520m
+  memory: 210Mi
+jobs:
+  create-table-20240410140000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_consumercredit
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_consumercredit_creditdraft_table.sql.jinja2
+      template_variables:
+        table_schema: consumercredit
+        table_name: credit_draft
+        source_pkeys:
+          - id
+
+  create-views-20240410140000:
+    job_type: RunSqlJob
+    depends_on: [create-table-20240410140000]
+    database:
+      service_name: odp_consumercredit
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_creditdraft_private_view.sql.jinja2
+        - templates/create_creditdraft_public_view.sql.jinja2
+      template_variables:
+        table_schema: consumercredit
+        table_name: credit_draft
+        private_schema: consumercredit_private
+        public_schema: consumercredit_public
+        view_name: credit_draft
+
+  import-to-odp-20240410140000:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-20240410140000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: odp_consumercredit
+    params:
+      schema_name: consumercredit
+      table_name: credit_draft
+      source_pipeline_name: Consumercredit_Credit_Draft
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 50
+      max_records_per_batch: 200000
+      write_mode: merge
+      sort_column: updated
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - id
+        - created
+        - updated
+        - user_id
+        - loan_asked
+        - purpose_id
+        - offer_id
+        - disbursed
+        - cancelled
+        - rejected
+        - completed
+        - repayment_day_of_month
+        - starting_payment_date
+        - status
+        - pdf_contract_url
+        - pdf_contract_key
+        - loan_granted
+        - contract_approved
+        - rejected_reason
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: UTF8
+        nullchar: "\\N"
+        header: true

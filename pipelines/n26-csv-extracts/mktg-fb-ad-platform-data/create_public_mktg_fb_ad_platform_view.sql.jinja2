@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.mktg_fb_ad_platform_import;
+
+CREATE VIEW public.mktg_fb_ad_platform_import AS
+SELECT
+    ad_id,
+    publisher_platform,
+    platform_position,
+    date,
+    cost,
+    reach,
+    impressions,
+    frequency,
+    clicks,
+    unique_clicks,
+    quality_ranking,
+    canvas_avg_view_time,
+    video_play_actions,
+    video_p25_watched_actions,
+    video_p50_watched_actions,
+    video_p75_watched_actions,
+    video_p100_watched_actions,
+    account_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.mktg_fb_ad_platform_import
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_fb_ad_platform_import OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_fb_ad_platform_import TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_fb_ad_platform_import
+ORDER BY 1 LIMIT 0;

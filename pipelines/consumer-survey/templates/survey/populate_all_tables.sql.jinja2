@@ -1,0 +1,95 @@
+-- populate survey (delete rows if the last_modified date is still the same (means there is no new version))
+INSERT INTO etl_reporting.{{ survey_table }} (
+    id,
+    name,
+    owner_id,
+    creator_id,
+    is_active,
+    last_activated_date,
+    last_modified_date,
+    batch_id
+)
+SELECT
+    staging.id,
+    staging.name,
+    staging.owner_id,
+    staging.creator_id,
+    staging.is_active,
+    staging.last_activated_date::timestamptz,
+    staging.last_modified_date::timestamptz,
+    staging.batch_id
+FROM etl_reporting.{{ staging_table }} AS staging
+LEFT JOIN etl_reporting.{{ survey_table }} AS survey
+    ON survey.id = staging.id  -- noqa: LT02
+    AND survey.last_modified_date = staging.last_modified_date::timestamptz  -- noqa: LT02
+WHERE survey.id IS NULL AND survey.last_modified_date IS NULL;
+
+-- populate questions and options (delete rows if the last_modified date is still the same (means there is no new version))
+SELECT
+    staging.id,
+    staging.q_id,
+    staging.q_val,
+    staging.q_choices,
+    staging.last_modified_date,
+    staging.batch_id
+INTO TEMPORARY TABLE {{ temp_table }}
+FROM (
+    WITH cte AS (
+        SELECT
+            id,
+            batch_id,
+            last_modified_date::timestamptz,
+            questions AS json_str
+        FROM etl_reporting.{{ staging_table }}
+    )
+    SELECT
+        x.id,
+        x.batch_id,
+        x.last_modified_date,
+        json_key AS q_id, -- noqa: L027
+        json_val.description::text AS q_val,
+        json_val.choices AS q_choices
+    FROM cte x, x.json_str AS unnested, UNPIVOT unnested AS json_val AT json_key -- noqa: L025, L011
+) AS staging
+LEFT JOIN etl_reporting.{{ question_table }} AS question
+    ON question.survey_id = staging.id  -- noqa: LT02
+    AND question.id = staging.q_id  -- noqa: LT02
+    AND question.last_modified_date = staging.last_modified_date  -- noqa: LT02
+WHERE question.id IS NULL AND question.survey_id IS NULL AND question.last_modified_date IS NULL;
+
+-- populate questions
+INSERT INTO etl_reporting.{{ question_table }} (
+    survey_id,
+    id,
+    description,
+    last_modified_date,
+    batch_id
+)
+SELECT
+    id,
+    q_id,
+    q_val,
+    last_modified_date,
+    batch_id
+FROM {{ temp_table }};
+
+-- populate options
+INSERT INTO etl_reporting.{{ option_table }} (
+    survey_id,
+    question_id,
+    id,
+    choice_value,
+    last_modified_date,
+    batch_id
+)
+SELECT
+    x.id,
+    x.q_id,
+    json_key::int AS c_id, -- noqa: L027
+    json_val::text AS c_val, -- noqa: L027
+    x.last_modified_date,
+    x.batch_id
+FROM {{ temp_table }} x, x.q_choices AS unnested, UNPIVOT unnested AS json_val AT json_key; -- noqa: L025, L011
+
+-- clean staging
+TRUNCATE etl_reporting.{{ staging_table }};

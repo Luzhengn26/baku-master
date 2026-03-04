@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.km_provider_routings CASCADE;
+
+CREATE VIEW public.km_provider_routings  AS
+SELECT
+    km.audit_rev_timestamp,
+    km.audit_operation,
+
+    km.id,
+    km.created,
+    km.updated,
+    km.routing_id,
+    km.provider,
+    km.provider_priority,
+    km.enabled,
+    km.created_by,
+    km.updated_by,
+
+    km.etl_updated
+FROM etl_reporting.kalium_provider_routings AS km
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.km_provider_routings OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.km_provider_routings TO {{ reader }};
+{%- endfor %}

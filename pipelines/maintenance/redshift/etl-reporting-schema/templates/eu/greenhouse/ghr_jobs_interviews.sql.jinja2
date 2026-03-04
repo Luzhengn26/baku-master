@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_jobs_interviews CASCADE;
+
+CREATE VIEW etl_reporting.ghr_jobs_interviews AS
+SELECT
+    id,
+    job_id,
+    stage_id,
+    interview_id,
+    "order" AS order_of,
+    estimated_duration,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_jobs_interviews
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_jobs_interviews OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_jobs_interviews TO {{ reader }};
+{%- endfor %}

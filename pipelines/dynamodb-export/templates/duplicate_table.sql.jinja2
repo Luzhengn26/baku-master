@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS {{ dest_table_schema|default('ods', true) }}.{{ dest_table_name }};
+CREATE TABLE IF NOT EXISTS {{ dest_table_schema|default('ods', true) }}.{{ dest_table_name }} (LIKE {{ source_table_schema|default('ods', true) }}.{{ source_table_name }} INCLUDING DEFAULTS);

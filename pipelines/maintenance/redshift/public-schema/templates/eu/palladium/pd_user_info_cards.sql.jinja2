@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.pd_user_info_cards CASCADE;
+
+CREATE VIEW public.pd_user_info_cards  AS
+SELECT
+    pd.audit_rev_timestamp,
+    pd.audit_operation,
+
+    pd.user_id,
+    pd.infocard_id,
+    pd.created,
+    pd.updated,
+
+    pd.etl_updated
+FROM etl_reporting.palladium_user_info_cards AS pd
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pd_user_info_cards OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pd_user_info_cards TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.cobalt_contact_attributes CASCADE;
+
+CREATE VIEW public.cobalt_contact_attributes AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    contact_id,
+    user_id,
+    --name,
+    CASE
+        WHEN phone_address_book_id = 'none' THEN 'AVAILABLE'
+        ELSE 'NOT_AVAILABLE'
+    END AS phone_address_book_available,
+    contact_user_id,
+    reachable,
+    --attribute_value,
+    type,
+    --metadata,
+    last_used,
+    created,
+    updated,
+    reachability_processes,
+    contact_currency,
+    attribute_value_type,
+    last_transactions,
+    contact_country_code,
+    etl_updated
+FROM etl_reporting.cobalt_contact_attributes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cobalt_contact_attributes OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cobalt_contact_attributes TO {{ reader }};
+{%- endfor %}

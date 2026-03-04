@@ -1,0 +1,74 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    OwnerId                                            VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(320),
+    CurrencyIsoCode                                    VARCHAR(12),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(72),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    LastActivityDate                                   DATE,
+    LastViewedDate                                     TIMESTAMP WITH TIME ZONE,
+    LastReferencedDate                                 TIMESTAMP WITH TIME ZONE,
+    Account__c                                         VARCHAR(72),
+    Confirmation_Language__c                           VARCHAR(1020),
+    Details__c                                         VARCHAR(8192),
+    Escalation_Subject__c                              VARCHAR(1020),
+    Has_Balance__c                                     BOOLEAN,
+    Origin__c                                          VARCHAR(1020),
+    Related_Case__c                                    VARCHAR(72),
+    Related_Contact__c                                 VARCHAR(72),
+    Status__c                                          VARCHAR(1020),
+    Transaction_Amount__c                              VARCHAR(60),
+    Transaction_Id__c                                  VARCHAR(1020),
+    Dash_Link__c                                       VARCHAR(5200),
+    Justification__c                                   VARCHAR(512),
+    Created_by_Current_user__c                         BOOLEAN,
+    AR_Response_Code__c                                VARCHAR(160),
+    Authorization_Date__c                              DATE,
+    Balance_Date__c                                    DATE,
+    Balance_End_Date__c                                DATE,
+    Balance_Start_Date__c                              DATE,
+    Checkboxes_Checked__c                              BOOLEAN,
+    Creditor_ID__c                                     VARCHAR(1020),
+    First_Name_Change__c                               VARCHAR(400),
+    KYC_Fail_Reason__c                                 VARCHAR(1020),
+    Last_Name_Change__c                                VARCHAR(400),
+    Nationality_Change__c                              VARCHAR(400),
+    New_IBAN__c                                        VARCHAR(136),
+    Old_IBAN__c                                        VARCHAR(136),
+    POP_Reason__c                                      VARCHAR(1020),
+    Payment_Reference_Number__c                        VARCHAR(800),
+    Presentment_Date__c                                DATE,
+    Refund_Amount__c                                   VARCHAR(40),
+    Refund_Date__c                                     DATE,
+    Escalation_Type__c                                 VARCHAR(800),
+    TW_POP_Reason__c                                   VARCHAR(65535),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS public.salesforce_callbackrequest__c CASCADE;
+
+CREATE VIEW public.salesforce_callbackrequest__c AS
+SELECT
+    id,
+    --is_deleted,
+    --name,
+    --currency_iso_code,
+    --record_type_id,
+    created_date,
+    created_by_id,
+    --last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    --last_activity_date,
+    --last_viewed_date,
+    --last_referenced_date,
+    case_c,
+    --description_c,
+    --first_name_c,
+    is_data_verified_agent_c,
+    --last_name_c,
+    market_c,
+    --new_phone_number_c,
+    --old_phone_number_c,
+    --security_code_c,
+    status_c,
+    --owner_c,
+    contact_c,
+    --customer_phone_number_c,
+    is_customer_verified_agent_c,
+    is_info_verified_agent_c,
+    no_aml_activity_pending_c,
+    no_suspicious_activity_observed_c,
+    type_c,
+    language_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_callbackrequest__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_callbackrequest__c OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_callbackrequest__c TO {{ reader }};
+{%- endfor %}

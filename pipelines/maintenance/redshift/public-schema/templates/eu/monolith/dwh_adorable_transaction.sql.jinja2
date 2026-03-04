@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.dwh_adorable_transaction CASCADE;
+CREATE OR REPLACE VIEW public.dwh_adorable_transaction AS
+SELECT
+    id,
+    user_created,
+    created,
+    visible_ts,
+    type,
+    amount_cents,
+    original_amount_cents,
+    acquirer_fee_cents_deprecated,
+    mcc_group,
+    mcc,
+    merchant_city,
+    merchant_country,
+    original_currency,
+    partner_bic,
+    partner_iban_left2,
+    merchant_name,
+    card_id,
+    user_smart_category,
+    sepa_purpose_code,
+    reference_to_original_operation,
+    bank_transfer_type_text,
+    terminal_id,
+    from_hex(left(partner_iban_sha2, 16))::bigint AS partner_iban_bigint,
+    issuer_fee_cents,
+    currencycode,
+    user_id,
+    etl_updated
+FROM etl_reporting.lr_ugly_transaction
+WHERE
+    (user_certified IS NOT NULL OR (type NOT IN ('DT', 'FT', 'TUB')))
+    AND (status = 2 OR (type NOT IN ('BBU', 'BUB')))
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE dwh_adorable_transaction OWNER TO {{ default_owner }};

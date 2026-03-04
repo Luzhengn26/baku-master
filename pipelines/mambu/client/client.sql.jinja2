@@ -1,0 +1,101 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    encoded_key                     VARCHAR(36) NOT NULL ENCODE LZO,
+    assigned_branch_key             VARCHAR(36) ENCODE ZSTD,
+    assigned_user_key               VARCHAR(36) ENCODE ZSTD,
+    birth_date                      TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    creation_date                   TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    email_address                   VARCHAR(256) ENCODE LZO,
+    first_name                      VARCHAR(256) ENCODE LZO,
+    middle_name                     VARCHAR(256) ENCODE LZO,
+    gender                          CHARACTER VARYING(6) ENCODE TEXT255,
+    grouploancycle                  INTEGER ENCODE LZO,
+    home_phone                      VARCHAR(256) ENCODE LZO,
+    id                              VARCHAR(32) ENCODE LZO,
+    last_modified_date              TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    last_name                       VARCHAR(256) ENCODE LZO,
+    profile_picture_key             VARCHAR(32) ENCODE LZO,
+    profile_signature_key           VARCHAR(32) ENCODE LZO,
+    loan_cycle                      INTEGER ENCODE LZO,
+    mobile_phone1                   VARCHAR(256) ENCODE LZO,
+    mobile_phone2                   VARCHAR(256) ENCODE LZO,
+    notes                           VARCHAR(256) ENCODE LZO,
+    migration_event_key             VARCHAR(32) ENCODE LZO,
+    assigned_centre_key             VARCHAR(32) ENCODE LZO,
+    state                           VARCHAR(256) ENCODE LZO,
+    approved_date                   TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    activation_date                 TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    closed_date                     TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    portal_preferences_key          VARCHAR(32) ENCODE LZO,
+    client_role_key                 VARCHAR(32) ENCODE LZO,
+    preferred_language              VARCHAR(32) ENCODE LZO,
+    created_etl                     TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    updated_etl                     TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    batch_id                        VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }};
+CREATE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.assigned_branch_key,
+    t.assigned_user_key,
+    t.birth_date,
+    t.creation_date,
+    t.email_address,
+    t.first_name,
+    t.middle_name,
+    t.gender,
+    t.grouploancycle,
+    t.home_phone,
+    t.id,
+    t.last_modified_date,
+    t.last_name,
+    t.profile_picture_key,
+    t.profile_signature_key,
+    t.loan_cycle,
+    t.mobile_phone1,
+    t.mobile_phone2,
+    t.notes,
+    t.migration_event_key,
+    t.assigned_centre_key,
+    t.state,
+    t.approved_date,
+    t.activation_date,
+    t.closed_date,
+    t.portal_preferences_key,
+    t.client_role_key,
+    t.preferred_language,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};

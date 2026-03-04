@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ landing_table_name }} (
+    conversation_id             VARCHAR(256),
+    brand_id                    BIGINT,
+    message_records             SUPER,
+    etl_source_file             VARCHAR(256),
+    batch_id                    VARCHAR(36),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ landing_table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_risk_classification CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_user_risk_classification AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.customer_user_risk_classification.' AS _WARNING,
+    etl_updated,
+    id,
+    created,
+    updated,
+    user_id,
+    eligible,
+    ROUND(score::FLOAT, 2)::DECIMAL(10, 4) AS score,
+    risk_classification
+FROM etl_reporting.customer_user_risk_classification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_risk_classification OWNER TO {{ default_owner }};

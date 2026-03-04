@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    company                     VARCHAR(80),
+    cost_center_id              VARCHAR(80),
+    cost_center                 VARCHAR(80),
+    purchase_order              VARCHAR(80),
+    line                        INTEGER,
+    purchase_order_status       VARCHAR(80),
+    po_creation_date            DATE,
+    po_due_date                 DATE,
+    service_start_date          DATE,
+    service_end_date            DATE,
+    supplier                    VARCHAR(150),
+    supplier_invoice_number     VARCHAR(2000),
+    spend_category_id           VARCHAR(80),
+    spend_category              VARCHAR(80),
+    spend_category_hierarchy    VARCHAR(80),
+    region                      VARCHAR(80),
+    buyer                       VARCHAR(80),
+    quantity_ordered            FLOAT,
+    quantity_received           FLOAT,
+    actual_amount_invoiced      FLOAT,
+    tax_amount                  FLOAT,
+    purchase_order_amount       FLOAT,
+    batch_id                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file             VARCHAR(256),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

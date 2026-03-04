@@ -1,0 +1,432 @@
+name: Salesforce_Transaction_Dispute__C
+schedule: 56 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "transaction_dispute__c" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 240Mi
+jobs:
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: transaction_dispute__c
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table-20241015135850:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_transaction_dispute__c_20241015135850_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_transaction_dispute__c_20241015135850
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting
+        view_name: salesforce_transaction_dispute__c
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: Name
+          alias: name
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: Back_Office_Ticket__c
+          alias: back_office_ticket_c
+        - name: Amount__c
+          alias: amount_c
+        - name: Dispute_Decision__c
+          alias: dispute_decision_c#Dispute_Decision__c
+        - name: Dispute_Reason__c
+          alias: dispute_reason_c
+        - name: Transaction_Id__c
+          alias: transaction_id_c
+        - name: Transaction_Type__c
+          alias: transaction_type_c
+        - name: AuthorisationCode__c
+          alias: authorisation_code_c
+        - name: CityOfTransaction__c
+          alias: city_of_transaction_c
+        - name: CountryOfTransaction__c
+          alias: country_of_transaction_c
+        - name: MerchantCategory__c
+          alias: merchant_category_c
+        - name: MerchantID__c
+          alias: merchant_id_c
+        - name: PTDate__c
+          alias: pt_date_c
+        - name: RegionOfTransaction__c
+          alias: region_of_transaction_c
+        - name: SourceOfTransaction__c
+          alias: source_of_transaction_c
+        - name: TxAmount__c
+          alias: tx_amount_c
+        - name: TypeOfFraud__c
+          alias: type_of_fraud_c
+        - name: DateCreditReversed__c
+          alias: date_credit_reversed_c
+        - name: DateCredited__c
+          alias: date_credited_c
+        - name: DateNotifiedOfCredit__c
+          alias: date_notified_of_credit_c
+        - name: DateNotifiedOfDecision__c
+          alias: date_notified_of_decision_c
+        - name: DisputeDecisionDate__c
+          alias: dispute_decision_date_c
+        - name: PTTransactionId__c
+          alias: pt_transaction_id_c
+        - name: ProvisionalCreditStatus__c
+          alias: provisional_credit_status_c
+        - name: DateCustomerCredited__c
+          alias: date_customer_credited_c
+        - name: DisputeDecision__c
+          alias: dispute_decision_c#DisputeDecision__c
+        - name: MPTSTicketNumber__c
+          alias: mpts_ticket_number_c
+        - name: TypeOfDispute__c
+          alias: type_of_dispute_c
+        - name: DisputedAmount__c
+          alias: disputed_amount_c
+        - name: LegalActionInitiated__c
+          alias: legal_action_initiated_c
+        - name: Rejection_details__c
+          alias: rejection_details_c
+        - name: Rejection_reason__c
+          alias: rejection_reason_c
+        - name: X2nd_Presentment_received__c
+          alias: x2nd_presentment_received_c
+        - name: X2nd_refund_date__c
+          alias: x2nd_refund_date_c
+        - name: ARNNumber__c
+          alias: arn_number_c
+        - name: AuthorizedAADate__c
+          alias: authorized_aa_date_c
+        - name: BusinessReason__c
+          alias: business_reason_c
+        - name: CriteriaApplied__c
+          alias: criteria_applied_c
+        - name: CustomerID__c
+          alias: customer_id_c
+        - name: EnforcingAgent__c
+          alias: enforcing_agent_c
+        - name: GFP_Report__c
+          alias: gfp_report_c
+        - name: LastActivityDate
+          alias: last_activity_date
+        - name: MerchantName__c
+          alias: merchant_name_c
+        - name: Note__c
+          alias: note_c
+        - name: PaymentReference__c
+          alias: payment_reference_c
+        - name: RPA_EVA_required__c
+          alias: rpa_eva_required_c
+        - name: ReceiverName__c
+          alias: receiver_name_c
+        - name: RecordTypeId
+          alias: record_type_id
+        - name: ReferenceIBAN__c
+          alias: reference_iban_c
+        - name: RuleApplied__c
+          alias: rule_applied_c
+        - name: RuleOutcome__c
+          alias: rule_outcome_c
+        - name: SCAStatus__c
+          alias: sca_status_c
+        - name: SFAccountId__c
+          alias: sf_account_id_c
+        - name: SettlementDate__c
+          alias: settlement_date_c
+        - name: Transaction_Condition__c
+          alias: transaction_condition_c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  transform-raw-to-csv-20241015135850:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Transaction_Dispute__C
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.RecordTypeId
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastActivityDate
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.Back_Office_Ticket__c
+        - row_data.Amount__c
+        - row_data.Dispute_Decision__c
+        - row_data.Dispute_Reason__c
+        - row_data.Transaction_Id__c
+        - row_data.Transaction_Type__c
+        - row_data.AuthorisationCode__c
+        - row_data.CityOfTransaction__c
+        - row_data.CountryOfTransaction__c
+        - row_data.MerchantCategory__c
+        - row_data.MerchantID__c
+        - row_data.PTDate__c
+        - row_data.RegionOfTransaction__c
+        - row_data.SourceOfTransaction__c
+        - row_data.TxAmount__c
+        - row_data.TypeOfFraud__c
+        - row_data.DateCreditReversed__c
+        - row_data.DateCredited__c
+        - row_data.DateNotifiedOfCredit__c
+        - row_data.DateNotifiedOfDecision__c
+        - row_data.DisputeDecisionDate__c
+        - row_data.PTTransactionId__c
+        - row_data.ProvisionalCreditStatus__c
+        - row_data.DateCustomerCredited__c
+        - row_data.DisputeDecision__c
+        - row_data.MPTSTicketNumber__c
+        - row_data.TypeOfDispute__c
+        - row_data.DisputedAmount__c
+        - row_data.LegalActionInitiated__c
+        - row_data.Rejection_details__c
+        - row_data.Rejection_reason__c
+        - row_data.X2nd_Presentment_received__c
+        - row_data.X2nd_refund_date__c
+        - row_data.ARNNumber__c
+        - row_data.MerchantName__c
+        - row_data.SettlementDate__c
+        - row_data.SFAccountId__c
+        - row_data.RPA_EVA_required__c
+        - row_data.AuthorizedAADate__c
+        - row_data.CriteriaApplied__c
+        - row_data.EnforcingAgent__c
+        - row_data.RuleApplied__c
+        - row_data.RuleOutcome__c
+        - row_data.SCAStatus__c
+        - row_data.Transaction_Condition__c
+        - row_data.BusinessReason__c
+        - row_data.CustomerID__c
+        - row_data.Note__c
+        - row_data.PaymentReference__c
+        - row_data.ReceiverName__c
+        - row_data.ReferenceIBAN__c
+        - row_data.GFP_Report__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20241015135850:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20241015135850
+    - transform-raw-to-csv-20241015135850
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_transaction_dispute__c_20241015135850_landing
+      manifest_path: salesforce/Salesforce_Transaction_Dispute__C/import-to-redshift-20241015135850/manifest
+      source_pipeline_name: Salesforce_Transaction_Dispute__C
+      source_job_name: transform-raw-to-csv-20241015135850
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - RecordTypeId
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastActivityDate
+      - LastViewedDate
+      - LastReferencedDate
+      - Back_Office_Ticket__c
+      - Amount__c
+      - Dispute_Decision__c
+      - Dispute_Reason__c
+      - Transaction_Id__c
+      - Transaction_Type__c
+      - AuthorisationCode__c
+      - CityOfTransaction__c
+      - CountryOfTransaction__c
+      - MerchantCategory__c
+      - MerchantID__c
+      - PTDate__c
+      - RegionOfTransaction__c
+      - SourceOfTransaction__c
+      - TxAmount__c
+      - TypeOfFraud__c
+      - DateCreditReversed__c
+      - DateCredited__c
+      - DateNotifiedOfCredit__c
+      - DateNotifiedOfDecision__c
+      - DisputeDecisionDate__c
+      - PTTransactionId__c
+      - ProvisionalCreditStatus__c
+      - DateCustomerCredited__c
+      - DisputeDecision__c
+      - MPTSTicketNumber__c
+      - TypeOfDispute__c
+      - DisputedAmount__c
+      - LegalActionInitiated__c
+      - Rejection_details__c
+      - Rejection_reason__c
+      - X2nd_Presentment_received__c
+      - X2nd_refund_date__c
+      - ARNNumber__c
+      - MerchantName__c
+      - SettlementDate__c
+      - SFAccountId__c
+      - RPA_EVA_required__c
+      - AuthorizedAADate__c
+      - CriteriaApplied__c
+      - EnforcingAgent__c
+      - RuleApplied__c
+      - RuleOutcome__c
+      - SCAStatus__c
+      - Transaction_Condition__c
+      - BusinessReason__c
+      - CustomerID__c
+      - Note__c
+      - PaymentReference__c
+      - ReceiverName__c
+      - ReferenceIBAN__c
+      - GFP_Report__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20241015135850:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20241015135850
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_transaction_dispute__c_20241015135850
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20241015135850:
+    depends_on:
+    - create-table-20241015135850
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_transaction_dispute__c_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_shift_category CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_shift_category AS
+SELECT
+    shift_category_id,
+    LOWER(shift_category_code) AS shift_category_code,
+    shift_category_name,
+    shift_category_shortname,
+    display_color,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    is_deleted
+FROM etl_reporting.teleopti_dim_shift_category
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_shift_category OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_shift_category TO {{ reader }};
+{%- endfor %}

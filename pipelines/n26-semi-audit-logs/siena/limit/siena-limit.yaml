@@ -1,0 +1,226 @@
+name: Siena_Limit
+schedule: "7 4 * * *"
+owner: elmira.baimurinova@n26.com
+tags:
+  - Import
+  - MSSQL
+  - Siena
+  - Treasury
+description: "Extract 'Limit' table from Siena RelGatewayDB"
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 240Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_siena_limit_table.sql.jinja2
+        - create_siena_limit_history_view.sql.jinja2
+        - ../siena_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: siena_limit
+        current_table_name: siena_limit_current
+        landing_table_name: siena_limit_landing
+        view_schema: etl_reporting
+        view_name: siena_limit
+        historical_view_schema: etl_reporting
+        historical_view_name: siena_limit_history
+        sort_column: updated_date_time
+        source_primary_keys:
+          - name_exposure_band
+          - name_exposure_entity_name_display_name
+          - name_exposure_entity_name_table
+          - name_exposure_type
+
+  extract-data:
+    job_type: ExtractMSSQLTableJob
+    depends_on:
+      - create-table
+    source:
+      type: db
+      service_name: siena_rel_gateway_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: dbo
+        source_table_name: Limit
+        full_load: true
+        batch_size: 100000
+        fetch_column: UpdatedDateTime
+        fetch_column_type: datetime
+        default_fetch_start: "'2010-01-01 00:00:00'"
+        source_latency_interval_seconds: 60 # 1 minutes
+        data_level: "level_3"
+        fetch_chunksize: 100000
+      output:
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-data
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Siena_Limit
+      source_job_name:
+        - extract-data
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+      output:
+        format: csv
+        fields:
+          - NameExposureType
+          - NameExposureEntityNameTable
+          - NameExposureEntityNameDisplayName
+          - NameExposureBand
+          - ExtensionAmount
+          - ExtensionCurrencyIsoCode
+          - ExtensionExpiryDate
+          - ExposureNameExposureType
+          - ExposureNameExposureEntityNameTable
+          - ExposureNameExposureEntityNameDisplayName
+          - ExposureNameExposureBand
+          - Currency
+          - InUse
+          - AmountAmount
+          - AmountCurrencyIsoCode
+          - Term
+          - CreatedBy
+          - CreationDate
+          - AuthorisedBy
+          - AuthorisedDate
+          - InternalId
+          - InternalDeleted
+          - UpdatedTransactionId
+          - UpdatedUserId
+          - UpdatedDateTime
+          - DeletedTransactionId
+          - DeletedUserId
+          - ChangeType
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  clean-landing-table:
+    job_type: RunSqlJob
+    depends_on:
+      - transform-raw-to-csv
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../clean_siena_landing_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        landing_table_name: siena_limit_landing
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-to-csv
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: siena_limit_landing
+      manifest_path: rdbms/Siena_Limit/import-to-redshift/manifest
+      source_pipeline_name: Siena_Limit
+      source_job_name: transform-raw-to-csv
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+      copy_columns:
+        - name_exposure_type
+        - name_exposure_entity_name_table
+        - name_exposure_entity_name_display_name
+        - name_exposure_band
+        - extension_amount
+        - extension_currency_iso_code
+        - extension_expiry_date
+        - exposure_name_exposure_type
+        - exposure_name_exposure_entity_name_table
+        - exposure_name_exposure_entity_name_display_name
+        - exposure_name_exposure_band
+        - currency
+        - in_use
+        - amount_amount
+        - amount_currency_iso_code
+        - term
+        - created_by
+        - creation_date
+        - authorised_by
+        - authorised_date
+        - internal_id
+        - internal_deleted
+        - updated_transaction_id
+        - updated_user_id
+        - updated_date_time
+        - deleted_transaction_id
+        - deleted_user_id
+        - change_type
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  replace-the-current-table-by-latest-extract:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - update_the_current_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        current_table_name: siena_limit_current
+        landing_table_name: siena_limit_landing

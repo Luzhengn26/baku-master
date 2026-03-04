@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.si_incoming_form3_recall CASCADE;
+
+CREATE VIEW etl_reporting.si_incoming_form3_recall  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.form3_id::VARCHAR(256),
+    si.created,
+    si.updated,
+    si.n26_id::VARCHAR(256),
+    si.status,
+    si.admission_message,
+    si.form3_payment_id::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_incoming_form3_recall AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.si_incoming_form3_recall OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.si_incoming_form3_recall TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,44 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    employee_id                     VARCHAR(14) NOT NULL,
+    worker_type                     VARCHAR(21),
+    employee_type                   VARCHAR(36),
+    hire_date                       DATE,
+    original_hire_date              DATE,
+    probation_end_date              DATE,
+    end_employment_date             DATE,
+    time_type                       VARCHAR(9),
+    pay_rate_type                   VARCHAR(6),
+    job_profile                     VARCHAR(38),
+    position                        VARCHAR(112),
+    position_id                     VARCHAR(11),
+    position_primary                BOOLEAN,
+    position_start_date             DATE,
+    location                        VARCHAR(128),
+    scheduled_weekly_hours          DECIMAL(8,4),
+    fte                             DECIMAL(8,4),
+    company                         VARCHAR(55),
+    cost_center_name                VARCHAR(256),
+    cost_center_id                  VARCHAR(128),
+    division                        VARCHAR(64),
+    manager_id                      VARCHAR(14),
+    remote_worker                   BOOLEAN,
+    termination_date                DATE,
+    termination_reason              VARCHAR(105),
+    termination_regrettable         BOOLEAN,
+    last_day_of_work                DATE,
+    supervisory_organization        VARCHAR(256),
+    teleopti                        VARCHAR(24),
+    teams                           VARCHAR(25),
+    payroll_id                      INTEGER,
+    greenhouse_id                   INTEGER,
+    kurzarbeit_status               VARCHAR(64),
+
+    batch_id                        VARCHAR(36),
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE KEY
+DISTKEY (employee_id)
+SORTKEY (employee_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

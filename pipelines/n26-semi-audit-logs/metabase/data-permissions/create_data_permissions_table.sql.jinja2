@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER,
+    group_id               INTEGER,
+    perm_type              VARCHAR(64),
+    db_id                  INTEGER,
+    schema_name            VARCHAR(256),
+    table_id               INTEGER,
+    perm_value             VARCHAR(64),
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(id)
+SORTKEY(id);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

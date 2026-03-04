@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.neodymium_garnishment CASCADE;
+
+CREATE VIEW public.neodymium_garnishment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    --external_id,
+    --transfer_file_number,
+    language,
+    status,
+    currency,
+    original_amount,
+    --rules,
+    internal_file_number,
+    type,
+    origin_date,
+    delivery_date,
+    notify_customer,
+    -- district_court_file_number,
+    legacy_id,
+    legacy_garnishment_details,
+    is_yellow_envelope,
+    --market,
+    etl_updated
+FROM etl_reporting.neodymium_garnishment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_garnishment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.neodymium_garnishment TO {{ reader }};
+{%- endfor %}

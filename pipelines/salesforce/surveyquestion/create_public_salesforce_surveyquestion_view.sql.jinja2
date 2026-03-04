@@ -1,0 +1,32 @@
+-- Uncomment non-pii values here and remove this comment :)
+DROP VIEW IF EXISTS public.salesforce_surveyquestion CASCADE;
+
+CREATE VIEW public.salesforce_surveyquestion AS
+SELECT
+    id,
+    is_deleted,
+    name,
+    --currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    survey_version_id,
+    survey_page_id,
+    question_type,
+    --developer_name,
+    --is_deprecated,
+    question_name,
+    validation_type,
+    question_order,
+    --page_name,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_surveyquestion
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_surveyquestion OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_surveyquestion TO {{ reader }};
+{%- endfor %}

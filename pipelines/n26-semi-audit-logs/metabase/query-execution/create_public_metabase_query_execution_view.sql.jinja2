@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.metabase_query_execution CASCADE;
+
+CREATE VIEW public.metabase_query_execution AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    hash,
+    started_at,
+    running_time,
+    result_rows,
+    native,
+    context,
+    -- error,
+    executor_id,
+    card_id,
+    dashboard_id,
+    pulse_id,
+    database_id,
+    cache_hit
+    --action_id,
+    --is_sandboxed,
+    --embedding_client,
+    --embedding_version,
+    --parameterized
+FROM etl_reporting.metabase_query_execution
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_query_execution OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_query_execution TO {{ reader }};
+{%- endfor %}

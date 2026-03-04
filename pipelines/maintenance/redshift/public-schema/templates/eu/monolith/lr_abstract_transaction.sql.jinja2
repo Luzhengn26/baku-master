@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.lr_abstract_transaction CASCADE;
+
+CREATE VIEW public.lr_abstract_transaction  AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    -- booking_date,
+    linkid AS link_id
+    -- log_id
+FROM etl_reporting.monolith_abstract_transactions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lr_abstract_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.lr_abstract_transaction TO {{ reader }};
+{%- endfor %}

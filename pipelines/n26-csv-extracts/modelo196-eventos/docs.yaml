@@ -1,0 +1,105 @@
+name: import_modelo196_eventos_data
+description: Information on all events related to the presentation of model 196
+columns:
+- name: idregistro
+  description: Customer id
+- name: nif_empresa
+  description: NIF of the informant company
+- name: tax_region
+  description: Tax region for presentation
+- name: tipocomunicacion
+  description: Type of communication
+- name: ejercicio
+  description: Year of the presentation
+- name: periodo
+  description: Month of the presentation
+- name: nif_declarado
+  description: NIF of the customer to be reported
+- name: nombre_declarado
+  description: Name of the customer to be reported
+- name: procesadoexitosamente
+  description: Process result
+- name: codigoerror
+  description: Erro code
+- name: detalleerror
+  description: Error detail
+- name: tipoerror
+  description: Type of error
+- name: timestamppresentacion
+  description: Timestamps of the presentation
+- name: estadoenviolote
+  description: Status of the presentation
+- name: csv_lote
+  description: CSV code for the presentation
+- name: datosdeclarado_personalidad
+  description: Type of customer
+- name: datosdeclarado_noresidencia_clavenoresidente
+  description: Flag for resident customer
+- name: datosdeclarado_excepcion
+  description: Exception
+- name: datosdeclarado_direccioncomunicaciones_tipovia
+  description: Type of address
+- name: datosdeclarado_direccioncomunicaciones_nombrevia
+  description: Name of the address
+- name: datosdeclarado_direccioncomunicaciones_tiponumeracion
+  description: Type of address number
+- name: datosdeclarado_direccioncomunicaciones_numeroinmueble
+  description: Address number
+- name: datosdeclarado_direccioncomunicaciones_municipionacional_codigo
+  description: Postal code
+- name: datosdeclarado_direccioncomunicaciones_municipionacional_codigoprovincia
+  description: Province code
+- name: datosdeclarado_direccioncomunicaciones_municipionacional_codigopostal
+  description: Postal code for the province
+- name: registrocuenta_clave
+  description: Account key
+- name: registrocuenta_tipo
+  description: Account type
+- name: registrocuenta_numtitulares
+  description: Number of customer for the account
+- name: registrocuenta_clavealta
+  description: Account open key
+- name: registrocuenta_fechacuenta_apertura
+  description: Account open date
+- name: registrocuenta_abandono
+  description: Account close key
+- name: registrocuenta_id_iban
+  description: Account IBAN
+- name: registrocuenta_moneda
+  description: Account money type
+- name: registrocuenta_porcentajeparticip
+  description: Account percentage of participation of the customer
+- name: registrocuenta_saldostotales_saldomedio4t
+  description: Account avg balance
+- name: registrocuenta_saldostotales_saldo31diciembre
+  description: Account balance at the end of the year
+- name: registrocuenta_saldostotales_totalabonos
+  description: Account bonds balance
+- name: registrocuenta_saldostotales_totalcargos
+  description: Account charges balance
+- name: registrocuenta_rendmdinerarios_importe
+  description: Account returns balance
+- name: registrocuenta_rendmdinerarios_retencion_excepcion
+  description: Account exception retentions
+- name: registrocuenta_rendmdinerarios_retencion_territorioespecial
+  description: Account territory retentions
+- name: registrocuenta_rendmdinerarios_retencion_base
+  description: Account base returns of retentions
+- name: registrocuenta_rendmdinerarios_retencion_importe
+  description: Account amount return retentions
+- name: registrocuenta_rendmespecie_importe
+  description: Account returns amount
+- name: registrocuenta_rendmespecie_ingcta_excepcion
+  description: Account returns of income exceptions
+- name: registrocuenta_rendmespecie_ingcta_territorioespecial
+  description: Account returns of territory income
+- name: registrocuenta_rendmespecie_ingcta_base
+  description: Account returns of base income
+- name: registrocuenta_rendmespecie_ingcta_importe
+  description: Account returns of income amount
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH
+- name: etl_source_file
+  description: The source file path from which the data was imported.

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.methane_automatic_user_closure CASCADE;
+
+CREATE VIEW public.methane_automatic_user_closure AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    closure_status,
+    user_closed,
+    notification_status,
+    notification_sent,
+    closed_user_email_hash,
+    first_warning_email_sent,
+    second_warning_email_sent,
+    etl_updated
+FROM etl_reporting.methane_automatic_user_closure
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.methane_automatic_user_closure OWNER TO {{ default_owner }};

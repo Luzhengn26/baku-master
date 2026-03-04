@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.stannum_partner_transaction_audit CASCADE;
+
+CREATE VIEW public.stannum_partner_transaction_audit AS
+SELECT
+    etl_updated,
+    audit_action_tstamp_stm,
+    audit_action,
+    partner_id,
+    type,
+    amount,
+    received_date,
+    plan_id,
+    created,
+    updated
+FROM etl_reporting.stannum_partner_transaction_audit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.stannum_partner_transaction_audit OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.stannum_partner_transaction_audit TO {{ reader }};
+{%- endfor %}

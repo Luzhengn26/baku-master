@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.sf_tag_case CASCADE;
+
+CREATE VIEW public.sf_tag_case AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_n26tag_case__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    created_date::timestamp,
+    created_by_id,
+    case_c AS case_id,
+    name,
+    system_modstamp::varchar(64) AS systemmodstamp,
+    etl_updated::timestamp
+FROM etl_reporting.salesforce_n26tag_case__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_tag_case OWNER TO {{ default_owner }};

@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date_id                                           INTEGER                  NOT NULL,
+    interval_id                                       INTEGER                  NOT NULL,
+    skill_id                                          INTEGER                  NOT NULL,
+    scenario_id                                       INTEGER                  NOT NULL,
+    forecasted_resources_m                            NUMERIC(19, 2),
+    forecasted_resources                              NUMERIC(19, 2),
+    forecasted_resources_incl_shrinkage_m             NUMERIC(19, 2),
+    forecasted_resources_incl_shrinkage               NUMERIC(19, 2),
+    scheduled_resources_m                             NUMERIC(19, 2),
+    scheduled_resources                               NUMERIC(19, 2),
+    scheduled_resources_incl_shrinkage_m              NUMERIC(19, 2),
+    scheduled_resources_incl_shrinkage                NUMERIC(19, 2),
+    intraday_deviation_m                              NUMERIC(19, 2),
+    relative_difference                               NUMERIC(19, 2),
+    business_unit_id                                  INTEGER,
+    datasource_id                                     INTEGER,
+    insert_date                                       TIMESTAMP,
+    update_date                                       TIMESTAMP,
+    forecasted_tasks                                  NUMERIC(19, 2),
+    estimated_tasks_answered_within_sl                NUMERIC(19, 2),
+    forecasted_tasks_incl_shrinkage                   NUMERIC(19, 2),
+    estimated_tasks_answered_within_sl_incl_shrinkage NUMERIC(19, 2),
+
+    batch_id                                          TEXT,
+    etl_updated                                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (interval_id)
+SORTKEY (interval_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

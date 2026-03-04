@@ -1,0 +1,139 @@
+name: Import_Ucm_Afc_Monthly_Costs_Data
+schedule: 0 */12 * * *
+owner: null
+tags:
+- Import
+- S3
+- Google_Sheets
+- ucm_afc_monthly_costs
+description: Extract google sheet data from sheet_id -> 1Al54j-YN2ZLXL2OSQwdLy7Wq349eUd8WkeWHB92Yjrc
+  and tab_name -> ucm_afc_monthly_costs.
+regions:
+- fra
+resources:
+  cpu: 550m
+  memory: 228Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1Al54j-YN2ZLXL2OSQwdLy7Wq349eUd8WkeWHB92Yjrc
+        tab_name: ucm_afc_monthly_costs
+        tab_columns:
+        - label
+        - month
+        - category
+        - iban
+        - value
+        - unit
+        - description
+        - business_owner
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_ucm_afc_monthly_costs_table.sql.jinja2
+      - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_ucm_afc_monthly_costs_raw
+        view_schema: etl_reporting
+        view_name: gsheets_ucm_afc_monthly_costs
+        sortkeys:
+        - snapshot_time
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_gsheets_ucm_afc_monthly_costs_view.sql.jinja2
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_ucm_afc_monthly_costs_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Ucm_Afc_Monthly_Costs_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - snapshot_time
+      - label
+      - month
+      - category
+      - iban
+      - value
+      - unit
+      - description
+      - business_owner
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_ucm_afc_monthly_costs_raw
+        snapshot_limit: 10

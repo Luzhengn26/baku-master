@@ -1,0 +1,199 @@
+name: Import_Oecd_Economic_Outlook_117
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - OECD
+description: Import Economic Outlook 117 OECD dataset.
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 1110m
+  memory: 303Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_oecd_economic_outlook_117_table.sql.jinja2
+        - ../create_oecd_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oecd_economic_outlook_117
+        view_schema: etl_reporting
+        view_name: oecd_economic_outlook_117
+        sortkeys: auto
+        diststyle: AUTO
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_oecd_economic_outlook_117_view.sql.jinja2
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MAD,DSD_EO_117@DF_EO_117,1.0/all?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Oecd_Economic_Outlook_117
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - dataflow
+          - ref_area
+          - measure
+          - freq
+          - time_period
+          - obs_value
+          - obs_status
+          - unit_measure
+          - unit_mult
+          - currency
+          - base_per
+          - methodology
+          - decimals
+          - price_base
+          - adjustment
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - dataflow
+          - ref_area
+          - measure
+          - freq
+          - time_period
+          - obs_value
+          - obs_status
+          - unit_measure
+          - unit_mult
+          - currency
+          - base_per
+          - methodology
+          - decimals
+          - price_base
+          - adjustment
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: oecd_economic_outlook_117
+      manifest_path: import_oecd_economic_outlook_117/import_oecd_economic_outlook_117/import-to-redshift/manifest
+      source_pipeline_name: Import_Oecd_Economic_Outlook_117
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 100000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - dataflow
+        - ref_area
+        - measure
+        - freq
+        - time_period
+        - obs_value
+        - obs_status
+        - unit_measure
+        - unit_mult
+        - currency
+        - base_per
+        - methodology
+        - decimals
+        - price_base
+        - adjustment
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  remove-historical-data-snapshots:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../remove_historical_data_snapshots.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oecd_economic_outlook_117
+        snapshots_to_keep: 3

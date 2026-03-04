@@ -1,0 +1,51 @@
+name: simendan_plan
+description: This table stores information about plans purchased by N26 customers.
+  They are associated to an eSIM.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to indentify a plan attached to an esim
+- name: external_id
+  description: Unique ID to identify a plan from the external provider
+- name: status
+  description: Status of the plan (PENDING, ACTIVE, CANCELLED)
+- name: plan_offering_id
+  description: Id of the product assigned to that plan
+- name: esim_id
+  description: Reference to the eSIM
+- name: created
+  description: Timestamp for when was created (db technical field)
+- name: updated
+  description: Timestamp for when was updated (db technical field)
+- name: account_id
+  description: Account used for billing each month
+- name: purchased_at
+  description: When the plan was purchased
+- name: cancellation_status
+  description: If plan is cancelled, the status of the cancellation (IN_CANCELLATION,
+    CANCELLED)
+- name: cancellation_requested_at
+  description: When user requested the cancellation
+- name: cancellation_at
+  description: When the plan will be cancelled
+- name: scheduled_cancellation_at
+  description: ''
+- name: cancellation_initiator
+  description: Who initiated the cancellation
+- name: cancelled_at
+  description: ''
+- name: replaced_at
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,38 @@
+name: dolomite_infocard
+description: Stores information regarding regarding infocard that get published at
+  different points in the business onboarding cycle. Can be used to track user progression
+  throughout the onboarding.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the Infocard.
+- name: user_id
+  description: Unique identifier for the user owning the Infocard.
+- name: status
+  description: Status of the Infocard, e.g. DISMISSED
+- name: published_at
+  description: Timestamp at which the Infocard was published to moscovium
+- name: dismissed_at
+  description: timestamp at which the Infocard will be dismissedAt by moscovium
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: type
+  description: Type of the Infocard, e.g. an invitation Infocard or a verification
+    Infocard
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

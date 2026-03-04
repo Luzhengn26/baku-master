@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.mktg_gads_campaign_dimensions CASCADE;
+CREATE OR REPLACE VIEW public.mktg_gads_campaign_dimensions AS
+WITH rn AS (
+    SELECT
+        customer_id,
+        campaign,
+        campaign_id,
+        ad_group,
+        ad_group_id,
+        batch_id,
+        etl_source_file,
+        etl_updated,
+        ROW_NUMBER() OVER (PARTITION BY ad_group_id ORDER BY etl_source_file DESC) AS row_num
+    FROM
+        etl_reporting.mktg_gads_campaign_dimensions
+)
+SELECT
+    customer_id,
+    campaign,
+    campaign_id,
+    ad_group,
+    ad_group_id,
+    batch_id,
+    etl_source_file
+FROM
+    rn
+WHERE
+    row_num = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_gads_campaign_dimensions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_gads_campaign_dimensions TO {{ reader }};
+{%- endfor %}

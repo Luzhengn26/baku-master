@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.borax_user_tax_certificate CASCADE;
+
+CREATE VIEW public.borax_user_tax_certificate AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    filename,
+    checksum,
+    file_key,
+    processed_at,
+    sync_completed_at,
+    version,
+    external_user_id,
+    last_error,
+    etl_updated
+FROM etl_reporting.borax_user_tax_certificate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.borax_user_tax_certificate OWNER TO {{ default_owner }};

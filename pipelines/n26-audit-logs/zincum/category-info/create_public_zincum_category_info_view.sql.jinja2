@@ -1,0 +1,9 @@
+DROP VIEW IF EXISTS public.zincum_category_info;
+
+CREATE VIEW public.zincum_category_info AS
+SELECT
+    id,
+    value,
+    etl_updated
+FROM ods.zincum_category_info_audit_log
+WITH NO SCHEMA BINDING;

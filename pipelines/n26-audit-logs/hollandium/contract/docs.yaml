@@ -1,0 +1,34 @@
+name: hollandium_contract
+description: Table contains information about Terms&Conditions contracts that every
+  user has to accept before using iDEAL.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Generated unique UUID.
+- name: contract_flow_id
+  description: Unique identifier for a contract created by Chronoton.
+- name: user_id
+  description: Unique identifier for a customer.
+- name: status
+  description: Current status of the contract.
+- name: version
+  description: Contract version required by Chronoton.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: expiration
+  description: Timestamp of the expiration date of the contract.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

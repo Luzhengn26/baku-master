@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS public.uranium_referral_campaign_membership CASCADE;
+
+CREATE VIEW public.uranium_referral_campaign_membership AS
+SELECT
+    campaign_id,
+    membership_id,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_referral_campaign_membership
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_referral_campaign_membership OWNER TO {{ default_owner }};

@@ -1,0 +1,28 @@
+name: Copy_Live_Transferwise_User
+tags:
+  - Import
+  - DynamoDB
+description:
+  Redshift COPY data extract from n26-live-TransferWiseUser DynamoDB table.
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 4
+  memory: 4gb
+jobs:
+  extract-dynamodb-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/copy_dynamodb_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: n26_live_transferwise_user_copy_iam
+        dynamodb_table_name: n26-live-TransferWiseUser
+        iam_role: arn:aws:iam::995043411658:role/n26-redshift-etl
+        readratio: 35

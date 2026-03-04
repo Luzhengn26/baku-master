@@ -1,0 +1,54 @@
+name: Protectedaccounts_Audit_Log_Dml
+schedule: 1-59/15 * * * *
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Paccount
+description: Extract entire dml audit log from Paccount service DB
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 530m
+  memory: 228Mi
+jobs:
+  extract-postgresql-main-table:
+    job_type: ExtractPostgreSQLAuditLogJob
+    depends_on: []
+    source:
+      type: db
+      service_name: protectedaccounts_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_4
+        source_schema_name: auditing
+        source_table_name: audit_log_dml
+        source_columns:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        source_where_conditions:
+        - event_id > 1006829634
+        batch_size: 200000
+        source_latency_interval_seconds: 600
+        terminate_long_running_transactions: true
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+        partition_keys:
+        - tbl_schema
+        - tbl_name

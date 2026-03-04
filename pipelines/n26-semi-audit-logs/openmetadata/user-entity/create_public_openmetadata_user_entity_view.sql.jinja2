@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.openmetadata_user_entity CASCADE;
+
+CREATE VIEW public.openmetadata_user_entity AS
+SELECT
+    -- id,
+    -- name,
+    -- email,
+    -- deactivated,
+    -- json,
+    -- updatedat,
+    -- updatedby,
+    -- deleted,
+    -- namehash,
+    -- isbot,
+    batch_id,
+    etl_updated
+FROM etl_reporting.openmetadata_user_entity
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.openmetadata_user_entity OWNER TO {{ default_owner }};

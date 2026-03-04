@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.tellurium_abu_enrollment CASCADE;
+
+CREATE VIEW public.tellurium_abu_enrollment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    card_id,
+    created,
+    updated,
+    abu_enrolled,
+
+    etl_updated
+FROM etl_reporting.tellurium_abu_enrollment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_abu_enrollment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tellurium_abu_enrollment TO {{ reader }};
+{%- endfor %}

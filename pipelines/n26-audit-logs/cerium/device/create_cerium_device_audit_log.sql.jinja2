@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    audit_operation,
+    audit_rev_timestamp,
+    id,
+    n26_device_id,
+    n26_user_id,
+    public_key,
+    private_key_passphrase,
+    status,
+    created,
+    updated,
+    key_type,
+    initial_paired_on,
+    repaired_on,
+    verified,
+    device_token,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

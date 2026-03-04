@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.u_userreferralcampaignoverride CASCADE;
+
+CREATE VIEW public.u_userreferralcampaignoverride  AS
+SELECT
+    etl_updated,
+    user_id,
+    referral_campaign_id,
+    created,
+    updated
+FROM etl_reporting.u_userreferralcampaignoverride
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_userreferralcampaignoverride OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_userreferralcampaignoverride TO {{ reader }};
+{%- endfor %}

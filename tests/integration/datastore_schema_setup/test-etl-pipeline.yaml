@@ -1,0 +1,32 @@
+name: Baku_Test_Schema_Setup
+tags:
+  - Test
+description: Test table creation
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_table.sql.jinja2
+      template_variables:
+        schema_name: oxygenium
+
+  add-data-to-table:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/insert_data.sql.jinja2
+      template_variables:
+        schema_name: oxygenium

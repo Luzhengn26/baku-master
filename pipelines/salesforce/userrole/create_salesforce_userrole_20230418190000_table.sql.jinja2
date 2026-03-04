@@ -1,0 +1,43 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    Name                                               VARCHAR(320),
+    ParentRoleId                                       VARCHAR(72),
+    RollupDescription                                  VARCHAR(320),
+    OpportunityAccessForAccountOwner                   VARCHAR(160),
+    CaseAccessForAccountOwner                          VARCHAR(160),
+    ContactAccessForAccountOwner                       VARCHAR(160),
+    ForecastUserId                                     VARCHAR(72),
+    MayForecastManagerShare                            BOOLEAN,
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    DeveloperName                                      VARCHAR(320),
+    PortalAccountId                                    VARCHAR(72),
+    PortalType                                         VARCHAR(160),
+    PortalAccountOwnerId                               VARCHAR(72),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

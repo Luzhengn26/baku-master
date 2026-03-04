@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.mktg_sensor_tower_daily_average_rating;
+
+CREATE VIEW public.mktg_sensor_tower_daily_average_rating AS
+SELECT
+    unified_app_id,
+    country,
+    date,
+    ios_average,
+    android_average,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_sensor_tower_daily_average_rating
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_sensor_tower_daily_average_rating OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_sensor_tower_daily_average_rating TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_sensor_tower_daily_average_rating
+ORDER BY 1 LIMIT 0;

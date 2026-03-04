@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.stibium_submitted_document CASCADE;
+
+CREATE VIEW public.stibium_submitted_document AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    verification_id,
+    type,
+    --document_number,
+    --kyc_name,
+    --issue_date,
+    --expiration_date,
+    --version,
+    created,
+    updated,
+    is_primary,
+    batch_id,
+    etl_updated
+FROM etl_reporting.stibium_submitted_document
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.stibium_submitted_document OWNER TO {{ default_owner }};

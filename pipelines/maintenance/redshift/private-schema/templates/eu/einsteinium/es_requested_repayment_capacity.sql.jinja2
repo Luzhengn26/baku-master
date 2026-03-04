@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS private.es_requested_repayment_capacity CASCADE;
+
+CREATE VIEW private.es_requested_repayment_capacity  AS
+SELECT
+    es.audit_rev_timestamp,
+    es.audit_operation,
+
+    es.credit_risk_request_id,
+    es.user_id,
+    es.amount,
+    es.currency,
+    es.calculated_at,
+    es.created,
+    es.updated,
+    es.requested_purpose,
+
+    es.etl_updated
+FROM private.einsteinium_requested_repayment_capacity AS es
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.es_requested_repayment_capacity OWNER TO {{ default_owner }};

@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.tellurium_cards_pin_set_audit CASCADE;
+
+CREATE VIEW public.tellurium_cards_pin_set_audit AS
+SELECT
+    id,
+    card_id,
+    created,
+    pin_set
+FROM etl_reporting.tellurium_cards_pin_set_audit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_cards_pin_set_audit OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.tellurium_cards_pin_set_audit TO {{ reader }};
+{%- endfor %}

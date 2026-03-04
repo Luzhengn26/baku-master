@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    unique_num      INT,
+    mpe_ticket      VARCHAR(256) ENCODE ZSTD,
+    masked_pan      VARCHAR(256) ENCODE ZSTD,
+    arn             VARCHAR(256) ENCODE ZSTD,
+    amount          NUMERIC(32, 16) ENCODE ZSTD,
+    currency        VARCHAR(256) ENCODE ZSTD,
+    chargeback_rc   VARCHAR(256) ENCODE ZSTD,
+    initial_date    DATE ENCODE RUNLENGTH,
+    final_date      DATE ENCODE RUNLENGTH,
+    status          VARCHAR(256) ENCODE ZSTD,
+    batch_id        VARCHAR(256) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

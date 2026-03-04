@@ -1,0 +1,197 @@
+name: Litmus_Risk_Assessment
+schedule: 10-59/30 * * * *
+owner: crp-team@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Litmus
+description: Extract audit logs from Litmus and filter data from the "risk_assessment"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 520m
+  memory: 238Mi
+jobs:
+  create-table-20251003104423:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_litmus_risk_assessment_20251003104423_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: litmus_risk_assessment_20251003104423_audit_log
+        view_schema: etl_reporting
+        view_name: litmus_risk_assessment
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20251003104423:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Litmus_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)risk_assessment(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.user_id
+        - row_data.started_at
+        - row_data.banned_list_anti_financial_crime_list_completed_at
+        - row_data.banned_list_anti_financial_crime_list_outcome
+        - row_data.outcome
+        - row_data.completed_at
+        - row_data.banned_list_anti_financial_crime_list_started_at
+        - row_data.sanctions_and_pep_started_at
+        - row_data.sanctions_and_pep_completed_at
+        - row_data.sanctions_and_pep_outcome
+        - row_data.reason
+        - row_data.iis_started_at
+        - row_data.iis_completed_at
+        - row_data.iis_score
+        - row_data.iis_threshold
+        - row_data.iis_outcome
+        - row_data.legal_entity
+        - row_data.crr_started_at
+        - row_data.crr_completed_at
+        - row_data.crr_risk_category
+        - row_data.crr_outcome
+        - row_data.sanctions_and_pep_is_pep
+        - row_data.poa_threshold
+        - row_data.poa_required
+        - row_data.edd_required
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251003104423:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251003104423
+    - transform-raw-to-csv-20251003104423
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: litmus_risk_assessment_20251003104423_audit_log
+      manifest_path: rdbms/Litmus_Risk_Assessment/import-to-redshift-20251003104423/manifest
+      source_pipeline_name: Litmus_Risk_Assessment
+      source_job_name: transform-raw-to-csv-20251003104423
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - user_id
+      - started_at
+      - banned_list_anti_financial_crime_list_completed_at
+      - banned_list_anti_financial_crime_list_outcome
+      - outcome
+      - completed_at
+      - banned_list_anti_financial_crime_list_started_at
+      - sanctions_and_pep_started_at
+      - sanctions_and_pep_completed_at
+      - sanctions_and_pep_outcome
+      - reason
+      - iis_started_at
+      - iis_completed_at
+      - iis_score
+      - iis_threshold
+      - iis_outcome
+      - legal_entity
+      - crr_started_at
+      - crr_completed_at
+      - crr_risk_category
+      - crr_outcome
+      - sanctions_and_pep_is_pep
+      - poa_threshold
+      - poa_required
+      - edd_required
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20251003104423:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251003104423
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_litmus_risk_assessment_view.sql.jinja2

@@ -1,0 +1,32 @@
+name: Redshift_Stl_Wlm_Query
+schedule: "0 */12 * * *"
+tags:
+  - Maintenance
+description: Pipeline persist Redshift system tables.
+regions:
+  - fra
+
+resources:
+  cpu: 310m
+  memory: 212Mi
+jobs:
+  create-stl-wlm-query-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_stl_wlm_query_hist.sql.jinja2
+        - create_stl_wlm_query_all.sql.jinja2
+
+  insert-stl-wlm-query-history:
+    job_type: RunSqlJob
+    depends_on: [create-stl-wlm-query-history]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - insert_stl_wlm_query_hist.sql.jinja2

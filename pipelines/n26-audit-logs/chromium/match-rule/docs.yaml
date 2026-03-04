@@ -1,0 +1,44 @@
+name: chromium_match_rule
+description: 'Store all rules to be used to match merchants, the supported types are:
+  - EXACT - FUZZY - REGEX This table _chromium_merchant_ can be joined with _dbt.stg_cro_merchant_names_
+  through _chromium_merchant.id = dbt.stg_cro_merchant_names.merchant_id_ and thus
+  further to other merchant related tables _._ This table _chromium_merchant_ can
+  be joined with _chromium_brand_ through _chromium_merchant.brand_id = chromium_brand.id_
+  to get information about the clean name of the merchant _._'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: identifier of the entry (match rule id)
+- name: source
+  description: 'INTERNAL: created by n26, EXTERNAL: provided by our merchant partner'
+- name: keyword
+  description: keyword used to match against an unclean merchant name, this field
+    is used alongside the matching type. the keyword is used to try to identify a
+    merchant's brand, e.g. E.REICHELT RIEBE in EXACT match type is Edeka
+- name: match_type
+  description: 'Algorithm type to be used to try to match an unclean name with a keyword,
+    possible values are: EXACT, FUZZY, REGEX'
+- name: country
+  description: country to which the match rule applies
+- name: mcc
+  description: category of the transactions
+- name: brand_id
+  description: brand identifier, identifies the brand to which this match rule matches.
+- name: created
+  description: when the entry is created in the database
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

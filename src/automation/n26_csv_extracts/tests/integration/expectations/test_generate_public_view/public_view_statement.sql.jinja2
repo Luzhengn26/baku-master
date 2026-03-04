@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.test_report;
+
+CREATE VIEW public.test_report AS
+SELECT
+    -- id,
+    -- name,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.test_report
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.test_report OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.test_report TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.test_report
+WHERE 1 = 0;

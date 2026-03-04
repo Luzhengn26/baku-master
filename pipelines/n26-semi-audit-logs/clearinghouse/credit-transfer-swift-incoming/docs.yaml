@@ -1,0 +1,54 @@
+name: clearinghouse_credit_transfer_swift_incoming
+description: Table with credit transfers carried out through swift messaging
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: debitor_account
+  description: Account number of the Debitor of the Operation
+- name: debitor_bic
+  description: Bank identification of the Debitor of the Operation
+- name: debitor_name
+  description: Name of the Debitor of the Operation
+- name: creditor_iban
+  description: Iban of the Creditor of the Operation
+- name: creditor_bic
+  description: Bank identification of the Creditor of the Operation
+- name: creditor_name
+  description: Name of the Creditor of the Operation
+- name: amount
+  description: ''
+- name: currency
+  description: Original currency of transaction
+- name: settlement_date
+  description: Settlement Date.
+- name: reference_text
+  description: Reference Text.
+- name: message
+  description: Message.
+- name: created
+  description: ''
+- name: filename
+  description: ''
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: submission_date_time
+  description: Date and time when record was submitted.
+- name: ordering_institution
+  description: ''
+- name: details_of_charges
+  description: ''
+- name: reference_number
+  description: ''
+- name: expected_submission_date_time
+  description: ''
+- name: service_batch_id
+  description: ''
+- name: batch_id
+  description: Batch Id.
+- name: amount_cents
+  description: Amount of transaction in euro cents
+- name: file_name
+  description: File Name.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

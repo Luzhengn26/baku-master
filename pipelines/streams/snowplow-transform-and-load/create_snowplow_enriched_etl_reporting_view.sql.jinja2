@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS etl_reporting.{{ table_name }} CASCADE;
+
+CREATE VIEW etl_reporting.{{ table_name }} AS
+SELECT * FROM ods.{{ table_name }}_current
+WHERE collector_tstamp >= '2025-01-01'::TIMESTAMP WITHOUT TIME ZONE
+UNION ALL
+SELECT * FROM ods.{{ table_name }}_2024
+WHERE
+    collector_tstamp >= '2024-01-01'::TIMESTAMP WITHOUT TIME ZONE
+    AND collector_tstamp < '2025-01-01'::TIMESTAMP WITHOUT TIME ZONE
+UNION ALL
+SELECT * FROM {{ schema_name }}.{{ table_name }}_pre_2024
+WHERE collector_tstamp < '2024-01-01'::TIMESTAMP WITHOUT TIME ZONE
+WITH NO SCHEMA BINDING;

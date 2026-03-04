@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.casein_investment_plan_audit_log CASCADE;
+
+CREATE VIEW public.casein_investment_plan_audit_log AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    created,
+    updated,
+    account_id,
+    investment_type,
+    cash_amount,
+    currency,
+    frequency,
+    status,
+    execution_date,
+    user_id,
+    asset_id,
+    product_type,
+    amount,
+    amount_type,
+    batch_id,
+    etl_updated
+FROM etl_reporting.casein_investment_plan_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.casein_investment_plan_audit_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.casein_investment_plan_audit_log TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.casein_investment_plan_audit_log
+ORDER BY 1 LIMIT 0;

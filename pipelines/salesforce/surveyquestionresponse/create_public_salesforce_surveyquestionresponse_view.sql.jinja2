@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.salesforce_surveyquestionresponse CASCADE;
+
+CREATE VIEW public.salesforce_surveyquestionresponse AS
+SELECT
+    id,
+    is_deleted,
+    --response_short_text,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    response_id,
+    question_id,
+    question_choice_id,
+    survey_version_id,
+    invitation_id,
+    datatype,
+    rank,
+    date_value,
+    date_time_value,
+    choice_value,
+    --response_value,
+    is_true_or_false,
+    number_value,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_surveyquestionresponse
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_surveyquestionresponse OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_surveyquestionresponse TO {{ reader }};
+{%- endfor %}

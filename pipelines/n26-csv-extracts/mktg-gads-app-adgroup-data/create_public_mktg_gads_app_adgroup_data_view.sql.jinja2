@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.mktg_gads_app_adgroup_data;
+
+CREATE VIEW public.mktg_gads_app_adgroup_data AS
+SELECT
+    d.customer_id,
+    d.date,
+    d.campaign_id,
+    d.campaign_name,
+    d.ad_group_id,
+    d.ad_group,
+    d.network_with_search_partners,
+    d.impressions,
+    d.clicks,
+    d.cost,
+    d.conversions,
+    d.etl_source_file,
+    d.etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_gads_app_adgroup_data AS d
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_gads_app_adgroup_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_gads_app_adgroup_data TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_gads_app_adgroup_data
+ORDER BY 1 LIMIT 0;

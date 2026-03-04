@@ -1,0 +1,48 @@
+name: simendan_plan_offering
+description: This table stores information about plans offered to our customers (Small,
+  Medium, Large)
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID
+- name: external_plan_id
+  description: Unique ID to identify a plan offering from the external provider
+- name: plan_name
+  description: Name of the plan
+- name: plan_offering_status
+  description: Status of the plan (ACTIVE, INACTIVE)
+- name: available_from
+  description: Date when the plan is available
+- name: available_to
+  description: Date until when the plan is available
+- name: price
+  description: Price of the plan
+- name: currency
+  description: Currency of the price
+- name: duration
+  description: Duration of the price
+- name: is_recurrent
+  description: If the plan is recurrent (each month renews)
+- name: data_allowance_value
+  description: How many GB includes the plan
+- name: data_allowance_unit
+  description: Unit for the allowance (GB, MB, Bytes)
+- name: created
+  description: Timestamp for when was created (db technical field)
+- name: updated
+  description: Timestamp for when was updated (db technical field)
+- name: plan_type
+  description: If it's a plan or an addon (on top of the plan)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,41 @@
+/*
+    The tempalte generates two sets of 121 view:
+        - {{ view_name }} bassed on the current table for the latest version of a record
+        - {{ view_name }}_history for current and past record versions
+*/
+
+/*  {{ view_name }} */
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE OR REPLACE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}
+AS
+SELECT
+{%- for column in view_aliases %}
+    {{ column['name'] }} AS {{ column['alias'] }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_current
+/*
+    DWH-5660, exclude records that were soft-deleted from Salesforce.
+    Salesforce "log" tables don't have IsDeleted column. For such, we don't apply the WHERE clause.
+*/
+{% if view_aliases | selectattr('name', 'equalto', 'IsDeleted') | list | length > 0 %}
+WHERE IsDeleted = False
+{% endif %}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+
+/*  {{ view_name }}_history */
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_history CASCADE;
+
+CREATE OR REPLACE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_history
+AS
+SELECT
+{%- for column in view_aliases %}
+    {{ column['name'] }} AS {{ column['alias'] }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_history OWNER TO {{ default_owner }};

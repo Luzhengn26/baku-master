@@ -1,0 +1,115 @@
+name: Import_Cpd_Closure_Daily_Recon_2024_Data
+owner: core-systems-stat-reporting@n26.com
+tags:
+- Import
+- S3
+- Google_Sheets
+- cpd_closure_daily_recon_2024
+- Manual
+description: Extract google sheet data from sheet_id -> 1V10yQqNOoH4jnRUVwWyxdusjj2maOSIy7RFrfbFV3Ts
+  and tab_name -> cpd_closure_daily_recon_2024.
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 223Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1V10yQqNOoH4jnRUVwWyxdusjj2maOSIy7RFrfbFV3Ts
+        tab_name: cpd_closure_daily_recon_2024
+        tab_columns:
+        - user_or_account_id
+        - cpd_closure_transaction_date
+        - cpd_customer_balance
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_cpd_closure_daily_recon_2024_table.sql.jinja2
+      - ../google_sheets_121_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_cpd_closure_daily_recon_2024_raw
+        view_schema: etl_reporting
+        view_name: gsheets_cpd_closure_daily_recon_2024
+        sortkeys:
+        - snapshot_time
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_gsheets_cpd_closure_daily_recon_2024_view.sql.jinja2
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_cpd_closure_daily_recon_2024_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Cpd_Closure_Daily_Recon_2024_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - snapshot_time
+      - user_or_account_id
+      - cpd_closure_transaction_date
+      - cpd_customer_balance
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db

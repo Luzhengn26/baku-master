@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_signup_status CASCADE;
+
+CREATE VIEW etl_reporting.cmd_user_signup_status AS
+SELECT
+    id,
+    user_id,
+    email_confirmation_initiated,
+    email_confirmation_completed,
+    (extract(EPOCH FROM created) * 1000.0)::bigint AS created,
+    (extract(EPOCH FROM updated) * 1000.0)::bigint AS updated,
+    product_selection_completed,
+    batch_id,
+    etl_updated
+FROM etl_reporting.customer_usersignupstatus
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_signup_status OWNER TO {{ default_owner }};

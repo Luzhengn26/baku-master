@@ -1,0 +1,68 @@
+[
+  {
+    "event_uid": "6bf5580d-5226-4783-91cb-92478ed0d50c",
+    "event_date": "2023-09-04 16:58:28",
+    "event_value": "16.94",
+    "UPDATED_ETL": "111111111115"
+  },
+  {
+    "event_uid": "a8f616e6-fcb1-4564-ae31-92e0f584b4da",
+    "event_date": "2023-09-04 16:57:28",
+    "event_value": "18.28",
+    "UPDATED_ETL": "111111111116"
+  },
+  {
+    "event_uid": "d9a1841e-f475-4ef0-8e0f-7a035148f853",
+    "event_date": "2023-09-04 16:56:28",
+    "event_value": "49.49",
+    "UPDATED_ETL": "111111111117"
+  },
+  {
+    "event_uid": "fb7f2f6a-35d8-4569-accd-bdd32215aa1d",
+    "event_date": "2023-09-04 16:55:28",
+    "event_value": "42.32",
+    "UPDATED_ETL": "111111111118"
+  },
+  {
+    "event_uid": "c5d96823-9ecf-40ec-a778-515e68399ad4",
+    "event_date": "2023-09-04 16:54:28",
+    "event_value": "52.91",
+    "UPDATED_ETL": "111111111119"
+  },
+  {
+    "event_uid": "bbf3bb46-c204-4fd0-930e-cd4ab319a6a4",
+    "event_date": "2023-09-04 16:53:28",
+    "event_value": "13.34",
+    "UPDATED_ETL": "1111111111120"
+  },
+  {
+    "event_uid": "c92530eb-095d-408a-bc29-675781dde56a",
+    "event_date": "2023-09-04 16:52:28",
+    "event_value": "71.63",
+    "UPDATED_ETL": "1111111111121"
+  },
+  {
+    "event_uid": "e94daab4-11d2-4ee2-a7fd-dcf198864e14",
+    "event_date": "2023-09-04 16:51:28",
+    "event_value": "9.72",
+    "UPDATED_ETL": "1111111111122"
+  },
+  {
+    "event_uid": "7e5a47d1-85b1-4d25-90b7-8de6c1f8292e",
+    "event_date": "2023-09-04 16:50:28",
+    "event_value": "57.12",
+    "UPDATED_ETL": "1111111111123"
+  },
+  {
+    "event_uid": "cdd989eb-637c-4173-bb9d-a42398cc94a8",
+    "event_date": "2023-09-04 16:49:28",
+    "event_value": "38.06",
+    "UPDATED_ETL": "111111111125"
+  },
+  {
+    "event_uid": "0d1f7b76-6a7e-4728-8be7-a73a859b451d",
+    "event_date": "2023-09-04 16:48:28",
+    "event_value": "57.17",
+    "UPDATED_ETL": "111111111136"
+  }
+]

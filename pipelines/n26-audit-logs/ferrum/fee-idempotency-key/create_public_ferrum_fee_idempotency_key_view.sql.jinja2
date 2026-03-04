@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.ferrum_fee_idempotency_key CASCADE;
+
+CREATE VIEW public.ferrum_fee_idempotency_key AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    -- idempotency_key,
+    -- created,
+    -- updated,
+    -- fee_id,
+    -- hash,
+
+    etl_updated
+FROM etl_reporting.ferrum_fee_idempotency_key
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ferrum_fee_idempotency_key OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ferrum_fee_idempotency_key TO {{ reader }};
+{%- endfor %}

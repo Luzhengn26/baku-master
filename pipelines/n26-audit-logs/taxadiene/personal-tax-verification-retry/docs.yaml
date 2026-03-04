@@ -1,0 +1,41 @@
+name: taxadiene_personal_tax_verification_retry
+description: 'Table that contains details about tax id verifications retries for the
+  ES market For more details and actual status, please see the corresponding Epic:
+  Tax verification Retries to onboard ES customers as soon as they get a verified
+  TIN from ES tax authority: https://number26-jira.atlassian.net/browse/AMLT-1555'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, UUID of the freelancer tax module completion
+    row
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: user_id
+  description: UUID of the N26 user
+- name: tax_number
+  description: Personal tax number
+- name: tax_country
+  description: Country that issued the tax number
+- name: status
+  description: Status of the verification retry (e.g. RETRYING/VERIFIED/EXPIRED/CANCELLED)
+- name: retry_started_at
+  description: time of the start of the retry process
+- name: next_retry_at
+  description: time of the next verification retry
+- name: last_retried_at
+  description: time of the last verification retry
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

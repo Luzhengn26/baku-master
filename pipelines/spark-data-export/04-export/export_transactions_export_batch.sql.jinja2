@@ -1,0 +1,44 @@
+-- UNLOAD batches which aren't exported yet.
+UNLOAD ('
+    SELECT
+        CURRENT_DATE AS exported_at,
+        t.batch_id,
+        t.transaction_date,
+        t.original_transaction_type,
+        t.cohort_id,
+        t.original_currency,
+        t.original_amount_with_noise AS original_amount,
+        t.amount_with_noise AS amount,
+        t.merchant_name_sanitized AS merchant_name,
+        t.partner_iban_hashed AS partner_iban,
+        t.partner_name_sanitized AS partner_name,
+        t.reference_text_sanitized AS reference_text,
+        t.iban_country_code,
+        t.story_first_operation_date
+    FROM spark_data.transformed_transactions_w_aa_date t
+    LEFT JOIN spark_data.exported_transaction_batches b USING (batch_id)
+    WHERE b.batch_id IS NULL
+')
+TO 's3://n26-live-fra-spark-data/transactions'
+IAM_ROLE 'arn:aws:iam::995043411658:role/machine-fra-live-baku-redshift_assume_role'
+FORMAT CSV
+PARTITION BY (exported_at, transaction_date, batch_id) INCLUDE
+HEADER
+DELIMITER AS ','
+GZIP
+ALLOWOVERWRITE
+PARALLEL OFF;
+
+-- Mark all batch_id's as exported.
+INSERT INTO spark_data.exported_transaction_batches
+SELECT DISTINCT
+    t.batch_id,
+    CURRENT_TIMESTAMP AS exported_at
+FROM spark_data.transformed_transactions_w_aa_date AS t
+LEFT JOIN spark_data.exported_transaction_batches AS b USING (batch_id)
+WHERE b.batch_id IS NULL;
+
+-- Check if today's batch was non empty
+SELECT 1 / COUNT(*)
+FROM spark_data.exported_transaction_batches
+WHERE exported_at::DATE = CURRENT_DATE;

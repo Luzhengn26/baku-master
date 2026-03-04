@@ -1,0 +1,42 @@
+name: magneton_crypto_transaction_boost
+description: The table contains crypto transactions boosts that we've offered to customers.
+  When the campaign is on and customer is eligible, when customer about to buy crypto
+  asset in addition to `crypto_trading_transaction` entry we'll create `crypto_transaction_boost`
+  entry. Without a boost, `crypto_trading_transaction` entry represents an offer that
+  provided by BitPanda, and `fiat_amount` would be the amount customer have to pay.
+  With `crypto_transaction_boost` corresponding `crypto_trading_transaction` will
+  contain BitPanda offer amount reduced by boost amount.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key of the table
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: transaction_id
+  description: Identifier of the crypto_trading_transaction to which the boost refers
+    to.
+- name: boost_fiat_amount
+  description: Amount of fiat money we (n26) add to transaction as part of the campaign.
+- name: offer_fiat_amount
+  description: Original offer fiat amount that provided by BitPanda, offer_fiat_amount
+    = boost_fiat_amount + crypto_trading_transaction.fiat_amount.
+- name: offer_fee_amount
+  description: Original offer fee amount that provided by BitPanda, crypto_trading_transaction.fee_amount
+    contains proportional to fiat_amount value.
+- name: reference
+  description: This column still needs a description
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

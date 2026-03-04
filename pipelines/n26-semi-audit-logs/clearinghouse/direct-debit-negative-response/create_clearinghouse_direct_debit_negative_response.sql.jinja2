@@ -1,0 +1,41 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                       VARCHAR(255),
+    operation_id                             VARCHAR(255),
+    bulk_id                                  VARCHAR(255),
+    rejection_id                             VARCHAR(255),
+    reason                                   VARCHAR(255),
+    charges_amount                           DECIMAL(19,2),
+    submission_date_time                     BIGINT,
+    original_message_id                      VARCHAR(255),
+    original_message_name_id                 VARCHAR(255),
+    original_mandate_id                      VARCHAR(255),
+    original_mandate_signature_date          DATE,
+    original_collection_date                 DATE,
+    original_creditor_id                     VARCHAR(255),
+    original_sequence_type                   VARCHAR(255),
+    original_creditor_bic                    VARCHAR(255),
+    original_creditor_iban                   VARCHAR(255),
+    original_creditor_name                   VARCHAR(255),
+    original_debtor_bic                      VARCHAR(255),
+    original_debtor_iban                     VARCHAR(255),
+    original_debtor_name                     VARCHAR(255),
+    original_instruction_id                  VARCHAR(255),
+    original_end_to_end_id                   VARCHAR(255),
+    original_reference_text                  VARCHAR(255),
+    original_transaction_id                  VARCHAR(255),
+    original_settlement_currency             VARCHAR(255),
+    original_settlement_amount               DECIMAL(19,2),
+    original_settlement_date                 DATE,
+    created                                  BIGINT,
+    updated                                  BIGINT,
+    expected_submission_date_time            BIGINT,
+    attempt                                  INT,
+    settlement_date                          DATE,
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

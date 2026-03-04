@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.fv_account_consent CASCADE;
+
+CREATE VIEW etl_reporting.fv_account_consent  AS
+SELECT
+    fv.audit_rev_timestamp,
+    fv.audit_operation,
+
+    fv.consent_id,
+    fv.type_id,
+    fv.account_id,
+    fv.iban,
+    fv.created,
+    fv.updated,
+
+    fv.etl_updated
+FROM etl_reporting.flerovium_account_consent AS fv
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fv_account_consent OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.fv_account_consent TO {{ reader }};
+{%- endfor %}

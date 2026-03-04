@@ -1,0 +1,132 @@
+name: ODP_Mambu_Savings_Account
+schedule: 2-59/15 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Mambu
+  - ODP
+description: Extract the Mambu savings account table from S3 and copy it to ODP.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 470m
+  memory: 371Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_mambu_savings_account_table.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: savings_account
+        source_pkeys:
+          - encoded_key
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_savings_account_private_view.sql.jinja2
+        - templates/create_savings_account_public_view.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: savings_account
+        private_schema: mambu_private
+        public_schema: mambu_public
+        view_name: savings_account
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_mambu
+    params:
+      schema_name: mambu
+      table_name: savings_account
+      source_pipeline_name: Mambu_Savings_Account_Import
+      source_job_name: extract-savings-account
+      max_files_per_batch: 50
+      max_records_per_batch: 20000000
+      write_mode: merge
+      sort_column: updated_etl
+      copy_columns:
+        - encoded_key
+        - account_holder_key
+        - account_holder_type
+        - account_state
+        - account_type
+        - accrued_interest
+        - assigned_branch_key
+        - assigned_user_key
+        - balance
+        - closed_date
+        - creation_date
+        - approved_date
+        - activation_date
+        - id
+        - last_account_appraisal_date
+        - last_interest_calculation_date
+        - last_interest_stored_date
+        - last_modified_date
+        - maturity_date
+        - max_withdrawal_amount
+        - name
+        - product_type_key
+        - recommended_deposit_amount
+        - target_amount
+        - migration_event_key
+        - assigned_centre_key
+        - overdraft_interest_accrued
+        - overdraft_amount
+        - interest_due
+        - fees_due
+        - overdraft_limit
+        - overdraft_expiry_date
+        - allow_overdraft
+        - locked_balance
+        - interest_payment_point
+        - withholding_tax_source_key
+        - last_overdraft_interest_review_date
+        - line_of_credit_key
+        - interest_settings_key
+        - overdraft_interest_settings_key
+        - locked_date
+        - currency_code
+        - last_set_to_arrears_date
+        - hold_balance
+        - technical_overdraft_amount
+        - technical_overdraft_interest_accrued
+        - technical_interest_due
+        - blocked_balance
+        - forward_available_balance
+        - created_etl
+        - updated_etl
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ''
+        header: false
+        encoding: UTF8

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.encoded_key,
+    t.interest_rate,
+    t.ending_day,
+    t.interest_account_settings_key,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

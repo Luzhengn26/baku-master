@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS salesforce_exports.tmp_{{ tmp_account_type_data_table }} (
+    user_id               TEXT NOT NULL,
+    Account_Type__pc      TEXT NOT NULL
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_account_type_data_table }} OWNER TO {{ default_owner }};

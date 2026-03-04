@@ -1,0 +1,252 @@
+name: Salesforce_Et4ae5__Automated_Send__C
+tags:
+- Import
+- Salesforce
+- Deprecated
+description: Extract Salesforce "et4ae5__automated_send__c" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 400m
+  memory: 512Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_et4ae5__automated_send__c_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: salesforce_et4ae5__automated_send__c_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting_depr
+        view_name: salesforce_et4ae5__automated_send__c
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: OwnerId
+          alias: owner_id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: Name
+          alias: name
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: RecordTypeId
+          alias: record_type_id
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: et4ae5__EmailName__c
+          alias: et4ae5_email_name_c
+        - name: et4ae5__Data_Extension_Id__c
+          alias: et4ae5_data_extension_id_c
+        - name: et4ae5__Data_Extension_Name__c
+          alias: et4ae5_data_extension_name_c
+        - name: et4ae5__MemberId__c
+          alias: et4ae5_member_id_c
+        - name: et4ae5__Person_Account_Lookup_Field__c
+          alias: et4ae5_person_account_lookup_field_c
+        - name: et4ae5__Use_All_Subscribers_List__c
+          alias: et4ae5_use_all_subscribers_list_c
+        - name: et4ae5__EmailAssetId__c
+          alias: et4ae5_email_asset_id_c
+        - name: et4ae5__SubjectBlob__c
+          alias: et4ae5_subject_blob_c
+        - name: et4ae5__Preheader__c
+          alias: et4ae5_preheader_c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: et4ae5__automated_send__c
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Et4ae5__Automated_Send__C
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.OwnerId
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.RecordTypeId
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.et4ae5__EmailName__c
+        - row_data.et4ae5__Data_Extension_Id__c
+        - row_data.et4ae5__Data_Extension_Name__c
+        - row_data.et4ae5__MemberId__c
+        - row_data.et4ae5__Person_Account_Lookup_Field__c
+        - row_data.et4ae5__Use_All_Subscribers_List__c
+        - row_data.et4ae5__EmailAssetId__c
+        - row_data.et4ae5__SubjectBlob__c
+        - row_data.et4ae5__Preheader__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: salesforce_et4ae5__automated_send__c_20230418190000_landing
+      manifest_path: salesforce/Salesforce_Et4ae5__Automated_Send__C/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_Et4ae5__Automated_Send__C
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - OwnerId
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - RecordTypeId
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - et4ae5__EmailName__c
+      - et4ae5__Data_Extension_Id__c
+      - et4ae5__Data_Extension_Name__c
+      - et4ae5__MemberId__c
+      - et4ae5__Person_Account_Lookup_Field__c
+      - et4ae5__Use_All_Subscribers_List__c
+      - et4ae5__EmailAssetId__c
+      - et4ae5__SubjectBlob__c
+      - et4ae5__Preheader__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods_depr
+        table_name: salesforce_et4ae5__automated_send__c_20230418190000
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230418190000:
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_et4ae5__automated_send__c_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    shift_length_id INTEGER NOT NULL,
+    shift_length_m  INTEGER,
+    shift_length_h  NUMERIC(18),
+    datasource_id   INTEGER,
+    insert_date     TIMESTAMP,
+    update_date     TIMESTAMP,
+
+    batch_id        TEXT,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (shift_length_id)
+SORTKEY (insert_date)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

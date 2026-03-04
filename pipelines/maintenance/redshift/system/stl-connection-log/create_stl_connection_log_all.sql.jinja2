@@ -1,0 +1,58 @@
+DROP VIEW IF EXISTS sys.stl_connection_log_all;
+
+CREATE VIEW sys.stl_connection_log_all AS
+SELECT
+    h.event,
+    h.recordtime,
+    h.remotehost,
+    h.remoteport,
+    h.pid,
+    h.dbname,
+    h.username,
+    h.authmethod,
+    h.duration,
+    h.sslversion,
+    h.sslcipher,
+    h.mtu,
+    h.sslcompression,
+    h.sslexpansion,
+    h.iamauthguid,
+    h.application_name,
+    h.os_version,
+    h.driver_version,
+    h.plugin_name,
+    h.protocol_version,
+    h.sessionid
+FROM sys.stl_connection_log_hist AS h
+
+UNION ALL
+
+SELECT DISTINCT
+    sls.event::varchar(50),
+    sls.recordtime,
+    sls.remotehost::varchar(32),
+    sls.remoteport::varchar(32),
+    sls.pid,
+    sls.dbname::varchar(50),
+    sls.username::varchar(50),
+    sls.authmethod::varchar(32),
+    sls.duration,
+    sls.sslversion::varchar(50),
+    sls.sslcipher::varchar(128),
+    sls.mtu,
+    sls.sslcompression::varchar(64),
+    sls.sslexpansion::varchar(64),
+    sls.iamauthguid::varchar(36),
+    sls.application_name::varchar(250),
+    sls.os_version::varchar(64),
+    sls.driver_version::varchar(64),
+    sls.plugin_name::varchar(32),
+    sls.protocol_version,
+    sls.sessionid::varchar(36)
+FROM stl_connection_log AS sls
+LEFT JOIN sys.stl_connection_log_hist AS h
+    USING(sessionid, event)
+WHERE h.sessionid IS NULL;
+
+ALTER TABLE sys.stl_connection_log_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.stl_connection_log_all TO GROUP admins;

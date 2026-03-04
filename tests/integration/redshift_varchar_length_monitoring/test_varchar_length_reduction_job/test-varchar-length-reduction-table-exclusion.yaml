@@ -1,0 +1,17 @@
+name: Test_Varchar_Lengths_Reduction
+tags:
+  - Maintenance
+description: test pipeline
+regions:
+  - fra
+
+jobs:
+  check-varchar-lengths:
+    job_type: RedshiftVarcharLengthReductionJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      exclude_table_regex: tes.*table$
+      schemas:
+        - test_schema

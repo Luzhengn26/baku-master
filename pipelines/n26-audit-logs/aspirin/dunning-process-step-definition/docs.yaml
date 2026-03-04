@@ -1,0 +1,34 @@
+name: aspirin_dunning_process_step_definition
+description: Holds dunning process step definitions belonging to dunning configurations.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key.
+- name: name
+  description: Name of the dunning process step.
+- name: dunning_process_definition
+  description: ID of configuration to which this step belongs. Foreign key to dunning_process_definition
+    table.
+- name: step_order
+  description: Step ordering number.
+- name: amount_of_seconds
+  description: Amount of seconds used for step scheduling.
+- name: scheduling_strategy
+  description: Determines scheduling strategy.
+- name: created
+  description: Creation timestamp set by database.
+- name: updated
+  description: Last update timestamp set by database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

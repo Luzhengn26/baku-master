@@ -1,0 +1,130 @@
+name: ODP_Carbonium_Preferred_Account
+schedule: 4-59/5 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Carbonium
+  - ODP
+description: Extract audit logs from Carbonium and filter data from the "preferred_account" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+- fra
+resources:
+  cpu: 530m
+  memory: 237Mi
+jobs:
+  create-table-20241017160000:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: odp_carbonium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_carbonium_preferred_account_table.sql.jinja2
+      template_variables:
+        table_schema: carbonium
+        table_name: preferred_account_20241017160000
+        source_pkeys:
+          - user_id
+
+  create-views-20241017160000:
+    job_type: RunSqlJob
+    depends_on: [ create-table-20241017160000 ]
+    database:
+      service_name: odp_carbonium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_preferred_account_private_view.sql.jinja2
+        - templates/create_preferred_account_public_view.sql.jinja2
+      template_variables:
+        table_schema: carbonium
+        table_name: preferred_account_20241017160000
+        private_schema: carbonium_private
+        public_schema: carbonium_public
+        view_name: preferred_account
+
+  transform-raw-to-csv-20241017160000:
+    job_type: TransformRawFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Carbonium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)preferred_account(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - row_data.user_id
+          - row_data.account_id
+          - row_data.created
+          - row_data.updated
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-odp-20241017160000:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-20241017160000
+      - transform-raw-to-csv-20241017160000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_carbonium
+    params:
+      schema_name: carbonium
+      table_name: preferred_account_20241017160000
+      source_pipeline_name: ODP_Carbonium_Preferred_Account
+      source_job_name: transform-raw-to-csv-20241017160000
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      copy_columns:
+        - user_id
+        - account_id
+        - created
+        - updated
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

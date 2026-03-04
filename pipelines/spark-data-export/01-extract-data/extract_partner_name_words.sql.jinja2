@@ -1,0 +1,33 @@
+-- Same logic as described for `merchant_name`, but for the normalized
+-- `partner_name` column.
+INSERT INTO spark_data.partner_name_words
+WITH new_transactions AS (
+    SELECT
+        r.user_id,
+        r.transaction_date,
+        r.transaction_id,
+        r.merchant_or_partner_identifier,
+        r.normalized_partner_name,
+        REGEXP_COUNT(r.normalized_partner_name, ' ') + 1 AS num_words
+    FROM spark_data.raw_transactions AS r
+    LEFT JOIN (
+        SELECT DISTINCT
+            user_id,
+            transaction_date,
+            transaction_id
+        FROM spark_data.partner_name_words
+    ) AS w USING (user_id, transaction_date, transaction_id)
+    WHERE w.transaction_id IS NULL
+)
+SELECT
+    w.user_id,
+    w.transaction_date,
+    w.transaction_id,
+    w.merchant_or_partner_identifier,
+    SPLIT_PART(w.normalized_partner_name, ' ', COALESCE(nbr.n, 1)) AS word,
+    nbr.n AS position
+FROM new_transactions AS w
+JOIN spark_data.numbers AS nbr ON nbr.n BETWEEN 1 AND w.num_words  -- noqa: AM05
+WHERE word != '';
+
+ANALYZE spark_data.partner_name_words;

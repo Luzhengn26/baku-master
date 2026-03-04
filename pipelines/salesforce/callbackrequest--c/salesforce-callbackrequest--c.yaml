@@ -1,0 +1,300 @@
+name: Salesforce_Callbackrequest__C
+schedule: 13 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "callbackrequest__c" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 240Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_callbackrequest__c_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_callbackrequest__c_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting
+        view_name: salesforce_callbackrequest__c
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: Name
+          alias: name
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: RecordTypeId
+          alias: record_type_id
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: LastActivityDate
+          alias: last_activity_date
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: Case__c
+          alias: case_c
+        - name: Description__c
+          alias: description_c
+        - name: FirstName__c
+          alias: first_name_c
+        - name: IsDataVerifiedAgent__c
+          alias: is_data_verified_agent_c
+        - name: LastName__c
+          alias: last_name_c
+        - name: Market__c
+          alias: market_c
+        - name: NewPhoneNumber__c
+          alias: new_phone_number_c
+        - name: OldPhoneNumber__c
+          alias: old_phone_number_c
+        - name: SecurityCode__c
+          alias: security_code_c
+        - name: Status__c
+          alias: status_c
+        - name: Owner__c
+          alias: owner_c
+        - name: Contact__c
+          alias: contact_c
+        - name: CustomerPhoneNumber__c
+          alias: customer_phone_number_c
+        - name: IsCustomerVerifiedAgent__c
+          alias: is_customer_verified_agent_c
+        - name: IsInfoVerifiedAgent__c
+          alias: is_info_verified_agent_c
+        - name: NoAMLActivityPending__c
+          alias: no_aml_activity_pending_c
+        - name: NoSuspiciousActivityObserved__c
+          alias: no_suspicious_activity_observed_c
+        - name: Type__c
+          alias: type_c
+        - name: Language__c
+          alias: language_c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: callbackrequest__c
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Callbackrequest__C
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.RecordTypeId
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastActivityDate
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.Case__c
+        - row_data.Description__c
+        - row_data.FirstName__c
+        - row_data.IsDataVerifiedAgent__c
+        - row_data.LastName__c
+        - row_data.Market__c
+        - row_data.NewPhoneNumber__c
+        - row_data.OldPhoneNumber__c
+        - row_data.SecurityCode__c
+        - row_data.Status__c
+        - row_data.Owner__c
+        - row_data.Contact__c
+        - row_data.CustomerPhoneNumber__c
+        - row_data.IsCustomerVerifiedAgent__c
+        - row_data.IsInfoVerifiedAgent__c
+        - row_data.NoAMLActivityPending__c
+        - row_data.NoSuspiciousActivityObserved__c
+        - row_data.Type__c
+        - row_data.Language__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_callbackrequest__c_20230418190000_landing
+      manifest_path: salesforce/Salesforce_Callbackrequest__C/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_Callbackrequest__C
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - RecordTypeId
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastActivityDate
+      - LastViewedDate
+      - LastReferencedDate
+      - Case__c
+      - Description__c
+      - FirstName__c
+      - IsDataVerifiedAgent__c
+      - LastName__c
+      - Market__c
+      - NewPhoneNumber__c
+      - OldPhoneNumber__c
+      - SecurityCode__c
+      - Status__c
+      - Owner__c
+      - Contact__c
+      - CustomerPhoneNumber__c
+      - IsCustomerVerifiedAgent__c
+      - IsInfoVerifiedAgent__c
+      - NoAMLActivityPending__c
+      - NoSuspiciousActivityObserved__c
+      - Type__c
+      - Language__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_callbackrequest__c_20230418190000
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_salesforce_callbackrequest__c_view.sql.jinja2
+      run_mode: on-change

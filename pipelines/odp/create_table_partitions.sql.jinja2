@@ -1,0 +1,21 @@
+-- noqa: disable=all
+/*
+    Create partman.create_parent adds child partitions to specified parent table:
+    - p_parent_table: The parent partitioned table. This table must already exist and be fully qualified, including the schema.
+    - p_control: The column on which the partitioning is to be based. The data type must be an integer or time-based.
+    - p_type: The type is either 'native' or 'partman'. You typically use the native type for its performance improvements and flexibility. The partman type relies on inheritance.
+    - p_interval: The time interval or integer range for each partition. Example values include daily, hourly, and so on.
+    - p_epoch: tells pg_partman that the control column is an integer type, but actually represents and epoch time value; valid values for this option are: 'seconds', 'milliseconds', 'nanoseconds', and 'none'
+    - p_premake: The number of partitions to create in advance to support new inserts.
+*/
+SELECT partman.create_parent(
+    p_parent_table => '{{ table_schema }}.{{ table_name }}',
+    p_control=> '{{ partition_column }}',
+    p_interval=> '{{ partition_interval|default('monthly', true) }}',
+    p_premake => '{{ partition_premake }}',
+    p_type => '{{ partition_type |default('native', true) }}',
+    {%- if partition_epoch %}p_epoch => '{{ partition_epoch }}',{% endif %}
+    p_start_partition => ('{{ partition_start }}'::{{ partition_column_type|default('DATE', true) }}::TEXT)
+);
+
+-- noqa: enable=all

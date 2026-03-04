@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.oecd_international_merchandise_trade_statistics CASCADE;
+
+CREATE VIEW public.oecd_international_merchandise_trade_statistics AS
+SELECT
+    dataflow,
+    ref_area,
+    counterpart_area,
+    trade_flow,
+    product_type,
+    freq,
+    unit_measure,
+    adjustment,
+    transformation,
+    time_period,
+    obs_value,
+    obs_status,
+    unit_mult,
+    currency,
+    prices,
+    decimals,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.oecd_international_merchandise_trade_statistics
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oecd_international_merchandise_trade_statistics OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.oecd_international_merchandise_trade_statistics TO {{ reader }};
+{%- endfor %}

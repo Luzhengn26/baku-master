@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.oxygenium_keyless_enroll_status CASCADE;
+
+CREATE VIEW public.oxygenium_keyless_enroll_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    value,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oxygenium_keyless_enroll_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_keyless_enroll_status OWNER TO {{ default_owner }};

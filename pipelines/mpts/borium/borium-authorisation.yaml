@@ -1,0 +1,232 @@
+name: Borium_Authorisation
+schedule: "20 1 * * *"
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+description: "Import daily transaction files from MPTS."
+regions:
+  - fra
+environments:
+  - live
+resources:
+  cpu: 100m
+  memory: 170Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/borium_authorisation_pre_copy.sql.jinja2
+      template_variables:
+        table_name: bo_authorisation_raw
+        view_name: bo_authorisation
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: borium_authorisation_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: "^s3://[^/]*/AT_N26_\\d{8}_\\d{3}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Borium_Authorisation
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: "\u001F" # ascii record separator.
+        source_type: rdbms
+        include_source: true
+        ignore_null_byte: true
+        fields:
+          - card_number
+          - date
+          - time
+          - mti
+          - txn_condition
+          - pos_entry_mode
+          - pin_capability
+          - orig_txn_amount
+          - orig_txn_curr
+          - auth_amount
+          - auth_curr
+          - reversal_amount
+          - reversal_curr
+          - reversal_reason
+          - int_rsp
+          - pin_ind
+          - auth_id
+          - mcc
+          - acq_id
+          - country
+          - city
+          - merchant_name
+          - caid
+          - source_reg_number
+          - terminal_id
+          - merchant_location
+          - atc
+          - terminal_capability_profile
+          - terminal_verification_results
+          - card_verification_results
+          - originator
+          - responder
+          - condition
+          - condition_details
+          - transaction_code
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: "\u001F" # ascii record separator.
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - card_number
+          - date
+          - time
+          - mti
+          - txn_condition
+          - pos_entry_mode
+          - pin_capability
+          - orig_txn_amount
+          - orig_txn_curr
+          - auth_amount
+          - auth_curr
+          - reversal_amount
+          - reversal_curr
+          - reversal_reason
+          - int_rsp
+          - pin_ind
+          - auth_id
+          - mcc
+          - acq_id
+          - country
+          - city
+          - merchant_name
+          - caid
+          - source_reg_number
+          - terminal_id
+          - merchant_location
+          - atc
+          - terminal_capability_profile
+          - terminal_verification_results
+          - card_verification_results
+          - originator
+          - responder
+          - condition
+          - condition_details
+          - transaction_code
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: bo_authorisation_raw
+      manifest_path: import/Borium_Authorisation/import-files-to-redshift/manifest
+      source_pipeline_name: Borium_Authorisation
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - card_number
+        - date
+        - time
+        - mti
+        - txn_condition
+        - pos_entry_mode
+        - pin_capability
+        - orig_txn_amount
+        - orig_txn_curr
+        - auth_amount
+        - auth_curr
+        - reversal_amount
+        - reversal_curr
+        - reversal_reason
+        - int_rsp
+        - pin_ind
+        - auth_id
+        - mcc
+        - acq_id
+        - country
+        - city
+        - merchant_name
+        - caid
+        - source_reg_number
+        - terminal_id
+        - merchant_location
+        - atc
+        - terminal_capability_profile
+        - terminal_verification_results
+        - card_verification_results
+        - originator
+        - responder
+        - condition
+        - condition_details
+        - transaction_code
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: "\u001F" # ascii record separator.
+        header: true
+        encoding: UTF8
+        compression: GZIP

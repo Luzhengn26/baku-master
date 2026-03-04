@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.sf_transaction_dispute CASCADE;
+
+CREATE VIEW public.sf_transaction_dispute AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_transaction_dispute__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    etl_updated::timestamp,
+    id,
+    system_modstamp::timestamp AS systemmodstamp,
+    back_office_ticket_c AS back_office_ticket,
+    date_customer_credited_c::timestamp AS date_customer_credited,
+    "dispute_decision_c#disputedecision__c" AS dispute_decision, -- noqa: L057
+    dispute_reason_c AS dispute_reason,
+    mpts_ticket_number_c AS mpts_ticket_number,
+    type_of_dispute_c AS type_of_dispute,
+    pt_transaction_id_c AS pt_transaction_id,
+    disputed_amount_c AS disputed_amount
+FROM etl_reporting.salesforce_transaction_dispute__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_transaction_dispute OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sf_transaction_dispute TO {{ reader }};
+{%- endfor %}

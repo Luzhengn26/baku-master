@@ -1,0 +1,146 @@
+name: Monolith_Transaction_Blocking_Rule
+tags:
+  - Import
+  - MySQL
+  - Monolith
+  - LiveReplica
+  - Deprecated
+description: Extract transaction_blocking_rule table from the Monolith's live replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 1310m
+  memory: 296Mi
+jobs:
+  create-transaction-blocking-rule-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_monolith_transaction_blocking_rule_table.sql.jinja2
+      template_variables:
+        table_name: monolith_transaction_blocking_rule
+        view_schema: etl_reporting
+        view_name: monolith_transaction_blocking_rule
+
+  create-transaction-blocking-rule-snapshot-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_monolith_transaction_blocking_rule_snapshot_table.sql.jinja2
+      template_variables:
+        table_name: monolith_transaction_blocking_rule_snapshot
+        view_schema: etl_reporting
+        view_name: monolith_transaction_blocking_rule_snapshot
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-transaction-blocking-rule-snapshot-table
+      - create-transaction-blocking-rule-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_monolith_transaction_blocking_rule_public_view.sql.jinja2
+
+  extract-transaction-blocking-rule:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: monolith_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: Number26ServiceV01
+        source_table_name: TransactionBlockingRule
+        source_columns:
+          - id
+          - accountId
+          - transactionType
+          - matcher
+          - CURRENT_TIMESTAMP AS record_extraction_timestamp
+        batch_size: 100000000 # each load is a full load
+        full_load: true
+        fetch_column: NA                              # not relevant since we're full loading but needs to be present
+        fetch_column_type: timestamptz                # not relevant since we're full loading but needs to be present
+        source_latency_column: NA                     # not relevant since we're full loading but needs to be present
+        source_latency_interval_seconds: 0            # not relevant since we're full loading but needs to be present
+        default_fetch_start: "'0001-01-01 00:00:00'"  # not relevant since we're full loading but needs to be present
+        lock_source_table: false
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+        escapechar: "\\"
+
+  import-transaction-blocking-rule-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-transaction-blocking-rule
+      - create-transaction-blocking-rule-snapshot-table
+      - create-transaction-blocking-rule-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: monolith_transaction_blocking_rule_landing
+      manifest_path: rdbms/Monolith_Transaction_Blocking_Rule/manifest
+      source_pipeline_name: Monolith_Transaction_Blocking_Rule
+      source_job_name: extract-transaction-blocking-rule
+      max_files_per_batch: 1000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - accountId
+        - transactionType
+        - matcher
+        - record_extraction_timestamp
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: \\\\N
+
+  merge-transaction-blocking-rule-table-and-its-snapshot-table:
+    job_type: RunSqlJob
+    depends_on:
+      - import-transaction-blocking-rule-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - merge_monolith_transaction_blocking_rule_table_and_its_snapshot_table.sql.jinja2

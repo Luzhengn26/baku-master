@@ -1,0 +1,34 @@
+name: paraffin_blocking_rules
+description: Current state of transaction blocking rules managed in Paraffin service,
+  replacing TPS
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Blocking rule ID
+- name: account_id
+  description: Account the rule applies to
+- name: user_id
+  description: User who owns the account
+- name: transaction_type
+  description: Type of transaction blocked (CT for Credit Transfer, DT for Debit Transfer)
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp the row was updated in the database
+- name: is_active
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

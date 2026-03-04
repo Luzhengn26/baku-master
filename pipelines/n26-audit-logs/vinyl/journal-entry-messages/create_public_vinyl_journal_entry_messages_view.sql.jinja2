@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.vinyl_journal_entry_messages CASCADE;
+
+CREATE VIEW public.vinyl_journal_entry_messages AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    external_id,
+    external_accepted_at,
+    global_transaction_id,
+    created,
+    updated,
+    booking_code,
+    amount,
+    value_date,
+    account_id,
+    legal_entity,
+    --note,
+    partition_key,
+    etl_updated
+FROM etl_reporting.vinyl_journal_entry_messages
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_journal_entry_messages OWNER TO {{ default_owner }};

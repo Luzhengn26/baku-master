@@ -1,0 +1,47 @@
+DROP VIEW IF EXISTS public.oecd_goverment_consumption CASCADE;
+
+CREATE VIEW public.oecd_goverment_consumption AS
+SELECT
+    dataflow,
+    freq,
+    ref_area,
+    measure,
+    expenditure,
+    unit_measure,
+    chapter,
+    time_period,
+    obs_value,
+    adjustment,
+    counterpart_area,
+    sector,
+    counterpart_sector,
+    consolidation,
+    accounting_entry,
+    transaction,
+    instr_asset,
+    maturity,
+    product,
+    pension_fundtype,
+    currency_denom,
+    valuation,
+    price_base,
+    transformation,
+    table_identifier,
+    ref_year_price,
+    base_per,
+    conf_status,
+    decimals,
+    obs_status,
+    unit_mult,
+    currency,
+    etl_updated,
+    batch_id,
+    etl_source_file
+FROM etl_reporting.oecd_goverment_consumption
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oecd_goverment_consumption OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.oecd_goverment_consumption TO {{ reader }};
+{%- endfor %}

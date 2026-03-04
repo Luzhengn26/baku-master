@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.bo_loan_management_intermediary CASCADE;
+
+CREATE VIEW public.bo_loan_management_intermediary AS
+SELECT
+    nr_lnng,
+    dtm_indnr_va,
+    nr_pers_indnr,
+    dtm_indnr_tot,
+    etl_updated
+FROM etl_reporting.bo_loan_management_intermediary
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_loan_management_intermediary OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_loan_management_intermediary TO {{ reader }};
+{%- endfor %}

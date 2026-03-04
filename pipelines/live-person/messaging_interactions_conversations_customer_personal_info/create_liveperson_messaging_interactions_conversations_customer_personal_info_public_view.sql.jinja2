@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.liveperson_messaging_interactions_conversations_customer_personal_info CASCADE;
+
+CREATE VIEW public.liveperson_messaging_interactions_conversations_customer_personal_info AS
+SELECT
+    conversation_id,
+    brand_id,
+    -- name,
+    -- surname,
+    language,
+    -- contacts,
+    customer_type,
+    customer_id,
+    account_name,
+    company_branch,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.liveperson_messaging_interactions_conversations_customer_personal_info
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.liveperson_messaging_interactions_conversations_customer_personal_info OWNER TO {{ default_owner }};

@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.si_recall CASCADE;
+
+CREATE VIEW etl_reporting.si_recall  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id::VARCHAR(256),
+    si.created,
+    si.updated,
+    si.status,
+    si.type::VARCHAR(256),
+    si.reason_code::VARCHAR(256),
+    si.original_payment_id::VARCHAR(256),
+    si.response_code::VARCHAR(256),
+    si.received,
+    si.reversal_id::VARCHAR(256),
+    si.external_id::VARCHAR(256),
+    si.external_payment_id::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_recall AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.si_recall OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.si_recall TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,41 @@
+name: taxadiene_siret_verification_history
+description: 'Table that contains details for automated SIRET number verification
+  for FR business customers. For more details and actual status, please see the corresponding
+  Epic: - Business customers SIRET Number automated verification: https://number26-jira.atlassian.net/browse/AMLT-8'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table (UUID)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: user_id
+  description: UUID of the N26 user
+- name: siret_number
+  description: SIRET number of the user
+- name: facts
+  description: JSONB serialized info of all the data we had at the moment to make
+    the verification decision
+- name: algorithm_version
+  description: Number which represent the algorithm which was used to verify the SIRET
+    number
+- name: validated_at
+  description: Timestamp when validation happened
+- name: validation_status
+  description: Result of the SIRET number verification (e.g. VERIFIED | INFORMATION_NOT_PUBLIC
+    | FIRST_NAME_DOES_NOT_MATCH | LAST_NAME_DOES_NOT_MATCH | GENDER_DOES_NOT_MATCH).
+    More values will be added in the future
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

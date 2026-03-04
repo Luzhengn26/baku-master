@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.mktg_gads_search_dsa_data;
+
+CREATE VIEW public.mktg_gads_search_dsa_data AS
+SELECT
+    customer_id,
+    day,
+    campaign_id,
+    ad_group_id,
+    impressions,
+    clicks,
+    cost,
+    conversions,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.mktg_gads_search_dsa_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_gads_search_dsa_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_gads_search_dsa_data TO {{ reader }};
+{%- endfor %}

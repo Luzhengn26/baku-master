@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('private', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('private', true) }}.{{ historical_view_name }} AS
+SELECT
+    user_id,
+    audit_rev_timestamp,
+    provider,
+    rating,
+    purpose,
+    user_debt_sum_cents,
+    created,
+    updated,
+    requested_on,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('private', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

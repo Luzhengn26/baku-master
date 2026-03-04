@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.radon_deletion_acknowledgement CASCADE;
+
+CREATE VIEW public.radon_deletion_acknowledgement AS
+SELECT
+    absence_id,
+    absence_code,
+    absence_name,
+    in_contract_time,
+    in_contract_time_name,
+    in_paid_time,
+    in_paid_time_name,
+    in_work_time,
+    in_work_time_name,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    is_deleted,
+    absence_shortname,
+    etl_updated
+FROM etl_reporting.radon_deletion_acknowledgement
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.radon_deletion_acknowledgement OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.radon_deletion_acknowledgement TO {{ reader }};
+{%- endfor %}

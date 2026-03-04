@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS public.mmbr_user CASCADE;
+CREATE VIEW public.mmbr_user AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_user_raw
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.assigned_branch_key,
+    t.creation_date,
+    t.id,
+    t.language,
+    t.last_logged_in_date,
+    t.failed_logins_count,
+    t.last_modified_date,
+    t.last_password_reset_date,
+    t.permissions_encoded_key_oid,
+    CASE
+        WHEN t.user_name IS NULL OR t.user_name = 'MAMBU_API_LIVE' THEN 'mambu_or_api'
+        ELSE 'manual'
+    END AS mmb_user,
+    t.user_preferences_key,
+    t.two_factor_authentication,
+    t.is_administrator,
+    t.is_teller,
+    t.is_credit_officer,
+    t.is_support,
+    t.user_state,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.mmbr_user_raw AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_user TO {{ reader }};
+{%- endfor %}

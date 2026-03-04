@@ -1,0 +1,172 @@
+name: Dubnium_Card_Not_Enrolled_Secure_Transaction
+schedule: 10-59/30 * * * *
+owner: esther.dow@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Dubnium
+description: Extract audit logs from Dubnium and filter data from the "card_not_enrolled_secure_transaction" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Dubnium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)card_not_enrolled_secure_transaction(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.acs_transaction_id
+        - row_data.external_transaction_id
+        - row_data.acs_card_id
+        - row_data.external_ecommerce_indicator
+        - row_data.exemption_identifier
+        - row_data.merchant_url
+        - row_data.merchant_id
+        - row_data.merchant_name
+        - row_data.merchant_country_code
+        - row_data.original_amount
+        - row_data.original_currency
+        - row_data.cardholder_ip
+        - row_data.acq_bin
+        - row_data.transaction_channel
+        - row_data.protocol_version
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_dubnium_card_not_enrolled_secure_transaction_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: dubnium_card_not_enrolled_secure_transaction_audit_log
+        view_schema: etl_reporting
+        view_name: dubnium_card_not_enrolled_secure_transaction
+        source_primary_keys: ['acs_transaction_id']
+        sortkeys: ['acs_transaction_id', 'audit_rev_timestamp']
+        distkey: acs_transaction_id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: dubnium_card_not_enrolled_secure_transaction_audit_log
+      manifest_path: rdbms/Dubnium_Card_Not_Enrolled_Secure_Transaction/import-to-redshift/manifest
+      source_pipeline_name: Dubnium_Card_Not_Enrolled_Secure_Transaction
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - acs_transaction_id
+      - external_transaction_id
+      - acs_card_id
+      - external_ecommerce_indicator
+      - exemption_identifier
+      - merchant_url
+      - merchant_id
+      - merchant_name
+      - merchant_country_code
+      - original_amount
+      - original_currency
+      - cardholder_ip
+      - acq_bin
+      - transaction_channel
+      - protocol_version
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_dubnium_card_not_enrolled_secure_transaction_view.sql.jinja2

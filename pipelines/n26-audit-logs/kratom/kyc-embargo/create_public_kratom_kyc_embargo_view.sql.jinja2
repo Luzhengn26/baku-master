@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.kratom_kyc_embargo CASCADE;
+
+CREATE VIEW public.kratom_kyc_embargo AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    status,
+    user_id,
+    reason_for_hit,
+    --notes,
+    --reviewer,
+    --watchlist_entries,
+    etl_updated
+FROM etl_reporting.kratom_kyc_embargo
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kratom_kyc_embargo OWNER TO {{ default_owner }};

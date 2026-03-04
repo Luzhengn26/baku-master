@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.sf_callback_request CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.sf_callback_request AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to etl_reporting.salesforce_callbackrequest__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS warning,
+    cbr.etl_updated,
+    cbr.id,
+    cbr.created_date,
+    cbr.system_modstamp AS systemmodstamp,
+    cbr.case_c AS case_id,
+    cbr.contact_c AS contact_id,
+    cbr.created_by_id,
+    cbr.last_modified_by_id,
+    cbr.is_customer_verified_agent_c AS is_customer_verified_agent,
+    cbr.is_data_verified_agent_c AS is_data_verified_agent,
+    cbr.is_info_verified_agent_c AS is_info_verified_agent,
+    cbr.market_c AS market,
+    cbr.no_aml_activity_pending_c AS no_aml_activity_pending,
+    cbr.no_suspicious_activity_observed_c AS no_suspicious_activity_observed,
+    cbr.type_c AS record_type_name,
+    cbr.status_c AS status,
+    cbr.language_c AS language
+FROM etl_reporting.salesforce_callbackrequest__c AS cbr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_callback_request OWNER TO {{ default_owner }};

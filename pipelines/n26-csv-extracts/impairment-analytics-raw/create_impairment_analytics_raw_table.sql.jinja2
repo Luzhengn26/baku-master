@@ -1,0 +1,50 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                     VARCHAR(16),
+    reportdate             DATE NOT NULL,
+    itemno                 VARCHAR(64),
+    itemname               VARCHAR(MAX),
+    itemtype               VARCHAR(8),
+    entityno               VARCHAR(64),
+    entityname             VARCHAR(MAX),
+    entitytype             VARCHAR(4),
+    legalentity            VARCHAR(32),
+    assetclass             VARCHAR(2),
+    eir                    VARCHAR(16),
+    grossexposure          VARCHAR(16),
+    ead                    VARCHAR(16),
+    maturitydate           VARCHAR(32),
+    initialrating          VARCHAR(4),
+    currentrating          VARCHAR(4),
+    lifetimepd             VARCHAR(16),
+    securedlgd             VARCHAR(16),
+    itemclassification     VARCHAR(2),
+    stage                  VARCHAR(2),
+    basis                  VARCHAR(16),
+    ecl                    VARCHAR(16),
+    percentageecl          VARCHAR(16),
+    collectivebasisgroupid VARCHAR(2),
+    error                  VARCHAR(2),
+    risgr                  VARCHAR(1),
+    fbsfi                  VARCHAR(4),
+    pfsfi                  VARCHAR(4),
+    imsfi                  VARCHAR(7),
+    tpdfi                  VARCHAR(4),
+    batch_id               VARCHAR(256) NOT NULL,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file        VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

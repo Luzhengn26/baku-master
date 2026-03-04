@@ -1,0 +1,123 @@
+name: Tonbeller_GL_SL_PASS_Import
+schedule: "30 21 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller SL_PASS table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 139Mi
+jobs:
+  create-gl-sl-pass-table-20220930:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/gl_sl_pass.sql.jinja2
+      template_variables:
+        table_name: tonbeller_gl_sl_pass_raw_20220930
+        view_name: tonbeller_gl_sl_pass
+
+  extract-gl-sl-pass-20220930:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-gl-sl-pass-table-20220930
+    source:
+      type: db
+      service_name: tonbellerdms-gl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_GL
+        source_table_name: SL_PASS
+        source_columns:
+        - SL_PASSID
+        - SL_LISTNAME
+        - SL_ID
+        - SL_INSTITUTSNR
+        - SL_NUMBER
+        - SL_COUNTRY
+        - SL_AUSSTELLORT
+        - SL_GUELTIGBIS
+        - HISTVON
+        - HISTBIS
+        - SL_IDTYP
+        - SL_REMARK
+        - CREATED_ETL
+        - UPDATED_ETL
+        - SL_NUMBER_ORIGINAL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-gl-sl-pass-to-redshift-20220930:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-gl-sl-pass-20220930
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_gl_sl_pass_raw_20220930
+      manifest_path: rdbms/Tonbeller_GL_SL_PASS_Import/manifest
+      source_pipeline_name: Tonbeller_GL_SL_PASS_Import
+      source_job_name: extract-gl-sl-pass-20220930
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - sl_passid
+        - sl_listname
+        - sl_id
+        - sl_institutsnr
+        - sl_number
+        - sl_country
+        - sl_ausstellort
+        - sl_gueltigbis
+        - histvon
+        - histbis
+        - sl_idtyp
+        - sl_remark
+        - created_etl
+        - updated_etl
+        - sl_number_original
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

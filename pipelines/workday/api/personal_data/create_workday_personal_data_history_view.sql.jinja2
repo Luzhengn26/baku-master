@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS {{ view_schema|default('private', true) }}.{{ historical_view_name }};
+
+CREATE VIEW {{ view_schema|default('private', true) }}.{{ historical_view_name }} AS
+SELECT
+    worker,
+    employee_id,
+    first_name,
+    middle_name,
+    last_name,
+    nationality,
+    birth_date,
+    gender,
+    marital_status,
+    home_address_city,
+    home_address_state,
+    home_address_region,
+    home_address_country,
+    home_email,
+    work_email,
+
+    batch_id,
+    etl_updated
+
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('private', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

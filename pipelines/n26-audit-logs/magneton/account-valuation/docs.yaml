@@ -1,0 +1,41 @@
+name: magneton_account_valuation
+description: Contains a list of user account valuations, each of the valuations contains
+  the instrument with their quantity and amount.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID of the notification event
+- name: year_month
+  description: In what month the transaction was added (to control what partition
+    we should look into)
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: valuation_date
+  description: Date of the account valuation
+- name: partner_account_id
+  description: Id of the account on the partner side
+- name: valuation_id
+  description: Id of the valuation (multiple instruments can belong to the same valuation)
+- name: instrument
+  description: Isin or id of the instrument
+- name: amount
+  description: Quantity of the instrument
+- name: currency
+  description: Currency of the value
+- name: value
+  description: Value of the instrument
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

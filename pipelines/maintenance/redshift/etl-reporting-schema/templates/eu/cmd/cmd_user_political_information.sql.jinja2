@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_political_information CASCADE;
+
+CREATE VIEW etl_reporting.cmd_user_political_information AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    user_id,
+    is_politically_exposed
+FROM etl_reporting.customer_user_political_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_political_information OWNER TO {{ default_owner }};
+
+{% for reader in etl_reporting_view_readers %}
+GRANT SELECT ON etl_reporting.cmd_user_political_information TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.aquamarine_outgoing_transaction_file CASCADE;
+
+CREATE VIEW public.aquamarine_outgoing_transaction_file AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    file_reference,
+    file_type,
+    creation_date_time,
+    etl_updated
+FROM etl_reporting.aquamarine_outgoing_transaction_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aquamarine_outgoing_transaction_file OWNER TO {{ default_owner }};

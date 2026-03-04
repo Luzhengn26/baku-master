@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.si_payment_service_provider CASCADE;
+
+CREATE VIEW public.si_payment_service_provider  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id,
+    si.created,
+    si.updated,
+    si.bic::VARCHAR(256),
+    si.name::VARCHAR(256),
+    si.init_date,
+    si.end_date,
+    si.p_lsp_bic::VARCHAR(256),
+    si.settlement_bic::VARCHAR(256),
+    si.status::VARCHAR(256),
+    si.payment_types::VARCHAR(512),
+    si.report_id::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_payment_service_provider AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.si_payment_service_provider OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.si_payment_service_provider TO {{ reader }};
+{%- endfor %}

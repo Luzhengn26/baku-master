@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.uranium_reward_transaction CASCADE;
+
+CREATE VIEW public.uranium_reward_transaction AS
+SELECT
+    id,
+    trace_id,
+    user_id,
+    account_id,
+    reward_id,
+    reward_type,
+    amount,
+    currency,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_reward_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_reward_transaction OWNER TO {{ default_owner }};

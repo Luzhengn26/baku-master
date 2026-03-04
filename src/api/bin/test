@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Standardize the way to run automated tests
+# - It changes the current directory to the root path of the API module
+# 	and run the tests with coverage report.
+# - It sets the required environment variables to load configuration files from Baku.
+
+__DIR__=$(dirname "$(realpath $0)")
+
+# TODO: Setup configuration files for test environment in Baku.
+N26_ENV=local
+N26_REGION=local
+
+# Add Baku root path to PYTHONPATH
+PYTHONPATH=$PYTHONPATH:$__DIR__/../../
+
+(cd $__DIR__/..; PYTHONPATH=$PYTHONPATH N26_ENV=$N26_ENV N26_REGION=$N26_REGION pytest --cov=api --cov-report term-missing $1 -vv)

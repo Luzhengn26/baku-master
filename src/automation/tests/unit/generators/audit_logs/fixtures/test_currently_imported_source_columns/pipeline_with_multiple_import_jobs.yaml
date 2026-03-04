@@ -1,0 +1,90 @@
+name: Unit_Test_Pipeline
+jobs:
+  import-to-redshift-18991231235900:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-18991231235900
+    - transform-raw-to-csv-18991231235900
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: 18991231235900_audit_log
+      manifest_path: rdbms/Unit_Test_Pipeline/import-to-redshift-18991231235900/manifest
+      source_pipeline_name: Unit_Test_Pipeline
+      source_job_name: transform-raw-to-csv-18991231235900
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - column_a
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  import-to-redshift-29991231235900:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-29991231235900
+    - transform-raw-to-csv-29991231235900
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: unit_test_pipeline_29991231235900_audit_log
+      manifest_path: rdbms/Unit_Test_Pipeline/import-to-redshift-29991231235900/manifest
+      source_pipeline_name: Unit_Test_Pipeline
+      source_job_name: transform-raw-to-csv-29991231235900
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - column_a
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP

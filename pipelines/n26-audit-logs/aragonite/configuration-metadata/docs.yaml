@@ -1,0 +1,33 @@
+name: aragonite_configuration_metadata
+description: A row in this table represents metadata for a core banking engine configuration
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row. Generated UUID
+- name: configuration_id
+  description: The ID of the product. It uniquely identifies a product
+- name: configuration_version
+  description: Version of the provided configuration. Increments with each configuration
+    update
+- name: status
+  description: Provisioning status on the core banking engine side. Indicates if provisioning
+    succeded or not
+- name: configuration_type
+  description: Type of configuration. E.g. product configuration, GL code, etc.
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

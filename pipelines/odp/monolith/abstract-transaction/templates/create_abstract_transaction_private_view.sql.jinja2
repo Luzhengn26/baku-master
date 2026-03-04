@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    TO_TIMESTAMP(CAST(created/1000 AS BIGINT)) AS created,
+    updated,
+    TO_TIMESTAMP(CAST(visiblets/1000 AS BIGINT)) AS visible_ts,
+    type,
+    linkid AS link_id,
+    currencycode AS currency_code,
+    originalamount AS original_amount,
+    originalcurrency AS original_currency,
+    issuerfee AS issuer_fee,
+    referencetooriginaloperation AS reference_to_original_operation,
+    terminalid AS terminal_id,
+    merchantcity AS merchant_city,
+    merchantcountry  AS merchant_country,
+    merchantname AS merchant_name,
+    mcc,
+    card_id,
+    authorizationcode AS authorization_code,
+    user_id,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.mcv_infocard_provider CASCADE;
+
+CREATE VIEW public.mcv_infocard_provider  AS
+SELECT
+    mc.audit_rev_timestamp,
+    mc.audit_operation,
+
+    mc.name,
+    mc.created,
+    mc.updated,
+
+    mc.etl_updated
+FROM etl_reporting.moscovium_infocard_provider AS mc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mcv_infocard_provider OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mcv_infocard_provider TO {{ reader }};
+{%- endfor %}

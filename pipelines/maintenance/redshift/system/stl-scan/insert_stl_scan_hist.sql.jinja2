@@ -1,0 +1,43 @@
+INSERT INTO sys.stl_scan_hist
+
+SELECT DISTINCT
+    stl.userid,
+    stl.query,
+    stl.slice,
+    stl.segment,
+    stl.step,
+    stl.starttime,
+    stl.endtime,
+    stl.tasknum,
+    stl.rows,
+    stl.bytes,
+    stl.fetches,
+    stl.type,
+    stl.tbl,
+    stl.is_rrscan,
+    stl.is_delayed_scan,
+    stl.rows_pre_filter,
+    stl.rows_pre_user_filter,
+    stl.perm_table_name,
+    stl.is_rlf_scan,
+    stl.is_rlf_scan_reason,
+    stl.num_em_blocks,
+    stl.checksum,
+    stl.runtime_filtering,
+    stl.scan_region,
+    stl.num_sortkey_as_predicate,
+    stl.row_fetcher_state,
+    stl.consumed_scan_ranges,
+    stl.work_stealing_reason,
+    stl.is_vectorized_scan,
+    stl.is_vectorized_scan_reason,
+    stl.row_fetcher_reason,
+    stl.topology_signature,
+    stl.use_tpm_partition,
+    stl.is_rrscan_expr,
+    stl.use_fwd_mtx_opt,
+    stl.scanned_mega_value
+FROM stl_scan AS stl
+LEFT JOIN sys.stl_scan_hist AS h
+    USING (query, slice, segment, step)
+WHERE h.userid IS NULL;

@@ -1,0 +1,62 @@
+DROP VIEW IF EXISTS sys.svv_table_info_all;
+
+CREATE VIEW sys.svv_table_info_all AS
+SELECT
+    h.database,
+    h.schema,
+    h.table_id,
+    h.table,
+    h.encoded,
+    h.diststyle,
+    h.sortkey1,
+    h.max_varchar,
+    h.sortkey1_enc,
+    h.sortkey_num,
+    h.size,
+    h.pct_used,
+    h.empty,
+    h.unsorted,
+    h.stats_off,
+    h.tbl_rows,
+    h.skew_sortkey1,
+    h.skew_rows,
+    h.estimated_visible_rows,
+    h.risk_event,
+    h.vacuum_sort_benefit,
+    h.create_time,
+    h.snapshot_dt
+FROM sys.svv_table_info_hist AS h
+
+UNION ALL
+
+SELECT
+    database,
+    schema,
+    table_id,
+    "table",
+    encoded,
+    diststyle,
+    sortkey1,
+    max_varchar,
+    sortkey1_enc,
+    sortkey_num,
+    size,
+    pct_used,
+    empty,
+    unsorted,
+    stats_off,
+    tbl_rows,
+    skew_sortkey1,
+    skew_rows,
+    estimated_visible_rows,
+    risk_event,
+    vacuum_sort_benefit,
+    create_time,
+    CURRENT_DATE AS snapshot_dt
+FROM pg_catalog.svv_table_info
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE sys.svv_table_info_all OWNER TO  {{ default_owner }};
+
+GRANT SELECT ON sys.svv_table_info_all TO GROUP admins;

@@ -1,0 +1,162 @@
+name: Import_Stripe_Fees_Report
+schedule: "0 13 */1 * *"
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - Stripe
+description:
+  Import stripe's fees report
+regions:
+  - fra
+resources:
+  cpu: 500m
+  memory: 246Mi
+jobs:
+  extract-stripe-fees-report:
+    job_type: ExtractStripeReportsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: stripe
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: card_payments_fees.transaction_level.2
+        exclude_previous_days: 2
+        use_connected_account: False
+        timestamp_field_name: balance_debited_at
+        columns:
+          - balance_debited_at
+          - balance_transaction_id
+          - incurred_at
+          - event_type
+          - charge_id
+          - refund_id
+          - dispute_id
+          - card_brand
+          - card_funding
+          - card_country
+          - card_present
+          - fee_category
+          - fee_name
+          - fee_currency
+          - plan_name
+          - additional_explanation
+          - variable_rate
+          - fixed_per_item_amount
+          - variable_volume_amount
+          - fixed_per_item_count
+          - min_amount
+          - max_amount
+          - subtotal_amount
+          - tax_rate
+          - tax_amount
+          - total_amount
+          - fx_rate
+          - billing_currency
+          - billing_amount
+          - fee_id
+        start_filter: "2020-01-01T00:00:00" # Optional: If not given it will get the latest timestamp from catalog.
+        max_batch_hours: 48
+        max_retry: 30
+        error_retry_timeout_in_seconds: 10
+        empty_retry_timeout_in_seconds: 259200 # 72 hours
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-stripe-fees-report
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - stripe_fee_report.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: stripe_fee_report
+        sortkeys: ['balance_debited_at', 'balance_transaction_id']
+        distkey: balance_transaction_id
+
+  import-fee-report-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: stripe_fee_report
+      manifest_path: stripe_fee_report/level_3/manifest
+      source_pipeline_name: Import_Stripe_Fees_Report
+      source_job_name: extract-stripe-fees-report
+      max_files_per_batch: 10
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - balance_debited_at
+        - balance_transaction_id
+        - incurred_at
+        - event_type
+        - charge_id
+        - refund_id
+        - dispute_id
+        - card_brand
+        - card_funding
+        - card_country
+        - card_present
+        - fee_category
+        - fee_name
+        - fee_currency
+        - plan_name
+        - additional_explanation
+        - variable_rate
+        - fixed_per_item_amount
+        - variable_volume_amount
+        - fixed_per_item_count
+        - min_amount
+        - max_amount
+        - subtotal_amount
+        - tax_rate
+        - tax_amount
+        - total_amount
+        - fx_rate
+        - billing_currency
+        - billing_amount
+        - fee_id
+        - batch_id
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_stripe_fee_report_view.sql.jinja2

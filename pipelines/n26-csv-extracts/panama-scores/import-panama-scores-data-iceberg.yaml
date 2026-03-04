@@ -1,0 +1,103 @@
+name: Import_Panama_Scores_Data_Iceberg
+# Model will run daily at midnight
+schedule: 9-59/15 * * * *
+owner: ds-fcp-automation@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - panama_scores
+  - observation_end column copied from created up until 2024-11-24
+  - Iceberg integration
+description: Import to Iceberg delimiter separated files for table panama_scores from s3:/n26-live-fra-panama/outputs/*.csv.gz
+regions:
+  - fra
+resources:
+  cpu: 6210m
+  memory: 593Mi
+jobs:
+  create-athena-panama-scores-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_panama_scores_iceberg_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: panama_scores_raw
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_column: created
+
+  transform-panama-scores-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Panama_Scores_Data
+      source_job_name:
+        - extract-panama-scores-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 5
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - id
+          - user_id
+          - score
+          - score_calib
+          - created
+          - observation_end
+          - model_id
+          - features_id
+          - metadata
+          - metadata_cooldown
+          - batch_id
+          - etl_source_file
+
+  import-to-iceberg-table:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+      - create-athena-panama-scores-table
+      - transform-panama-scores-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: panama_scores_raw
+      source_pipeline_name: Import_Panama_Scores_Data_Iceberg
+      source_job_name: transform-panama-scores-reports
+      max_files_per_batch: 20
+      max_records_per_batch: 1000000
+      input:
+        format: csv
+        delimiter: ","

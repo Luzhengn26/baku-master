@@ -1,0 +1,40 @@
+name: cinnabar_migration_request
+description: A row in this table represents a migration request received by Cinnabar.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier for each customer
+- name: legal_entity
+  description: LegalEntity to be migrated to
+- name: state
+  description: State of the migration request
+- name: created
+  description: ''
+- name: id
+  description: The primary key of the row. Generated UUID
+- name: updated
+  description: Provisioned database trigger based update timestamp of the row
+- name: crr_version
+  description: CRR Version of the that is used for the CRR eligibility check call
+    to Luminol service.
+- name: crr_idempotency_key
+  description: Idempotency key that is used for the CRR eligibility check call to
+    Luminol service.
+- name: contract_flow_id
+  description: Contract flow_id received from Miglitol that will be published as part
+    of the Migration event payload
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: version
+  description: ''
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

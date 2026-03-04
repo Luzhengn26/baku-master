@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_bridge_group_page_person CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_bridge_group_page_person AS
+SELECT
+    group_page_id,
+    person_id,
+    datasource_id,
+    insert_date
+FROM etl_reporting.teleopti_bridge_group_page_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_bridge_group_page_person OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_bridge_group_page_person TO {{ reader }};
+{%- endfor %}

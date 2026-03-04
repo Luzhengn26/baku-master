@@ -1,0 +1,53 @@
+name: Hydrazine_Audit_Log_Dml
+schedule: 14-59/30 * * * *
+owner: memberships-acquisition@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Hydrazine
+description: Extract entire dml audit log from Hydrazine service DB
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 520m
+  memory: 201Mi
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLAuditLogJob
+    depends_on: []
+    source:
+      type: db
+      service_name: hydrazine_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_4
+        source_schema_name: auditing
+        source_table_name: audit_log_dml
+        source_columns:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        batch_size: 100000
+        source_latency_interval_seconds: 600
+        terminate_long_running_transactions: true
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys:
+        - tbl_schema
+        - tbl_name

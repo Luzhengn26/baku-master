@@ -1,0 +1,47 @@
+DROP VIEW IF EXISTS public.irrbb_reporting;
+
+CREATE VIEW public.irrbb_reporting AS
+SELECT
+    bfpiff_mdant,
+    bfpiff_dxsta,
+    bfpiff_fland,
+    bfpiff_bldrg,
+    bfpiff_filnr,
+    bfpiff_vordr,
+    bfpiff_fkldi,
+    bfpiff_vdrzl,
+    bfpiff_vdrsp,
+    bfpiff_whiso,
+    bfpiff_bldsl,
+    bfpiff_pooli,
+    bfpiff_lfdnr,
+    bfpiff_dimn1,
+    bfpiff_dimn2,
+    bfpiff_dimn3,
+    bfpiff_dims1,
+    bfpiff_dims2,
+    bfpiff_dims3,
+    bfpiff_vdpbt,
+    bfpiff_vtext,
+    bfpiff_whgbt,
+    bfpiff_poart,
+    bfpiff_frei1,
+    bfpiff_frei2,
+    bfpiff_frei3,
+    bfpiff_ifnam,
+    bfpiff_dxifd,
+    bfpiff_useru,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.irrbb_reporting
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.irrbb_reporting OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.irrbb_reporting TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.irrbb_reporting
+ORDER BY 1 LIMIT 0;

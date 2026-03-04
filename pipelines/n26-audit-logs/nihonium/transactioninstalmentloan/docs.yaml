@@ -1,0 +1,60 @@
+name: nihonium_transactioninstalmentloan
+description: This table holds information about the TBIL product. Each row holds the
+  information for a given TBIL instance.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: User id of the owner of this TBIL.
+- name: transaction_id
+  description: Id of the transaction (operation) that was split.
+- name: amount
+  description: Amount of the loan created.
+- name: merchant_name
+  description: Name of the merchant from the source operation.
+- name: transaction_date
+  description: Date of the source operation.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: loan_id
+  description: Loan id from the loan provider (Strontium and CBS / Mambu).
+- name: currency
+  description: Currency of the source operation.
+- name: merchant_category
+  description: ''
+- name: loan_status
+  description: ''
+- name: completed_date
+  description: ''
+- name: approved_date
+  description: ''
+- name: disbursement_date
+  description: ''
+- name: pending_amount
+  description: ''
+- name: written_off_date
+  description: ''
+- name: account_id
+  description: ''
+- name: operation_type
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: merchant_logo
+  description: Url of the merchant logo from the source operation..
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.u_rule CASCADE;
+
+CREATE VIEW public.u_rule  AS
+SELECT
+    id,
+    created,
+    updated,
+    campaign_id
+FROM etl_reporting.u_rule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_rule OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_rule TO {{ reader }};
+{%- endfor %}

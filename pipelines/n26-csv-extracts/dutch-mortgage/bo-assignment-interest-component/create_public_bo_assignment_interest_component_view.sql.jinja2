@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.bo_assignment_interest_component CASCADE;
+
+CREATE VIEW public.bo_assignment_interest_component AS
+SELECT
+    dtm_eind_rnte_compnnt,
+    dtm_ing_rnte_compnnt,
+    dtm_rnte_vststllng,
+    kd_srt_opdrcht_rnte_compnnt,
+    kd_srt_rnteafwk_aanvl,
+    kd_verwrk_rnte_cmpnnt,
+    kd_vststl_rnte_compnnt,
+    nr_lnng,
+    nr_lnngdl,
+    perc_rnte_compnnt,
+    perc_schldrst_mrktwrde,
+    vlgnr_opdrcht,
+    vlgnr_opdrcht_rnte_compnnt,
+    wrde_enrgie_lbl,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.bo_assignment_interest_component
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_assignment_interest_component OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_assignment_interest_component TO {{ reader }};
+{%- endfor %}

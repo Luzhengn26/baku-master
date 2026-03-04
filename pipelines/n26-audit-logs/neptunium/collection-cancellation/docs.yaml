@@ -1,0 +1,45 @@
+name: neptunium_collection_cancellation
+description: This table contains all the requests for SEPA Direct Debit Collection
+  Cancellations
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: operation_id
+  description: Reference ID of an incoming operation
+- name: sepa_cancellation_id
+  description: Reference ID of the cancellation provided by the Scheme
+- name: original_sepa_transaction_id
+  description: SEPA transaction id of the original collection
+- name: original_creditor_bic
+  description: BIC of the creditor
+- name: original_settlement_date
+  description: Settlement date of the collection
+- name: reason
+  description: Cancel reason ('INCORRECT_AGENT', 'INCORRECT_CURRENCY', 'REQUESTED_BY_CUSTOMER',
+    'CANCEL_UPON_UNABLE_TO_APPLY', 'DUPLICATE_PAYMENT', 'FRAUD', 'UNDUE_PAYMENT')
+- name: status
+  description: status of the cancellation
+- name: clearer_created
+  description: Date and time of when the operation was created by the clearer.
+- name: unsuccessful_status
+  description: internal failure reason of cancellation processing
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.pt_charge CASCADE;
+
+CREATE VIEW etl_reporting.pt_charge AS
+SELECT
+    id,
+    stripe_id,
+    payment_intent_id,
+    status,
+    amount,
+    currency,
+    started,
+    charge_info,
+    created,
+    updated,
+    user_id,
+    transfer_reversal_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.platinum_charge
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pt_charge OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pt_charge TO {{ reader }};
+{%- endfor %}

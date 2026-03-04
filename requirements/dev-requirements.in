@@ -1,0 +1,16 @@
+-c core-requirements.txt
+black
+filelock>=3.20.1
+freezegun
+isort
+localstack-client
+mypy
+pre-commit
+pytest
+pytest-cov
+pytest-mock
+python-dotenv
+ruff
+sqlfluff
+requests-mock
+pyiceberg[sql-postgres]

@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_campaign_mapping CASCADE;
+
+CREATE VIEW public.gsheets_mktg_campaign_mapping AS
+SELECT
+    campaign_name,
+    cpn_dim,
+    utm_campaign,
+    category,
+    product_type_dim,
+    product_dim,
+    feature_dim,
+    core_message_dim,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_campaign_mapping
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_campaign_mapping OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_campaign_mapping TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_mktg_campaign_mapping
+ORDER BY 1 LIMIT 0;

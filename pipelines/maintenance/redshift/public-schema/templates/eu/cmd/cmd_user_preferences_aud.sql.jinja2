@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.cmd_userpreferences_aud CASCADE;
+
+CREATE VIEW public.cmd_userpreferences_aud AS
+SELECT
+    etl_updated,
+    id,
+    rev,
+    revtype,
+    user_id,
+    locale,
+    newsletter_opt_in,
+    visible_as_contact,
+    facebook_audience_consent,
+    created,
+    updated,
+    marketing_push_notifications_opt_in
+FROM etl_reporting.cmd_userpreferences_aud
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_userpreferences_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_userpreferences_aud TO {{ reader }};
+{%- endfor %}

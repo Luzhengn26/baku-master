@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.glycine_legal_addresses CASCADE;
+
+CREATE VIEW public.glycine_legal_addresses AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    resident_id,
+    resident_type,
+    --country_code_iso3,
+    --city,
+    --zip_code,
+    --house_number_block,
+    --street,
+    --additional_information,
+    --state,
+    --is_co_address,
+    created,
+    updated,
+    validation_status,
+    validated_at,
+    etl_updated
+FROM etl_reporting.glycine_legal_addresses
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.glycine_legal_addresses OWNER TO {{ default_owner }};

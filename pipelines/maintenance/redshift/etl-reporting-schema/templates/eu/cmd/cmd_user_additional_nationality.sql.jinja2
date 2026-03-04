@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_additional_nationality CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_user_additional_nationality AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    nationality,
+    rank,
+    batch_id,
+    etl_updated
+FROM etl_reporting.customer_user_additional_nationality
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_additional_nationality OWNER TO {{ default_owner }};

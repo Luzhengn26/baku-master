@@ -1,0 +1,55 @@
+-- One row in `raw_users` corresponds to one user.
+-- We collect new users here first, and only generate cohort entries in a
+-- separate mapping table once there are >= 50 users for a group.
+INSERT INTO spark_data.raw_users
+WITH first_transactions AS (
+    SELECT
+        user_id,
+        MIN(transaction_date) AS first_transaction_date
+    FROM spark_data.raw_transactions
+    GROUP BY user_id
+),
+memberships AS (
+    SELECT
+        user_id,
+        purpose
+    FROM (
+        SELECT
+            user_id,
+            purpose,
+            ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created ASC) AS membership_rank
+        FROM etl_reporting.product_usermembership
+        WHERE purpose IN ('BUSINESS', 'PERSONAL')
+    )
+    WHERE membership_rank = 1
+),
+signup_countries AS (
+    SELECT
+        user_id,
+        CASE
+            WHEN country IN ('DEU', 'AUT', 'FRA', 'ITA', 'ESP', 'GBR') THEN country
+            WHEN country IN ('NLD','IRL','GRC','PRT','BEL','LUX','FIN','EST','LVA','LTU','SVK','SVN') THEN 'GrE'
+            WHEN country IN ('POL', 'NOR', 'SWE','DNK', 'ISL', 'LIE', 'CHE') THEN 'NEuro'
+            ELSE 'Other'
+        END AS country
+    FROM (
+        SELECT
+            user_id,
+            country,
+            ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created ASC) AS signup_rank
+        FROM cmd_n26_tnc_address
+    )
+    WHERE signup_rank = 1
+)
+SELECT
+    u.id AS user_id,
+    COALESCE(m.purpose, 'PERSONAL') AS account_type,
+    COALESCE(c.country, 'Other') AS normalized_signup_country,
+    u.gender AS gender,
+    t.first_transaction_date
+FROM etl_reporting.cmd_users AS u -- noqa: disable=ST09
+INNER JOIN first_transactions AS t ON t.user_id = u.id
+LEFT JOIN memberships AS m ON m.user_id = u.id
+LEFT JOIN signup_countries AS c ON c.user_id = u.id
+LEFT JOIN spark_data.raw_users AS r ON r.user_id = u.id
+WHERE r.user_id IS NULL;

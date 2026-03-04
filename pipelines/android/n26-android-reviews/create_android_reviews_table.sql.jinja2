@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }}
+(
+    package_name              VARCHAR(50) ENCODE RUNLENGTH,
+    app_version_code          INTEGER ENCODE RAW,
+    app_version_name          VARCHAR(50) ENCODE RAW,
+    reviewer_language         VARCHAR(20) ENCODE RAW,
+    device                    VARCHAR(40) ENCODE RAW,
+    created_timestamp         TIMESTAMP ENCODE DELTA32K,
+    created                   BIGINT ENCODE DELTA32K,
+    updated_timestamp         TIMESTAMP ENCODE DELTA32K,
+    updated                   BIGINT ENCODE DELTA32K NOT NULL,
+    star_rating               SMALLINT ENCODE RAW,
+    review_title              VARCHAR(250) ENCODE ZSTD,
+    review_text               VARCHAR(5000) ENCODE ZSTD,
+    developer_reply_timestamp TIMESTAMP ENCODE AZ64,
+    developer_reply           BIGINT ENCODE AZ64,
+    developer_reply_text      VARCHAR(1000) ENCODE ZSTD,
+    review_link               VARCHAR(250) ENCODE ZSTD,
+    batch_id                  VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file           VARCHAR(256),
+    etl_updated               TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+    CONSTRAINT {{ table_name }}_pk
+    PRIMARY KEY (created, updated, etl_source_file, etl_updated)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

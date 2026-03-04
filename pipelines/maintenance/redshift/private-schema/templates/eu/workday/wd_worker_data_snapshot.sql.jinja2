@@ -1,0 +1,83 @@
+DROP VIEW IF EXISTS private.wd_worker_data_snapshot CASCADE;
+
+CREATE VIEW private.wd_worker_data_snapshot AS
+SELECT
+    curr.employee_id,
+    curr.etl_updated,
+    curr.worker_type,
+    curr.employee_type,
+    curr.hire_date,
+    curr.original_hire_date,
+    curr.probation_end_date,
+    curr.end_employment_date,
+    curr.time_type,
+    curr.pay_rate_type,
+    curr.job_profile,
+    curr.position_id,
+    CASE WHEN curr.position_primary THEN '1' ELSE '0' END AS position_primary,
+    curr.position,
+    curr.position_start_date,
+    curr.location,
+    RTRIM(RTRIM(CAST(curr.scheduled_weekly_hours AS VARCHAR), '0'), '.') AS scheduled_weekly_hours,
+    RTRIM(RTRIM(CAST(curr.fte AS VARCHAR), '0'), '.') AS fte,
+    curr.company,
+    curr.division,
+    curr.cost_center_id,
+    CASE WHEN curr.remote_worker THEN '1' ELSE '0' END AS remote_worker,
+    curr.manager_id,
+    curr.termination_date,
+    curr.termination_reason,
+    CASE WHEN curr.termination_regrettable THEN 1 ELSE 0 END AS termination_regrettable,
+    curr.last_day_of_work,
+    curr.supervisory_organization,
+    curr.teleopti,
+    curr.teams,
+    curr.etl_updated AS fetched_at,
+    NULL AS original_response_bigint,
+    curr.greenhouse_id,
+    curr.cost_center_name,
+    curr.payroll_id
+FROM private.workday_worker_data_snapshot AS curr
+WHERE curr.etl_updated >= '2023-12-05 13:16:34'
+UNION ALL
+SELECT
+    depr.employee_id,
+    depr.etl_updated,
+    depr.worker_type,
+    depr.employee_type,
+    depr.hire_date,
+    depr.original_hire_date,
+    depr.probation_end_date,
+    depr.end_employment_date,
+    depr.time_type,
+    depr.pay_rate_type,
+    depr.job_profile,
+    depr.position_id,
+    depr.position_primary,
+    depr.position,
+    depr.position_start_date,
+    depr.location,
+    depr.scheduled_weekly_hours,
+    depr.fte,
+    depr.company,
+    depr.division,
+    depr.cost_center_id,
+    depr.remote_worker,
+    depr.manager_id,
+    depr.termination_date,
+    depr.termination_reason,
+    depr.termination_regrettable,
+    depr.last_day_of_work,
+    depr.supervisory_organization,
+    depr.teleopti,
+    depr.teams,
+    depr.fetched_at,
+    depr.original_response_bigint,
+    depr.greenhouse_id,
+    depr.cost_center_name,
+    depr.payroll_id
+FROM private_depr.wd_worker_data_snapshot AS depr
+WHERE depr.etl_updated < '2023-12-05 13:16:34'
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.wd_worker_data_snapshot OWNER TO {{ default_owner }};

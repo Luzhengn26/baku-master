@@ -1,0 +1,49 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    bfpiff_mdant    VARCHAR(3) NOT NULL,
+    bfpiff_dxsta    VARCHAR(8) NOT NULL,
+    bfpiff_fland    VARCHAR(4000),
+    bfpiff_bldrg    VARCHAR(4000),
+    bfpiff_filnr    VARCHAR(4000),
+    bfpiff_vordr    VARCHAR(4000),
+    bfpiff_fkldi    VARCHAR(4000),
+    bfpiff_vdrzl    VARCHAR(4000),
+    bfpiff_vdrsp    VARCHAR(4000),
+    bfpiff_whiso    VARCHAR(4000),
+    bfpiff_bldsl    VARCHAR(4000),
+    bfpiff_pooli    VARCHAR(4000),
+    bfpiff_lfdnr    VARCHAR(4000),
+    bfpiff_dimn1    VARCHAR(4000),
+    bfpiff_dimn2    VARCHAR(4000),
+    bfpiff_dimn3    VARCHAR(4000),
+    bfpiff_dims1    VARCHAR(4000),
+    bfpiff_dims2    VARCHAR(4000),
+    bfpiff_dims3    VARCHAR(4000),
+    bfpiff_vdpbt    VARCHAR(4000),
+    bfpiff_vtext    VARCHAR(4000),
+    bfpiff_whgbt    VARCHAR(4000),
+    bfpiff_poart    VARCHAR(4000),
+    bfpiff_frei1    VARCHAR(4000),
+    bfpiff_frei2    VARCHAR(4000),
+    bfpiff_frei3    VARCHAR(4000),
+    bfpiff_ifnam    VARCHAR(4000),
+    bfpiff_dxifd    VARCHAR(8),
+    bfpiff_useru    VARCHAR(4000),
+    batch_id        VARCHAR(36) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

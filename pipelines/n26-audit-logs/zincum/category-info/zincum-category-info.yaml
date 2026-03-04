@@ -1,0 +1,34 @@
+name: Zincum_Category_Info
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Zincum
+description: One time insert in Redshift the static values defined for the category info outlined in Argon
+allow_parallel_pipelines: false
+regions:
+- fra
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_zincum_category_info_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: zincum_category_info_audit_log
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_zincum_category_info_view.sql.jinja2

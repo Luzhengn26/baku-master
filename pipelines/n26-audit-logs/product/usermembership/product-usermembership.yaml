@@ -1,0 +1,180 @@
+name: Product_Usermembership
+schedule: 14 */4 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Product
+- SparkDataDep
+description: Extract audit logs from Product and filter data from the "usermembership"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- staging
+- live
+- dev
+resources:
+  cpu: 810m
+  memory: 448Mi
+jobs:
+  create-table-20240115141934:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_product_usermembership_20240115141934_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      - create_product_usermembership_audit_log.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: product_usermembership_20240115141934_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: product_usermembership
+        historical_view_schema: etl_reporting
+        historical_view_name: product_usermembership_audit_log
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20240115141934:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Product_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)usermembership(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.user_id
+        - row_data.status
+        - row_data.purpose
+        - row_data.country
+        - row_data.tier
+        - row_data.membership_version
+        - row_data.subscription_valid_from
+        - row_data.subscription_valid_until
+        - row_data.created
+        - row_data.updated
+        - row_data.created_at
+        - row_data.updated_at
+        - row_data.contract_flow_id
+        - row_data.confirmed_at
+        - row_data.replaced_by_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20240115141934:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240115141934
+    - transform-raw-to-csv-20240115141934
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: product_usermembership_20240115141934_audit_log
+      manifest_path: rdbms/Product_Usermembership/import-to-redshift-20240115141934/manifest
+      source_pipeline_name: Product_Usermembership
+      source_job_name: transform-raw-to-csv-20240115141934
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - user_id
+      - status
+      - purpose
+      - country
+      - tier
+      - membership_version
+      - subscription_valid_from
+      - subscription_valid_until
+      - created
+      - updated
+      - created_at
+      - updated_at
+      - contract_flow_id
+      - confirmed_at
+      - replaced_by_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240115141934:
+    depends_on:
+    - create-table-20240115141934
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_product_usermembership_view.sql.jinja2
+      - create_public_product_usermembership_audit_log_view.sql.jinja2
+      run_mode: on-change

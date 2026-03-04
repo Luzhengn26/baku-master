@@ -1,0 +1,23 @@
+### :dependabot: Baku API
+Endpoint: _[https://tz2-baku-live.tech26.de/docs#/default/{{endpoint_category}}_automation_{{endpoint_category}}_pipeline_schema_evolution_post](https://tz2-baku-live.tech26.de/docs#/default/{{endpoint_category}}_automation_{{endpoint_category}}_pipeline_schema_evolution_post)_ :robot:
+
+{% if pci_warning -%}
+:warning:
+**This PR may contain references to PCI DSS data, please be cautious.
+Avoid importing PCI DSS data into the DWH and NEVER expose these kind of information publicly.**
+{%- endif %}
+
+### :gem: Summary
+Pipeline Name: {{ pipeline_name }}
+:bust_in_silhouette: Requested by: {{ requester_email }}
+{% if owner -%}
+:bust_in_silhouette: Owner: {{ owner }}
+{%- endif %}
+
+:warning:
+Before merging this Pull Request:
+- Please make sure that the underlying table has been backfilled.
+- Please uncomment all the relevant and NON-PII columns in the public view.
+
+### :chart_with_downwards_trend: Monitoring
+[Metabase 195-baku-pipeline-monitoring-audit-log-imports](https://metabase-main.tech26.de/dashboard/195-baku-pipeline-monitoring-audit-log-imports?pipeline_name={{ pipeline_name }})

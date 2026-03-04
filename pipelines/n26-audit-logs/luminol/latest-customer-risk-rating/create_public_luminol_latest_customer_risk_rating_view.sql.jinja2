@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.luminol_latest_customer_risk_rating CASCADE;
+
+CREATE VIEW public.luminol_latest_customer_risk_rating AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    user_id,
+    scoring_time,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.luminol_latest_customer_risk_rating
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.luminol_latest_customer_risk_rating OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.luminol_latest_customer_risk_rating TO {{ reader }};
+{%- endfor %}

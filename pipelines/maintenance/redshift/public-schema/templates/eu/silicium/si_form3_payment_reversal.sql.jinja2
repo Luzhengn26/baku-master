@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.si_form3_payment_reversal CASCADE;
+
+CREATE VIEW public.si_form3_payment_reversal  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.form3_payment_id,
+    si.form3_reversal_id::VARCHAR(256),
+    si.created,
+    si.updated,
+    si.status,
+    si.n26_reversal_id::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_form3_payment_reversal AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.si_form3_payment_reversal OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.si_form3_payment_reversal TO {{ reader }};
+{%- endfor %}

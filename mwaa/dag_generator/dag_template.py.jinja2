@@ -1,0 +1,72 @@
+# Python Standard Library
+from datetime import datetime, timedelta
+
+# Third Party Dependencies
+from airflow import DAG
+from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
+from kubernetes.client import models as k8s
+
+default_args = {
+    "owner": "{{ owner }}",
+    "depends_on_past": False,
+    "start_date": datetime(2025, 1, 1),
+    "retries": 2,
+    "retry_delay": timedelta(seconds=10),
+    "provide_context": True,
+}
+
+kube_config_path = "/usr/local/airflow/dags/kubeconfig.yaml"
+
+with DAG(
+    "{{ dag_id }}",
+    default_args=default_args,
+    schedule={% if schedule %}"{{ schedule }}"{% else %}None{% endif %},
+    catchup=False,
+    max_active_runs=1,
+    is_paused_upon_creation=False,
+    description="""{{ description }}""",
+    tags=[{% for tag in tags %}"{{ tag }}"{% if not loop.last %}, {% endif %}{% endfor %}],
+) as dag:
+    pod_run = KubernetesPodOperator(
+        namespace="baku",
+        image="artifactory.cd-tech26.de/docker-n26/n26/baku-v2:{{ image_tag }}",
+{%- if pod_template_file %}
+        # add base pod template
+        pod_template_file="{{ pod_template_file }}", {% endif %}
+        cmds=[
+            "/bin/sh",
+            "-c",
+        ],
+        # TODO: Rename k8s_cronjob.sh after cronjob deprecation is complete.
+        arguments=["bash /app/k8s_cronjob.sh {{ pipeline_path }} {{ environment }} {{ region }}"],
+        labels={"app": "baku-v2"},
+        name="baku-{{ pod_name }}",
+        task_id="{{ pod_name }}",
+        get_logs=True,
+        log_events_on_failure=True,
+        is_delete_operator_pod=True,
+        in_cluster=False,
+        reattach_on_restart=True,
+        env_vars={
+{%- for key, value in env_vars.items() %}
+            "{{ key }}": "{{ value }}",
+{%- endfor %}
+        },
+        container_resources=k8s.V1ResourceRequirements(
+            requests={
+                "cpu": "{{ cpu_request }}",
+                "memory": "{{ memory_request }}",
+            },
+            limits={
+                "cpu": "{{ cpu_limit }}",
+                "memory": "{{ memory_limit }}",
+            },
+        ),
+        startup_timeout_seconds=300,
+        active_deadline_seconds={{ active_deadline_seconds }},
+        on_finish_action="delete_pod",
+        config_file=kube_config_path,
+        dag=dag,
+    )
+
+    pod_run

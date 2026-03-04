@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS sys.sys_query_history (
+    user_id                  INTEGER,
+    query_id                 BIGINT,
+    query_label              VARCHAR(320),
+    transaction_id           BIGINT,
+    session_id               INTEGER,
+    database_name            VARCHAR(128),
+    query_type               VARCHAR(32),
+    status                   VARCHAR(10),
+    result_cache_hit         BOOLEAN,
+    start_time               TIMESTAMP WITHOUT TIME ZONE,
+    end_time                 TIMESTAMP WITHOUT TIME ZONE,
+    elapsed_time             BIGINT,
+    queue_time               BIGINT,
+    execution_time           BIGINT,
+    error_message            VARCHAR(512),
+    returned_rows            BIGINT,
+    returned_bytes           BIGINT,
+    query_text               VARCHAR(4000),
+    redshift_version         VARCHAR(32),
+    usage_limit              VARCHAR(150),
+    compute_type             VARCHAR(32),
+    compile_time             BIGINT,
+    planning_time            BIGINT,
+    lock_wait_time           BIGINT,
+    cluster_name             VARCHAR(10) {{ '' if default_cluster_name| default(none) is none else "DEFAULT '" ~ default_cluster_name ~ "'" }},
+    username                 VARCHAR(128)
+)
+DISTKEY (query_id)
+SORTKEY (cluster_name, query_id, start_time)
+ENCODE AUTO;
+
+ALTER TABLE sys.sys_query_history OWNER TO {{ default_owner }};

@@ -1,0 +1,189 @@
+name: Bureaucratium_User_Credit_Risk_Profile
+schedule: 21-59/30 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Bureaucratium
+description: Extract audit logs from Bureaucratium and filter data from the "user_credit_risk_profile"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 2700m
+  memory: 276Mi
+jobs:
+  create-table-20251113095449:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_bureaucratium_user_credit_risk_profile_20251113095449_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: bureaucratium_user_credit_risk_profile_20251113095449_audit_log
+        view_schema: private
+        view_name: bureaucratium_user_credit_risk_profile
+        source_primary_keys:
+        - user_id
+        sortkeys:
+        - user_id
+        - audit_rev_timestamp
+        distkey: user_id
+  transform-raw-to-csv-20251113095449:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Bureaucratium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)user_credit_risk_profile(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.request_id
+        - row_data.requested_on
+        - row_data.financial_difficulties
+        - row_data.created
+        - row_data.updated
+        - row_data.year_month
+        - row_data.requested_purpose
+        - row_data.profile_id
+        - row_data.debt_sum
+        - row_data.provider
+        - row_data.credit_grade
+        - row_data.version
+        - row_data.backfilled_on
+        - row_data.financial_difficulties_v3
+        - row_data.default_status
+        - row_data.credit_score
+        - row_data.credit_card_limit
+        - row_data.disputed_outstanding_balance
+        - row_data.unrecoverable_debt_wo_court
+        - row_data.collection_agency_debt
+        - row_data.unrecoverable_debt_court
+        - row_data.exposure
+        - row_data.exposure_past_due
+        - row_data.passed_away
+        - row_data.credit_card
+        - row_data.insolvency
+        - row_data.arrest_warrant
+        - row_data.account_abuse_record
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251113095449:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251113095449
+    - transform-raw-to-csv-20251113095449
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bureaucratium_user_credit_risk_profile_20251113095449_audit_log
+      manifest_path: rdbms/Bureaucratium_User_Credit_Risk_Profile/import-to-redshift-20251113095449/manifest
+      source_pipeline_name: Bureaucratium_User_Credit_Risk_Profile
+      source_job_name: transform-raw-to-csv-20251113095449
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - request_id
+      - requested_on
+      - financial_difficulties
+      - created
+      - updated
+      - year_month
+      - requested_purpose
+      - profile_id
+      - debt_sum
+      - provider
+      - credit_grade
+      - version
+      - backfilled_on
+      - financial_difficulties_v3
+      - default_status
+      - credit_score
+      - credit_card_limit
+      - disputed_outstanding_balance
+      - unrecoverable_debt_wo_court
+      - collection_agency_debt
+      - unrecoverable_debt_court
+      - exposure
+      - exposure_past_due
+      - passed_away
+      - credit_card
+      - insolvency
+      - arrest_warrant
+      - account_abuse_record
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,230 @@
+name: Import_Facebook_Ads_Data
+schedule: "0 */12 * * *"
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table facebook_ads from s3:/n26-etl/@data_services/fargo/facebook/ads/*/*.tsv
+regions:
+  - fra
+
+resources:
+  cpu: 1180m
+  memory: 265Mi
+jobs:
+  create-table-20250829:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_facebook_ads_table_20250829.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: facebook_ads_raw_20250829
+        view_schema: etl_reporting
+        view_name: facebook_ads
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/facebook/ads/.*/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv-20250829:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Facebook_Ads_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - account_id
+          - ad_active_time
+          - ad_review_feedback
+          - ad_schedule_end_time
+          - ad_schedule_start_time
+          - adlabels
+          - adset
+          - adset_id
+          - bid_amount
+          - bid_info
+          - bid_type
+          - campaign
+          - campaign_id
+          - configured_status
+          - conversion_domain
+          - conversion_specs
+          - created_time
+          - creative
+          - creative_asset_groups_spec
+          - demolink_hash
+          - display_sequence
+          - effective_status
+          - engagement_audience
+          - failed_delivery_checks
+          - id
+          - issues_info
+          - last_updated_by_app_id
+          - name
+          - preview_shareable_link
+          - priority
+          - recommendations
+          - source_ad
+          - source_ad_id
+          - status
+          - targeting
+          - tracking_and_conversion_with_defaults
+          - tracking_specs
+          - updated_time
+          - adset_spec
+          - audience_id
+          - date_format
+          - draft_adgroup_id
+          - execution_options
+          - include_demolink_hashes
+          - filename
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift-20250829:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-20250829
+      - transform-raw-to-csv-20250829
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: facebook_ads_raw_20250829
+      manifest_path: Import_Facebook_Ads_Data/import-to-redshift-20250829/manifest
+      source_pipeline_name: Import_Facebook_Ads_Data
+      source_job_name: transform-raw-to-csv-20250829
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - account_id
+        - ad_active_time
+        - ad_review_feedback
+        - ad_schedule_end_time
+        - ad_schedule_start_time
+        - adlabels
+        - adset
+        - adset_id
+        - bid_amount
+        - bid_info
+        - bid_type
+        - campaign
+        - campaign_id
+        - configured_status
+        - conversion_domain
+        - conversion_specs
+        - created_time
+        - creative
+        - creative_asset_groups_spec
+        - demolink_hash
+        - display_sequence
+        - effective_status
+        - engagement_audience
+        - failed_delivery_checks
+        - id
+        - issues_info
+        - last_updated_by_app_id
+        - name
+        - preview_shareable_link
+        - priority
+        - recommendations
+        - source_ad
+        - source_ad_id
+        - status
+        - targeting
+        - tracking_and_conversion_with_defaults
+        - tracking_specs
+        - updated_time
+        - adset_spec
+        - audience_id
+        - date_format
+        - draft_adgroup_id
+        - execution_options
+        - include_demolink_hashes
+        - filename
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        nullchar: ""
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20250829
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_facebook_ads_view.sql.jinja2

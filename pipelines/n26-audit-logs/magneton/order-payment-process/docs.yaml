@@ -1,0 +1,43 @@
+name: magneton_order_payment_process
+description: The table containing the payments (or money movements) after an order
+  is placed.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: payment_id
+  description: ''
+- name: year_month
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: order_id
+  description: What is the parent order linked to this payment process
+- name: execution_id
+  description: What is the parent execution linked to this payment process
+- name: hold_amount
+  description: What was the fiat amount held on the payment
+- name: settled_amount
+  description: What was the fiat amount settled on the payment
+- name: currency
+  description: The currency used in the payment
+- name: status
+  description: What is the current status of the payment process
+- name: creation_time
+  description: ''
+- name: buying_power
+  description: The buying power used on the payment (amount on the virtual wallet
+    in the partner side)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

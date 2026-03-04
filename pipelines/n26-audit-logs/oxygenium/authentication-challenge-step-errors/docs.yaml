@@ -1,0 +1,37 @@
+name: oxygenium_authentication_challenge_step_errors
+description: This table stores the errors come from the Keyless SDK.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update).
+- name: id
+  description: Unique identifier of the table, primary key
+- name: challenge_step_validation_id
+  description: ''
+- name: year_month
+  description: ''
+- name: key
+  description: ''
+- name: details
+  description: ''
+- name: created
+  description: Row created timestamp
+- name: updated
+  description: Row updated timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: challenge_step_validations_id
+  description: FK for authentication_challenge_step_validations
+- name: error_detail
+  description: Error Detail from Keyless Authentication
+- name: error_key
+  description: Error Key from Keyless Authentication
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

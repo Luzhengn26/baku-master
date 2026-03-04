@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.sf_email_message_raw CASCADE;
+
+CREATE VIEW etl_reporting.sf_email_message_raw AS
+SELECT
+    'This object is deprecated and will be removed on 2022-09-30. Please change your scripts to point to etl_reporting.salesforce_emailmessage. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    t.created_by_id,
+    t.id,
+    t.incoming,
+    t.message_date::timestamp without time zone,
+    t.parent_id,
+    t.from_address,
+    t.to_address,
+    CASE
+        WHEN t.status = '0' THEN 'New'
+        WHEN t.status = '1' THEN 'Read'
+        WHEN t.status = '2' THEN 'Replied'
+        WHEN t.status = '3' THEN 'Sent'
+        WHEN t.status = '4' THEN 'Forwarded'
+        WHEN t.status = '5' THEN 'Draft'
+        ELSE t.status
+    END AS status,
+    t.message_identifier AS message_id,
+    t.system_modstamp::timestamp without time zone AS systemmodstamp,
+    t.etl_updated
+FROM etl_reporting.salesforce_emailmessage AS t
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_email_message_raw OWNER TO {{ default_owner }};

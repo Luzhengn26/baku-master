@@ -1,0 +1,155 @@
+name: Workday_People_Training_Campaign_Reminders
+schedule: "10 4 * * *"
+owner: pa@n26.com
+tags:
+  - Import
+  - S3
+  - Analytics
+  - Workday Training
+  - CSV
+description:
+  Import Workday People Team Employee Training Campaign Reminder files from S3 to DWH.
+regions:
+  - fra
+resources:
+  cpu: 340m
+  memory: 231Mi
+jobs:
+  create-workday-training-campaign-reminders-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_workday_training_campaign_reminders_table.sql.jinja2
+        - templates/create_workday_training_campaign_reminders_view.sql.jinja2
+      template_variables:
+        table_name: workday_training_campaign_reminders_raw
+        view_name: workday_training_campaign_reminders
+
+  extract-workday-training-campaign-reminders-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: workday_training_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*wdl_campaign_reminders_\\d{14}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-workday-training-campaign-reminders-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-workday-training-campaign-reminders-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Workday_People_Training_Campaign_Reminders
+      source_job_name:
+        - extract-workday-training-campaign-reminders-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - worker
+          - campaign
+          - campaign_sent_date
+          - reminder
+          - reminder_sent_date
+          - notification_content
+          - reminder_channels
+          - completion_status
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: ""
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - worker
+          - campaign
+          - campaign_sent_date
+          - reminder
+          - reminder_sent_date
+          - notification_content
+          - reminder_channels
+          - completion_status
+          - batch_id
+          - etl_source_file
+
+  import-workday-training-campaign-reminders-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-workday-training-campaign-reminders-table
+      - extract-workday-training-campaign-reminders-files
+      - transform-workday-training-campaign-reminders-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: workday_training_campaign_reminders_raw
+      manifest_path: workday-training/Workday_People_Training_Campaign_Reminders/import-workday-training-campaign-reminders-files-to-redshift/manifest
+      source_pipeline_name: Workday_People_Training_Campaign_Reminders
+      source_job_name: transform-workday-training-campaign-reminders-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - worker
+        - campaign
+        - campaign_sent_date
+        - reminder
+        - reminder_sent_date
+        - notification_content
+        - reminder_channels
+        - completion_status
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,131 @@
+name: Tonbeller_CL_CADDR_Import
+schedule: "50 22 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller CADDR table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-cl-caddr-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_caddr.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_caddr_raw
+        view_name: tonbeller_cl_caddr
+
+  extract-cl-caddr:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-caddr-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: CADDR
+        source_columns:
+        - SL_ADDRID
+        - SL_STREET
+        - SL_NUMBER
+        - SL_ZIPCODE
+        - SL_CITY
+        - SL_OTHER
+        - SL_REMARK
+        - SL_FON
+        - SL_FAX
+        - HPADRESSJN
+        - HISTVON
+        - HISTBIS
+        - INSTITUTSNR
+        - ADT_KUERZEL
+        - LA_LAND
+        - KD_KUNDNR
+        - VFA_LFD_NR
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-caddr-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-caddr
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_caddr_raw
+      manifest_path: rdbms/Tonbeller_CL_CADDR_Import/manifest
+      source_pipeline_name: Tonbeller_CL_CADDR_Import
+      source_job_name: extract-cl-caddr
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - sl_addrid
+        - sl_street
+        - sl_number
+        - sl_zipcode
+        - sl_city
+        - sl_other
+        - sl_remark
+        - sl_fon
+        - sl_fax
+        - hpadressjn
+        - histvon
+        - histbis
+        - institutsnr
+        - adt_kuerzel
+        - la_land
+        - kd_kundnr
+        - vfa_lfd_nr
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

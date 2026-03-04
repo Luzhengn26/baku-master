@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.simendan_travel_contract_summary CASCADE;
+
+CREATE VIEW public.simendan_travel_contract_summary AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --user_id,
+    external_id,
+    order_id,
+    pdf_link,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_travel_contract_summary
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_travel_contract_summary OWNER TO {{ default_owner }};

@@ -1,0 +1,189 @@
+name: Import_Brazil_Accounts_Data
+schedule: "45 19 * * *"
+owner: hanna.churay@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Brazil_accounts
+  - redeploy
+description: Import delimiter separated files for brazil_accounts
+regions:
+  - fra
+environments:
+  - live
+resources:
+  cpu: 510m
+  memory: 237Mi
+jobs:
+  create-brazil-accounts-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../../csv_extracts_current_status_latest_file.sql.jinja2
+        - create_brazil_accounts_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: brazil_accounts_raw
+        view_schema: etl_reporting
+        view_name: brazil_accounts
+        view_readers:
+          - zurich_service_writer
+        sortkeys: ['user_id', 'reporting_date']
+        distkey: user_id
+
+  extract-brazil-accounts-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_n26_brazil_import_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/accounts_brazil/accounts_brazil_\\d{8}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-brazil-accounts-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-brazil-accounts-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Brazil_Accounts_Data
+      source_job_name:
+        - extract-brazil-accounts-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - reporting_date
+          - user_id
+          - account_number
+          - account_id
+          - account_type
+          - account_creation_date
+          - balance_eur
+          - currency_eur
+          - balance_brl
+          - currency_brl
+          - interest_paid_eur
+          - interest_paid_brl
+          - overdraft_limit
+          - overdraft_timestamp
+          - sllp_ewb
+          - gllp_pwb
+          - etl_updated_br
+          - credit_card_portfolio_eur
+          - cc_interest_paid_eur
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - reporting_date
+          - user_id
+          - account_number
+          - account_id
+          - account_type
+          - account_creation_date
+          - balance_eur
+          - currency_eur
+          - balance_brl
+          - currency_brl
+          - interest_paid_eur
+          - interest_paid_brl
+          - overdraft_limit
+          - overdraft_timestamp
+          - sllp_ewb
+          - gllp_pwb
+          - etl_updated_br
+          - credit_card_portfolio_eur
+          - cc_interest_paid_eur
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-brazil-accounts-table
+      - transform-brazil-accounts-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: brazil_accounts_raw
+      manifest_path: brazil_accounts/Import_Brazil_Accounts_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Brazil_Accounts_Data
+      source_job_name: transform-brazil-accounts-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - reporting_date
+        - user_id
+        - account_number
+        - account_id
+        - account_type
+        - account_creation_date
+        - balance_eur
+        - currency_eur
+        - balance_brl
+        - currency_brl
+        - interest_paid_eur
+        - interest_paid_brl
+        - overdraft_limit
+        - overdraft_timestamp
+        - sllp_ewb
+        - gllp_pwb
+        - etl_updated_br
+        - credit_card_portfolio_eur
+        - cc_interest_paid_eur
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        quotechar: '"'

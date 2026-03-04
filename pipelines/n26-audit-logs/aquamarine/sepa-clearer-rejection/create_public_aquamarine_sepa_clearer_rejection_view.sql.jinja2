@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.aquamarine_sepa_clearer_rejection CASCADE;
+
+CREATE VIEW public.aquamarine_sepa_clearer_rejection AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    rejection_file_reference,
+    rejection_bulk_reference,
+    rejection_reference,
+    file_rejection_reason,
+    bulk_rejection_reason,
+    transaction_rejection_reason,
+    original_file_reference,
+    original_bulk_reference,
+    original_bulk_type,
+    original_transaction_reference,
+    resolution,
+    etl_updated
+FROM etl_reporting.aquamarine_sepa_clearer_rejection
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aquamarine_sepa_clearer_rejection OWNER TO {{ default_owner }};

@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    absence_id             INTEGER NOT NULL,
+    absence_code           VARCHAR(36),
+    absence_name           VARCHAR(128),
+    display_color          INTEGER,
+    in_contract_time       BOOLEAN,
+    in_contract_time_name  VARCHAR(25),
+    in_paid_time           BOOLEAN,
+    in_paid_time_name      VARCHAR(20),
+    in_work_time           BOOLEAN,
+    in_work_time_name      VARCHAR(16),
+    business_unit_id       INTEGER,
+    datasource_id          INTEGER,
+    insert_date            TIMESTAMP,
+    update_date            TIMESTAMP,
+    datasource_update_date TIMESTAMP,
+    is_deleted             BOOLEAN,
+    display_color_html     VARCHAR(7),
+    absence_shortname      VARCHAR(14),
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (absence_id)
+SORTKEY (insert_date)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

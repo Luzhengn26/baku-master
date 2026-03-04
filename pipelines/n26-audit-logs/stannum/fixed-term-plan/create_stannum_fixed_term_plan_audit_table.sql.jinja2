@@ -1,0 +1,63 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id                TEXT,
+    audit_schema_name             TEXT NOT NULL,
+    audit_table_name              TEXT NOT NULL,
+    audit_relid                   TEXT NOT NULL,
+    audit_session_user_name       TEXT,
+    audit_action_tstamp_tx        TIMESTAMP WITH TIME ZONE NOT NULL,
+    audit_action_tstamp_stm       TIMESTAMP WITH TIME ZONE NOT NULL,
+    audit_action_tstamp_clk       TIMESTAMP WITH TIME ZONE NOT NULL,
+    audit_transaction_id          BIGINT,
+    audit_application_name        TEXT,
+    audit_client_addr             TEXT,
+    audit_client_port             INTEGER,
+    audit_action                  TEXT NOT NULL,
+    audit_changed_fields          VARCHAR(16384),
+    audit_statement_only          BOOLEAN NOT NULL,
+
+    id                            VARCHAR(64),
+    customer_id                   VARCHAR(64),
+    deposit_id                    VARCHAR(64),
+    offer_id                      VARCHAR(64),
+    order_id                      VARCHAR(64),
+    name                          TEXT,
+    status                        TEXT,
+    bank_id                       VARCHAR(64),
+    deposit_amount                NUMERIC(32, 16),
+    interest_rate                 NUMERIC(32, 16),
+    months                        BIGINT,
+    answers                       VARCHAR(4096),
+    tan                           TEXT,
+    user_certification_date       TIMESTAMPTZ,
+    activation_date               TIMESTAMPTZ,
+    starting_date                 TIMESTAMPTZ,
+    end_date                      TIMESTAMPTZ,
+    letter_to_yourself            VARCHAR(4096),
+    version                       BIGINT,
+    created                       TIMESTAMPTZ,
+    updated                       TIMESTAMPTZ,
+    payout_transaction_id         VARCHAR(64),
+    country                       TEXT,
+    batch_id                      TEXT,
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

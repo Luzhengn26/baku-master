@@ -1,0 +1,57 @@
+DROP VIEW IF EXISTS public.cmd_address_aud CASCADE;
+
+CREATE VIEW public.cmd_address_aud AS
+WITH entire_history AS (
+    SELECT
+        id,
+        rev,
+        rev_timestamp,
+        user_id,
+        user_created,
+        type,
+        country,
+        city,
+        zip_code,
+        created,
+        TIMESTAMP 'epoch' + updated / 1000 * INTERVAL '1 second' AS updated
+    FROM etl_reporting_depr.cmd_address_aud
+    WHERE rev_timestamp < '2022-01-01'
+    UNION ALL
+    SELECT
+        cmd_address.id,
+        null AS rev,
+        cmd_address.audit_rev_timestamp AS rev_timestamp,
+        cmd_users.id AS user_id,
+        cmd_users.user_created,
+        cmd_address.type,
+        cmd_address.country,
+        cmd_address.city,
+        cmd_address.zip_code,
+        cmd_address.created,
+        DATE_TRUNC('seconds', cmd_address.updated) AS updated
+    FROM etl_reporting.customer_address_audit_log AS cmd_address
+    LEFT JOIN etl_reporting.cmd_users ON cmd_address.user_id = cmd_users.id
+    WHERE rev_timestamp >= '2022-01-01'
+)
+
+SELECT
+    id,
+    rev,
+    rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(rev_timestamp) OVER(PARTITION BY id ORDER BY rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    user_id,
+    user_created,
+    type,
+    country,
+    city,
+    zip_code,
+    created,
+    (EXTRACT(EPOCH FROM updated) * 1000.0)::BIGINT AS updated
+FROM entire_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_address_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_address_aud TO {{ reader }};
+{%- endfor %}

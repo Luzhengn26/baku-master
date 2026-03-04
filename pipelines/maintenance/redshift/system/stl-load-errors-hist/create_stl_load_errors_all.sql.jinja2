@@ -1,0 +1,52 @@
+DROP VIEW IF EXISTS sys.stl_load_errors_all;
+
+CREATE VIEW sys.stl_load_errors_all AS
+SELECT
+    h.userid,
+    h.slice,
+    h.tbl,
+    h.starttime,
+    h.session,
+    h.query,
+    h.filename,
+    h.line_number,
+    h.colname,
+    h.type,
+    h.col_length,
+    h.position,
+    h.raw_line,
+    h.raw_field_value,
+    h.err_code,
+    h.err_reason,
+    h.is_partial,
+    h.start_offset
+FROM sys.stl_load_errors_hist AS h
+
+UNION ALL
+
+SELECT
+    le.userid,
+    le.slice,
+    le.tbl,
+    le.starttime,
+    le.session,
+    le.query,
+    le.filename::varchar(256),
+    le.line_number,
+    le.colname::varchar(127),
+    le.type::varchar(10),
+    le.col_length::varchar(10),
+    le.position,
+    le.raw_line::varchar(1024),
+    le.raw_field_value::varchar(1024),
+    le.err_code,
+    le.err_reason::varchar(100),
+    le.is_partial,
+    le.start_offset
+FROM stl_load_errors AS le
+LEFT JOIN sys.stl_load_errors_hist AS h
+    USING(query, slice)
+WHERE h.query IS NULL;
+
+ALTER TABLE sys.stl_load_errors_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.stl_load_errors_all TO GROUP admins;

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS {{ view_schema|default('public', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('public', true) }}.{{ view_name }} AS
+-- uncomment non PII columns if needed
+SELECT
+    id,
+    user_id,
+    external_user_id,
+    app_id,
+    "time", -- noqa: RF06
+    timezone,
+    canvas_id,
+    canvas_name,
+    canvas_variation_id,
+    canvas_variation_name,
+    canvas_step_id,
+    canvas_step_name,
+    conversion_behavior_index,
+    conversion_behavior,
+    app_group_id,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('public', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

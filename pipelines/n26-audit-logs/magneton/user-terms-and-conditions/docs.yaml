@@ -1,0 +1,44 @@
+name: magneton_user_terms_and_conditions
+description: This table contains the user terms and conditions details accepted during
+  crypto sign up.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the user terms and conditions record
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: user_account_id
+  description: Identifier of the user account associated with the terms and conditions
+- name: owner
+  description: Owner of the terms and conditions record (N26/Partner)
+- name: tnc_id
+  description: Identifier of the terms and conditions
+- name: locale
+  description: Locale of the terms and conditions
+- name: type
+  description: Type of the terms and conditions
+- name: version
+  description: Version of the terms and conditions
+- name: country
+  description: Country associated with the terms and conditions
+- name: country_source
+  description: Source of the country information
+- name: created_at
+  description: Timestamp the row was created in the database
+- name: partner
+  description: Partner associated with the terms and conditions
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

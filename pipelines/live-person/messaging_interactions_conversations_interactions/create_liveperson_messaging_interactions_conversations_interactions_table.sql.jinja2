@@ -1,0 +1,36 @@
+{% for suffix in ["","stg"] %}
+{% set table_name_w_suffix = table_name ~ "_" ~ suffix if suffix else table_name %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name_w_suffix }} (
+    conversation_id                     VARCHAR(256),
+    brand_id                            BIGINT,
+
+    assigned_agent_id                   VARCHAR(256),
+    assigned_agent_full_name            VARCHAR(256),
+    assigned_agent_login_name           VARCHAR(256),
+    assigned_agent_nickname             VARCHAR(256),
+    interaction_time_l                  BIGINT,
+    interaction_time                    TIMESTAMP WITH TIME ZONE,
+    interactive_sequence                BIGINT,
+    dialog_id                           VARCHAR(256),
+
+    etl_source_file                     VARCHAR(256),
+    batch_id                            VARCHAR(36),
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name_w_suffix }} OWNER TO {{ default_owner }};
+
+{% endfor %}

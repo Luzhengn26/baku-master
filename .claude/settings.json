@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$TOOL_INPUT\" | grep -oE 'scripts/iam_automation/[^\"]+\\.py') && [ -n \"$FILE\" ] && [ -f \"$FILE\" ] && scripts/iam_automation/.venv/bin/isort --quiet \"$FILE\" 2>&1 || true",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "FILE=$(echo \"$TOOL_INPUT\" | grep -oE 'scripts/iam_automation/[^\"]+\\.py') && [ -n \"$FILE\" ] && [ -f \"$FILE\" ] && scripts/iam_automation/.venv/bin/black --quiet \"$FILE\" 2>&1 || true",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "if echo \"$TOOL_INPUT\" | grep -q 'scripts/iam_automation/.*\\.py'; then scripts/iam_automation/.venv/bin/python -m pytest scripts/iam_automation/tests/ -x -q 2>&1 | tail -20; fi",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

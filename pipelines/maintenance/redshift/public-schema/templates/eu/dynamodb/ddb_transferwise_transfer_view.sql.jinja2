@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.ddb_transferwise_transfer CASCADE;
+
+CREATE VIEW public.ddb_transferwise_transfer AS (
+    SELECT
+        etl_updated,
+        removed,
+        id,
+        user_id,
+        user_created,
+        account_hash,
+        certified_ts,
+        country,
+        currency,
+        estimated_delivery_date,
+        fee_cents,
+        -- name,
+        quote_id,
+        quote_type,
+        rate,
+        source_amount_cents,
+        -- subtitle,
+        -- target_account,
+        -- target_account_details,
+        target_amount_cents,
+        -- tw_response,
+        type,
+        -- reference,
+        -- email,
+        cancelled_ts
+    FROM etl_reporting.ddb_transferwise_transfer
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ddb_transferwise_transfer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ddb_transferwise_transfer TO {{ reader }};
+{%- endfor %}

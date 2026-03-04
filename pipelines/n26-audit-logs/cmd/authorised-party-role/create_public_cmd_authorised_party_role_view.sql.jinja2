@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.customer_authorised_party_role CASCADE;
+
+CREATE VIEW public.customer_authorised_party_role AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    value,
+    country,
+    etl_updated
+FROM etl_reporting.customer_authorised_party_role
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_authorised_party_role OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.customer_authorised_party_role TO {{ reader }};
+{%- endfor %}

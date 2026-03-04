@@ -1,0 +1,40 @@
+DROP VIEW IF EXISTS etl_reporting.np_collection_reversal CASCADE;
+
+CREATE VIEW etl_reporting.np_collection_reversal  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.operation_id,
+    np.sepa_reversal_id,
+    np.original_sepa_transaction_id,
+    np.original_settlement_date,
+    np.reason,
+    np.status,
+    np.transaction_id,
+    np.reference_text,
+    np.amount,
+    np.original_creditor_name,
+    np.original_creditor_iban,
+    np.original_creditor_bic,
+    np.original_creditor_id,
+    np.original_debtor_name,
+    np.original_debtor_iban,
+    np.original_debtor_bic,
+    np.account_audit_id,
+    np.settlement_date,
+    np.user_id,
+    np.account_id,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_collection_reversal AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.np_collection_reversal OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.np_collection_reversal TO {{ reader }};
+{%- endfor %}

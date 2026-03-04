@@ -1,0 +1,21 @@
+name: baku
+owner: data
+restrictScaleDown: true
+
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 1
+
+externalTraffic:
+  enabled: true
+
+exceptionalAccessGroups:
+- data_engineering
+incidentAccessGroups:
+- data_engineering
+
+env:
+  SERVER_PORT: "8080"
+  VAULT_ENABLED: "False"
+  ELK_ADDR: "devstash.service.consul:5091"
+  LOG_DIR: "/var/log/baku"

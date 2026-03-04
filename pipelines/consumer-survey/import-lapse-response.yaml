@@ -1,0 +1,305 @@
+name: Import_Lapse_Response
+schedule: "0 4 * * *"
+tags:
+  - Import
+  - Lapse
+  - Qualtrics
+description: Import Lapse Survey Responses from Qualtrics
+regions:
+  - fra
+resources:
+  cpu: 520m
+  memory: 281Mi
+jobs:
+  extract-qualtrics-response:
+    job_type: ExtractQualtricsResponseJob
+    depends_on: []
+    source:
+      type: service
+      service_name: qualtrics_lps
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        survey_id: SV_e2wktab720yloKW
+        timestamp_field_name: "recordedDate"
+        max_retry: 30
+        retry_timeout: 5
+        default_start_filter: "2023-01-23T23:59:59"
+        max_batch_hours: 48
+        empty_retry_timeout_in_seconds: 259200
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        data_level: level_3
+
+  transform-survey-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-qualtrics-response]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Import_Lapse_Response
+      source_job_name:
+        - extract-qualtrics-response
+      source_schema: raw/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      label: question
+      input:
+        header: true
+        source_type: csv
+        format: csv
+        delimiter: ","
+        nullchar: ""
+        fields:
+          - question
+          - batch_id
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        fields:
+          - question.SurveyID
+          - question.SurveyName
+          - question.OwnerID
+          - question.CreatorID
+          - question.SurveyStatus
+          - question.LastActivated
+          - question.LastModified
+          - question.Questions
+          - batch_id
+
+  transform-response-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-qualtrics-response]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Import_Lapse_Response
+      source_job_name:
+        - extract-qualtrics-response
+      source_schema: raw/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      label: response
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: ","
+        nullchar: ""
+        fields:
+          - response
+          - batch_id
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        fields:
+          - response.responseId
+          - response.surveyId
+          - response.values.startDate
+          - response.values.endDate
+          - response.values.recordedDate
+          - response.values.distributionChannel
+          - response.values.userLanguage
+          - response.values.progress
+          - response.values.duration
+          - response.values.locationLatitude
+          - response.values.locationLongitude
+          - response.values.ipAddress
+          - response.values._recordId
+          - response.labels.status
+          - response.values.finished
+          - response.values.id_value
+          - response.values.country
+          - response.values.responses
+          - batch_id
+
+  create-response-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/response/create_all_tables.sql.jinja2
+      template_variables:
+        staging_table: stg_qlx_lapse_payout_response
+        fact_table: fct_qlx_lapse_payout_response
+        dim_table: dim_qlx_lapse_payout_response
+
+  import-response-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-response-table
+      - transform-response-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: stg_qlx_lapse_payout_response
+      manifest_path: consumer_surveys/Import_Lapse_Response/import-to-redshift/manifest
+      source_pipeline_name: Import_Lapse_Response
+      source_job_name: transform-response-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      label: response
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - survey_id
+        - start_date
+        - end_date
+        - recorded_date
+        - distribution_channel
+        - user_language
+        - progress
+        - duration
+        - location_latitude
+        - location_longitude
+        - ip_address
+        - record_id
+        - status
+        - finished
+        - id_value
+        - country
+        - responses
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  populate-response-facts-dimensions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-response-table
+      - transform-response-raw-to-csv
+      - import-response-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/response/populate_all_tables.sql.jinja2
+      template_variables:
+        staging_table: stg_qlx_lapse_payout_response
+        fact_table: fct_qlx_lapse_payout_response
+        dim_table: dim_qlx_lapse_payout_response
+
+  create-survey-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/survey/create_all_tables.sql.jinja2
+      template_variables:
+        staging_table: stg_qlx_lapse_payout_survey
+        survey_table: dim_qlx_lapse_payout_survey
+        question_table: dim_qlx_lapse_payout_question
+        option_table: dim_qlx_lapse_payout_option
+
+  import-survey-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-survey-table
+      - transform-survey-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: stg_qlx_lapse_payout_survey
+      manifest_path: consumer_surveys/Import_Lapse_Response/import-to-redshift/manifest
+      source_pipeline_name: Import_Lapse_Response
+      source_job_name: transform-survey-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      label: question
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - name
+        - owner_id
+        - creator_id
+        - is_active
+        - last_activated_date
+        - last_modified_date
+        - questions
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  populate-survey-facts-dimensions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-survey-table
+      - transform-survey-raw-to-csv
+      - import-survey-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/survey/populate_all_tables.sql.jinja2
+      template_variables:
+        staging_table: stg_qlx_lapse_payout_survey
+        survey_table: dim_qlx_lapse_payout_survey
+        question_table: dim_qlx_lapse_payout_question
+        option_table: dim_qlx_lapse_payout_option
+        temp_table: tmp_qlx_lapsed_payout

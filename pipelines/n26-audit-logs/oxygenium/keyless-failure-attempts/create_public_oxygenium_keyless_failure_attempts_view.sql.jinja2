@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.oxygenium_keyless_failure_attempts CASCADE;
+
+CREATE VIEW public.oxygenium_keyless_failure_attempts AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    counter,
+    created,
+    updated,
+    fraud_counter,
+    is_last_fraud,
+    last_error_code,
+    etl_updated
+FROM etl_reporting.oxygenium_keyless_failure_attempts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_keyless_failure_attempts OWNER TO {{ default_owner }};

@@ -1,0 +1,31 @@
+name: oxygenium_keyless_display_status
+description: This table stores display state per-user and per-feature. It references
+  `oxygenium_keyless_display_status_feature`.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier of the user
+- name: feature_id
+  description: The identifier of the feature category
+- name: display_count_total
+  description: The total number of times this specific feature has been displayed
+    to this user (lifetime count), defaults to 0.
+- name: next_display_available_at
+  description: The timestamp after which this feature can next be shown to the user.
+- name: created
+  description: The timestamp when the row was created in the database
+- name: updated
+  description: The timestamp when the row was last updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

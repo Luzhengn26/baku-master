@@ -1,0 +1,25 @@
+name: PG_Partition_Extension
+schedule: "33 21 15 * *"
+tags:
+  - Maintenance
+  - Partitions
+description: Extends partitions for existing tables based on current date in PG DWH
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 500Mi
+jobs:
+  extend-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        tables:
+          - baku_metadata.job_event_log
+          - baku_metadata.pipeline_event_log

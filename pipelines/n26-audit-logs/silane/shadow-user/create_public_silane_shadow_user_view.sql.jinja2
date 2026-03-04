@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.silane_shadow_user CASCADE;
+
+CREATE VIEW public.silane_shadow_user AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    --email,
+    country,
+    locale,
+    channel,
+    utm_source,
+    utm_medium,
+    created_at,
+    updated,
+    closure_group,
+    product_preference,
+    duplicate_user_id,
+    duplicate_user_type,
+    platform,
+    --utm_click_id,
+    signup_device_token,
+    unlocked,
+    etl_updated
+FROM etl_reporting.silane_shadow_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silane_shadow_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.silane_shadow_user TO {{ reader }};
+{%- endfor %}

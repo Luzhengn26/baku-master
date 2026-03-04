@@ -1,0 +1,64 @@
+/*
+Bristol Question Sources View
+
+Purpose:
+  Tracks all database tables, schemas, and databases referenced in Metabase question queries.
+  Used to identify query complexity, deprecated data sources, and data lineage for each question.
+
+Source: etl_reporting.bristol_question_sources (populated by Bristol standards assessment job)
+
+Key Use Cases:
+  - Identify questions using deprecated tables/views
+  - Track data lineage (which questions read from which tables)
+  - Analyze query complexity by counting table references per question
+  - Monitor schema changes that may affect questions
+  - Support impact analysis when deprecating data sources
+
+Update Frequency: Daily (triggered by Bristol job runs)
+
+Related Tables:
+  - bristol_question_features: Contains other question metadata
+  - bristol_question_assessment_results: Contains assessment results linked by assessment_id
+
+Column Descriptions:
+  - audit_rev_timestamp: Audit timestamp from Baku ETL process
+  - audit_operation: ETL operation type (INSERT/UPDATE/DELETE)
+  - id: Unique identifier for this table reference record
+  - created: When this record was first created
+  - updated: When this record was last updated
+  - assessment_id: Links to question_assessment_results.id (the assessment that discovered this table)
+  - instance: Metabase instance name (e.g., 'product', 'bizops', 'fincrime')
+  - question_id: Metabase question ID that uses this table
+  - table_name: Name of the table/view referenced in the query
+  - schema_name: Database schema containing the table (NULL if not specified in query)
+  - database_name: Database/catalog name (NULL if not specified in query)
+  - etl_updated: When Baku ETL last processed this record
+
+Notes:
+  - One question may have multiple rows (one per table referenced in its query)
+  - Extracted using sqlglot SQL parser during Bristol assessments
+  - Only populated for SQL questions (native queries), not GUI-built questions
+  - Schema/database names may be NULL if query uses unqualified table names
+  - Used by "deprecated sources" standard to flag questions using old tables
+*/
+
+DROP VIEW IF EXISTS public.bristol_question_sources CASCADE;
+
+CREATE VIEW public.bristol_question_sources AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    assessment_id,
+    instance,
+    question_id,
+    table_name,
+    schema_name,
+    database_name,
+    etl_updated
+FROM etl_reporting.bristol_question_sources
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bristol_question_sources OWNER TO {{ default_owner }};

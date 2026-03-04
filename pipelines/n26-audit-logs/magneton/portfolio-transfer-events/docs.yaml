@@ -1,0 +1,42 @@
+name: magneton_portfolio_transfer_events
+description: The table containing the portfolio transfer events received whenever
+  an asset of a customer has been transferred from another broker or bank to N26.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: partner_transfer_id
+  description: identifier of the asset transfer request in our equities partner
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: status
+  description: status of the asset transfer, options being NEW, PROCESSING, SETTLED,
+    COMPLETED, CLIENT_RESOLUTION_REQUIRED or FAILED
+- name: assetcode
+  description: ISIN code of the transferred asset
+- name: num_shares
+  description: number of shares of the asset that are being transferred
+- name: partner_user_id
+  description: This column still needs a description
+- name: sender_bic
+  description: BIC of the bank where the asset is being transferred from. For instance,
+    for Trade Republic is TRBKDEBBXXX, while for Scalable Capital is SCABDEMMXXX
+- name: created_at
+  description: ''
+- name: price
+  description: price per share of the asset being transferred
+- name: investment_user_account_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

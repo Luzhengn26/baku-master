@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.mo_applicationandoffer_bank_guarantee_status CASCADE;
+
+CREATE VIEW public.mo_applicationandoffer_bank_guarantee_status AS
+SELECT
+    applicationindexnumber,
+    changedate,
+    external,
+    internal,
+    loannumber,
+    number,
+    sys_uniqueid,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.mo_applicationandoffer_bank_guarantee_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_applicationandoffer_bank_guarantee_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_applicationandoffer_bank_guarantee_status TO {{ reader }};
+{%- endfor %}

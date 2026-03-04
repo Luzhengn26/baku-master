@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.bo_collaterals_collateral_valuation CASCADE;
+
+CREATE VIEW public.bo_collaterals_collateral_valuation AS
+SELECT
+    vlgnr_ondrpnd,
+    dtm_tax,
+    bedr_exctie_wrde,
+    bedr_vov,
+    dtm_eind_tax,
+    nr_pers_taxtr,
+    bedr_mrktwrde_chf,
+    kd_srt_tax,
+    kd_srt_tax_oms,
+    etl_updated
+FROM etl_reporting.bo_collaterals_collateral_valuation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_collaterals_collateral_valuation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_collaterals_collateral_valuation TO {{ reader }};
+{%- endfor %}

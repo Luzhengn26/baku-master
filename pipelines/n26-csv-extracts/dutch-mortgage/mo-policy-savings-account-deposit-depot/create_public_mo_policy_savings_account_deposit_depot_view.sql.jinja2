@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.mo_policy_savings_account_deposit_depot CASCADE;
+
+CREATE VIEW public.mo_policy_savings_account_deposit_depot AS
+SELECT
+    savingsaccount_security_identifier,
+    loannumber,
+    applicationindexnumber,
+    amount,
+    etl_updated
+FROM etl_reporting.mo_policy_savings_account_deposit_depot
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_policy_savings_account_deposit_depot OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_policy_savings_account_deposit_depot TO {{ reader }};
+{%- endfor %}

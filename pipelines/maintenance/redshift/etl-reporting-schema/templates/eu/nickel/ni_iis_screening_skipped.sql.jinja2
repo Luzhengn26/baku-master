@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.ni_iis_screening_skipped CASCADE;
+
+CREATE VIEW etl_reporting.ni_iis_screening_skipped  AS
+SELECT
+    ni.audit_rev_timestamp,
+    ni.audit_operation,
+
+    ni.id,
+    ni.user_id,
+    ni.skipreason,
+    ni.created,
+    ni.updated,
+
+    ni.etl_updated
+FROM etl_reporting.nickel_iis_screening_skipped AS ni
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ni_iis_screening_skipped OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ni_iis_screening_skipped TO {{ reader }};
+{%- endfor %}

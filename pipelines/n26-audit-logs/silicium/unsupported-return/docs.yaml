@@ -1,0 +1,40 @@
+name: silicium_unsupported_return
+description: Table contains information about Unsupported Returns for Sepa Instant
+  Outgoing Payments.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique id.
+- name: external_id
+  description: Unique id assigned to a recall resource created and used by technical
+    facilitator Form3.
+- name: external_payment_id
+  description: Unique id assigned to a payment resource created and used by technical
+    facilitator Form3.
+- name: scheme_transaction_id
+  description: Unique id assigned by the original first instructing agent to the payment.
+- name: fee_amount
+  description: Amount charged by the requested bank to resolve the request.
+- name: return_amount
+  description: Amount returned.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: status
+  description: Status of the unsupported return.
+- name: failure_reason
+  description: The reason why crediting the customer failed.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

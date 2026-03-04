@@ -1,0 +1,24 @@
+### :dependabot: Baku API
+Endpoint: _[https://tz2-baku-live.tech26.de/docs#/default/audit_logs_automation_audit_logs_post](https://tz2-baku-live.tech26.de/docs#/default/audit_logs_automation_audit_logs_post)_ :robot:
+
+{% if pci_warning -%}
+:warning:
+**This PR may contain references to PCI data, please be cautious.
+Avoid importing PCI data into the DWH and NEVER expose these kind of information publicly.**
+{%- endif %}
+
+### :gem: Summary
+Pipeline Name: {{ pipeline_name }}
+:bust_in_silhouette: Requested by: {{ requester_email }}
+{% if owner -%}
+:bust_in_silhouette: Owner: {{ owner }}
+{%- endif %}
+
+### :butterfly: Tasks To Complete
+- [ ] Update [Zurich DWH documentation](https://github.com/n26/zurich/tree/master/src/documentation) :book: .
+- [ ] Review columns in the public view definition. **Must exclude PII** :waxing_gibbous_moon: .
+
+_**Important**: Make sure the commit message has a prefix with the related Jira ticket :bookmark: ._
+
+### :chart_with_downwards_trend: Monitoring
+[Metabase 195-baku-pipeline-monitoring-audit-log-imports](https://metabase-main.tech26.de/dashboard/195-baku-pipeline-monitoring-audit-log-imports?pipeline_name={{ pipeline_name }})

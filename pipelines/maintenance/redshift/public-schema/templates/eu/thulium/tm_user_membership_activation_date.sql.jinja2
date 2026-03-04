@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.tm_user_membership_activation_date CASCADE;
+
+CREATE VIEW public.tm_user_membership_activation_date  AS
+SELECT
+    tm.audit_rev_timestamp,
+    tm.audit_operation,
+
+    tm.user_id,
+    tm.activation_date,
+    tm.created,
+    tm.updated,
+
+    tm.etl_updated
+FROM etl_reporting.thulium_user_membership_activation_date AS tm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tm_user_membership_activation_date OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tm_user_membership_activation_date TO {{ reader }};
+{%- endfor %}

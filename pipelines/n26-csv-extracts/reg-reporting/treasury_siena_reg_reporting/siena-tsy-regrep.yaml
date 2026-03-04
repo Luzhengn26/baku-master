@@ -1,0 +1,304 @@
+name: Import_Siena_Tsy_Regrep_Data
+schedule: "5 3 * * *"
+owner: sebastian.tansini@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - siena_tsy_regrep
+description: Import delimiter separated files for table siena_tsy_regrep from s3://n26-fin26-live-fra-siena-datawarehouse-reporting/tsy_regrep_data_export_*.csv
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 156Mi
+jobs:
+  create-siena-tsy-regrep-table-202509151700:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_siena_tsy_regrep_202509151700_table.sql.jinja2
+        - create_etl_reporting_siena_tsy_regrep_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: siena_tsy_regrep_202509151700_raw
+        view_schema: etl_reporting
+        view_name: siena_tsy_regrep
+        view_readers:
+          - zurich_service_writer
+        sortkeys: none
+        diststyle: AUTO
+
+  extract-siena-tsy-regrep-reports-202509151700:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: n26_siena_dwh_reporting_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "^.*tsy_regrep_data_export_\\d{8}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf-8-sig
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-siena-tsy-regrep-reports-202509151700:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-siena-tsy-regrep-reports-202509151700
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Siena_Tsy_Regrep_Data
+      source_job_name:
+        - extract-siena-tsy-regrep-reports-202509151700
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - position_id
+          - secondary_id
+          - counterparty_id
+          - instrument_type
+          - currency
+          - coupon_type
+          - maturity
+          - notional_amount
+          - settlement_date
+          - trade_date
+          - purchase_price
+          - book_quote
+          - market_value
+          - market_price
+          - accrued_interest
+          - market_value_eur
+          - accrued_interest_eur
+          - book_value_ccy
+          - book_value_eur
+          - notional_amount_eur
+          - lcr_class
+          - instrument
+          - coupon_frequency
+          - collateral
+          - coupon_rate
+          - risk_weight_overwrite
+          - seniority
+          - coupon_benchmark
+          - coupon_margin_bps
+          - next_coupon_date
+          - coupon_floor
+          - coupon_reset_frequency
+          - principal_paydown
+          - nco_thirty
+          - rating_note_moodys
+          - date_ratings_moodys
+          - rating_note_s_and_p
+          - date_ratings_ratings_s_and_p
+          - rating_note_fitch
+          - date_ratings_ratings_fitch
+          - rating_type
+          - scra_cluster
+          - senior_non_preferred_flag
+          - issue_description
+          - ecb_eligible
+          - pd
+          - principal_payment_start_date
+          - issue_date
+          - business_day_count
+          - counterparty_name
+          - country
+          - issued_currency
+          - issued_notional
+          - entity
+          - reporting_date
+          - position_id_mambu
+          - original_ccy
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - position_id
+          - secondary_id
+          - counterparty_id
+          - instrument_type
+          - currency
+          - coupon_type
+          - maturity
+          - notional_amount
+          - settlement_date
+          - trade_date
+          - purchase_price
+          - book_quote
+          - market_value
+          - market_price
+          - accrued_interest
+          - market_value_eur
+          - accrued_interest_eur
+          - book_value_ccy
+          - book_value_eur
+          - notional_amount_eur
+          - lcr_class
+          - instrument
+          - coupon_frequency
+          - collateral
+          - coupon_rate
+          - risk_weight_overwrite
+          - seniority
+          - coupon_benchmark
+          - coupon_margin_bps
+          - next_coupon_date
+          - coupon_floor
+          - coupon_reset_frequency
+          - principal_paydown
+          - nco_thirty
+          - rating_note_moodys
+          - date_ratings_moodys
+          - rating_note_s_and_p
+          - date_ratings_ratings_s_and_p
+          - rating_note_fitch
+          - date_ratings_ratings_fitch
+          - rating_type
+          - scra_cluster
+          - senior_non_preferred_flag
+          - issue_description
+          - ecb_eligible
+          - pd
+          - principal_payment_start_date
+          - issue_date
+          - business_day_count
+          - counterparty_name
+          - country
+          - issued_currency
+          - issued_notional
+          - entity
+          - reporting_date
+          - position_id_mambu
+          - original_ccy
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift-202509151700:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-siena-tsy-regrep-table-202509151700
+      - transform-siena-tsy-regrep-reports-202509151700
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: siena_tsy_regrep_202509151700_raw
+      manifest_path: siena_tsy_regrep/Import_Siena_Tsy_Regrep_Data/import-to-redshift-202509151700/manifest
+      source_pipeline_name: Import_Siena_Tsy_Regrep_Data
+      source_job_name: transform-siena-tsy-regrep-reports-202509151700
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - position_id
+          - secondary_id
+          - counterparty_id
+          - instrument_type
+          - currency
+          - coupon_type
+          - maturity
+          - notional_amount
+          - settlement_date
+          - trade_date
+          - purchase_price
+          - book_quote
+          - market_value
+          - market_price
+          - accrued_interest
+          - market_value_eur
+          - accrued_interest_eur
+          - book_value_ccy
+          - book_value_eur
+          - notional_amount_eur
+          - lcr_class
+          - instrument
+          - coupon_frequency
+          - collateral
+          - coupon_rate
+          - risk_weight_overwrite
+          - seniority
+          - coupon_benchmark
+          - coupon_margin_bps
+          - next_coupon_date
+          - coupon_floor
+          - coupon_reset_frequency
+          - principal_paydown
+          - nco_thirty
+          - rating_note_moodys
+          - date_ratings_moodys
+          - rating_note_s_and_p
+          - date_ratings_ratings_s_and_p
+          - rating_note_fitch
+          - date_ratings_ratings_fitch
+          - rating_type
+          - scra_cluster
+          - senior_non_preferred_flag
+          - issue_description
+          - ecb_eligible
+          - pd
+          - principal_payment_start_date
+          - issue_date
+          - business_day_count
+          - counterparty_name
+          - country
+          - issued_currency
+          - issued_notional
+          - entity
+          - reporting_date
+          - position_id_mambu
+          - original_ccy
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP

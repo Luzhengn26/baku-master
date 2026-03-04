@@ -1,0 +1,54 @@
+DROP VIEW IF EXISTS public.ecb_nominal_gdp_growth_rate CASCADE;
+
+CREATE VIEW public.ecb_nominal_gdp_growth_rate AS
+SELECT
+    key,
+    freq,
+    adjustment,
+    ref_area,
+    counterpart_area,
+    ref_sector,
+    counterpart_sector,
+    accounting_entry,
+    sto,
+    instr_asset,
+    activity,
+    expenditure,
+    unit_measure,
+    prices,
+    transformation,
+    time_period,
+    obs_value,
+    obs_status,
+    conf_status,
+    pre_break_value,
+    comment_obs,
+    embargo_date,
+    time_format,
+    comment_ts,
+    compiling_org,
+    currency,
+    data_comp,
+    decimals,
+    diss_org,
+    last_update,
+    ref_period_detail,
+    ref_year_price,
+    repyearend,
+    repyearstart,
+    table_identifier,
+    time_per_collect,
+    title,
+    title_compl,
+    unit_mult,
+    comment_dset,
+    batch_id,
+    etl_source_file
+FROM etl_reporting.ecb_nominal_gdp_growth_rate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ecb_nominal_gdp_growth_rate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ecb_nominal_gdp_growth_rate TO {{ reader }};
+{%- endfor %}

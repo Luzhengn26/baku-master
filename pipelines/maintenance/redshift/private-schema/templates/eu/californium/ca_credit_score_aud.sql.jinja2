@@ -1,0 +1,63 @@
+DROP VIEW IF EXISTS private.ca_credit_score_aud CASCADE;
+
+CREATE VIEW private.ca_credit_score_aud AS
+SELECT
+    cmd_user.user_created,
+    ca.user_id,
+    ca.audit_rev_timestamp AS rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(ca.audit_rev_timestamp) OVER(PARTITION BY ca.user_id ORDER BY ca.audit_rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    ca.provider,
+    ca.rating,
+    FROM_HEX(
+        LEFT(
+            SHA2(
+                REGEXP_REPLACE(
+                    REGEXP_REPLACE(
+                        LOWER(
+                            ca.rating
+                        ),
+                        '[[:blank:],[:space:],[:cntrl:],+]+',
+                        ''
+                    ),
+                    '^[0]',
+                    '49'
+                )
+                || salt.hash_salt,
+                256
+            ),
+            16
+        )
+    )::BIGINT AS rating_bigint,
+    ca.purpose,
+    ca.user_debt_sum_cents * 100 AS user_debt_sum,
+    ca.etl_updated,
+    ca.requested_on
+
+FROM private.californium_credit_score_audit_log AS ca
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ca.user_id = cmd_user.id
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WHERE ca.audit_rev_timestamp >= '2023-06-30'
+
+
+UNION ALL
+
+
+SELECT
+    ca_depr.user_created,
+    ca_depr.user_id,
+    ca_depr.rev_timestamp,
+    ca_depr.end_timestamp,
+    ca_depr.provider,
+    ca_depr.rating,
+    ca_depr.rating_bigint,
+    ca_depr.purpose,
+    ca_depr.user_debt_sum,
+    ca_depr.etl_updated,
+    ca_depr.requested_on
+
+FROM private_depr.ca_credit_score_aud AS ca_depr
+WHERE ca_depr.rev_timestamp < '2023-06-30'
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.ca_credit_score_aud OWNER TO {{ default_owner }};

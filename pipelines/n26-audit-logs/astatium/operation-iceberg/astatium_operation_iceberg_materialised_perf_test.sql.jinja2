@@ -1,0 +1,30 @@
+-- Intermediate incremental materialized view to calculate latest audit_rev_timestamp per PKs combination
+DROP MATERIALIZED VIEW IF EXISTS ods.lakehouse_astatium_operation_perf_test_mv CASCADE;
+CREATE MATERIALIZED VIEW ods.lakehouse_astatium_operation_perf_test_mv
+DISTKEY (id)
+SORTKEY (id)
+AUTO
+REFRESH YES
+AS
+SELECT
+    id,
+    MAX(audit_rev_timestamp) AS latest_update
+FROM lakehouse_ods.astatium_operation_20250630111211
+GROUP BY id;
+
+ALTER TABLE ods.lakehouse_astatium_operation_perf_test_mv OWNER TO {{ default_owner }};
+
+DROP MATERIALIZED VIEW IF EXISTS etl_reporting.lakehouse_astatium_operation_perf_test_mv CASCADE;
+CREATE MATERIALIZED VIEW etl_reporting.lakehouse_astatium_operation_perf_test_mv
+DISTKEY (id)
+SORTKEY (audit_rev_timestamp)
+AS
+SELECT t.*  --noqa: AM04
+FROM lakehouse_ods.astatium_operation_20250630111211 AS t
+INNER JOIN ods.lakehouse_astatium_operation_perf_test_mv AS u
+    USING (id)
+WHERE
+    t.audit_operation != 'D'
+    AND u.latest_update = t.audit_rev_timestamp;
+
+ALTER TABLE etl_reporting.lakehouse_astatium_operation_perf_test_mv OWNER TO {{ default_owner }};

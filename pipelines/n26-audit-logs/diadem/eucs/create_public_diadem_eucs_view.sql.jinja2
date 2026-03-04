@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.diadem_eucs CASCADE;
+
+CREATE VIEW public.diadem_eucs AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    name,
+    description,
+    status,
+    application_type,
+    development_type,
+    access_type,
+    related_business_process,
+    --data_owner,
+    --technical_owner,
+    --access_manager,
+    department,
+    is_pii_included,
+    confidentiality,
+    integrity,
+    availability,
+    complexity,
+    draft_id,
+    --last_submitted_by,
+    last_ticket_id,
+    is_submitted,
+    etl_updated
+FROM etl_reporting.diadem_eucs
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diadem_eucs OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.diadem_eucs TO {{ reader }};
+{%- endfor %}

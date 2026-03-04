@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gsheets_ucm_treasury_rates CASCADE;
+
+CREATE VIEW public.gsheets_ucm_treasury_rates AS
+SELECT
+    month,
+    country,
+    ratio_value,
+    ratio_description,
+    ecb_rate,
+    ecb_rate_description,
+    business_owner,
+    etl_updated
+FROM etl_reporting.gsheets_ucm_treasury_rates
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_ucm_treasury_rates OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_ucm_treasury_rates TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_ucm_treasury_rates
+ORDER BY 1 LIMIT 0;

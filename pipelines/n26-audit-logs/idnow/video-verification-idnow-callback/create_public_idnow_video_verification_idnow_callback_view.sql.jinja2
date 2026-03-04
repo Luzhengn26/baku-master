@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.idnow_video_verification_idnow_callback CASCADE;
+
+CREATE VIEW public.idnow_video_verification_idnow_callback AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    process_id,
+    created,
+    updated,
+    user_id,
+    video_call_started_at,
+    video_call_ended_at,
+    verification_in_review_at,
+    verification_completed_at,
+    etl_updated
+FROM etl_reporting.idnow_video_verification_idnow_callback
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.idnow_video_verification_idnow_callback OWNER TO {{ default_owner }};

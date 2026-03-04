@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.cbs_transaction_legacy CASCADE;
+
+CREATE VIEW etl_reporting.cbs_transaction_legacy AS
+SELECT
+    transaction_id,
+    rule_id,
+    timestamptz 'epoch' + cast(initialised_ts AS bigint) / 1000.0 * INTERVAL '1 second' AS initialised_ts,
+    timestamptz 'epoch' + cast(processed_ts AS bigint) / 1000.0 * INTERVAL '1 second' AS processed_ts,
+    created,
+    cast((extract(EPOCH FROM updated) * 1000) AS bigint) AS updated,
+    error_message,
+    etl_updated
+FROM etl_reporting.cbs_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cbs_transaction_legacy OWNER TO {{ default_owner }};
+
+{% for reader in etl_reporting_view_readers %}
+GRANT SELECT ON etl_reporting.cbs_transaction_legacy TO {{ reader }};
+{%- endfor %}

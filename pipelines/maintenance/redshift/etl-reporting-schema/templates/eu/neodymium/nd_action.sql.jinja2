@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.nd_action CASCADE;
+
+CREATE VIEW etl_reporting.nd_action AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    type,
+    source,
+    status,
+    metadata,
+    assignee,
+    available_from,
+    affected_entity,
+    audience
+FROM etl_reporting.neodymium_action
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_action OWNER TO {{ default_owner }};

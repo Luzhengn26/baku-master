@@ -1,0 +1,164 @@
+name: Cairo_Tx_Risk
+schedule: "23-59/10 * * * *"
+owner:
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Cairo
+description: Extract audit logs from Cairo and filter data from the "tx_risk" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 740m
+  memory: 309Mi
+jobs:
+  transform-raw-to-csv-20250314094500:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Cairo_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)tx_risk(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data.id
+          - row_data.year_month
+          - row_data.created
+          - row_data.updated
+          - row_data.transaction_id
+          - row_data.model_id
+          - row_data.decision
+          - row_data.decision_reason
+          - row_data.risk_probability
+          - row_data.is_beta
+          - row_data.features
+          - row_data.meta
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table-20250320094500:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_cairo_tx_risk_20250320094500_table.sql.jinja2
+        - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cairo_tx_risk_20250320094500_audit_log
+        view_schema: etl_reporting
+        view_name: cairo_tx_risk
+        source_primary_keys: ['id', 'year_month']
+        distkey: id
+        sortkeys: ['id', 'audit_rev_timestamp']
+
+  import-to-redshift-20250320094500:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-20250320094500
+      - transform-raw-to-csv-20250314094500
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cairo_tx_risk_20250320094500_audit_log
+      manifest_path: rdbms/Cairo_Tx_Risk/import-to-redshift-20250320094500/manifest
+      source_pipeline_name: Cairo_Tx_Risk
+      source_job_name: transform-raw-to-csv-20250314094500
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - year_month
+        - created
+        - updated
+        - transaction_id
+        - model_id
+        - decision
+        - decision_reason
+        - risk_probability
+        - is_beta
+        - features
+        - meta
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view-20250320094500:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20250320094500
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_cairo_tx_risk_view.sql.jinja2

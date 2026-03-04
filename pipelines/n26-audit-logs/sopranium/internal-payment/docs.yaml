@@ -1,0 +1,62 @@
+name: sopranium_internal_payment
+description: This table stores information about internal payments (Originator, Beneficiary,
+  amount, currency etc.)
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Payment unique id (UUID format)
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: status
+  description: The payment status (CREATED, APPROVED, DENIED, SUCCEEDED, FAILED).
+    Final status should be either SUCCEEDED or FAILED
+- name: internal_payment
+  description: ''
+- name: metadata
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: amount
+  description: Amount that was debited/credited
+- name: beneficiary_account_currency
+  description: Currency of the beneficiary account (EUR)
+- name: beneficiary_account_id
+  description: Internal id of N26 account which was credited
+- name: beneficiary_account_role
+  description: Role of the beneficiary account (PRIMARY or SECONDARY)
+- name: beneficiary_account_status
+  description: Status of the beneficiary account at the moment of transfer (can be
+    OPEN or SEIZED)
+- name: beneficiary_user_id
+  description: The user id of an actor (customer/CS agent/internal system) that received
+    a payment. Is an owner of the account
+- name: currency
+  description: Currency of the request. Must match the currencies of originator and
+    beneficiary accounts
+- name: initiator
+  description: Identification of a product (service) which initiated the payment (TRANSFERS,
+    PAGOPA, CRYPTO, CASH26)
+- name: originator_account_currency
+  description: Currency of the originator account (EUR)
+- name: originator_account_id
+  description: Internal id of N26 account which was debited
+- name: originator_account_role
+  description: Role of the originator account (PRIMARY or SECONDARY)
+- name: originator_account_status
+  description: Status of the originator account at the moment of transfer
+- name: originator_user_id
+  description: The user id of an actor (customer/CS agent/internal system) that initiated
+    a payment. May be an owner or a member of the account
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

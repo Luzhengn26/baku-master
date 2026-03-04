@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS public.tourmaline_quote CASCADE;
+
+CREATE VIEW public.tourmaline_quote AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    first_day_of_the_month,
+    created,
+    updated,
+    user_id,
+    quote_status_id,
+    external_quote_id,
+    source_currency_id,
+    target_currency_id,
+    debtor_account_id,
+    quote_type,
+    conversion_amount,
+    source_amount,
+    target_amount,
+    total_fee,
+    internal_fee,
+    external_fee,
+    external_exchange_rate,
+    expiration_timestamp,
+    estimated_delivery_timestamp,
+    --beneficiary,
+    violations,
+    attributes_updated,
+    --reference_text,
+    --transfer_details,
+    created_at,
+    updated_at,
+    initiator_account_purpose_id,
+    etl_updated
+FROM etl_reporting.tourmaline_quote
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tourmaline_quote OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tourmaline_quote TO {{ reader }};
+{%- endfor %}

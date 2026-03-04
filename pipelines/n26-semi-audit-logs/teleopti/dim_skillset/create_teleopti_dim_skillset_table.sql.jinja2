@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    skillset_id            INTEGER NOT NULL,
+    skillset_code          VARCHAR(200),
+    skillset_name          VARCHAR(400),
+    business_unit_id       INTEGER,
+    datasource_id          INTEGER,
+    insert_date            TIMESTAMP,
+    update_date            TIMESTAMP,
+    datasource_update_date TIMESTAMP,
+    skillset_code_hash     VARCHAR(32),
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (skillset_id)
+SORTKEY (skillset_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

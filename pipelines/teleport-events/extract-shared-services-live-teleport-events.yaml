@@ -1,0 +1,769 @@
+name: Teleport_Shared_Services_Events
+schedule: "*/30 2-22 * * 1-6"
+owner: dmitrii.sergeev@n26.com
+tags:
+  - Extract
+  - DynamoDB
+  - Kinesis
+  - ExternalAccount
+  - CloudWatch
+  - Gzip
+description:
+  Extract gzipped data from etl-teleport-a26-live-fra Kinesis Stream (based on CloudWatch subscription filter)
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 540m
+  memory: 284Mi
+jobs:
+  extract-from-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: teleport_shared_services_events
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      shard_batch_size: 50000
+      folder_name: teleport_shared_services_events
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip
+
+  create-table-common-landing:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-from-stream
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_shared_account_landing_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_a26_landing
+
+  # Create table and public view for each Teleport event type
+  # app.session.start
+  create-app-session-start-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_app_session_start_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_app_session_start
+        view_schema: etl_reporting
+        view_name: teleport_app_session_start
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-app-session-start-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-app-session-start-table ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_app_session_start_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_app_session_start
+        view_schema: public
+        view_name: teleport_app_session_start
+
+  # windows.desktop.session.start
+  create-windows-desktop-session-start-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_desktop_session_start_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_desktop_session_start
+        view_schema: etl_reporting
+        view_name: teleport_desktop_session_start
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-windows-desktop-session-start-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-windows-desktop-session-start-table ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_desktop_session_start_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_desktop_session_start
+        view_schema: public
+        view_name: teleport_desktop_session_start
+
+  # windows.desktop.session.end
+  create-windows-desktop-session-end-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_desktop_session_end_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_desktop_session_end
+        view_schema: etl_reporting
+        view_name: teleport_desktop_session_end
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-windows-desktop-session-end-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-windows-desktop-session-end-table ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_desktop_session_end_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_desktop_session_end
+        view_schema: public
+        view_name: teleport_desktop_session_end
+
+  # user.login
+  create-user-login-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_user_login_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_user_login
+        view_schema: etl_reporting
+        view_name: teleport_user_login
+        source_primary_keys:
+          - uid
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-user-login-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-user-login-table ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_user_login_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_user_login
+        view_schema: public
+        view_name: teleport_user_login
+
+  # db.session.start
+  create-db-session-start-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_db_session_start_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_db_session_start
+        view_schema: etl_reporting
+        view_name: teleport_db_session_start
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-db-session-start-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-windows-desktop-session-end-table ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_db_session_start_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_db_session_start
+        view_schema: public
+        view_name: teleport_db_session_start
+
+  # kube.request
+  create-kube-request-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_kube_request_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_kube_request
+        view_schema: etl_reporting
+        view_name: teleport_kube_request
+        source_primary_keys:
+          - uid
+          - eventTimestamp
+        ordering_column: etl_updated
+
+  create-kube-request-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-kube-request-table ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_kube_request_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_kube_request
+        view_schema: public
+        view_name: teleport_kube_request
+
+# access_request.create
+  create-table-access-request-create:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_access_request_create_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_access_request_create
+        view_schema: etl_reporting
+        view_name: teleport_access_request_create
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-access-request-create-public-view:
+    job_type: RunSqlJob
+    depends_on: [create-table-access-request-create]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_access_request_create_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_access_request_create
+        view_schema: public
+        view_name: teleport_access_request_create
+
+  # access_request.review
+  create-table-access-request-review:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_access_request_review_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_access_request_review
+        view_schema: etl_reporting
+        view_name: teleport_access_request_review
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-access-request-review-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-access-request-review ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_access_request_review_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_access_request_review
+        view_schema: public
+        view_name: teleport_access_request_review
+
+  #  client.disconnect
+  create-table-client-disconnect:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_client_disconnect_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_client_disconnect
+        view_schema: etl_reporting
+        view_name: teleport_client_disconnect
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-client-disconnect-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-client-disconnect ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_client_disconnect_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_client_disconnect
+        view_schema: public
+        view_name: teleport_client_disconnect
+
+  # session.end
+  create-table-session-end:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_session_end_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_session_end
+        view_schema: etl_reporting
+        view_name: teleport_session_end
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-session-end-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-session-end ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_session_end_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_session_end
+        view_schema: public
+        view_name: teleport_session_end
+
+  # session.join
+  create-table-session-join:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_session_join_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_session_join
+        view_schema: etl_reporting
+        view_name: teleport_session_join
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-session-join-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-session-join ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_session_join_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_session_join
+        view_schema: public
+        view_name: teleport_session_join
+
+  # session.leave
+  create-table-session-leave:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_session_leave_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_session_leave
+        view_schema: etl_reporting
+        view_name: teleport_session_leave
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-session-leave-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-session-leave ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_session_leave_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_session_leave
+        view_schema: public
+        view_name: teleport_session_leave
+
+  # session.recording.access
+  create-table-session-recording-access:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_session_recording_access_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_session_recording_access
+        view_schema: etl_reporting
+        view_name: teleport_session_recording_access
+        source_primary_keys:
+          - uid
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-session-recording-access-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-session-recording-access ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_session_recording_access_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_session_recording_access
+        view_schema: public
+        view_name: teleport_session_recording_access
+
+  # session.start
+  create-table-session-start:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_session_start_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_session_start
+        view_schema: etl_reporting
+        view_name: teleport_session_start
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-session-start-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-session-start ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_session_start_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_session_start
+        view_schema: public
+        view_name: teleport_session_start
+
+
+  # sftp
+  create-table-sftp:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/teleport_sftp_table.sql.jinja2
+        - ./templates/dynamodb_teleport_events_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleport_sftp
+        view_schema: etl_reporting
+        view_name: teleport_sftp
+        source_primary_keys:
+          - session_id
+          - event_index
+        ordering_column: eventTimestamp
+
+  create-sftp-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-sftp ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ./templates/create_public_teleport_sftp_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: teleport_sftp
+        view_schema: public
+        view_name: teleport_sftp
+
+  # transform all raw Kinesis events
+  transform-events:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-from-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Teleport_Shared_Services_Events
+      source_job_name:
+        - extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      parallel_files: 4
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: teleport_shared_services_events
+        compression: gzip
+        fields:
+          - logEvents
+      output:
+        format: csv
+        fields:
+          - logEvents
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-events
+      - create-table-common-landing
+      - create-app-session-start-table
+      - create-windows-desktop-session-start-table
+      - create-windows-desktop-session-end-table
+      - create-db-session-start-table
+      - create-user-login-table
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: teleport_a26_landing
+      manifest_path: teleport_a26_landing/Teleport_Shared_Services_Events/level_3/manifest
+      source_pipeline_name: Teleport_Shared_Services_Events
+      source_job_name: transform-events
+      max_files_per_batch: 1000
+      max_records_per_batch: 100000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - logEvents
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  populate-target-tables-batch-1:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ./templates/teleport_shared_account_populate_access_request_create_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_access_request_review_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_client_disconnect_table.sql.jinja2
+      template_variables:
+        landing_table_schema: ods
+        landing_table_name: teleport_a26_landing
+
+  populate-target-tables-batch-2:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ./templates/teleport_shared_account_populate_session_end_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_session_join_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_session_leave_table.sql.jinja2
+      template_variables:
+        landing_table_schema: ods
+        landing_table_name: teleport_a26_landing
+
+  populate-target-tables-batch-3:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ./templates/teleport_shared_account_populate_session_recording_access_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_session_start_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_sftp_table.sql.jinja2
+      template_variables:
+        landing_table_schema: ods
+        landing_table_name: teleport_a26_landing
+
+  populate-target-tables-batch-4:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ./templates/teleport_shared_account_populate_app_session_start_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_desktop_session_end_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_desktop_session_start_table.sql.jinja2
+      template_variables:
+        landing_table_schema: ods
+        landing_table_name: teleport_a26_landing
+
+  populate-target-tables-batch-5:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ./templates/teleport_shared_account_populate_user_login_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_db_session_start_table.sql.jinja2
+        - ./templates/teleport_shared_account_populate_kube_request_table.sql.jinja2
+      template_variables:
+        landing_table_schema: ods
+        landing_table_name: teleport_a26_landing
+
+  cleanup-landing-table:
+    job_type: RunSqlJob
+    depends_on:
+      - populate-target-tables-batch-1
+      - populate-target-tables-batch-2
+      - populate-target-tables-batch-3
+      - populate-target-tables-batch-4
+      - populate-target-tables-batch-5
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ./templates/teleport_shared_account_cleanup_landing_table.sql.jinja2
+      template_variables:
+        landing_table_schema: ods
+        landing_table_name: teleport_a26_landing

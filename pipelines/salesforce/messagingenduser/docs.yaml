@@ -1,0 +1,55 @@
+name: salesforce_messagingenduser
+description: 'Represents a single address—such as a phone number or Facebook page—communicating with a single Messaging channel.'
+columns:
+- name: Id
+  description: 'Record ID.'
+- name: OwnerId
+  description: 'ID of the owner associated with this Messaging end user.'
+- name: IsDeleted
+  description: ''
+- name: Name
+  description: 'The name of the Messaging end user.'
+- name: CurrencyIsoCode
+  description: ''
+- name: CreatedDate
+  description: 'The timestamp for when this record was created.'
+- name: CreatedById
+  description: 'The ID of the user that created this record.'
+- name: LastModifiedDate
+  description: 'The timestamp for when this record was last updated.'
+- name: LastModifiedById
+  description: 'The ID of the user that updated this record.'
+- name: SystemModstamp
+  description: ''
+- name: LastViewedDate
+  description: 'The timestamp for when the current user last viewed this record. If this value is null, this record might only have been referenced (LastReferencedDate) and not viewed.'
+- name: LastReferencedDate
+  description: 'The timestamp for when the current user last viewed a record related to this record.'
+- name: MessagingChannelId
+  description: 'The ID of the Messaging channel associated with the Messaging end user.'
+- name: MessageType
+  description: 'Type of message. Possible values are: AppleBusinessChat, Custom, EmbeddedMessaging,Facebook, Phone, Text, Voice, WhatsApp'
+- name: MessagingPlatformKey
+  description: 'The phone number, Facebook page ID, or unique key associated with this Messaging end user.'
+- name: Locale
+  description: 'Reserved for future use.'
+- name: ProfilePictureUrl
+  description: "The URL of the Messaging end user's profile picture."
+- name: HasInitialResponseSent
+  description: 'Indicates whether an initial response has been sent to the Messaging end user (true) or not (false).'
+- name: AccountId
+  description: 'ID of the Account associated with this Messaging end user.'
+- name: ContactId
+  description: 'ID of the associated Contact.'
+- name: IsoCountryCode
+  description: ''
+- name: MessagingConsentStatus
+  description: 'The consent status of the messaging user. This field is available in API version 48.0 and later. Possible values are: DoublyOptedIn, ExplicitlyOptedIn, ImplicitlyOptedIn, OptedOut'
+- name: IsFullyOptedIn
+  description: 'Indicates whether the Messaging end user has opted in to receiving messages (true) or not (false). This field compares the related messaging channel’s consent requirement to the user’s consent status; if the user’s status meets the channel’s required consent level, IsFullyOptedIn is set to true.'
+- name: Employee__c
+  description: 'ID of the associated user in Salesforce.'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.miracle_write_off_operation_v2 CASCADE;
+
+CREATE VIEW public.miracle_write_off_operation_v2 AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    loan_id,
+    amount,
+    written_off_at,
+    account_id,
+    created,
+    updated,
+    transaction_id,
+    etl_updated
+FROM etl_reporting.miracle_write_off_operation_v2
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.miracle_write_off_operation_v2 OWNER TO {{ default_owner }};

@@ -1,0 +1,141 @@
+name: Dutch_Mortgages_Import_Bo_Onderpanden_Akte_Inschrijving_Data
+schedule: "12 9 * * *"
+owner: mark.vandergeer@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Dutch_Mortgage
+description: Import delimiter separated files to bo_collateral_deed_registration
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 268Mi
+jobs:
+  create-bo-collateral-deed-registration-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_bo_collateral_deed_registration_table.sql.jinja2
+        - ../../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: bo_collateral_deed_registration_raw
+        view_schema: etl_reporting
+        view_name: bo_collateral_deed_registration
+
+  transform-bo-collateral-deed-registration-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+        - extract-dm-archive-files
+      source_file_filter: '.*/N26_BO_Onderpanden_akte_inschrijving_\d{8}.csv$'
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - vlgnr_akte
+          - vlgnr_ondrpnd
+          - vlgnr_zkrhd
+          - nr_pers_ntrs
+          - nr_dl_kdstr
+          - vlgnr_dl_kdstr
+          - kd_kdstr_kntr
+          - dtm_inschrf_kdstr
+          - dtm_roy_inschrf
+          - ind_roy_vlmcht
+          - nr_pers_orgntr
+          - bedr_ntrs_kstn
+          - ind_hndmtg_aangpst
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-bo-collateral-deed-registration-table
+      - transform-bo-collateral-deed-registration-reports
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bo_collateral_deed_registration_raw
+      manifest_path: bo_collateral_deed_registration/Dutch_Mortgages_Import_Bo_Onderpanden_Akte_Inschrijving_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Bo_Onderpanden_Akte_Inschrijving_Data
+      source_job_name: transform-bo-collateral-deed-registration-reports
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - vlgnr_akte
+        - vlgnr_ondrpnd
+        - vlgnr_zkrhd
+        - nr_pers_ntrs
+        - nr_dl_kdstr
+        - vlgnr_dl_kdstr
+        - kd_kdstr_kntr
+        - dtm_inschrf_kdstr
+        - dtm_roy_inschrf
+        - ind_roy_vlmcht
+        - nr_pers_orgntr
+        - bedr_ntrs_kstn
+        - ind_hndmtg_aangpst
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-bo-collateral-deed-registration-table
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_bo_collateral_deed_registration_view.sql.jinja2
+      run_mode: on-change

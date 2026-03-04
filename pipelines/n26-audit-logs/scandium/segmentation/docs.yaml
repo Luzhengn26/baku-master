@@ -1,0 +1,31 @@
+name: scandium_segmentation
+description: This table hold information on experiments ran using Scandium. Due to
+  deletes and updates in the live DB, ONLY this table reflects accurate experiment
+  data.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: unique identifier for user/experiment/segment
+- name: user_id
+  description: Unique N26 user identifier
+- name: experiment
+  description: Name of experiment
+- name: segment
+  description: Variant to which the user was allocated
+- name: created
+  description: Timestamp of row creation (virtually identical to user allocation)
+- name: updated
+  description: This column still needs a description
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

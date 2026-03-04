@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('sys', true) }}.stl_scan_hist (
+    userid                         INTEGER,
+    query                          INTEGER,
+    slice                          INTEGER,
+    segment                        INTEGER,
+    step                           INTEGER,
+    starttime                      TIMESTAMP WITHOUT TIME ZONE,
+    endtime                        TIMESTAMP WITHOUT TIME ZONE,
+    tasknum                        INTEGER,
+    rows                           BIGINT,
+    bytes                          BIGINT,
+    fetches                        BIGINT,
+    type                           INTEGER,
+    tbl                            INTEGER,
+    is_rrscan                      CHARACTER(1),
+    is_delayed_scan                CHARACTER(1),
+    rows_pre_filter                BIGINT,
+    rows_pre_user_filter           BIGINT,
+    perm_table_name                CHARACTER(136),
+    is_rlf_scan                    CHARACTER(1),
+    is_rlf_scan_reason             INTEGER,
+    num_em_blocks                  INTEGER,
+    checksum                       BIGINT,
+    runtime_filtering              CHARACTER(1),
+    scan_region                    INTEGER,
+    num_sortkey_as_predicate       INTEGER,
+    row_fetcher_state              INTEGER,
+    consumed_scan_ranges           BIGINT,
+    work_stealing_reason           BIGINT,
+    is_vectorized_scan             CHARACTER(1),
+    is_vectorized_scan_reason      INTEGER,
+    row_fetcher_reason             BIGINT,
+    topology_signature             BIGINT,
+    use_tpm_partition              CHARACTER(1),
+    is_rrscan_expr                 CHARACTER(1),
+    use_fwd_mtx_opt                CHARACTER(1),
+    scanned_mega_value             CHARACTER(1)
+)
+DISTKEY (query)
+SORTKEY (tbl, perm_table_name, userid, query, starttime);
+
+ALTER TABLE {{ table_schema|default('sys', true) }}.stl_scan_hist OWNER TO {{ default_owner }};

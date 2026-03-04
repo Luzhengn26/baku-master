@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.mktg_gel_internal_events CASCADE;
+
+CREATE VIEW public.mktg_gel_internal_events AS
+SELECT
+    start_date,
+    end_date,
+    is_end_date_estimated,
+    event_type,
+    event_description,
+    expected_impact,
+    country,
+    channel,
+    account_purpose,
+    tier,
+    is_big_event,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_gel_internal_events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_gel_internal_events OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_gel_internal_events TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_gel_internal_events
+ORDER BY 1 LIMIT 0;

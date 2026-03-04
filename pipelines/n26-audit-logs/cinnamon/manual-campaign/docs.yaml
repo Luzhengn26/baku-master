@@ -1,0 +1,29 @@
+name: cinnamon_manual_campaign
+description: Holds the manual cashback campaigns and their link to the reward type
+  that will be used to issue the cashback reward. A manual campaign is a campaign
+  in which the reward is calculated and triggered manually (not fully automated).
+  Examples of these are Growth campaigns and Seasonal campaigns
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Campaign id
+- name: reward_type_id
+  description: The reward type id is the id used in the reward platform service (Sorbitol)
+    and will be used to issue the cashback transactions for the campaign
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.vanillin_template CASCADE;
+
+CREATE VIEW public.vanillin_template AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    title_translation_key,
+    subtitle_translation_key,
+    link,
+    created,
+    updated,
+    category,
+    subcategory,
+    template_name,
+    team_name,
+    segment_name,
+    provider_service_name,
+    --owners_emails,
+    is_advertising,
+    is_send_as_push,
+    is_send_as_push_to_unpaired_devices,
+    created_at,
+    type,
+    domain,
+    --manager_approval_email,
+    etl_updated
+FROM etl_reporting.vanillin_template
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vanillin_template OWNER TO {{ default_owner }};

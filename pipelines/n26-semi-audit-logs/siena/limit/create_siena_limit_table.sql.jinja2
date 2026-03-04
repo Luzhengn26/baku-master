@@ -1,0 +1,40 @@
+{% for suffix in ["landing", "current"] %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} (
+    name_exposure_type                                 VARCHAR(255) NOT NULL,
+    name_exposure_entity_name_table                    VARCHAR(255) NOT NULL,
+    name_exposure_entity_name_display_name             VARCHAR(255) NOT NULL,
+    name_exposure_band                                 VARCHAR(255) NOT NULL,
+    extension_amount                                   NUMERIC(38,2),
+    extension_currency_iso_code                        VARCHAR(255),
+    extension_expiry_date                              DATE,
+    exposure_name_exposure_type                        VARCHAR(255),
+    exposure_name_exposure_entity_name_table           VARCHAR(255),
+    exposure_name_exposure_entity_name_display_name    VARCHAR(255),
+    exposure_name_exposure_band                        VARCHAR(255),
+    currency                                           VARCHAR(255),
+    in_use                                             BOOLEAN,
+    amount_amount                                      NUMERIC(38,2),
+    amount_currency_iso_code                           VARCHAR(255),
+    term                                               VARCHAR(255),
+    created_by                                         VARCHAR(255),
+    creation_date                                      DATETIME,
+    authorised_by                                      VARCHAR(255),
+    authorised_date                                    DATETIME,
+    internal_id                                        BIGINT,
+    internal_deleted                                   DATETIME,
+    updated_transaction_id                             VARCHAR(255),
+    updated_user_id                                    VARCHAR(255),
+    updated_date_time                                  DATETIME,
+    deleted_transaction_id                             VARCHAR(255),
+    deleted_user_id                                    VARCHAR(255),
+    change_type                                        VARCHAR(255),
+
+    batch_id                                           TEXT,
+    etl_updated                                        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (name_exposure_entity_name_display_name)
+SORTKEY (name_exposure_type, etl_updated)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} OWNER TO {{ default_owner }};
+{% endfor %}

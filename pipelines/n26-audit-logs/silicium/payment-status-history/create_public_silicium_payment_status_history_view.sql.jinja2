@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.silicium_payment_status_history CASCADE;
+
+CREATE VIEW public.silicium_payment_status_history AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    payment_id,
+    status,
+    updated
+FROM etl_reporting.silicium_payment_status_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_payment_status_history OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.silicium_payment_status_history TO {{ reader }};
+{%- endfor %}

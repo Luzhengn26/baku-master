@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    eventName                          VARCHAR(8) DEFAULT NULL,
+    eventTimestamp                     BIGINT DEFAULT NULL,
+    event_index                        BIGINT,
+    session_id                         VARCHAR(64),
+    created_at_date                    DATE,
+    addr_remote                        VARCHAR(64),
+    cluster_name                       VARCHAR(128),
+    ei                                 BIGINT,
+    code                               VARCHAR(16),
+    app_name                           VARCHAR(128),
+    app_public_addr                    VARCHAR(128),
+    app_uri                            VARCHAR(256),
+    private_key_policy                 VARCHAR(128),
+    public_addr                        VARCHAR(128),
+    server_id                          VARCHAR(64),
+    sid                                VARCHAR(64) DEFAULT NULL,
+    uid                                VARCHAR(64),
+    time                               TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    namespace                          VARCHAR(64),
+    user_kind                          INTEGER,
+    event                              VARCHAR(64),
+    username                           VARCHAR(128),
+    access_requests                    VARCHAR(2048),
+    event_type                         VARCHAR(64),
+    event_namespace                    VARCHAR(64),
+    created_at                         BIGINT,
+    batch_id                           VARCHAR(36) DEFAULT NULL,
+    etl_updated                        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

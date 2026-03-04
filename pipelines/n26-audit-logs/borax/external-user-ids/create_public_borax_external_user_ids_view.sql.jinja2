@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.borax_external_user_ids CASCADE;
+
+CREATE VIEW public.borax_external_user_ids AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    external_user_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.borax_external_user_ids
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.borax_external_user_ids OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.borax_external_user_ids TO {{ reader }};
+{%- endfor %}

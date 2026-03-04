@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.np_collection_refund CASCADE;
+
+CREATE VIEW etl_reporting.np_collection_refund  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.transaction_id,
+    np.collection_id,
+    np.status,
+    np.type,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_collection_refund AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.np_collection_refund OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.np_collection_refund TO {{ reader }};
+{%- endfor %}

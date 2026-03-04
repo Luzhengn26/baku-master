@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    snapshot_time          TIMESTAMP,
+    project_id             INT,
+    project_key            TEXT,
+    project_name           TEXT,
+    project_type_key       TEXT,
+    batch_id               TEXT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (snapshot_time, project_id);
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO data_admin;

@@ -1,0 +1,19 @@
+name: ODP_Partman_Setup
+tags:
+  - Maintenance
+  - Partitions
+  - Setup
+description: Create partman extension in Aurora ODP
+regions:
+  - fra
+jobs:
+  setup-partman-extension:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/create_partman_extension.sql.jinja2

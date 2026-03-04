@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.fluorine_documentation_entry CASCADE;
+
+CREATE VIEW public.fluorine_documentation_entry AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    investigation_id,
+    agent_id,
+    --agent_role,
+    type,
+    --content,
+    submitted,
+    --additional_info,
+    is_ai_generated_only,
+    etl_updated
+FROM etl_reporting.fluorine_documentation_entry
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fluorine_documentation_entry OWNER TO {{ default_owner }};

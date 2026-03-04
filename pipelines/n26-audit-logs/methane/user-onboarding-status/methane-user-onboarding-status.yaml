@@ -1,0 +1,206 @@
+name: Methane_User_Onboarding_Status
+schedule: 14-59/30 * * * *
+owner: acquire-signup@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Methane
+description: Extract audit logs from Methane and filter data from the "user_onboarding_status"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 530m
+  memory: 238Mi
+jobs:
+  create-table-20260105113928:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_methane_user_onboarding_status_20260105113928_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: methane_user_onboarding_status_20260105113928_audit_log
+        view_schema: etl_reporting
+        view_name: methane_user_onboarding_status
+        source_primary_keys:
+        - user_id
+        distkey: user_id
+        sortkeys:
+        - user_id
+        - audit_rev_timestamp
+  transform-raw-to-csv-20260105113928:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Methane_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)user_onboarding_status(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.onboarding_status
+        - row_data.created
+        - row_data.updated
+        - row_data.version
+        - row_data.phone_pairing_state
+        - row_data.phone_pairing_completed
+        - row_data.aml_questionnaire_completed
+        - row_data.tnc_country
+        - row_data.signup_completed
+        - row_data.email_confirmation_completed
+        - row_data.product_selection_completed
+        - row_data.kyc_status
+        - row_data.kyc_initiated
+        - row_data.kyc_completed
+        - row_data.proof_of_address_status
+        - row_data.proof_of_address_required
+        - row_data.proof_of_address_completed
+        - row_data.pin_definition_completed
+        - row_data.product_selection_confirmed
+        - row_data.onboarding_tour_completed
+        - row_data.kyc_provider
+        - row_data.legal_address_completed
+        - row_data.tax_information_completed
+        - row_data.account_type_selection_completed
+        - row_data.is_flex_customer
+        - row_data.user_closed
+        - row_data.shadow_user_id
+        - row_data.freelancer_tax_information_completed
+        - row_data.freelancer_tax_information_required
+        - row_data.last_onboarding_activity
+        - row_data.biometric_consent_completed
+        - row_data.biometric_consent_status
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20260105113928:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20260105113928
+    - transform-raw-to-csv-20260105113928
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: methane_user_onboarding_status_20260105113928_audit_log
+      manifest_path: rdbms/Methane_User_Onboarding_Status/import-to-redshift-20260105113928/manifest
+      source_pipeline_name: Methane_User_Onboarding_Status
+      source_job_name: transform-raw-to-csv-20260105113928
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - onboarding_status
+      - created
+      - updated
+      - version
+      - phone_pairing_state
+      - phone_pairing_completed
+      - aml_questionnaire_completed
+      - tnc_country
+      - signup_completed
+      - email_confirmation_completed
+      - product_selection_completed
+      - kyc_status
+      - kyc_initiated
+      - kyc_completed
+      - proof_of_address_status
+      - proof_of_address_required
+      - proof_of_address_completed
+      - pin_definition_completed
+      - product_selection_confirmed
+      - onboarding_tour_completed
+      - kyc_provider
+      - legal_address_completed
+      - tax_information_completed
+      - account_type_selection_completed
+      - is_flex_customer
+      - user_closed
+      - shadow_user_id
+      - freelancer_tax_information_completed
+      - freelancer_tax_information_required
+      - last_onboarding_activity
+      - biometric_consent_completed
+      - biometric_consent_status
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20260105113928:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20260105113928
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_methane_user_onboarding_status_view.sql.jinja2

@@ -1,0 +1,60 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_users_aud CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_users_aud AS
+WITH all_users AS (
+    SELECT
+        id,
+        birth_date,
+        birth_place,
+        gender,
+        email,
+        first_name,
+        last_name,
+        nationality,
+        phone_number,
+        national_identification_number,
+        audit_rev_timestamp AS revtstmp,
+        CASE
+            WHEN audit_operation = 'I' THEN 0
+            ELSE 1
+        END AS revtype
+    FROM etl_reporting.customer_users_audit_log
+    WHERE audit_rev_timestamp >= TO_TIMESTAMP('2022-10-01 00:00:00', 'YYYY-MM-DD HH24:MI:SS')
+    UNION ALL
+    SELECT
+        id,
+        birth_date,
+        birth_place,
+        gender,
+        email,
+        first_name,
+        last_name,
+        nationality,
+        phone_number,
+        national_identification_number,
+        '1970-01-01 00:00:00'::TIMESTAMP WITHOUT TIME ZONE + (revtstmp / 1000)::DOUBLE PRECISION * '00:00:01'::INTERVAL AS revtstmp,
+        revtype
+    FROM etl_reporting_depr.cmd_users_aud
+    WHERE '1970-01-01 00:00:00'::TIMESTAMP WITHOUT TIME ZONE + (revtstmp / 1000)::DOUBLE PRECISION * '00:00:01'::INTERVAL < TO_TIMESTAMP('2022-10-01 00:00:00', 'YYYY-MM-DD HH24:MI:SS')
+)
+SELECT
+    id AS id,
+    birth_date,
+    birth_place::VARCHAR(256) AS birth_place,
+    gender::VARCHAR(8) AS gender,
+    email::VARCHAR(256) AS email,
+    first_name::VARCHAR(256) AS first_name,
+    last_name::VARCHAR(256) AS last_name,
+    nationality::VARCHAR(3) AS nationality,
+    phone_number::VARCHAR(256) AS phone_number,
+    national_identification_number,
+    (EXTRACT(EPOCH FROM revtstmp) * 1000.0)::BIGINT AS revtstmp,
+    revtype
+FROM all_users
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_users_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cmd_users_aud TO {{ reader }};
+{%- endfor %}

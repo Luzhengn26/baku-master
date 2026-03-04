@@ -1,0 +1,38 @@
+name: Unit_Test_Pipeline
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractFromPostgresql
+    params:
+      output:
+        fields:
+        - id
+        - row_data
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    params:
+      copy_columns:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - column_1
+        - column_2
+        - column_3
+        - batch_id
+  import-to-redshift-20220101000000:
+    job_type: CopyFileToRedshiftJob
+    params:
+      copy_columns:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - column_1
+        - column_2
+        - column_3
+        - new_column
+        - batch_id

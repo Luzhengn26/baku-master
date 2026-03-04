@@ -1,0 +1,59 @@
+name: beryl_incoming_request_to_pay
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Unique identifier of the request
+- name: user_id
+  description: Unique identifier of the user
+- name: account_id
+  description: Id of N26 account
+- name: bizum_end_to_end_id
+  description: E2E Id of the transaction
+- name: bizum_transaction_id
+  description: Transaction Id in Bizum
+- name: bizum_operation_ref
+  description: Operation reference in Bizum
+- name: amount
+  description: Amount of the payment request
+- name: currency
+  description: currency of the payment request
+- name: initiator_bizum_alias
+  description: ''
+- name: target_iban
+  description: ''
+- name: target_phone_number
+  description: ''
+- name: target_bizum_alias
+  description: ''
+- name: status
+  description: Status of the request (ACCEPTED/CREATED/FAILED/COMPLETED)
+- name: failure_reason
+  description: Request failure reason (REJECTED/CANCELLED/EXPIRED/UNKNOWN)
+- name: reference_text
+  description: ''
+- name: payment_id
+  description: Unique identifier of the incoming payment
+- name: request_creation_date
+  description: Request creation date in Bizum
+- name: created
+  description: Timestamp when the record was created
+- name: updated
+  description: Timestamp when the record was updated
+- name: type
+  description: Type of the request (C2C)
+- name: request_expiration_date
+  description: Expiry date of the request
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

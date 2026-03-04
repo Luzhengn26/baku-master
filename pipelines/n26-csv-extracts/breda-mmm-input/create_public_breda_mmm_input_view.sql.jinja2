@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.breda_mmm_input;
+
+CREATE VIEW public.breda_mmm_input AS
+SELECT
+    market,
+    date,
+    channel,
+    placement,
+    funnel_step,
+    campaign_cluster,
+    inventory_type,
+    cluster_type,
+    metric,
+    value,
+    extraction_date,
+    run_id,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.breda_mmm_input
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.breda_mmm_input OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.breda_mmm_input TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.breda_mmm_input
+ORDER BY 1 LIMIT 0;

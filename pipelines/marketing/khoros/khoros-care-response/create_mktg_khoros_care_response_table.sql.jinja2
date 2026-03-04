@@ -1,0 +1,118 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    conversation_id                               BIGINT,
+    conversation_work_queue                       VARCHAR(64),
+    work_queue_at_time_of_event                   VARCHAR(64),
+    conversation_priority                         BIGINT,
+    response_provider                             VARCHAR(16),
+    external_response_id                          VARCHAR(256),
+    response_published_date                       TIMESTAMPTZ,
+    response_tar                                  VARCHAR(256),
+    response_handle                               VARCHAR(16),
+    responding_agent_name                         VARCHAR(64),
+    responding_agent_display_id                   VARCHAR(64),
+    responding_agent_email                        VARCHAR(64),
+    response_type                                 VARCHAR(16),
+    response_content                              VARCHAR(16384),
+    response_order                                BIGINT,
+    response_language                             VARCHAR(64),
+    response_location                             VARCHAR(256),
+    response_sentiment                            VARCHAR(256),
+    response_tags                                 VARCHAR(512),
+    lsw_conversation_link                         VARCHAR(128),
+    lsw_responded_to_external_post_id             VARCHAR(256),
+    lsw_responded_to_post_content                 VARCHAR(16384),
+    lsw_responded_to_post_published_time          TIMESTAMPTZ,
+    lsw_responded_to_post_received_time           TIMESTAMPTZ,
+    lsw_responded_post_in_business_hours          VARCHAR(8),
+    lsw_responded_to_post_author_uuid             VARCHAR(64),
+    sentiment_conversion                          VARCHAR(32),
+    handle_time_responding_agent                  NUMERIC(16, 2),
+    handle_time_approving_agent                   NUMERIC(16, 2),
+    handle_time_other_agent                       NUMERIC(16, 2),
+    handle_time_total_response                    NUMERIC(16, 2),
+    auto_tag_num_tags                             BIGINT,
+    auto_tag_tags                                 VARCHAR(512),
+    manual_tag_num_tags                           BIGINT,
+    manual_tag_tags                               VARCHAR(512),
+    source_tags                                   VARCHAR(512),
+    date_claimed                                  TIMESTAMPTZ,
+    agent_activities_assistant_rht                NUMERIC(16, 2),
+    agent_activities_expert_rht                   NUMERIC(16, 2),
+    unique_id                                     BIGINT,
+    bot_response_order                            VARCHAR(256),
+    agent_response_order                          VARCHAR(256),
+    batch_id                                      VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                               VARCHAR(256),
+    etl_updated                                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    conversation_id,
+    conversation_work_queue,
+    work_queue_at_time_of_event,
+    conversation_priority,
+    response_provider,
+    external_response_id,
+    response_published_date,
+    response_tar,
+    response_handle,
+    responding_agent_name,
+    responding_agent_display_id,
+    responding_agent_email,
+    response_type,
+    response_content,
+    response_order,
+    response_language,
+    response_location,
+    response_sentiment,
+    response_tags,
+    lsw_conversation_link,
+    lsw_responded_to_external_post_id,
+    lsw_responded_to_post_content,
+    lsw_responded_to_post_published_time,
+    lsw_responded_to_post_received_time,
+    lsw_responded_post_in_business_hours,
+    lsw_responded_to_post_author_uuid,
+    sentiment_conversion,
+    handle_time_responding_agent,
+    handle_time_approving_agent,
+    handle_time_other_agent,
+    handle_time_total_response,
+    auto_tag_num_tags,
+    auto_tag_tags,
+    manual_tag_num_tags,
+    manual_tag_tags,
+    source_tags,
+    date_claimed,
+    agent_activities_assistant_rht,
+    agent_activities_expert_rht,
+    unique_id,
+    bot_response_order,
+    agent_response_order,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 38, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_from_dt,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 52, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_to_dt,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

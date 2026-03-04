@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.zurich_dbt_logs_raw CASCADE;
+
+CREATE VIEW public.zurich_dbt_logs_raw AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    event_timestamp,
+    event_type,
+    materialization_type,
+    event_schema,
+    event_model,
+    log_id,
+    run_time,
+    created,
+    updated,
+
+    etl_updated,
+    model_name
+FROM etl_reporting.zurich_dbt_logs_raw
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.zurich_dbt_logs_raw OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.zurich_dbt_logs_raw TO {{ reader }};
+{%- endfor %}

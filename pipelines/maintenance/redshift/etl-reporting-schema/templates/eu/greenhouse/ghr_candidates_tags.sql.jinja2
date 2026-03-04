@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_candidates_tags CASCADE;
+
+CREATE VIEW etl_reporting.ghr_candidates_tags AS
+SELECT
+    id,
+    tag_id,
+    candidate_id,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_candidates_tags
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_candidates_tags OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_candidates_tags TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                          VARCHAR(36),
+    type                        VARCHAR(200),
+    is_active                   BOOLEAN,
+    first_name                  VARCHAR(200),
+    last_name                   VARCHAR(200),
+    email                       VARCHAR(200),
+    department                  SUPER,
+    subsidiary                  SUPER,
+    manager                     SUPER,
+    sso_enforced                BOOLEAN,
+    groups                      SUPER,
+    external_data               SUPER,
+    roles                       SUPER,
+    attributes                  SUPER,
+    batch_id                    VARCHAR(36) NOT NULL,
+    etl_source_file             VARCHAR(100),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

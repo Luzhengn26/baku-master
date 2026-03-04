@@ -1,0 +1,49 @@
+DROP VIEW IF EXISTS public.ziphq_vendors CASCADE;
+
+CREATE VIEW public.ziphq_vendors AS
+SELECT
+    id                      ,
+    type                    ,
+    tax_id_type             ,
+    -- risk                    ,
+    -- vat_number              ,
+    -- alternate_name_usage    ,
+    -- tax_id_number           ,
+    created_at              ,
+    -- name                    ,
+    -- primary_phone           ,
+    currency                ,
+    -- primary_phone_country   ,
+    -- alternate_name          ,
+    -- duns_number             ,
+    -- address                 ,
+    last_reviewed_at        ,
+    tier                    ,
+    -- remittance_email        ,
+    status                  ,
+    -- legal_name              ,
+    -- po_email                ,
+    -- subsidiaries            ,
+    -- currencies              ,
+    -- owners                  ,
+    -- categories              ,
+    -- department              ,
+    -- parent_vendor           ,
+    updated_at              ,
+    -- description             ,
+    -- child_vendor_ids        ,
+    -- external_id             ,
+    -- website_link            ,
+    -- contacts                ,
+    -- external_data           ,
+    batch_id                ,
+    etl_source_file         ,
+    etl_updated
+FROM etl_reporting.ziphq_vendors
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ziphq_vendors OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ziphq_vendors TO {{ reader }};
+{%- endfor %}

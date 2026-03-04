@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.product_optintrial CASCADE;
+
+CREATE VIEW public.product_optintrial AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    user_membership_id,
+    tier_to_be_upgraded,
+    status,
+    created_at,
+    expire_at,
+    created,
+    updated,
+    cancel_date,
+    source,
+    external_id,
+    type,
+    etl_updated
+FROM etl_reporting.product_optintrial
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_optintrial OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.product_optintrial TO {{ reader }};
+{%- endfor %}

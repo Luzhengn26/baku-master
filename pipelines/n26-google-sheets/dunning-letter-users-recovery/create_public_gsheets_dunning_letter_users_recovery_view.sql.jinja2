@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.gsheets_dunning_letter_users_recovery CASCADE;
+
+CREATE VIEW public.gsheets_dunning_letter_users_recovery AS
+SELECT
+    user_id,
+    dunning_process_id,
+    creation_date,
+    dunning_status,
+    overdue_amount_eur,
+    current_state,
+    closed_at,
+    date_recovery,
+    recoveries,
+    etl_updated
+FROM etl_reporting.gsheets_dunning_letter_users_recovery
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_dunning_letter_users_recovery OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_dunning_letter_users_recovery TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_dunning_letter_users_recovery
+ORDER BY 1 LIMIT 0;

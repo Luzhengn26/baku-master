@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.tm_user_incoming_transfer CASCADE;
+
+CREATE VIEW etl_reporting.tm_user_incoming_transfer  AS
+SELECT
+    tm.audit_rev_timestamp,
+    tm.audit_operation,
+
+    tm.transaction_id,
+    tm.user_id,
+    tm.income_amount,
+    tm.income_currency,
+    tm.transaction_date,
+    tm.created,
+    tm.updated,
+
+    tm.etl_updated
+FROM etl_reporting.thulium_user_incoming_transfer AS tm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tm_user_incoming_transfer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tm_user_incoming_transfer TO {{ reader }};
+{%- endfor %}

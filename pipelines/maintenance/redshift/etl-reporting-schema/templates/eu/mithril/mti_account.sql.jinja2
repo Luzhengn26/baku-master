@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.mti_account CASCADE;
+
+CREATE VIEW etl_reporting.mti_account  AS
+SELECT
+    mt.audit_rev_timestamp,
+    mt.audit_operation,
+
+    mt.account_id,
+    mt.user_id::VARCHAR(256),
+    mt.created_at,
+    mt.legal_entity,
+    mt.created,
+    mt.updated,
+    mt.account_role,
+
+    mt.etl_updated
+FROM etl_reporting.mithril_account AS mt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mti_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mti_account TO {{ reader }};
+{%- endfor %}

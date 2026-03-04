@@ -1,0 +1,221 @@
+name: Teleopti_Fact_Schedule
+schedule: "10 */3 * * *"
+tags:
+  - Import
+  - MSSQL
+  - Teleopti
+description: "Extract the Teleopti fact_schedule table from Teleopti and copy it to Redshift."
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 530m
+  memory: 251Mi
+jobs:
+  create-table-20240206174141:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_teleopti_fact_schedule_table.sql.jinja2
+        - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleopti_fact_schedule_20240206174141_semi_audit_log
+        view_schema: etl_reporting
+        view_name: teleopti_fact_schedule
+        sort_column: update_date
+        source_primary_keys: ['shift_startdate_local_id', 'schedule_date_id', 'person_id', 'interval_id', 'activity_starttime', 'scenario_id']
+
+  extract-data-20240206174141:
+    job_type: ExtractMSSQLTableJob
+    depends_on:
+      - create-table-20240206174141
+    source:
+      type: db
+      service_name: teleopti_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: mart
+        source_table_name: fact_schedule
+        batch_size: 200000
+        fetch_column: update_date
+        fetch_column_type: smalldatetime
+        default_fetch_start: "'2019-03-01 12:00:00'"
+        source_latency_interval_seconds: 60 # 1 minutes
+        data_level: "level_3"
+        fetch_chunksize: 200000
+      output:
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+
+  create-public-view-20240206174141:
+    depends_on:
+    - create-table-20240206174141
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_teleopti_fact_schedule_view.sql.jinja2
+
+  transform-raw-to-csv-20240206174141:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-data-20240206174141
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Teleopti_Fact_Schedule
+      source_job_name:
+        - extract-data-20240206174141
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+      output:
+        format: csv
+        fields:
+          - shift_startdate_local_id
+          - schedule_date_id
+          - person_id
+          - interval_id
+          - activity_starttime
+          - scenario_id
+          - activity_id
+          - absence_id
+          - activity_startdate_id
+          - activity_enddate_id
+          - activity_endtime
+          - shift_startdate_id
+          - shift_starttime
+          - shift_enddate_id
+          - shift_endtime
+          - shift_startinterval_id
+          - shift_endinterval_id
+          - shift_category_id
+          - shift_length_id
+          - scheduled_time_m
+          - scheduled_time_absence_m
+          - scheduled_time_activity_m
+          - scheduled_contract_time_m
+          - scheduled_contract_time_activity_m
+          - scheduled_contract_time_absence_m
+          - scheduled_work_time_m
+          - scheduled_work_time_activity_m
+          - scheduled_work_time_absence_m
+          - scheduled_over_time_m
+          - scheduled_ready_time_m
+          - scheduled_paid_time_m
+          - scheduled_paid_time_activity_m
+          - scheduled_paid_time_absence_m
+          - business_unit_id
+          - datasource_id
+          - insert_date
+          - update_date
+          - datasource_update_date
+          - overtime_id
+          - planned_overtime_m
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-redshift-20240206174141:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-to-csv-20240206174141
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: teleopti_fact_schedule_20240206174141_semi_audit_log
+      manifest_path: rdbms/Teleopti_Fact_Schedule/import-to-redshift/manifest
+      source_pipeline_name: Teleopti_Fact_Schedule
+      source_job_name: transform-raw-to-csv-20240206174141
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+          - shift_startdate_local_id
+          - schedule_date_id
+          - person_id
+          - interval_id
+          - activity_starttime
+          - scenario_id
+          - activity_id
+          - absence_id
+          - activity_startdate_id
+          - activity_enddate_id
+          - activity_endtime
+          - shift_startdate_id
+          - shift_starttime
+          - shift_enddate_id
+          - shift_endtime
+          - shift_startinterval_id
+          - shift_endinterval_id
+          - shift_category_id
+          - shift_length_id
+          - scheduled_time_m
+          - scheduled_time_absence_m
+          - scheduled_time_activity_m
+          - scheduled_contract_time_m
+          - scheduled_contract_time_activity_m
+          - scheduled_contract_time_absence_m
+          - scheduled_work_time_m
+          - scheduled_work_time_activity_m
+          - scheduled_work_time_absence_m
+          - scheduled_over_time_m
+          - scheduled_ready_time_m
+          - scheduled_paid_time_m
+          - scheduled_paid_time_activity_m
+          - scheduled_paid_time_absence_m
+          - business_unit_id
+          - datasource_id
+          - insert_date
+          - update_date
+          - datasource_update_date
+          - overtime_id
+          - planned_overtime_m
+          - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

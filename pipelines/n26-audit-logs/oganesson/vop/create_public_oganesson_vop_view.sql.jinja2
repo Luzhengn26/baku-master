@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.oganesson_vop CASCADE;
+
+CREATE VIEW public.oganesson_vop AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    vop_id,
+    originator_user_id,
+    originator_account_id,
+    --beneficiary_iban,
+    --beneficiary_bic,
+    --beneficiary_name,
+    match_result_id,
+    verification_status_id,
+    --verified_beneficiary_name,
+    created,
+    updated,
+    created_at,
+    updated_at,
+    consented_at,
+    first_day_of_the_month,
+    unknown_reason_id,
+    etl_updated
+FROM etl_reporting.oganesson_vop
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oganesson_vop OWNER TO {{ default_owner }};

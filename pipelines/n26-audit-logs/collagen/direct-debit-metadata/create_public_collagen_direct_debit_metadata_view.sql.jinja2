@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.collagen_direct_debit_metadata CASCADE;
+
+CREATE VIEW public.collagen_direct_debit_metadata AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    amount,
+    currency,
+    created,
+    updated,
+    execution_date,
+    --creditor_name,
+    --debtor_name,
+    reference_text,
+    mandate_id,
+    payment_id,
+    sepa_transaction_id,
+    creditor_id,
+    debtor_id,
+    debtor_account_id,
+    visible_to_users,
+    --  creditor_bic,
+    block_status,
+    --  rejection_reason,
+    --  debtor_iban,
+    --  debtor_bic,
+    --  creditor_iban,
+    etl_updated
+FROM etl_reporting.collagen_direct_debit_metadata
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.collagen_direct_debit_metadata OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.collagen_direct_debit_metadata TO {{ reader }};
+{%- endfor %}

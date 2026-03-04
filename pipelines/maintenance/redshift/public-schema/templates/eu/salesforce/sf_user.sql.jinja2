@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.sf_user CASCADE;
+
+CREATE VIEW public.sf_user AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_user. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    etl_updated::timestamp,
+    id,
+    user_role_id,
+    created_date::timestamp,
+    company_c AS company,
+    market_c AS market
+FROM etl_reporting.salesforce_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sf_user TO {{ reader }};
+{%- endfor %}

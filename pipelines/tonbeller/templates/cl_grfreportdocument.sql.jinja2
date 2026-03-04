@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    id                              NUMERIC(32, 16),
+    institutsnr                     VARCHAR(256),
+    name                            VARCHAR(256),
+    path                            VARCHAR(256),
+    file_size                       NUMERIC(32, 16),
+    mime_type                       VARCHAR(256),
+    report_id                       NUMERIC(32, 16),
+    transmit                        NUMERIC(32, 16),
+    is_attachment                   NUMERIC(32, 16),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

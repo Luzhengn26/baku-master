@@ -1,0 +1,31 @@
+name: hollandium_customer_issuer_token
+description: Table contains information about customer issuer tokens mapped to the
+  user ids. In case a user has a profile on the iDEAL's side, Hollandium should use
+  the same customer issuer token for all payments conducted by this user.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Generated unique UUID.
+- name: user_id
+  description: Unique identifier for a customer.
+- name: type
+  description: ''
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: customer_issuer_token_type
+  description: Type of the customer issuer token.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,15 @@
+name: facebook_custom_audiences
+description: 'This table stores all uploads to Facebook Custom Audiences, since July
+  2018 More on Facebook Custom Audiences: https://developers.facebook.com/docs/marketing-api/audiences/overview
+  More on the pipeline loading data from Facebook by Fargo: https://github.com/n26/fargo/tree/master/src/fra/live/department/marketing/facebook/custom_audience'
+columns:
+- name: user_id
+  description: Customer's user_id
+- name: audience_name
+  description: Name of the custom audience, as we pass it when we send it to Facebook
+- name: audience_id
+  description: ID of the custom audience, as recorded on Facebook's servers
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

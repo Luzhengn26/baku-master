@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.ce_verification CASCADE;
+
+CREATE VIEW etl_reporting.ce_verification  AS
+SELECT
+    ce.audit_rev_timestamp,
+    ce.audit_operation,
+
+    ce.id,
+    ce.public_id,
+    ce.n26_user_id,
+    ce.type,
+    ce.ui_type,
+    ce.category,
+    ce.config_id,
+    ce.status_id,
+    ce.callback,
+    ce.recipient,
+    ce.ttl_in_seconds,
+    ce.created,
+    ce.updated,
+    ce.phone_number,
+
+    ce.etl_updated
+FROM etl_reporting.cerium_verification AS ce
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ce_verification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ce_verification TO {{ reader }};
+{%- endfor %}

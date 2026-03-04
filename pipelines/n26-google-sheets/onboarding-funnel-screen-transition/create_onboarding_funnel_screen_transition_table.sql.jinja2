@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time          TIMESTAMP NOT NULL,
+    screen_id              VARCHAR(256) NOT NULL,
+    next_screen_id         VARCHAR(256),
+    is_anchor              BOOLEAN NOT NULL,
+    app_version_valid_from VARCHAR(256) NOT NULL,
+    app_version_valid_to   VARCHAR(256),
+    is_deu                 BOOLEAN NOT NULL,
+    is_fra                 BOOLEAN NOT NULL,
+    is_esp                 BOOLEAN NOT NULL,
+    is_ita                 BOOLEAN NOT NULL,
+    is_roe                 BOOLEAN NOT NULL,
+    path_name              VARCHAR(256),
+    batch_id               VARCHAR(256) NOT NULL,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

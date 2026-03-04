@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_video_on_demand CASCADE;
+
+CREATE VIEW public.gsheets_mktg_video_on_demand AS
+SELECT
+    country,
+    region,
+    channel,
+    placement,
+    expense_type,
+    campaign_date,
+    cost_with_vat,
+    total_cost_with_vat,
+    campaign_name,
+    impression,
+    total_impression,
+    reach,
+    total_reach,
+    grp,
+    total_grp,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_video_on_demand
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_video_on_demand OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_video_on_demand TO {{ reader }};
+{% endfor %}

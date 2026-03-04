@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.ce_status CASCADE;
+
+CREATE VIEW etl_reporting.ce_status  AS
+SELECT
+    ce.audit_rev_timestamp,
+    ce.audit_operation,
+
+    ce.id,
+    ce.created,
+    ce.updated,
+    ce.certification_id,
+    ce.status,
+    ce.signature,
+
+    ce.etl_updated
+FROM etl_reporting.cerium_status AS ce
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ce_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ce_status TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,7 @@
+/*
+Because of this https://github.com/n26/de.tech26.cbs/pull/2251,
+there can be a lot of duplicates due to mixed casing
+e.g "MoneyWithdrawal" and "moneyWithdrawal" actionIds would be treated as individual records.
+*/
+UPDATE {{ table_schema|default('ods', true) }}.{{ table_name }} SET action_id = 'SocialSecurityContributionCollection' WHERE action_id = 'socialSecurityContributionCollection';
+UPDATE {{ table_schema|default('ods', true) }}.{{ table_name }} SET action_id = 'SocialSecurityBenefitPayout' WHERE action_id = 'socialSecurityBenefitPayout';

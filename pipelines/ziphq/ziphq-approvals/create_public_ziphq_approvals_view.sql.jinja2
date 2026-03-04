@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.ziphq_approvals CASCADE;
+
+CREATE VIEW public.ziphq_approvals AS
+SELECT
+    id                          ,
+    type                        ,
+    updated_at                  ,
+    complete_time               ,
+    node_type                   ,
+    due_date                    ,
+    status                      ,
+    start_time                  ,
+    -- assignee                    ,
+    -- request                     ,
+    -- tasks                       ,
+    total_pause_time_seconds    ,
+    sla_hours                   ,
+    config_type                 ,
+    -- name                        ,
+    display_status              ,
+    batch_id                    ,
+    etl_source_file             ,
+    etl_updated
+FROM etl_reporting.ziphq_approvals
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ziphq_approvals OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ziphq_approvals TO {{ reader }};
+{%- endfor %}

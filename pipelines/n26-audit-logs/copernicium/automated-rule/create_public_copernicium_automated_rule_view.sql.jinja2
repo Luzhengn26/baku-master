@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.copernicium_automated_rule CASCADE;
+
+CREATE VIEW public.copernicium_automated_rule AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    name,
+    status,
+    trigger_type,
+    action_type,
+    created,
+    updated,
+    previous_rule_id,
+    original_rule_id,
+    --next_execution_at,
+    etl_updated
+FROM etl_reporting.copernicium_automated_rule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.copernicium_automated_rule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.copernicium_automated_rule TO {{ reader }};
+{%- endfor %}

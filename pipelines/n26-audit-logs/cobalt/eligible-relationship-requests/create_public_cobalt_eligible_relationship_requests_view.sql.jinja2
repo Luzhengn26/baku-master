@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.cobalt_eligible_relationship_requests CASCADE;
+
+CREATE VIEW public.cobalt_eligible_relationship_requests AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    request_id,
+    user_id,
+    contacts_size,
+    emails_size,
+    phone_numbers_size,
+    created,
+    updated,
+    eligible_users_size,
+    status,
+    phone_book_synchronization_type--,
+--  device_token,
+--  eligible_user_ids
+FROM etl_reporting.cobalt_eligible_relationship_requests
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cobalt_eligible_relationship_requests OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cobalt_eligible_relationship_requests TO {{ reader }};
+{%- endfor %}

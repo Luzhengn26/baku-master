@@ -1,0 +1,88 @@
+DROP VIEW IF EXISTS etl_reporting.openmetadata_entity_extension_time_series_web_analytics_event_data_hist;
+
+CREATE VIEW etl_reporting.openmetadata_entity_extension_time_series_web_analytics_event_data_hist AS
+SELECT
+    *,
+    json.eventId AS event_id,
+    json.eventData AS event_data,
+    json.eventType AS event_type
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE jsonschema = 'webAnalyticEventData'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.openmetadata_entity_extension_time_series_web_analytics_event_data_hist OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.openmetadata_entity_extension_time_series_kpi_result_hist;
+
+CREATE VIEW etl_reporting.openmetadata_entity_extension_time_series_kpi_result_hist AS
+SELECT
+    *,
+    json.kpiFqn AS kpi_fqn,
+    json.targetResult AS target_result
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE jsonschema = 'kpiResult'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.openmetadata_entity_extension_time_series_kpi_result_hist OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.openmetadata_entity_extension_time_series_event_publisher_job_hist;
+
+CREATE VIEW etl_reporting.openmetadata_entity_extension_time_series_event_publisher_job_hist AS
+SELECT
+    *,
+    json.id,
+    json.status,
+    json.stats,
+    json.endTime AS end_time,
+    json.failure,
+    json.runMode AS run_mode,
+    json.entities,
+    json.batchSize AS batch_size,
+    json.startTime AS start_time,
+    json.startedBy AS started_by,
+    json.publisherType AS publisher_type,
+    json.recreateIndex AS recreate_index,
+    json.searchIndexMappingLanguage AS search_index_mapping_language
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE jsonschema = 'eventPublisherJob'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.openmetadata_entity_extension_time_series_event_publisher_job_hist OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.openmetadata_entity_extension_time_series_ingestion_pipeline_status_hist;
+
+CREATE VIEW etl_reporting.openmetadata_entity_extension_time_series_ingestion_pipeline_status_hist AS
+SELECT
+    *,
+    json.runId AS run_id,
+    json.status,
+    json.startDate AS start_date,
+    json.endDate AS end_date,
+    json.pipelineState AS pipeline_state
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE jsonschema = 'ingestionPipelineStatus'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.openmetadata_entity_extension_time_series_ingestion_pipeline_status_hist OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.openmetadata_entity_extension_time_series_pipeline_status_hist;
+
+CREATE VIEW etl_reporting.openmetadata_entity_extension_time_series_pipeline_status_hist AS
+SELECT
+    *,
+    json.taskStatus AS task_status,
+    json.executionStatus AS execution_status
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE jsonschema = 'pipelineStatus'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.openmetadata_entity_extension_time_series_pipeline_status_hist OWNER TO {{ default_owner }};

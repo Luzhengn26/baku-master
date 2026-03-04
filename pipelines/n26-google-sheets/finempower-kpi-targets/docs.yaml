@@ -1,0 +1,22 @@
+name: import_finempower_kpi_targets_data
+description: ''
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: id
+  description: ''
+- name: product
+  description: 'Financial empowerment product for which the KPI target is defined.'
+- name: start_date
+  description: 'The date from which the KPI target is effective.'
+- name: end_date
+  description: 'The date up to which the KPI target is effective.'
+- name: kpi
+  description: 'The specific Key Performance Indicator (KPI) for which the target is set.'
+- name: country
+  description: 'The country for which the KPI target is defined.'
+- name: metric
+  description: 'The target metric for the KPI.'
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

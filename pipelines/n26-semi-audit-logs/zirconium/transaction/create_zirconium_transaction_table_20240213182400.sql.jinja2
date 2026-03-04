@@ -1,0 +1,90 @@
+{% for suffix in ["landing","current"] %}
+
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }}_{{ suffix }} (
+    id                              VARCHAR(64),
+    created                         TIMESTAMPTZ,
+    updated                         TIMESTAMPTZ,
+    account_id                      VARCHAR(64),
+    payment_scheme                  VARCHAR(256),
+    type                            VARCHAR(128),
+    currency                        VARCHAR(128),
+    user_certified                  BIGINT,
+    bank_balance_impact             NUMERIC(16, 2),
+    partner_name                    VARCHAR(256),
+    partner_bic                     VARCHAR(256),
+    partner_iban                    VARCHAR(256),
+    reference_text                  VARCHAR(2048),
+    reference_to_original_operation VARCHAR(1024),
+    mcc_group                       INTEGER,
+    merchant_name                   VARCHAR(256),
+    exchange_rate                   NUMERIC(16, 2),
+    original_amount                 NUMERIC(16, 2),
+    original_currency               VARCHAR(256),
+    card_type                       VARCHAR(256),
+    partner_account_number          VARCHAR(256),
+    partner_routing_number          VARCHAR(256),
+    merchant_country                VARCHAR(256),
+    merchant_state                  VARCHAR(256),
+    merchant_city                   VARCHAR(256),
+    value_date                      DATE,
+    display_date                    DATE,
+    creditor_id                     VARCHAR(256),
+    mandate_id                      VARCHAR(256),
+    terminal_id                     VARCHAR(256),
+    partner_bank_name               VARCHAR(256),
+    link_id                         VARCHAR(256),
+    sepa_product_type               VARCHAR(256),
+    chain_id                        VARCHAR(36),
+    batch_id            VARCHAR(36),
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (payment_scheme, created)
+ENCODE AUTO;
+
+ALTER TABLE ods.{{ table_name }}_{{ suffix }} OWNER TO {{ default_owner }};
+{% endfor %}
+
+{# TODO: remove it completely in the next step. For now we want to switch the view to audit-log version of the pipeline#}
+{#      but keep the old semi-audit table extraction for a bit, so we can roll-back in case of issues#}
+{#DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;#}
+{#CREATE OR REPLACE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS#}
+{#SELECT#}
+{#    id                              ,#}
+{#    created                         ,#}
+{#    updated                         ,#}
+{#    account_id                      ,#}
+{#    payment_scheme                  ,#}
+{#    type                            ,#}
+{#    currency                        ,#}
+{#    user_certified                  ,#}
+{#    bank_balance_impact             ,#}
+{#    partner_name                    ,#}
+{#    partner_bic                     ,#}
+{#    partner_iban                    ,#}
+{#    reference_text                  ,#}
+{#    reference_to_original_operation ,#}
+{#    mcc_group                       ,#}
+{#    merchant_name                   ,#}
+{#    exchange_rate                   ,#}
+{#    original_amount                 ,#}
+{#    original_currency               ,#}
+{#    card_type                       ,#}
+{#    partner_account_number          ,#}
+{#    partner_routing_number          ,#}
+{#    merchant_country                ,#}
+{#    merchant_state                  ,#}
+{#    merchant_city                   ,#}
+{#    value_date                      ,#}
+{#    display_date                    ,#}
+{#    creditor_id                     ,#}
+{#    mandate_id                      ,#}
+{#    terminal_id                     ,#}
+{#    partner_bank_name               ,#}
+{#    link_id                         ,#}
+{#    sepa_product_type               ,#}
+{#    chain_id                        ,#}
+{#    batch_id                        ,#}
+{#    etl_updated#}
+{#FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_current#}
+{#WITH NO SCHEMA BINDING;#}

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.cro_brand CASCADE;
+
+CREATE VIEW etl_reporting.cro_brand  AS
+SELECT
+    cr.audit_rev_timestamp,
+    cr.audit_operation,
+
+    cr.id,
+    cr.name,
+    cr.logo_uri,
+    cr.country,
+    cr.created,
+    cr.updated,
+    cr.status,
+
+    cr.etl_updated
+FROM etl_reporting.chromium_brand AS cr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cro_brand OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cro_brand TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS etl_reporting.sc_user_contract CASCADE;
+
+CREATE VIEW etl_reporting.sc_user_contract  AS
+SELECT
+    sc.audit_rev_timestamp,
+    sc.audit_operation,
+
+    sc.id,
+    sc.created,
+    sc.updated,
+    sc.confirmed,
+    sc.content_type,
+    sc.user_id,
+    sc.signing_status,
+    sc.required_action,
+    sc.contract_type,
+    sc.offered_document,
+    sc.offered_document_hash,
+    sc.confirmed_document,
+    sc.confirmed_document_hash,
+    sc.confirmation_action,
+    sc.sign_version,
+    sc.draft_member_action,
+    sc.original_template,
+    sc.confirmed_doc_content_length,
+    sc.offered_doc_content_length,
+    sc.offered_document_content_hash,
+
+    sc.etl_updated
+FROM etl_reporting.scandium_user_contract AS sc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sc_user_contract OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sc_user_contract TO {{ reader }};
+{%- endfor %}

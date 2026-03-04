@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS  sys.svcs_explain_hist (
+    userid   integer        NOT NULL ENCODE AZ64,
+    query    integer        NOT NULL ENCODE AZ64,
+    nodeid   integer        NOT NULL ENCODE AZ64,
+    parentid integer        NOT NULL ENCODE AZ64,
+    plannode varchar(400)   NOT NULL,
+    info     varchar(400)   NOT NULL
+)
+DISTKEY (query)
+SORTKEY (userid, query);

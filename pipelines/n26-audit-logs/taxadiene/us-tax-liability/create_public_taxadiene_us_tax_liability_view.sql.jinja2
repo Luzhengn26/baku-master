@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.taxadiene_us_tax_liability CASCADE;
+
+CREATE VIEW public.taxadiene_us_tax_liability AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    is_us_tax_liable,
+    upserted_at,
+    answered_at,
+    set_non_liable_by_employee_at,
+    etl_updated
+FROM etl_reporting.taxadiene_us_tax_liability
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.taxadiene_us_tax_liability OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.taxadiene_us_tax_liability TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.taxadiene_us_tax_liability
+ORDER BY 1 LIMIT 0;

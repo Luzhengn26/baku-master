@@ -1,0 +1,8 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_history CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_history AS
+SELECT history.*
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_history AS history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_history OWNER TO {{ default_owner }};

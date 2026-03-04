@@ -1,0 +1,45 @@
+name: neptunium_outgoing_credit_recall
+description: Stores outgoing Sepa CT Recall requests
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: reason
+  description: Enum with reasons for initiating a recall
+- name: status
+  description: Status of recall processing
+- name: original_transaction_id
+  description: ID of the original SEPA Credit Transfer
+- name: charge_fee
+  description: ''
+- name: user_id
+  description: N26 user Id
+- name: rejection_reason
+  description: Recall rejection reason
+- name: request_created
+  description: Date and time of when the recall request was created
+- name: account_id
+  description: Id of the N26 user account
+- name: transaction_id
+  description: Transaction id
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: chargee_fee
+  description: Fee charged
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

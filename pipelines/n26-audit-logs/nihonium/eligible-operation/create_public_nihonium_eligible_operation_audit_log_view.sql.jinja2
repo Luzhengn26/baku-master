@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.nihonium_eligible_operation_audit_log CASCADE;
+
+CREATE VIEW public.nihonium_eligible_operation_audit_log AS
+SELECT
+    audit_operation,
+    audit_rev_timestamp,
+    id,
+    user_id,
+    amount,
+    currency,
+    merchant_name,
+    transaction_date,
+    created,
+    updated,
+    merchant_category,
+    deleted,
+    account_id,
+    link_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.nihonium_eligible_operation_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.nihonium_eligible_operation_audit_log OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.nihonium_eligible_operation_audit_log TO {{ reader }};
+{%- endfor %}

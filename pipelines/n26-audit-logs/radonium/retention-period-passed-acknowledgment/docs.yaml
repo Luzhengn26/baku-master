@@ -1,0 +1,31 @@
+name: radonium_retention_period_passed_acknowledgment
+description: Keeps track of acknowledgments from integrated services
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ''
+- name: year_month
+  description: ''
+- name: created
+  description: Timestamp this acknowledgment was created at
+- name: updated
+  description: ''
+- name: user_id
+  description: ''
+- name: service_name
+  description: Service that generated this acknowledgment
+- name: event_json
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

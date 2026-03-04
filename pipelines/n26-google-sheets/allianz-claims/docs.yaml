@@ -1,0 +1,66 @@
+name: gsheets_allianz_claims
+description: 'Table storing information on allianz insurance claims submitted by our
+  customers - leveraging their allianz insurance package. Each row is a claim submitted
+  to allianz. The claims report is sent to us by allianz via email once per month.
+  Bizops owns pasting the data into this sheet under the tab "paste_new_report_here"
+  (sheet: https://docs.google.com/spreadsheets/d/17viHNtN5UgutshkNl0soHbAbw7UZ0neBB4cdeHOSOkw/edit?usp=sharing).
+  Members of endurance team or bizops should have access to this report. Since it
+  contains pii, this should not be shared further. While pasting the new data, we
+  should preserve column A as it is, as this column is used to select the rows that
+  are either new claims or updated claims and hence need to be ingested into the dwh.
+  A baku pipeline (code: https://github.com/n26/baku/blob/6eacd8b3fbf1f0720e3c5c367eedf9652fc24190/src/2.0/pipelines/n26-google-sheets/allianz-claims/import-allianz-claims-data.yaml)
+  ingests from the filtered data shown in tab allianz_claims every 5 hours. There
+  is no public schema view of this table as it contains pii. Use the dbt model dbt.allianz_claims
+  for analysis of the data in the public schema.'
+columns:
+- name: snapshot_time
+  description: ''
+- name: dummy
+  description: ''
+- name: abs_policy_number
+  description: ABS Number is Allianz's Internal Code for each policy issued. (Allianz
+    Business System (ABS) is a shared platform that manages business processes and
+    delivers end-to-end support for all contract management and claims processing.)
+- name: country_of_revenue
+  description: The country where the Insurance policy was issued from & therefore
+    where the revenue is realized.
+- name: claim_number
+  description: Another Allianz internal code which sorts the claims by year of incident.
+- name: allianz_subscription_id
+  description: Important code for N26. Internal Allianz code which is also used in
+    our Core systems for identifying N26 customer's policies. This is used internally
+    in N26 to locate the status of a customer's policy on DASH26. Can be joined on
+    etl_reporting.lp_user_allianz_insurance.subscription_id to link it to our customers.
+- name: incident_date
+  description: The date of the incident as per the customer's claim filed with Allianz.
+- name: fnol_date
+  description: The date that the claim has been created by Allianz
+- name: cover_name
+  description: The name of the Cover as per our T&C's with Allianz
+- name: event_description
+  description: A description of the event that the customer is seeking a claim from
+    Allianz for.
+- name: overall_status
+  description: Status of claim
+- name: approval_reject_date
+  description: Date when the claim has been approved or rejected by Allianz.
+- name: closing_date
+  description: The date that the claim has been closed by Allianz
+- name: amount_requested
+  description: The amount (in Euros) that our customer has requested Allianz for their
+    claim
+- name: amount_paid
+  description: The amount (in Euros) that Allianz has paid to our customer for their
+    claim
+- name: reserve
+  description: No documentation was provided by allianz for this column.
+- name: documentation_receipt_date_revised
+  description: The date that the claim status has been revisted.
+- name: ack_fnol_revised
+  description: ''
+- name: closing_fnol_revised
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

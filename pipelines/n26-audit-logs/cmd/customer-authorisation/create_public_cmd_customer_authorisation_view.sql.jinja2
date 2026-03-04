@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.customer_authorisation CASCADE;
+
+CREATE VIEW public.customer_authorisation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    authorised_party_id,
+    account_id,
+    role_id,
+    created,
+    updated,
+    linked_at,
+    unlinked_at,
+    authorised_from,
+    authorised_person,
+    beneficiary_owner,
+    authorised_to,
+    etl_updated
+FROM etl_reporting.customer_authorisation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_authorisation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.customer_authorisation TO {{ reader }};
+{%- endfor %}

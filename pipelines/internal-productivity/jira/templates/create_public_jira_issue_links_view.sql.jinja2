@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.jira_issue_links CASCADE;
+CREATE OR REPLACE VIEW public.jira_issue_links AS
+WITH latest_state AS (
+    SELECT
+        link_type,
+        inward_issue_id,
+        outward_issue_id,
+        MAX(snapshot_time) AS snapshot_time
+    FROM etl_reporting.jira_issue_links_raw
+    GROUP BY link_type, inward_issue_id, outward_issue_id
+)
+SELECT
+    t.snapshot_time,
+    t.link_type,
+    t.inward_issue_id,
+    t.outward_issue_id
+FROM etl_reporting.jira_issue_links_raw AS t
+INNER JOIN latest_state
+    USING (link_type, inward_issue_id, outward_issue_id, snapshot_time)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.jira_issue_links OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.jira_issue_links TO {{ reader }};
+{%- endfor %}

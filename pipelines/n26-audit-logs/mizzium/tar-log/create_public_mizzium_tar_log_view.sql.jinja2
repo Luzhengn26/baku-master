@@ -1,0 +1,50 @@
+DROP VIEW IF EXISTS public.mizzium_tar_log CASCADE;
+
+CREATE VIEW public.mizzium_tar_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    received,
+    wallet,
+    card_id,
+    decision_code,
+    decision_recommendation,
+    recommendation_reason_codes,
+    cvc2_present,
+    pan_source,
+    created,
+    updated,
+    correlation_id,
+    device_type,
+    tokenization_recommendation_standard_version,
+    account_score,
+    product_code,
+    technical_card_id,
+    --device_location,  PII
+    number_of_active_tokens,
+    notification_type,
+    wallet_service_provider_payment_app_instance_id,
+    --device_ip,  PII
+    --account_id_hash,  PII
+    device_score,
+    token_requestor_id,
+    card_contract_cbs_number,
+    tokenization_recommendation_reason_codes_list,
+    --consumer_identifier, PII
+    token_type,
+    --cardholder_name, PII
+    consumer_facing_entity_name,
+    account_number_indicator,
+    storage_technology,
+    mobile_number_last_4_digit,
+    client_number,
+    etl_updated
+FROM etl_reporting.mizzium_tar_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mizzium_tar_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mizzium_tar_log TO {{ reader }};
+{%- endfor %}

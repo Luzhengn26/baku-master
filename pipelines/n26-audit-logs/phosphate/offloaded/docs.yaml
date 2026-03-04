@@ -1,0 +1,42 @@
+name: phosphate_offloaded
+description: Table that keeps information about offloaded amounts, including timestamps,
+  parameters, and related accounts.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: year_month
+  description: Date representing the year and month (partition key)
+- name: id
+  description: Primary key for the table, UUID of the offloaded record
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was last updated
+- name: account_id
+  description: Foreign key referencing the account related to the offloaded amount
+- name: parameter_id
+  description: Foreign key referencing the parameter used for offloading
+- name: offloaded_at
+  description: Date and time of offloading
+- name: value_date
+  description: Value date of the account balance
+- name: balance_amount
+  description: Balance of the account at the time of offloading
+- name: balance_currency
+  description: Currency of the balance
+- name: offloaded_amount
+  description: Amount that was offloaded
+- name: offloaded_currency
+  description: Currency of the offloaded amount
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

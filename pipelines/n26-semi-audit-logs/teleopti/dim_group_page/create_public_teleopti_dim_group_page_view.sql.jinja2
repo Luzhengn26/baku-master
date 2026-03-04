@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.teleopti_dim_group_page CASCADE;
+
+CREATE VIEW public.teleopti_dim_group_page AS
+SELECT
+    group_page_id,
+    group_page_code,
+    group_page_name,
+    group_page_name_resource_key,
+    group_code,
+    group_name,
+    group_is_custom,
+    business_unit_id,
+    business_unit_code,
+    business_unit_name,
+    datasource_id,
+    insert_date,
+    datasource_update_date,
+    group_id,
+    update_date,
+    etl_updated
+FROM etl_reporting.teleopti_dim_group_page
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_dim_group_page OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_dim_group_page TO {{ reader }};
+{%- endfor %}

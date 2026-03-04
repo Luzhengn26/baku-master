@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.la_action_log CASCADE;
+
+CREATE VIEW public.la_action_log  AS
+SELECT
+    la.audit_rev_timestamp,
+    la.audit_operation,
+
+    la.action_log_id,
+    la.created,
+    la.updated,
+    la.arrears_id::VARCHAR(64),
+    la.action::VARCHAR(256),
+    la.user_id::VARCHAR(64),
+    cmd_user.user_created,
+    la.dunning_process_id::VARCHAR(64),
+    la.current_balance_in_arrears_amount * 100 AS current_balance_in_arrears_amount_cents,
+    la.current_balance_in_arrears_currency,
+    la.created_at,
+
+    la.etl_updated
+FROM etl_reporting.lanthanum_action_log AS la
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON la.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.la_action_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.la_action_log TO {{ reader }};
+{%- endfor %}

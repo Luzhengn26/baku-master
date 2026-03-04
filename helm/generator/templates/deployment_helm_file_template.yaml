@@ -1,0 +1,30 @@
+name: baku
+nameSuffix: {name}
+imageName: {image_name}
+restrictScaleDown: {restrict_scale_down}
+memoryRequest: {memory_request}
+memoryLimit: {memory_limit}
+cpuRequest: {cpu_request}
+cpuLimit: {cpu_limit}
+
+serviceMesh:
+  enabled: false
+  traffic: false
+  migrationFinished: false
+
+kafka:
+  enabled: {kafka_enabled}
+  format: pem
+
+command: bash
+arguments:
+  - /app/k8s_pipeline.sh
+  - {pipeline_path}
+  - {environment}
+  - {region}
+
+env:
+  {envs}
+
+telemetry:
+    log_format: json

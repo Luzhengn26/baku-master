@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    loannumber                     BIGINT,
+    applicationindexnumber         BIGINT,
+    bkrapplication_ordernumber     BIGINT,
+    person_identifier              BIGINT,
+    addresscurrentsummary          TEXT,
+    birthdate                      TIMESTAMP WITHOUT TIME ZONE,
+    bkridentifier                  BIGINT,
+    bkrmatchboxmodelscore          BIGINT,
+    fraudpoolhitid                 TEXT,
+    initials                       TEXT,
+    isalias                        VARCHAR(2),
+    obligationsamountmonthly       DECIMAL(18, 9),
+    partialscore                   TEXT,
+    prefix                         TEXT,
+    sumbkrcreditak                 DECIMAL(18, 9),
+    sumbkrcreditho                 DECIMAL(18, 9),
+    sumbkrcredithy                 DECIMAL(18, 9),
+    sumbkrcreditoa                 DECIMAL(18, 9),
+    sumbkrcreditrh                 DECIMAL(18, 9),
+    sumbkrcreditrk                 DECIMAL(18, 9),
+    sumbkrcreditrn                 DECIMAL(18, 9),
+    sumbkrcreditro                 DECIMAL(18, 9),
+    sumbkrcreditsh                 DECIMAL(18, 9),
+    sumbkrcreditsk                 DECIMAL(18, 9),
+    sumbkrcreditsr                 DECIMAL(18, 9),
+    sumbkrcredittc                 DECIMAL(18, 9),
+    sumbkrcreditvk                 DECIMAL(18, 9),
+    sumbkrcreditzk                 DECIMAL(18, 9),
+    sumbkrcreditzo                 DECIMAL(18, 9),
+    surname                        TEXT,
+    qualification                  TEXT,
+    score                          BIGINT,
+    addressprevioussummary         TEXT,
+    batch_id                       VARCHAR(36) NOT NULL,
+    etl_updated                    TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

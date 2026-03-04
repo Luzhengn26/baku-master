@@ -1,0 +1,25 @@
+name: simendan_product_plan
+description: 'Mapping table between product and plans'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: 'External ID of the product'
+- name: plan_id
+  description: 'Internal ID of the plan'
+- name: created
+  description: 'Creation date'
+- name: updated
+  description: 'Updated date'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

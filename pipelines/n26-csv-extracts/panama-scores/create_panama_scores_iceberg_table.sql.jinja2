@@ -1,0 +1,30 @@
+-- noqa: disable=all
+-- sqlfluff:dialect:athena
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    id                STRING,
+    user_id           STRING,
+    score             DECIMAL(32, 24),
+    score_calib       DECIMAL(32, 24),
+    created           TIMESTAMP,
+    model_id          STRING,
+    features_id       STRING,
+    metadata          STRING,
+    metadata_cooldown STRING,
+    observation_end   TIMESTAMP,
+    batch_id          STRING,
+    etl_updated       TIMESTAMP,
+    etl_source_file   STRING
+)
+-- noqa: disable=all
+{% if partition_column %}
+PARTITIONED BY ( {{ partition_column }} )
+{% endif %}
+-- noqa: enable=all
+LOCATION 's3://{{ bucket_name }}/{{ path_name }}/{{ table_name }}'
+TBLPROPERTIES (
+    'table_type'='ICEBERG',
+    'format'='parquet',
+    'write_compression'='snappy',
+    'optimize_rewrite_delete_file_threshold'='10'
+)
+-- noqa: enable=all

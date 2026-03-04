@@ -1,0 +1,89 @@
+DROP TABLE IF EXISTS salesforce_exports.tmp_{{ tmp_combined_user_data_table }};
+
+CREATE TABLE salesforce_exports.tmp_{{ tmp_combined_user_data_table }} (
+    user_id                                 TEXT NOT NULL,
+    source_etl_updated                      TIMESTAMPTZ NOT NULL,
+    source_table_name                       TEXT NOT NULL,
+    etl_updated                             TIMESTAMPTZ NOT NULL,
+
+    -- cmd_mono_data
+    UserID__c                             TEXT NOT NULL,
+    UserID__pc                            TEXT NOT NULL,
+    FirstName                             TEXT NOT NULL,
+    Lastname                              TEXT NOT NULL,
+    Gender__pc                            TEXT NULL,
+    Salutation                            TEXT NULL,
+    PersonBirthdate                       TEXT NULL,
+    birthPlace__pc                        TEXT NULL,
+    PersonMobilephone                     TEXT NULL,
+    Phone                                 TEXT NULL,
+    nationality__pc                       TEXT NOT NULL,
+    PersonEmail                           TEXT NULL,
+    accountCreatedDateTime__pc            TEXT NOT NULL,
+    cardActivatedDateTime__pc             TEXT NOT NULL,
+    Account_Closed__pc                    TEXT NOT NULL,
+    language__pc                          TEXT NOT NULL,
+    Newsletter_OptIn__pc                  TEXT NOT NULL,
+    PersonMailingPostalCode               TEXT NOT NULL,
+    PersonMailingCity                     TEXT NOT NULL,
+    PersonMailingStreet                   TEXT NOT NULL,
+    country__pc                           TEXT NULL,
+    PersonMailingCountry                  TEXT NOT NULL,
+    TC_country__pc                        TEXT NOT NULL,
+    Device__pc                            TEXT NOT NULL,
+    OS__pc                                TEXT NOT NULL,
+    App_Version__pc                       TEXT NOT NULL,
+    Shadow_id__pc                         TEXT NOT NULL,
+    Landing_Page__pc                      TEXT NOT NULL,
+    hashed_email__pc                      TEXT NOT NULL,
+    monetary_incentive_activated__pc      TEXT NOT NULL,
+    emailVerifiedDateTime__pc             TEXT NOT NULL,
+
+    -- cerium_data
+    mobilePairedDateTime__pc              TEXT NOT NULL,
+    pinDefinedDateTime__pc                TEXT NOT NULL,
+
+    -- account_type
+    Account_Type__pc                      TEXT NOT NULL,
+
+    -- activity data
+    LastTransaction__pc                   TEXT NOT NULL,
+    no_transactions_30days__pc            INTEGER NOT NULL,
+    amount_transactions_30days__pc        NUMERIC NOT NULL,
+    avg_balance_30days__pc                NUMERIC NOT NULL,
+    Activity_Status__pc                   TEXT NOT NULL,
+    First_Load__pc                        TEXT NOT NULL,
+
+    --  kyc_data
+    kycType__pc                           TEXT NOT NULL,
+    kyc_initiated__pc                     TEXT NOT NULL,
+    kycCompletedDateTime__pc              TEXT NOT NULL,
+    KYC_ID_Type__pc                       TEXT NOT NULL,
+    KYC_fail_reason__pc                   TEXT NOT NULL,
+    kyc_status__pc                        TEXT NOT NULL,
+
+    -- misc data
+    MC_Token__pc                          TEXT NOT NULL,
+    MC_Token_2__pc                        TEXT NOT NULL,
+    MAE_Token__pc                         TEXT NOT NULL,
+    Legal_Entity__pc                      TEXT NULL,
+    Account_Id__pc                        TEXT NULL,
+    IBAN__pc                              TEXT NULL,
+    Promocode__pc                         TEXT NOT NULL,
+    Is_Crypto_User__c                     TEXT NOT NULL,
+    IBAN_Migration_Timestamp__c           TEXT NOT NULL,
+    Avg_90_days_Euro_balance__pc          TEXT NOT NULL,
+    Balance_valid_from__pc                TEXT NOT NULL,
+    Balance_valid_Until__pc               TEXT NOT NULL,
+    Card_Amount_Euro_30_days__pc          TEXT NOT NULL,
+    Card_Valid_from__pc                   TEXT NOT NULL,
+    Card_Valid_Until__pc                  TEXT NOT NULL,
+    HVC_Start_Date__pc                    TEXT NOT NULL,
+    HVC_End_Date__pc                      TEXT NOT NULL,
+    IS_HVC__pc                            BOOLEAN,
+    Recently_Dropped__pc                  BOOLEAN,
+    IsPAU__pc                             BOOLEAN
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_combined_user_data_table }} OWNER TO {{ default_owner }};

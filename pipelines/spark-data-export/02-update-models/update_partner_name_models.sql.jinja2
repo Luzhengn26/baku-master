@@ -1,0 +1,40 @@
+-- We only need models for this batch, so always start
+-- with an empty list of allowed words.
+DELETE FROM spark_data.allowed_partner_name_words;
+
+
+-- Temporary table for performance reasons.
+CREATE TEMP TABLE tmp_new_partner_name_models (
+    merchant_or_partner_identifier TEXT,
+    transaction_date DATE,
+    PRIMARY KEY (merchant_or_partner_identifier, transaction_date)
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (transaction_date, merchant_or_partner_identifier);
+
+INSERT INTO tmp_new_partner_name_models
+SELECT DISTINCT
+    w.merchant_or_partner_identifier,
+    w.transaction_date
+FROM spark_data.partner_name_words AS w
+INNER JOIN spark_data.batch_days AS b ON w.transaction_date = b.day
+WHERE w.merchant_or_partner_identifier IS NOT NULL;
+
+ANALYZE tmp_new_partner_name_models;
+
+
+INSERT INTO spark_data.allowed_partner_name_words
+SELECT
+    m.transaction_date AS model_date,
+    m.merchant_or_partner_identifier,
+    w.word,
+    COUNT(DISTINCT w.user_id) AS num_users
+FROM tmp_new_partner_name_models AS m
+INNER JOIN spark_data.partner_name_words AS w USING (merchant_or_partner_identifier)
+WHERE
+    w.transaction_date BETWEEN m.transaction_date - 90 AND m.transaction_date
+    AND LEN(w.word) > 1
+GROUP BY m.merchant_or_partner_identifier, m.transaction_date, w.word
+HAVING COUNT(DISTINCT w.user_id) >= 30;
+
+ANALYZE spark_data.allowed_partner_name_words;

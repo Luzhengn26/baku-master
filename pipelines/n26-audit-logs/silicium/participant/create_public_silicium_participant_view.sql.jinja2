@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.silicium_participant CASCADE;
+
+CREATE VIEW public.silicium_participant AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    p_lsp_bic,
+    name,
+    init_date,
+    end_date,
+    settlement_bic,
+    status,
+    payment_types,
+    report_id,
+    country_code
+FROM etl_reporting.silicium_participant
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_participant OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.silicium_participant TO {{ reader }};
+{%- endfor %}

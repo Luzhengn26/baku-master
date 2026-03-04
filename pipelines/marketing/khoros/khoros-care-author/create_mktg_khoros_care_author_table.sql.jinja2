@@ -1,0 +1,93 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    agent_display_id                            VARCHAR(256),
+    twitter_num_handles                         BIGINT,
+    twitter_display_names                       VARCHAR(256),
+    twitter_handles                             VARCHAR(32),
+    twitter_uid                                 VARCHAR(64),
+    facebook_num_handles                        BIGINT,
+    facebook_display_names                      VARCHAR(256),
+    facebook_uid                                VARCHAR(64),
+    lithium_num_handles                         BIGINT,
+    lithium_display_names                       VARCHAR(256),
+    lithium_handles                             VARCHAR(256),
+    lithium_uid                                 VARCHAR(256),
+    instagram_num_handles                       BIGINT,
+    instagram_display_names                     VARCHAR(256),
+    instagram_handles                           VARCHAR(64),
+    instagram_uid                               VARCHAR(64),
+    rss_num_handles                             BIGINT,
+    rss_uid                                     VARCHAR(256),
+    email_num_addresses                         BIGINT,
+    email_addresses                             VARCHAR(256),
+    phone_num_addresses                         BIGINT,
+    phone_numbers                               VARCHAR(256),
+    crm_id                                      VARCHAR(256),
+    auto_tags_num                               BIGINT,
+    auto_tags_tags                              VARCHAR(512),
+    manual_tags_num                             BIGINT,
+    manual_tags_tags                            VARCHAR(512),
+    num_conversations                           BIGINT,
+    num_twitter_conversations                   BIGINT,
+    num_facebook_conversations                  BIGINT,
+    num_lithium_conversations                   BIGINT,
+    conversation_id                             VARCHAR(1024),
+    notes                                       VARCHAR(4096),
+    gender                                      VARCHAR(256),
+    location                                    VARCHAR(256),
+    time_zone                                   VARCHAR(256),
+    language                                    VARCHAR(256),
+    occupation                                  VARCHAR(256),
+    birthday                                    VARCHAR(256),
+    twitter_num_followers                       BIGINT,
+    twitter_verified                            BOOLEAN,
+    twitter_profile_location                    VARCHAR(256),
+    lithium_num_kudos                           BIGINT,
+    lithium_num_posts                           BIGINT,
+    lithium_num_accepted_solutions              BIGINT,
+    lithium_rank                                VARCHAR(256),
+    lithium_registration_date                   VARCHAR(256),
+    youtube_num_handles                         BIGINT,
+    youtube_handles                             VARCHAR(256),
+    youtube_uids                                VARCHAR(256),
+    linkedin_num_handles                        BIGINT,
+    linkedin_handles                            VARCHAR(256),
+    linkedin_uids                               VARCHAR(256),
+    sms_num_handles                             BIGINT,
+    sms_handles                                 VARCHAR(256),
+    wechat_num_handles                          BIGINT,
+    wechat_handles                              VARCHAR(256),
+    wechat_uids                                 VARCHAR(256),
+    num_positive_posts                          BIGINT,
+    num_neutral_posts                           BIGINT,
+    num_negative_posts                          BIGINT,
+    khoros_messenger_num_handles                BIGINT,
+    khoros_messenger_display_names              VARCHAR(256),
+    khoros_messenger_uid                        VARCHAR(256),
+    num_khoros_messenger_conversations          VARCHAR(256),
+    google_messenger_num_handles                BIGINT,
+    google_messenger_display_names              VARCHAR(256),
+    google_messenger_uid                        VARCHAR(256),
+    num_google_messenger_conversations          BIGINT,
+    apple_biz_chat_num_handles                  BIGINT,
+    apple_biz_chat_display_names                VARCHAR(256),
+    apple_biz_chat_uid                          VARCHAR(256),
+    num_apple_biz_chat_conversations            BIGINT,
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                             VARCHAR(256),
+    etl_updated                                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

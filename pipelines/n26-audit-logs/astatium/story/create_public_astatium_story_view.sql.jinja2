@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.astatium_story CASCADE;
+
+CREATE VIEW public.astatium_story AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    first_operation_timestamp,
+    last_operation_timestamp,
+    card_id,
+    account_id,
+    -- matching_key,
+    hold_impact,
+    settlement_impact,
+    active_hold_id,
+    status,
+    created,
+    updated,
+    link_id,
+
+    etl_updated
+FROM etl_reporting.astatium_story
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.astatium_story OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.astatium_story TO {{ reader }};
+{%- endfor %}

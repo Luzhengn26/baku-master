@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.fv_open_banking_request CASCADE;
+CREATE VIEW public.fv_open_banking_request AS
+SELECT
+    etl_updated,
+    shard_id,
+    sequence_number,
+    interface,
+    id,
+    type,
+    user_id,
+    tpp_name,
+    tpp_role,
+    time_seconds,
+    time_nanos,
+    status_code,
+    error_message,
+    payment_information_payment_type,
+    payment_information_payment_service,
+    payment_information_amount_currency_code,
+    payment_information_amount_units,
+    payment_information_amount_nanos,
+    payment_information_account_id,
+    payment_information_payment_id,
+    payment_information_payment_initiation_id,
+    payment_information_certification_id,
+    account_information_account_id,
+    transaction_information_transaction_id,
+    batch_id
+FROM etl_reporting.fv_open_banking_request
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fv_open_banking_request OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.fv_open_banking_request TO {{ reader }};
+{% endfor %}

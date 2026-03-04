@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.tm_user_transactional_features CASCADE;
+
+CREATE VIEW public.tm_user_transactional_features  AS
+SELECT
+    tm.audit_rev_timestamp,
+    tm.audit_operation,
+
+    tm.user_id,
+    tm.cashback_percentage,
+    tm.created,
+    tm.updated,
+    tm.fair_use_policy,
+    tm.travel_cashback,
+    tm.valid_from,
+    tm.fx_markup_fee,
+    tm.atm_notifications,
+    tm.gambling_fee,
+
+    tm.etl_updated
+FROM etl_reporting.thulium_user_transactional_features AS tm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tm_user_transactional_features OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tm_user_transactional_features TO {{ reader }};
+{%- endfor %}

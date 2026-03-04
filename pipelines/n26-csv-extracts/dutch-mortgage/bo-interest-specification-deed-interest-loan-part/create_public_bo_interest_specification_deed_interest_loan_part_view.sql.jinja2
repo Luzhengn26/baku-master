@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.bo_interest_specification_deed_interest_loan_part CASCADE;
+
+CREATE VIEW public.bo_interest_specification_deed_interest_loan_part AS
+SELECT
+    nr_lnng,
+    nr_lnngdl,
+    dtm_ing_akternte,
+    dtm_ing_rntevst,
+    dtm_rnte_herzn,
+    perc_rnte_bss,
+    perc_rnteafwk_aflswze_tot,
+    perc_tpopslg_tot,
+    perc_rnteafwk_tot,
+    perc_akternte,
+    perc_rnte_pvr,
+    etl_updated
+FROM etl_reporting.bo_interest_specification_deed_interest_loan_part
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_interest_specification_deed_interest_loan_part OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_interest_specification_deed_interest_loan_part TO {{ reader }};
+{%- endfor %}

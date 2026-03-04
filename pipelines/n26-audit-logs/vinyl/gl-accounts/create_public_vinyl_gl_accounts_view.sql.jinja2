@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.vinyl_gl_accounts CASCADE;
+
+CREATE VIEW public.vinyl_gl_accounts AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    configuration_id,
+    created,
+    updated,
+    gl_account_type,
+    gl_account_usage,
+    gl_account_currency,
+    allow_manual_journal_entries,
+    gl_account_code,
+    gl_account_name,
+    description,
+    etl_updated
+FROM etl_reporting.vinyl_gl_accounts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_gl_accounts OWNER TO {{ default_owner }};

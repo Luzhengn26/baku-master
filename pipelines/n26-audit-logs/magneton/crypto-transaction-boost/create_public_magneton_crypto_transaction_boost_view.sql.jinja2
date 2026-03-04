@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.magneton_crypto_transaction_boost CASCADE;
+
+CREATE VIEW public.magneton_crypto_transaction_boost AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    --updated,
+    transaction_id,
+    boost_fiat_amount,
+    offer_fiat_amount,
+    offer_fee_amount,
+    --reference,
+    etl_updated
+FROM etl_reporting.magneton_crypto_transaction_boost
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_crypto_transaction_boost OWNER TO {{ default_owner }};

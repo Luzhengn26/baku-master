@@ -1,0 +1,10 @@
+name: import_investments_comms_users_data
+description: 'this containts user id for recently investments comms'
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: user_id
+  description: 'n26 user ids'
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

@@ -1,0 +1,102 @@
+name: Maintenance_Greenhouse_Tables
+schedule: "10 0 * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Truncate greenhouse table and reload corresponding pipelines
+allow_parallel_pipelines: false
+regions:
+  - fra
+
+resources:
+  cpu: 470m
+  memory: 213Mi
+jobs:
+  truncate-redshift-tables:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/truncate_redshift_tables.sql.jinja2
+      template_variables:
+        tables:
+          - ods.greenhouse_stages_raw
+          - ods.greenhouse_tags_raw
+          - ods.greenhouse_users_raw
+          - ods.greenhouse_jobs_raw
+          - ods.greenhouse_application_stages_raw
+          - ods.greenhouse_applications_jobs_raw
+          - ods.greenhouse_job_posts_raw
+          - ods.greenhouse_interviewers_raw
+          - ods.greenhouse_departments_raw
+          - ods.greenhouse_scorecards_attributes_raw
+          - ods.greenhouse_applications_raw
+          - ods.greenhouse_job_snapshots_raw
+          - ods.greenhouse_jobs_stages_raw
+          - ods.greenhouse_sources_raw
+          - ods.greenhouse_application_question_answers_raw
+          - ods.greenhouse_jobs_interviews_raw
+          - ods.greenhouse_hiring_team_raw
+          - ods.greenhouse_jobs_attributes_raw
+          - ods.greenhouse_rejection_reasons_raw
+          - ods.greenhouse_jobs_offices_raw
+          - ods.greenhouse_openings_raw
+          - ods.greenhouse_offices_raw
+          - ods.greenhouse_referrers_raw
+          - ods.greenhouse_candidates_raw
+          - ods.greenhouse_interviews_raw
+          - ods.greenhouse_scheduled_interviews_raw
+          - ods.greenhouse_jobs_departments_raw
+          - ods.greenhouse_scorecards_raw
+          - ods.greenhouse_attributes_raw
+          - ods.greenhouse_candidates_tags_raw
+          - ods.greenhouse_offers_raw
+          - ods.greenhouse_job_post_locations_raw
+
+  delete-gh-pipelines-run-history:
+    job_type: RunSqlJob
+    depends_on:
+      - truncate-redshift-tables
+    database:
+      service_name: baku_db
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/delete_pipeline_runs.sql.jinja2
+      template_variables:
+        baku_pipelines:
+          - Greenhouse_Stages
+          - Greenhouse_Tags
+          - Greenhouse_Users
+          - Greenhouse_Jobs
+          - Greenhouse_Application_Stages
+          - Greenhouse_Applications_Jobs
+          - Greenhouse_Job_Posts
+          - Greenhouse_Interviewers
+          - Greenhouse_Departments
+          - Greenhouse_Scorecards_Attributes
+          - Greenhouse_Applications
+          - Greenhouse_Job_Snapshots
+          - Greenhouse_Jobs_Stages
+          - Greenhouse_Sources
+          - Greenhouse_Application_Question_Answers
+          - Greenhouse_Jobs_Interviews
+          - Greenhouse_Hiring_Team
+          - Greenhouse_Jobs_Attributes
+          - Greenhouse_Rejection_Reasons
+          - Greenhouse_Jobs_Offices
+          - Greenhouse_Openings
+          - Greenhouse_Offices
+          - Greenhouse_Referrers
+          - Greenhouse_Candidates
+          - Greenhouse_Interviews
+          - Greenhouse_Scheduled_Interviews
+          - Greenhouse_Jobs_Departments
+          - Greenhouse_Scorecards
+          - Greenhouse_Attributes
+          - Greenhouse_Candidates_Tags
+          - Greenhouse_Offers
+          - Greenhouse_Job_Posts

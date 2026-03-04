@@ -1,0 +1,19 @@
+name: Baku_Test_Athena_Query
+tags:
+  - Test
+description: Test if we can run a simple pipeline with a RunSqlJob in Athena.
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  run-simple-athena-query:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: athena_source_db
+      labels:
+        team: dwh
+    params:
+      sql_template_paths:
+        - simple_query.sql.jinja2

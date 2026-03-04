@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time          TIMESTAMP NOT NULL,
+    mcc_category_full_name VARCHAR(256) ENCODE ZSTD NOT NULL,
+    mcc                    INT NOT NULL,
+    mcc_category           VARCHAR(256) ENCODE ZSTD NOT NULL,
+    theme_1                VARCHAR(256) ENCODE ZSTD,
+    category_1             VARCHAR(256) ENCODE ZSTD,
+    theme_2                VARCHAR(256) ENCODE ZSTD,
+    category_2             VARCHAR(256) ENCODE ZSTD,
+    batch_id               VARCHAR(256) NOT NULL,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT gs_mktg_custom_mcc_categories_sheet_pkey PRIMARY KEY (mcc)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

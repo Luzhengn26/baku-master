@@ -1,0 +1,68 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }}
+(
+    encoded_key                                 CHARACTER VARYING(36) NOT NULL,
+    amount                                      DECIMAL(38,10),
+    balance                                     DECIMAL(38,10),
+    branch_key                                   VARCHAR(36),
+    centre_key                                   VARCHAR(36),
+    comment                                     VARCHAR(255),
+    details_encoded_key_oid                     VARCHAR(36),
+    parent_account_key                          VARCHAR(36),
+    creation_date                               TIMESTAMP WITHOUT TIME ZONE,
+    transaction_id                              BIGINT,
+    transaction_performer_key                     VARCHAR(36),
+    type                                        VARCHAR(32),
+    user_key                                     VARCHAR(36),
+    reversal_transaction_key                    VARCHAR(36),
+    linked_loan_transaction_key                 VARCHAR(36),
+    linked_savings_transaction_key              VARCHAR(36),
+    overdraft_interest_amount                   DECIMAL(38,10),
+    overdraft_fees_amount                       DECIMAL(38,10),
+    overdraft_amount                            DECIMAL(38,10),
+    entry_date                                  TIMESTAMP WITHOUT TIME ZONE,
+    funds_amount                                DECIMAL(38,10),
+    fees_amount                                 DECIMAL(38,10),
+    interest_amount                             DECIMAL(38,10),
+    migration_event_key                           VARCHAR(36),
+    product_type_key                            VARCHAR(36),
+    tax_rate_encoded_key                        VARCHAR(36),
+    overdraft_index_rate_key                    VARCHAR(36),
+    till_key                                     VARCHAR(36),
+    currency_code                               VARCHAR(3),
+    interest_rate                                DECIMAL(38,10),
+    overdraf_tinterest_rate                       DECIMAL(38,10),
+    overdraft_limit                              DECIMAL(38,10),
+    fraction_amount                              DECIMAL(38,10),
+    precise_interest_amount                       DECIMAL(38,10),
+    technical_overdraft_amount                    DECIMAL(38,10),
+    technical_overdraft_interest_amount            DECIMAL(38,10),
+    external_id                                  VARCHAR(64),
+    payment_order_id                              VARCHAR(64),
+    created_etl                                 TIMESTAMP WITHOUT TIME ZONE,
+    updated_etl                                 TIMESTAMP WITHOUT TIME ZONE,
+    batch_id                                    CHARACTER VARYING(36),
+    etl_updated                                 TIMESTAMP WITHOUT TIME ZONE DEFAULT SYSDATE
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

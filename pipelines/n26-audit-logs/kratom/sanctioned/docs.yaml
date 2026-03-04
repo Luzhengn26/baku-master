@@ -1,0 +1,45 @@
+name: kratom_sanctioned
+description: Sanctioned entries(people or company) from external providers.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely
+- name: created
+  description: When sanctioned entry was added to the table
+- name: updated
+  description: When row was updated
+- name: entry_id
+  description: Unique identifier for the sanctioned entry from external source
+- name: source
+  description: Source of the sanctioned entry(PEP, SANCTION, WAB, PIL)
+- name: last_name
+  description: Last name of the sanctioned entity
+- name: first_name
+  description: First name of the sanctioned entity
+- name: full_name
+  description: Full name of the sanctioned entity
+- name: aliases
+  description: Different possible full names of the sanctioned entity
+- name: alternative_spelling
+  description: Different possible full names of the sanctioned entity in different
+    languages
+- name: type
+  description: Type of the sanctioned entity (Individual, Entity)
+- name: further_information
+  description: Further information about the sanctioned entity (like title, gender,
+    address info)
+- name: place_of_birth
+  description: Place of birth of the sanctioned entity
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

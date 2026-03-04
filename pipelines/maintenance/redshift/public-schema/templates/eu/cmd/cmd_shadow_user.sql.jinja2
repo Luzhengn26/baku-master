@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public_depr.cmd_shadow_user CASCADE;
+
+CREATE VIEW public_depr.cmd_shadow_user AS
+SELECT
+    cmd_shadow_user.id,
+    STRTOL(LPAD(SHA2(cmd_shadow_user.email || salt.hash_salt, 256), 16, '0'), 16) AS email_bigint,
+    STRTOL(LPAD(SHA2(cmd_shadow_user.phone || salt.hash_salt, 256), 16, '0'), 16) AS phone_bigint,
+    cmd_shadow_user.channel,
+    cmd_shadow_user.locale,
+    cmd_user.user_created,
+    cmd_shadow_user.created,
+    ksp_last_login.last_login_os,
+    ksp_last_login.last_login_os_major,
+    ksp_last_login.last_login_os_minor,
+    ksp_last_login.last_login_app_version,
+    cmd_shadow_user.newsletter_opt_in,
+    cmd_shadow_user.updated,
+    cmd_shadow_user.email_confirmation_initiated,
+    cmd_shadow_user.email_confirmation_completed,
+    cmd_shadow_user.confirmation_token_created,
+    cmd_shadow_user.user_id
+FROM etl_reporting_depr.customer_shadowuser AS cmd_shadow_user
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cmd_shadow_user.user_id = cmd_user.id
+LEFT JOIN etl_reporting.ksp_last_login AS ksp_last_login
+    ON cmd_shadow_user.user_id = ksp_last_login.user_id
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.cmd_shadow_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+-- GRANT SELECT ON public_depr.cmd_shadow_user TO {{ reader }};
+{%- endfor %}

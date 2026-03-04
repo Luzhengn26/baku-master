@@ -1,0 +1,32 @@
+name: Redshift_Svl_Statementtext
+schedule: "0 */12 * * *"
+tags:
+  - Maintenance
+description: Pipeline persist Redshift system tables.
+regions:
+  - fra
+
+resources:
+  cpu: 370m
+  memory: 213Mi
+jobs:
+  create-svl-statementtext-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_svl_statementtext_hist.sql.jinja2
+        - create_svl_statementtext_all.sql.jinja2
+
+  insert-svl-statementtext-history:
+    job_type: RunSqlJob
+    depends_on: [create-svl-statementtext-history]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - insert_svl_statementtext_hist.sql.jinja2

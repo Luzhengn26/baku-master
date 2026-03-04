@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.gsheets_afc_manual_reporting CASCADE;
+
+CREATE VIEW public.gsheets_afc_manual_reporting AS
+SELECT
+    period,
+    market,
+    period_type,
+    workload,
+    backlog,
+    incoming,
+    handled,
+    oldest_ticket,
+    alert_type,
+    etl_updated
+FROM etl_reporting.gsheets_afc_manual_reporting
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_afc_manual_reporting OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_afc_manual_reporting TO {{ reader }};
+{% endfor %}

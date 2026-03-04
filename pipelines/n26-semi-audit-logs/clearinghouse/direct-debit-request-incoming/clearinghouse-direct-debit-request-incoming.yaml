@@ -1,0 +1,172 @@
+name: Clearinghouse_Direct_Debit_Request_Incoming
+tags:
+- Import
+- MySQL
+- N26_Semi_Audit_Log
+- Clearinghouse
+description: Extract the DirectDebitRequestIncoming table from Clearinghouse db and
+  copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 680m
+  memory: 347Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_clearinghouse_direct_debit_request_incoming.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: clearinghouse_direct_debit_request_incoming_semi_audit_log
+        view_schema: etl_reporting
+        view_name: clearinghouse_direct_debit_request_incoming
+        source_primary_keys:
+        - id
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_clearinghouse_direct_debit_request_incoming_view.sql.jinja2
+  extract-data:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: clearinghouse_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: ClearingHouse
+        source_table_name: DirectDebitRequestIncoming
+        source_columns:
+        - id
+        - amount
+        - clearerBic
+        - created
+        - creditorBic
+        - creditorIban
+        - creditorName
+        - currency
+        - debitorBic
+        - debitorIban
+        - debitorName
+        - endToEndId
+        - fileCycleNumber
+        - fileRef
+        - instructingAgent
+        - externalLocalInstrument
+        - referenceText
+        - settlementDate
+        - submissionDateTime
+        - cancelled
+        - collected
+        - collectionDate
+        - creditorId
+        - instructionId
+        - mandateId
+        - mandateSignatureDate
+        - msgId
+        - transactionId
+        - sequenceType
+        - updated
+        - expectedSubmissionDateTime
+        - bulkId
+        - case when isSentToDysprosium is true then 'true' when isSentToDysprosium
+          is false then 'false' end AS isSentToDysprosium
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1274486400000
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-data
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: clearinghouse_direct_debit_request_incoming_semi_audit_log
+      manifest_path: rdbms/Clearinghouse_Direct_Debit_Request_Incoming/manifest
+      source_pipeline_name: Clearinghouse_Direct_Debit_Request_Incoming
+      source_job_name: extract-data
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - amount
+      - clearer_bic
+      - created
+      - creditor_bic
+      - creditor_iban
+      - creditor_name
+      - currency
+      - debitor_bic
+      - debitor_iban
+      - debitor_name
+      - end_to_end_id
+      - file_cycle_number
+      - file_ref
+      - instructing_agent
+      - external_local_instrument
+      - reference_text
+      - settlement_date
+      - submission_date_time
+      - cancelled
+      - collected
+      - collection_date
+      - creditor_id
+      - instruction_id
+      - mandate_id
+      - mandate_signature_date
+      - msg_id
+      - transaction_id
+      - sequence_type
+      - updated
+      - expected_submission_date_time
+      - bulk_id
+      - is_sent_to_dysprosium
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

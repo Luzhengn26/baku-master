@@ -1,0 +1,35 @@
+name: Redshift_Storage_Metrics
+schedule: "0 * * * *"
+tags:
+  - Maintenance
+description: Writes a snapshot of storage used per table in Redshift. Used to create the dashboard at https://metabase-main.tech26.de/dashboard/55?date_filter=past30days~.
+regions:
+  - fra
+
+resources:
+  cpu: 470m
+  memory: 214Mi
+jobs:
+  create-rs-storage-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - storage_metrics_schema.sql.jinja2
+      template_variables:
+        table_name: maintenance.storage
+
+  insert-rs-storage-metrics:
+    job_type: RunSqlJob
+    depends_on: [create-rs-storage-table]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - storage_metrics_insert.sql.jinja2
+      template_variables:
+        table_name: maintenance.storage

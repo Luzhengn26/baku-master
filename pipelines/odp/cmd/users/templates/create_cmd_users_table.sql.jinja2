@@ -1,0 +1,49 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_rev_timestamp            TIMESTAMPTZ,
+    audit_operation                VARCHAR(32),
+
+    id                             VARCHAR(64),
+    phone_number                   VARCHAR(255),
+    email                          VARCHAR(255),
+    first_name                     VARCHAR(255),
+    last_name                      VARCHAR(255),
+    birth_date                     BIGINT,
+    birth_place                    VARCHAR(255),
+    gender                         VARCHAR(255),
+    nationality                    VARCHAR(255),
+    first_ip                       VARCHAR(255),
+    closed_at                      TIMESTAMP WITHOUT TIME ZONE,
+    national_identification_number VARCHAR(256),
+    card_name                      VARCHAR(256),
+    spouse_name                    VARCHAR(256),
+    preferred_name                 VARCHAR(256),
+    middle_name                    VARCHAR(256),
+    birth_country                  VARCHAR(256),
+    is_us_tax_liable               BOOLEAN,
+    has_us_citizenship             BOOLEAN,
+    previous_name                  VARCHAR(256),
+    created                        TIMESTAMPTZ,
+    updated                        TIMESTAMPTZ,
+    etl_batch_id                   TEXT,
+    etl_updated                    TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_audit_operation_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(audit_operation);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_not_dropped_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(id) WHERE audit_operation <> 'D';
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

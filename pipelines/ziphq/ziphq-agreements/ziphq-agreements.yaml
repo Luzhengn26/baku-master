@@ -1,0 +1,218 @@
+name: Ziphq_Agreements
+schedule: "0 16 * * 6"
+tags:
+- Ziphq
+description: >-
+  Extract Agreements from the Zip Hq's API. Due to the nature of the API we're always
+  doing a full extract and exposing only the latest snapthost through the etl_reporting view's logic.
+regions:
+  - fra
+active_deadline_seconds: 7200
+pipeline_lock_time_minutes: 120
+resources:
+  cpu: 210m
+  memory: 233Mi
+jobs:
+  extract-ziphq-api:
+    job_type: ExtractZiphqJob
+    depends_on: []
+    source:
+      type: service
+      service_name: ziphq
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        endpoint: agreements
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-ziphq-api]
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Ziphq_Agreements
+      source_job_name:
+      - extract-ziphq-api
+      source_schema: api
+      destination_schema: api
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      parallel_files: 1
+      data_level: level_3
+      input:
+        source_type: csv
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        nullchar: ""
+        include_source: true
+        fields:
+        - row_data
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        encoding: utf8
+        nullchar: ""
+        compression: gzip
+        fields:
+        - row_data.id
+        - row_data.type
+        - row_data.execution_date
+        - row_data.end_date
+        - row_data.agreement_number
+        - row_data.start_date
+        - row_data.agreement_status
+        - row_data.name
+        - row_data.amount
+        - row_data.renewal_alert_date
+        - row_data.renewal_date
+        - row_data.currency
+        - row_data.vendor
+        - row_data.subcategories
+        - row_data.department
+        - row_data.categories
+        - row_data.subsidiaries
+        - row_data.attachments
+        - row_data.agreement_owner
+        - row_data.attributes
+        - row_data.requests
+        - row_data.opt_out_date
+        - row_data.renewal_stakeholders
+        - row_data.original_request
+        - row_data.auto_renews
+        - row_data.renewal_stakeholder_queues
+        - row_data.display_renewal_status
+        - row_data.renewal_status
+        - row_data.child_requests
+        - row_data.purchase_orders
+        - row_data.renewal_workflow
+        - batch_id
+        - etl_source_file
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_ziphq_agreements_table.sql.jinja2
+      - ../ziphq_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_agreements
+        view_schema: etl_reporting
+        view_name: ziphq_agreements
+        sortkeys: ['etl_updated']
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ziphq_agreements_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ziphq_agreements
+      manifest_path: api/Ziphq_Agreements/import-to-redshift/manifest
+      source_pipeline_name: Ziphq_Agreements
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 200
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - EMPTYASNULL
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - type
+      - execution_date
+      - end_date
+      - agreement_number
+      - start_date
+      - agreement_status
+      - name
+      - amount
+      - renewal_alert_date
+      - renewal_date
+      - currency
+      - vendor
+      - subcategories
+      - department
+      - categories
+      - subsidiaries
+      - attachments
+      - agreement_owner
+      - attributes
+      - requests
+      - opt_out_date
+      - renewal_stakeholders
+      - original_request
+      - auto_renews
+      - renewal_stakeholder_queues
+      - display_renewal_status
+      - renewal_status
+      - child_requests
+      - purchase_orders
+      - renewal_workflow
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  remove-historical-data-snapshots:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../remove_historical_data_snapshots.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_agreements
+        snapshots_to_keep: 3

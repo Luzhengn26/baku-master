@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.salesforce_messagingsessionhistory CASCADE;
+
+CREATE VIEW public.salesforce_messagingsessionhistory AS
+SELECT
+    id,
+    is_deleted,
+    messaging_session_id,
+    created_by_id,
+    created_date,
+    field,
+    data_type,
+    --old_value,
+    --new_value,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_messagingsessionhistory
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_messagingsessionhistory OWNER TO {{ default_owner }};

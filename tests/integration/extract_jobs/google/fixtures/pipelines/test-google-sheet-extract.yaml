@@ -1,0 +1,41 @@
+name: Test_Google_Sheet_Extract_Test
+tags:
+  - Import
+  - Google
+  - HTTP
+description:
+  Blah.
+regions:
+  - local
+
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 28viHNtM5UgutshkNl0soHbAbw7UZ0neBB4cdeHOSOkw
+        tab_name: transactions_tab
+        tab_columns:
+        - id
+        - date
+        - transaction_value
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3

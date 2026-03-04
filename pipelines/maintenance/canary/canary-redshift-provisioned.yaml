@@ -1,0 +1,22 @@
+name: Redshift_Provisioned_Canary
+schedule:  "5/30 * * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Canary
+  - Maintenance
+description: As part of a canary deployment, this pipeline runs simple queries against the Redshift Provisioned to ensure connectivity and basic functionality.
+allow_parallel_pipelines: false
+active_deadline_seconds: 1800 # 30 minutes
+regions:
+  - fra
+
+jobs:
+  run-canary-query:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/select_current_timestamp.sql.jinja2

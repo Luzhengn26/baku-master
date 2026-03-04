@@ -1,0 +1,50 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+(
+    encoded_key     VARCHAR(32),
+    name            TEXT,
+    created_etl     TIMESTAMP WITH TIME ZONE,
+    updated_etl     TIMESTAMP WITH TIME ZONE,
+    id              TEXT,
+    batch_id        VARCHAR(32),
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }} CASCADE;
+CREATE OR REPLACE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.encoded_key,
+    t.name,
+    t.created_etl,
+    t.updated_etl,
+    t.id,
+    t.batch_id,
+    t.etl_updated
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};

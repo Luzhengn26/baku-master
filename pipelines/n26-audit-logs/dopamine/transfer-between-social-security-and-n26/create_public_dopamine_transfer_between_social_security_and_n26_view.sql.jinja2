@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.dopamine_transfer_between_social_security_and_n26 CASCADE;
+
+CREATE VIEW public.dopamine_transfer_between_social_security_and_n26 AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    file_id,
+    amount,
+    created,
+    updated,
+    type,
+    source_account_id,
+    source_user_id,
+    destination_account_id,
+    destination_user_id,
+    execution_date,
+    status,
+    reason,
+    etl_updated
+FROM etl_reporting.dopamine_transfer_between_social_security_and_n26
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dopamine_transfer_between_social_security_and_n26 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dopamine_transfer_between_social_security_and_n26 TO {{ reader }};
+{%- endfor %}

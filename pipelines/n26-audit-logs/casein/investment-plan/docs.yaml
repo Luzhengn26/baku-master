@@ -1,0 +1,54 @@
+name: casein_investment_plan
+description: This table is used to store investment plan for a user. Investment plan
+  could be created for a given asset (ETF/Stocks) with information on how frequently
+  the user likes to invest, from when the investment should start and the amount to
+  be invested regularly. When the user creates an investment plan, the status would
+  be ACTIVE. User also could cancel the plan. In this case status would be changed
+  to CANCELLED.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier represents Investment Plan Id
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: account_id
+  description: N26 user id and unique key on the table
+- name: investment_type
+  description: Investment type could be EQUITIES or CRYPTO
+- name: cash_amount
+  description: The investment amount for the each execution (deprecated since 21/07/25
+    in favor of amount)
+- name: currency
+  description: The currency used in the execution
+- name: frequency
+  description: This defines how frequently user wants to invest. This could be (WEEKLY/BIWEEKLY/MONTHLY/QUARTERLY)
+- name: status
+  description: Current status of the investment plan (ACTIVE/CANCELLED)
+- name: execution_date
+  description: Date when the investment plan needs to be automatically executed
+- name: user_id
+  description: N26 user id and unique key on the table
+- name: asset_id
+  description: Unique identifier to identify an asset. In case of equities this would
+    be ISIN
+- name: product_type
+  description: Product type could be CRYPTO or EQUITIES
+- name: amount
+  description: The investment amount for the each execution
+- name: amount_type
+  description: This defines the type of asset class, could be FIAT or other
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

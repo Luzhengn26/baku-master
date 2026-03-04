@@ -1,0 +1,151 @@
+name: Oxygenium_Suspicious_Login_Feedback_Status
+schedule: 12-59/15 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Oxygenium
+description: Extract audit logs from Oxygenium and filter data from the "suspicious_login_feedback_status"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- dev
+- live
+resources:
+  cpu: 490m
+  memory: 213Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Oxygenium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2022-03-09
+      - extract-postgresql-table-restored-2022-06-21
+      source_file_filter: (\_\_|public/)suspicious_login_feedback_status(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.value
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_oxygenium_suspicious_login_feedback_status_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oxygenium_suspicious_login_feedback_status_20230126153030_audit_log
+        view_schema: etl_reporting
+        view_name: oxygenium_suspicious_login_feedback_status
+        source_primary_keys:
+        - id
+        sortkeys: none
+        diststyle: ALL
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: oxygenium_suspicious_login_feedback_status_20230126153030_audit_log
+      manifest_path: rdbms/Oxygenium_Suspicious_Login_Feedback_Status/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Oxygenium_Suspicious_Login_Feedback_Status
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - value
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20230126153030
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_oxygenium_suspicious_login_feedback_status_view.sql.jinja2

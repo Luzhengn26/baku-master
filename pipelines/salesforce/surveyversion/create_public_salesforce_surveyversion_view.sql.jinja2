@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.salesforce_surveyversion CASCADE;
+
+CREATE VIEW public.salesforce_surveyversion AS
+SELECT
+    id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    survey_id,
+    version_number,
+    survey_status,
+    branding_set_id,
+    description,
+    is_template,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_surveyversion
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_surveyversion OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_surveyversion TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.gsheets_prevent_collections CASCADE;
+
+CREATE VIEW public.gsheets_prevent_collections AS
+SELECT
+    user_id,
+    status,
+    date,
+    department,
+    reference,
+    claim_amount,
+    overpaid,
+    date_booked,
+    etl_updated
+FROM etl_reporting.gsheets_prevent_collections
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_prevent_collections OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_prevent_collections TO {{ reader }};
+{% endfor %}

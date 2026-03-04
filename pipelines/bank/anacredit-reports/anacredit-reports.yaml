@@ -1,0 +1,310 @@
+name: Anacredit_Reports_Import
+schedule: "45 23 * * *"
+owner: treasury@n26.com
+tags:
+  - Import
+  - S3
+  - Treasury
+description:
+  Import AnaCredit Reports files from S3 to DWH.
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 212Mi
+jobs:
+  create-anacredit-reports-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../bank_current_status.sql.jinja2
+        - templates/create_anacredit_reports_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: anacredit_reports
+        view_name: anacredit_reports_v
+        sortkeys: ['kundennummer', 'datum']
+        distkey: kundennummer
+
+  extract-anacredit-reports-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/AnaCredit_report/v2/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-anacredit-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-anacredit-reports-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Anacredit_Reports_Import
+      source_job_name:
+        - extract-anacredit-reports-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - datum
+          - riad
+          - bundesbank_kundennummer
+          - kundennummer
+          - crefo_name
+          - crefo_nr
+          - crefo_lei
+          - crefo_strasse
+          - crefo_plz
+          - crefo_ort
+          - crefo_kreis_verwaltungseinheit
+          - crefo_land
+          - crefo_rechtsform
+          - crefo_registernummer
+          - crefo_register_plz
+          - crefo_register_ort
+          - crefo_register_art
+          - crefo_institutioneller_sektor
+          - crefo_institutioneller_sektor_
+          - crefo_wirtschaftszweigklassifikation
+          - crefo_wirtschaftszweigklassifikation_
+          - crefo_insolvenzverfahren
+          - crefo_insolvenzdatum
+          - crefo_bilanzsumme
+          - crefo_bilanzsumme_jahr
+          - crefo_rechnungslegungsstandard
+          - crefo_mitarbeiter
+          - crefo_mitarbeiter_jahr
+          - crefo_jahresumsatz
+          - crefo_jahresumsatz_jahr
+          - crefo_steuernummer
+          - crefo_umsatzsteueridentifikation
+          - crefo_nuts_3
+          - crefo_kusy
+          - crefo_enterprise_size
+          - crefo_enterprise_size_jahr
+          - crefo_rechtsform_ezb
+          - crefo_institutioneller_sektor_esvg
+          - crefo_nationale_kennung
+          - crefo_identifer_type
+          - crefo_hauptverwaltung_crefonummer
+          - crefo_hauptverwaltung_registernummer
+          - crefo_hauptverwaltung_name
+          - crefo_hauptverwaltung_strasse
+          - crefo_hauptverwaltung_plz
+          - crefo_hauptverwaltung_ort
+          - crefo_hauptverwaltung_land
+          - crefo_direkte_mutter_crefonummer
+          - crefo_direkte_mutter_registernummer
+          - crefo_direkte_mutter_name
+          - crefo_direkte_mutter_strasse
+          - crefo_direkte_mutter_plz
+          - crefo_direkte_mutter_ort
+          - crefo_direkte_mutter_land
+          - crefo_ultimative_mutter_crefonummer
+          - crefo_ultimative_mutter_registernummer
+          - crefo_ultimative_mutter_name
+          - crefo_ultimative_mutter_strasse
+          - crefo_ultimative_mutter_plz
+          - crefo_ultimative_mutter_ort
+          - crefo_ultimative_mutter_land
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - datum
+          - riad
+          - bundesbank_kundennummer
+          - kundennummer
+          - crefo_name
+          - crefo_nr
+          - crefo_lei
+          - crefo_strasse
+          - crefo_plz
+          - crefo_ort
+          - crefo_kreis_verwaltungseinheit
+          - crefo_land
+          - crefo_rechtsform
+          - crefo_registernummer
+          - crefo_register_plz
+          - crefo_register_ort
+          - crefo_register_art
+          - crefo_institutioneller_sektor
+          - crefo_institutioneller_sektor_
+          - crefo_wirtschaftszweigklassifikation
+          - crefo_wirtschaftszweigklassifikation_
+          - crefo_insolvenzverfahren
+          - crefo_insolvenzdatum
+          - crefo_bilanzsumme
+          - crefo_bilanzsumme_jahr
+          - crefo_rechnungslegungsstandard
+          - crefo_mitarbeiter
+          - crefo_mitarbeiter_jahr
+          - crefo_jahresumsatz
+          - crefo_jahresumsatz_jahr
+          - crefo_steuernummer
+          - crefo_umsatzsteueridentifikation
+          - crefo_nuts_3
+          - crefo_kusy
+          - crefo_enterprise_size
+          - crefo_enterprise_size_jahr
+          - crefo_rechtsform_ezb
+          - crefo_institutioneller_sektor_esvg
+          - crefo_nationale_kennung
+          - crefo_identifer_type
+          - crefo_hauptverwaltung_crefonummer
+          - crefo_hauptverwaltung_registernummer
+          - crefo_hauptverwaltung_name
+          - crefo_hauptverwaltung_strasse
+          - crefo_hauptverwaltung_plz
+          - crefo_hauptverwaltung_ort
+          - crefo_hauptverwaltung_land
+          - crefo_direkte_mutter_crefonummer
+          - crefo_direkte_mutter_registernummer
+          - crefo_direkte_mutter_name
+          - crefo_direkte_mutter_strasse
+          - crefo_direkte_mutter_plz
+          - crefo_direkte_mutter_ort
+          - crefo_direkte_mutter_land
+          - crefo_ultimative_mutter_crefonummer
+          - crefo_ultimative_mutter_registernummer
+          - crefo_ultimative_mutter_name
+          - crefo_ultimative_mutter_strasse
+          - crefo_ultimative_mutter_plz
+          - crefo_ultimative_mutter_ort
+          - crefo_ultimative_mutter_land
+          - etl_source_file
+          - batch_id
+
+  import-anacredit-reports-files:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-anacredit-reports-table
+      - transform-anacredit-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: anacredit_reports
+      manifest_path: anacredit_reports/Anacredit_Reports_Import/import-to-redshift/manifest
+      source_pipeline_name: Anacredit_Reports_Import
+      source_job_name: transform-anacredit-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - datum
+        - riad
+        - bundesbank_kundennummer
+        - kundennummer
+        - crefo_name
+        - crefo_nr
+        - crefo_lei
+        - crefo_strasse
+        - crefo_plz
+        - crefo_ort
+        - crefo_kreis_verwaltungseinheit
+        - crefo_land
+        - crefo_rechtsform
+        - crefo_registernummer
+        - crefo_register_plz
+        - crefo_register_ort
+        - crefo_register_art
+        - crefo_institutioneller_sektor
+        - crefo_institutioneller_sektor_
+        - crefo_wirtschaftszweigklassifikation
+        - crefo_wirtschaftszweigklassifikation_
+        - crefo_insolvenzverfahren
+        - crefo_insolvenzdatum
+        - crefo_bilanzsumme
+        - crefo_bilanzsumme_jahr
+        - crefo_rechnungslegungsstandard
+        - crefo_mitarbeiter
+        - crefo_mitarbeiter_jahr
+        - crefo_jahresumsatz
+        - crefo_jahresumsatz_jahr
+        - crefo_steuernummer
+        - crefo_umsatzsteueridentifikation
+        - crefo_nuts_3
+        - crefo_kusy
+        - crefo_enterprise_size
+        - crefo_enterprise_size_jahr
+        - crefo_rechtsform_ezb
+        - crefo_institutioneller_sektor_esvg
+        - crefo_nationale_kennung
+        - crefo_identifer_type
+        - crefo_hauptverwaltung_crefonummer
+        - crefo_hauptverwaltung_registernummer
+        - crefo_hauptverwaltung_name
+        - crefo_hauptverwaltung_strasse
+        - crefo_hauptverwaltung_plz
+        - crefo_hauptverwaltung_ort
+        - crefo_hauptverwaltung_land
+        - crefo_direkte_mutter_crefonummer
+        - crefo_direkte_mutter_registernummer
+        - crefo_direkte_mutter_name
+        - crefo_direkte_mutter_strasse
+        - crefo_direkte_mutter_plz
+        - crefo_direkte_mutter_ort
+        - crefo_direkte_mutter_land
+        - crefo_ultimative_mutter_crefonummer
+        - crefo_ultimative_mutter_registernummer
+        - crefo_ultimative_mutter_name
+        - crefo_ultimative_mutter_strasse
+        - crefo_ultimative_mutter_plz
+        - crefo_ultimative_mutter_ort
+        - crefo_ultimative_mutter_land
+        - etl_source_file
+        - batch_id
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: false
+        encoding: utf8

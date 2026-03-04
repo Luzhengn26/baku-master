@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.product_usermembership CASCADE;
+
+CREATE VIEW public.product_usermembership AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    status,
+    purpose,
+    country,
+    tier,
+    membership_version,
+    subscription_valid_from,
+    subscription_valid_until,
+    created,
+    updated,
+    created_at,
+    updated_at,
+    contract_flow_id,
+    confirmed_at,
+    replaced_by_id,
+    etl_updated
+FROM etl_reporting.product_usermembership
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_usermembership OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.product_usermembership TO {{ reader }};
+{%- endfor %}

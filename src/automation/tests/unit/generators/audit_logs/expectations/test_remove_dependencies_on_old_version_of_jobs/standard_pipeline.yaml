@@ -1,0 +1,28 @@
+name: Unit_Test_Pipeline
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+  create-table-20231231235900:
+    job_type: RunSqlJob
+    depends_on: []
+  transform-raw-to-csv-20231231235900:
+    job_type: TransformRawFileJob
+    depends_on: []
+  import-to-redshift-20231231235900:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20231231235900
+    - transform-raw-to-csv-20231231235900

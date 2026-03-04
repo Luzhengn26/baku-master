@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.ddb_contact CASCADE;
+
+CREATE VIEW public.ddb_contact AS (
+    SELECT
+        ddb.id AS contact_id,
+        cmd_user.user_created::TIMESTAMP AS user_created,
+        ddb.created_ts AS created,
+        CASE
+            WHEN (ddb.removed = 1) THEN ddb.eventTimestamp
+        END AS removed_timestamp
+    FROM public.n26_live_contact AS ddb
+    LEFT JOIN etl_reporting.cmd_users AS cmd_user
+        ON ddb.user_id = cmd_user.id
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ddb_contact OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ddb_contact TO {{ reader }};
+{%- endfor %}

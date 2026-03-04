@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.cinnabar_sequence_state CASCADE;
+
+CREATE VIEW public.cinnabar_sequence_state AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    name,
+    state,
+    outcome,
+    message,
+    version,
+    created,
+    migration_state_id,
+    updated,
+    etl_updated
+FROM etl_reporting.cinnabar_sequence_state
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnabar_sequence_state OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cinnabar_sequence_state TO {{ reader }};
+{%- endfor %}

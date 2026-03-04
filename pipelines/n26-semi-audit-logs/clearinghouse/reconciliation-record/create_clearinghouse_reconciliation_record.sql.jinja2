@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                       BIGINT,
+    file_type                                VARCHAR(255),
+    file_ref                                 VARCHAR(255),
+    record_type                              VARCHAR(50),
+    message_id                               VARCHAR(40),
+    transactions_processed                   INT,
+    transactions_rejected                    INT,
+    value_processed                          DECIMAL(19,2),
+    value_rejected                           DECIMAL(19,2),
+    processing_cycle_number                  VARCHAR(2),
+    successfully_reconciled                  BOOLEAN,
+    settlement_date                          DATE,
+    reconciliation_date                      TIMESTAMP WITH TIME ZONE,
+    created                                  TIMESTAMP WITH TIME ZONE,
+    updated                                  TIMESTAMP WITH TIME ZONE,
+    report_event_status                      VARCHAR(255),
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

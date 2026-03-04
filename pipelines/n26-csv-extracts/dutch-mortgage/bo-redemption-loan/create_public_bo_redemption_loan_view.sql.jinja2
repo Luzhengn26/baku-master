@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.bo_redemption_loan CASCADE;
+
+CREATE VIEW public.bo_redemption_loan AS
+SELECT
+    aangepst_wrde_sldo_achtrstnd,
+    bedr_dg_rnte,
+    bedr_kstn_ntrs,
+    bedr_vf_rb,
+    dtm_aanmk_aflsnta,
+    dtm_afls_plan,
+    dtm_eind_gldghd_aflsnta,
+    ind_afdrk_aflsnta,
+    ind_afdrk_aflsnta_defntf,
+    ind_afls_lnng,
+    ind_afls_ovrnkmst,
+    ind_aflsnta,
+    ind_bte_berek,
+    ind_kpsm_hgr_verstr,
+    ind_roy_vlmcht,
+    ind_sldo_bk,
+    ind_vrlpg_aflsnta_verzndn,
+    kd_aard_ntrs,
+    kd_rdn_afls,
+    nr_lnng,
+    nr_pers_bnk,
+    nr_pers_ntrs,
+    sldo_achtrstnd,
+    sldo_aflsnta,
+    sldo_bwdept,
+    tkst_ref_brf_aflsnta,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.bo_redemption_loan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_redemption_loan OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_redemption_loan TO {{ reader }};
+{%- endfor %}

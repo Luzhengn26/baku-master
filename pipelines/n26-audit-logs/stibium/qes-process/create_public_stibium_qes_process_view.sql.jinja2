@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.stibium_qes_process CASCADE;
+
+CREATE VIEW public.stibium_qes_process AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    contract_id,
+    flow_id,
+    status,
+    created,
+    updated,
+    kalium_process_id,
+    etl_updated
+FROM etl_reporting.stibium_qes_process
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.stibium_qes_process OWNER TO {{ default_owner }};

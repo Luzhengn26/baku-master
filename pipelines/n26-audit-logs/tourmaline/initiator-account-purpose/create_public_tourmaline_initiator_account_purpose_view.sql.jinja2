@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.tourmaline_initiator_account_purpose CASCADE;
+
+CREATE VIEW public.tourmaline_initiator_account_purpose AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    name,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.tourmaline_initiator_account_purpose
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tourmaline_initiator_account_purpose OWNER TO {{ default_owner }};

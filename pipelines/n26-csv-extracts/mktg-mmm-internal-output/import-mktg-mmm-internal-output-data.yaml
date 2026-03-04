@@ -1,0 +1,182 @@
+name: Import_Mktg_Mmm_Internal_Output_Data
+schedule: "0 */6 * * *"
+owner:
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_mmm_internal_output
+description: Import delimiter separated files for table mktg_mmm_internal_output from s3:/n26-etl/@data_services/fargo/marketing_data_upload/internal_mmm/*.csv
+regions:
+  - fra
+resources:
+  cpu: 1240m
+  memory: 232Mi
+jobs:
+  create-mktg-mmm-internal-output-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_mktg_mmm_internal_output_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_mmm_internal_output_raw
+        view_schema: etl_reporting
+        view_name: mktg_mmm_internal_output
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-mktg-mmm-internal-output-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: .*/fargo/marketing_data_upload/internal_mmm/[^/]+\.csv$
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-mmm-internal-output-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-mmm-internal-output-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Mmm_Internal_Output_Data
+      source_job_name:
+        - extract-mktg-mmm-internal-output-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - date
+          - country
+          - channel
+          - category
+          - platform
+          - campaign_cluster
+          - campaign_type
+          - inference_date
+          - model_version
+          - mmm_suc
+          - mmm_sessions
+          - mmm_kycc
+      output:
+        compression: gzip
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - date
+          - country
+          - channel
+          - category
+          - platform
+          - campaign_cluster
+          - campaign_type
+          - inference_date
+          - model_version
+          - mmm_suc
+          - mmm_sessions
+          - mmm_kycc
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-mmm-internal-output-table
+      - transform-mktg-mmm-internal-output-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_mmm_internal_output_raw
+      manifest_path: Import_Mktg_Mmm_Internal_Output_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Mmm_Internal_Output_Data
+      source_job_name: transform-mktg-mmm-internal-output-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - date
+        - country
+        - channel
+        - category
+        - platform
+        - campaign_cluster
+        - campaign_type
+        - inference_date
+        - model_version
+        - mmm_suc
+        - mmm_sessions
+        - mmm_kycc
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-mktg-mmm-internal-output-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_mmm_internal_output_raw_view.sql.jinja2

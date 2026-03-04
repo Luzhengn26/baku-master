@@ -1,0 +1,243 @@
+name: Spark_Data_Export
+schedule: "0 7 * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Export
+  - S3
+  - High Priority
+description: Prepare and export data for Spark Data.
+allow_parallel_pipelines: False
+pipeline_lock_time_minutes: 120 # 2h
+active_deadline_seconds: 72000 # 20h
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 490m
+  memory: 214Mi
+jobs:
+  create-helper-functions:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - 01-extract-data/create_helpers.sql.jinja2
+
+  create-required-tables:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - 01-extract-data/create_tables.sql.jinja2
+
+  append-new-raw-transactions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-required-tables
+      - create-helper-functions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 01-extract-data/append_new_raw_transactions.sql.jinja2
+
+  extract-merchant-name-words:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-raw-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 01-extract-data/extract_merchant_name_words.sql.jinja2
+
+  update-merchant-name-models:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-merchant-name-words
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 02-update-models/update_merchant_name_models.sql.jinja2
+
+  extract-partner-name-words:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-raw-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 01-extract-data/extract_partner_name_words.sql.jinja2
+
+  update-partner-name-models:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-partner-name-words
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 02-update-models/update_partner_name_models.sql.jinja2
+
+  update-partner-iban-models:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-raw-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 02-update-models/update_partner_iban_models.sql.jinja2
+
+  extract-reference-text-words:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-raw-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 01-extract-data/extract_reference_text_words.sql.jinja2
+
+  update-reference-text-models:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-reference-text-words
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 02-update-models/update_reference_text_models.sql.jinja2
+
+  extract-raw-users:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-raw-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 01-extract-data/extract_raw_users.sql.jinja2
+
+  update-cohorts:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-raw-users
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 02-update-models/update_cohorts.sql.jinja2
+
+  append-new-transformed-transactions:
+    job_type: RunSqlJob
+    depends_on:
+      - update-merchant-name-models
+      - update-partner-name-models
+      - update-partner-iban-models
+      - update-reference-text-models
+      - update-cohorts
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 03-prepare-export/append_new_transformed_transactions.sql.jinja2
+
+  append-new-transformed-transactions-w-aa-date:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-transformed-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 03-prepare-export/append_new_transformed_transaction_w_aa_date.sql.jinja2
+
+  append-new-merchant-combinations:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-transformed-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 03-prepare-export/append_new_merchant_combinations.sql.jinja2
+
+  export-transactions-batch:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-transformed-transactions-w-aa-date
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 04-export/export_transactions_export_batch.sql.jinja2
+
+  export-cohorts-batch:
+    job_type: RunSqlJob
+    depends_on:
+      - update-cohorts
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 04-export/export_cohorts_export_batch.sql.jinja2
+
+  export-merchant-combinations-batch:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-merchant-combinations
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 04-export/export_merchant_combinations_export_batch.sql.jinja2
+
+  export-cohorts-remaining-active-batch:
+    job_type: RunSqlJob
+    depends_on:
+      - append-new-transformed-transactions
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 04-export/export_cohorts_remaining_active_export_batch.sql.jinja2
+
+  export-status-file:
+    job_type: RunSqlJob
+    depends_on:
+      - export-transactions-batch
+      - export-cohorts-remaining-active-batch
+      - export-merchant-combinations-batch
+      - export-cohorts-batch
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - 04-export/export_status_file.sql.jinja2

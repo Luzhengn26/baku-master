@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.gt_refund CASCADE;
+
+CREATE VIEW etl_reporting.gt_refund  AS
+SELECT
+    gt.audit_rev_timestamp,
+    gt.audit_operation,
+
+    gt.id,
+    gt.charge_id::VARCHAR(256),
+    gt.account_id::VARCHAR(256),
+    gt.amount,
+    gt.refund_date,
+    gt.created,
+    gt.updated,
+
+    gt.etl_updated
+FROM etl_reporting.gravitonium_refund AS gt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.gt_refund OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.gt_refund TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    loan_id    VARCHAR(4000),
+    current_balance   VARCHAR(4000),
+    retained_amount  VARCHAR(4000),
+    batch_id                VARCHAR(36) NOT NULL,
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file         VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

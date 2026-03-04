@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.mktg_yougov_brandindex;
+
+CREATE VIEW public.mktg_yougov_brandindex AS
+SELECT
+    date,
+    brand_name,
+    sector_id,
+    brand_id,
+    score_type,
+    country,
+    age,
+    gender,
+    subregion,
+    metric,
+    volume,
+    score,
+    positives,
+    negatives,
+    neutrals,
+    positives_neutrals,
+    negatives_neutrals,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.mktg_yougov_brandindex
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_yougov_brandindex OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_yougov_brandindex TO {{ reader }};
+{%- endfor %}

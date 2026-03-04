@@ -1,0 +1,96 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+
+    is_metrics_totals                                       BOOLEAN,
+    extract_interval_minutes                                BIGINT,
+    extract_timeframe_minutes                               BIGINT,
+    extract_timestamp                                       BIGINT,
+    interval_timestamp                                      BIGINT,
+    resolved_conversations_by_ccp                           BIGINT,
+    resolved_conversations_by_consumer                      BIGINT,
+    resolved_conversations_by_system                        BIGINT,
+    total_resolved_conversations                            BIGINT,
+    total_handling_time_resolved_conversations_by_ccp       BIGINT,
+    total_handling_time_resolved_conversations_by_consumer  BIGINT,
+    total_handling_time_resolved_conversations_by_system    BIGINT,
+    total_handling_time_resolved_conversations              BIGINT,
+    avg_time_resolved_conversations_by_ccp                  NUMERIC(24, 8),
+    avg_time_resolved_conversations_by_consumer             NUMERIC(24, 8),
+    avg_time_resolved_conversations_by_system               NUMERIC(24, 8),
+    avg_time_resolved_conversations                         NUMERIC(24, 8),
+    etl_source_file                                         VARCHAR(256),
+    batch_id                                                VARCHAR(36),
+    etl_updated                                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name_hourly }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name_hourly }} AS
+SELECT
+    extract_interval_minutes,
+    extract_timeframe_minutes,
+    extract_timestamp,
+    interval_timestamp,
+    resolved_conversations_by_ccp,
+    resolved_conversations_by_consumer,
+    resolved_conversations_by_system,
+    total_resolved_conversations,
+    total_handling_time_resolved_conversations_by_ccp,
+    total_handling_time_resolved_conversations_by_consumer,
+    total_handling_time_resolved_conversations_by_system,
+    total_handling_time_resolved_conversations,
+    avg_time_resolved_conversations_by_ccp,
+    avg_time_resolved_conversations_by_consumer,
+    avg_time_resolved_conversations_by_system,
+    avg_time_resolved_conversations,
+    etl_source_file,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE is_metrics_totals = false
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name_hourly }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name_daily }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name_daily }} AS
+SELECT
+    extract_interval_minutes,
+    extract_timeframe_minutes,
+    extract_timestamp,
+    interval_timestamp,
+    resolved_conversations_by_ccp,
+    resolved_conversations_by_consumer,
+    resolved_conversations_by_system,
+    total_resolved_conversations,
+    total_handling_time_resolved_conversations_by_ccp,
+    total_handling_time_resolved_conversations_by_consumer,
+    total_handling_time_resolved_conversations_by_system,
+    total_handling_time_resolved_conversations,
+    avg_time_resolved_conversations_by_ccp,
+    avg_time_resolved_conversations_by_consumer,
+    avg_time_resolved_conversations_by_system,
+    avg_time_resolved_conversations,
+    etl_source_file,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE is_metrics_totals = true
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name_daily }} OWNER TO {{ default_owner }};

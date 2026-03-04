@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS etl_reporting.msc_secure_transaction_metadata CASCADE;
+CREATE VIEW etl_reporting.msc_secure_transaction_metadata AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.dubnium_secure_transaction_metadata.' AS _WARNING,
+    transaction_id,
+    key AS tx_key,
+    value,
+    (EXTRACT(EPOCH FROM updated) * 1000.0)::BIGINT AS updated
+FROM etl_reporting.dubnium_secure_transaction_metadata
+WHERE key != 'card_expiry'
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.msc_secure_transaction_metadata OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.msc_secure_transaction_metadata TO {{ reader }};
+{%- endfor %}

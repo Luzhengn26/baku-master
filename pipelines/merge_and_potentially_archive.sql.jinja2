@@ -1,0 +1,51 @@
+/*
+This script faciliates merge logic between landing and current tables.
+Archives only if explicitly requested.
+*/
+
+/*
+    Lock landing table to prevent two instances of the merge job to run side by side in extreme cases.
+*/
+LOCK {{ table_schema|default('ods', true) }}.{{ table_name }}_landing;
+
+/* If explicitly requested (by default we do NOT), archive all landed records into the history table */
+{% if archive_historical_data|default(false, true) %}
+INSERT INTO {{ table_schema|default('ods', true) }}.{{ table_name }}_history
+SELECT *
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_landing;
+{% endif %}
+
+/* Delete records from the current table which's more recent counterpart is present in the landing table */
+DELETE
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_current
+USING {{ table_schema|default('ods', true) }}.{{ table_name }}_landing AS landing
+WHERE
+    (1 = 1)
+    {% for primary_key in primary_keys|default(['id'], true) %}
+    AND landing.{{ primary_key }} = {{ table_schema|default('ods', true) }}.{{ table_name }}_current.{{ primary_key }}
+    {% endfor %}
+    AND landing.{{ fetch_column|default("audit_rev_timestamp", true) }} > {{ table_schema|default('ods', true) }}.{{ table_name }}_current.{{ fetch_column|default("audit_rev_timestamp", true) }};
+
+/*
+Insert records from the landing to current table:
+- If there're duplicate records, pick only one of them for insertion in to the current table
+- only insert records by their id (by default) which either are not yet present in the current table or
+were eliminated by the previous DELETE statement
+*/
+INSERT INTO {{ table_schema|default('ods', true) }}.{{ table_name }}_current
+SELECT *
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_landing AS landing
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_current AS current
+        WHERE
+            (1 = 1)
+            {% for primary_key in primary_keys|default(['id'], true) %}
+            AND landing.{{ primary_key }} = current.{{ primary_key }}
+            {% endfor %}
+    )
+QUALIFY ROW_NUMBER() OVER (PARTITION BY {%- for primary_key in primary_keys|default(['id'], true) %} {{ primary_key }}{% if not loop.last %},{% endif %} {%- endfor %} ORDER BY {{ fetch_column|default("audit_rev_timestamp", true) }} DESC) = 1;  -- noqa: LT14
+
+/* ANALYZE only gets to run if more than 10% records change */
+ANALYZE {{ table_schema|default('ods', true) }}.{{ table_name }}_current;

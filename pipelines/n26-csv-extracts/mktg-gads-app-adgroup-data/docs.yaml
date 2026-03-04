@@ -1,0 +1,35 @@
+name: mktg_gads_app_adgroup_data
+description: Table that holds all data on an ad group-level for campaigns that we
+  serve in UAC accounts
+columns:
+- name: customer_id
+  description: Customer ID of the account the campaign is active in.
+- name: day
+  description: ''
+- name: campaign_id
+  description: ID of the campaign
+- name: campaign_name
+  description: ''
+- name: ad_group_id
+  description: ID of the ad group
+- name: ad_group
+  description: Ad group name
+- name: network_with_search_partners
+  description: Network the ads are served in, it being only on Google's Search/Display/Cross
+    network/Partner networks
+- name: impressions
+  description: Number of impressions
+- name: clicks
+  description: Number of clicks
+- name: cost
+  description: Total cost
+- name: conversions
+  description: Direct conversions based on click
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: campaign
+  description: Campaign name
+- name: date
+  description: The date of the data in the row.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    downloads                                            VARCHAR(64),
+    avg_ratings                                          DECIMAL(4, 3),
+    total_cnt                                            INTEGER,
+    sum_rating_x_cnt                                     INTEGER,
+    precision                                            DECIMAL(4, 3),
+    country                                              VARCHAR(2),
+    os                                                   VARCHAR(8),
+    app_id                                               VARCHAR(256),
+    company                                              VARCHAR(256),
+    date                                                 TIMESTAMP,
+    device                                               VARCHAR(256),
+    updated_at                                           TIMESTAMP,
+    batch_id                                             VARCHAR(256),
+    etl_updated                                          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

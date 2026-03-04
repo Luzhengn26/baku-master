@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS etl_reporting.lp_user_product CASCADE;
+
+CREATE VIEW etl_reporting.lp_user_product  AS
+SELECT
+    lp.audit_rev_timestamp,
+    lp.audit_operation,
+
+    lp.product_id::VARCHAR(256),
+    lp.status::VARCHAR(256),
+    cmd_user.user_created,
+    lp.country::VARCHAR(256),
+    lp.order_id,
+    TIMESTAMPTZ 'epoch' + lp.start_time::BIGINT / 1000.0 * INTERVAL '1 second' AS start_time,
+    lp.subscription_id,
+    TIMESTAMPTZ 'epoch' + lp.subscription_valid_from::BIGINT / 1000.0 * INTERVAL '1 second' AS subscription_valid_from,
+    TIMESTAMPTZ 'epoch' + lp.subscription_valid_until::BIGINT / 1000.0 * INTERVAL '1 second' AS subscription_valid_until,
+    lp.created::TIMESTAMP WITHOUT TIME ZONE,
+    lp.updated::TIMESTAMP WITHOUT TIME ZONE,
+    lp.id::VARCHAR(256),
+    lp.user_id,
+    lp.created_at::TIMESTAMP WITHOUT TIME ZONE,
+    lp.updated_at::TIMESTAMP WITHOUT TIME ZONE,
+
+    lp.etl_updated
+FROM etl_reporting_depr.product_userproduct AS lp
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON lp.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lp_user_product OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lp_user_product TO {{ reader }};
+{%- endfor %}

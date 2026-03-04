@@ -1,0 +1,266 @@
+name: Siena_Counterparty
+schedule: "30 4 * * *"
+owner: elmira.baimurinova@n26.com
+tags:
+  - Import
+  - MSSQL
+  - Siena
+  - Treasury
+description: "Extract Counterparty table from Siena RelGatewayDB"
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 690m
+  memory: 308Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_siena_counterparty_table.sql.jinja2
+        - create_siena_counterparty_history_view.sql.jinja2
+        - ../siena_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: siena_counterparty
+        current_table_name: siena_counterparty_current
+        landing_table_name: siena_counterparty_landing
+        view_schema: etl_reporting
+        view_name: siena_counterparty
+        historical_view_schema: etl_reporting
+        historical_view_name: siena_counterparty_history
+        sort_column: updated_date_time
+        source_primary_keys:
+          - name_firm
+          - name_centre
+
+  extract-data:
+    job_type: ExtractMSSQLTableJob
+    depends_on:
+      - create-table
+    source:
+      type: db
+      service_name: siena_rel_gateway_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: dbo
+        source_table_name: Counterparty
+        full_load: true
+        batch_size: 100000
+        fetch_column: UpdatedDateTime
+        fetch_column_type: datetime
+        default_fetch_start: "'2010-01-01 00:00:00'"
+        source_latency_interval_seconds: 60 # 1 minutes
+        data_level: "level_3"
+        fetch_chunksize: 100000
+      output:
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-data
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Siena_Counterparty
+      source_job_name:
+        - extract-data
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+      output:
+        format: csv
+        fields:
+          - NameFirm
+          - NameCentre
+          - FullName
+          - TelephoneNumber
+          - EmailAddress
+          - FaxNumber
+          - CustomerType
+          - CLSType
+          - CLSStart
+          - AutoConfirm
+          - AccountOfficer
+          - MarginFactor
+          - AdequacyRatioLimit
+          - CountryCode
+          - SectorCode
+          - CpartyGroupName
+          - AccountNumber
+          - SwiftCode
+          - ClearingCode
+          - Notes
+          - BuyText
+          - SellText
+          - TimeBandID
+          - Safe
+          - MarginTradingType
+          - ExposureSetAccountOfficer
+          - ExposureSetExposureEntityNameTable
+          - ExposureSetExposureEntityNameDisplayName
+          - ExposureSetExpiryDate
+          - ExposureSetLimitCurrency
+          - ExposureSetReviewDate
+          - ExposureSetCeaseTrading
+          - ExposureSetLimitNotes
+          - ExposureSetClientContact
+          - Owner
+          - LEI
+          - DealingInterface
+          - AnalysisCode
+          - Authorised
+          - CreatedBy
+          - InternalId
+          - InternalDeleted
+          - UpdatedTransactionId
+          - UpdatedUserId
+          - UpdatedDateTime
+          - DeletedTransactionId
+          - DeletedUserId
+          - ChangeType
+          - ReportingDest
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  clean-landing-table:
+    job_type: RunSqlJob
+    depends_on:
+      - transform-raw-to-csv
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../clean_siena_landing_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        landing_table_name: siena_counterparty_landing
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - clean-landing-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: siena_counterparty_landing
+      manifest_path: rdbms/Siena_Counterparty/import-to-redshift/manifest
+      source_pipeline_name: Siena_Counterparty
+      source_job_name: transform-raw-to-csv
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+      copy_columns:
+        - name_firm
+        - name_centre
+        - full_name
+        - telephone_number
+        - email_address
+        - fax_number
+        - customer_type
+        - clstype
+        - clsstart
+        - auto_confirm
+        - account_officer
+        - margin_factor
+        - adequacy_ratio_limit
+        - country_code
+        - sector_code
+        - cparty_group_name
+        - account_number
+        - swift_code
+        - clearing_code
+        - notes
+        - buy_text
+        - sell_text
+        - time_band_id
+        - safe
+        - margin_trading_type
+        - exposure_set_account_officer
+        - exposure_set_exposure_entity_name_table
+        - exposure_set_exposure_entity_name_display_name
+        - exposure_set_expiry_date
+        - exposure_set_limit_currency
+        - exposure_set_review_date
+        - exposure_set_cease_trading
+        - exposure_set_limit_notes
+        - exposure_set_client_contact
+        - owner
+        - lei
+        - dealing_interface
+        - analysis_code
+        - authorised
+        - created_by
+        - internal_id
+        - internal_deleted
+        - updated_transaction_id
+        - updated_user_id
+        - updated_date_time
+        - deleted_transaction_id
+        - deleted_user_id
+        - change_type
+        - reporting_dest
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  replace-the-current-table-by-latest-extract:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - update_the_current_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        current_table_name: siena_counterparty_current
+        landing_table_name: siena_counterparty_landing

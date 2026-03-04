@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.cytosine_verification_attempts CASCADE;
+
+CREATE VIEW public.cytosine_verification_attempts AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    verification_process_id,
+    status,
+    rejection_reasons,
+    initiated_at,
+    submitted_at,
+    processed_by_provider_at,
+    processed_at,
+    verification_file_url,
+    aborted_reason,
+    video_call_started_at,
+    video_call_ended_at,
+    etl_updated
+FROM etl_reporting.cytosine_verification_attempts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cytosine_verification_attempts OWNER TO {{ default_owner }};

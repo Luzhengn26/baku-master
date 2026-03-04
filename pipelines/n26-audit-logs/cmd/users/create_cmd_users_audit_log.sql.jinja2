@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    audit_operation,
+    audit_rev_timestamp,
+    id,
+    phone_number,
+    email,
+    first_name,
+    last_name,
+    birth_date,
+    birth_place,
+    gender,
+    nationality,
+    first_ip,
+    closed_at,
+    national_identification_number,
+    card_name,
+    spouse_name,
+    preferred_name,
+    middle_name,
+    birth_country,
+    is_us_tax_liable,
+    has_us_citizenship,
+    previous_name,
+    created,
+    updated,
+    legal_entity_id,
+    deceased_on,
+    is_authorised_party_only,
+    self_declared_gender,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

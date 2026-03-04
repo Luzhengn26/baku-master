@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.mktg_asa_kw_data;
+
+CREATE VIEW public.mktg_asa_kw_data AS
+SELECT
+    date,
+    country,
+    campaign_name,
+    campaign_id,
+    ad_group_name,
+    ad_group_id,
+    keyword,
+    keyword_id,
+    match_type,
+    campaign_status,
+    ad_group_status,
+    keyword_status,
+    cost,
+    taps,
+    installs,
+    impressions,
+    new_downloads,
+    redownloads,
+    lat_on_installs,
+    lat_off_installs,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_asa_kw_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_asa_kw_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_asa_kw_data TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_asa_kw_data
+ORDER BY 1 LIMIT 0;

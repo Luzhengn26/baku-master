@@ -1,0 +1,41 @@
+-- Populate temporary table with batch of users to be exported to SF
+-- It filters the sf_account_export_queue and double check with the export log table to only export valid updates.
+INSERT INTO salesforce_exports.tmp_{{ user_batch_table }} (
+    user_id,
+    etl_updated,
+    source_table_name
+)
+WITH latest_in_log AS (
+    SELECT
+        max(log.source_etl_updated) AS source_etl_updated,
+        log.user_id
+    FROM salesforce_exports.{{ export_log_table }} AS log
+    GROUP BY log.user_id
+), latest_in_queue AS (
+    SELECT
+        queue.user_id AS user_id,
+        max(queue.etl_updated) AS etl_updated
+    FROM salesforce_exports.{{ queue_name }} AS queue
+    INNER JOIN etl_reporting.customer_users AS cmd_users ON cmd_users.id = queue.user_id
+    INNER JOIN etl_reporting.customer_address AS cmd_address ON cmd_address.user_id = queue.user_id AND cmd_address.type = 'SHIPPING'
+    LEFT JOIN latest_in_log AS log ON log.user_id = queue.user_id
+    WHERE (queue.etl_updated > log.source_etl_updated OR log.user_id IS NULL)
+        AND queue.user_id IS NOT NULL
+    GROUP BY queue.user_id
+)
+
+SELECT DISTINCT
+    queue.user_id AS user_id,
+    queue.etl_updated AS etl_updated,
+    queue.table_name AS source_table_name
+FROM salesforce_exports.{{ queue_name }} AS queue
+INNER JOIN latest_in_queue USING (user_id, etl_updated)
+WHERE queue.user_id NOT IN (
+    SELECT user_id
+    FROM salesforce_exports.{{ blacklist_table }}
+    WHERE expires_at > sysdate
+)
+ORDER BY etl_updated -- noqa: PRS
+LIMIT {{ batch_size }};
+
+ANALYZE salesforce_exports.tmp_{{ user_batch_table }};

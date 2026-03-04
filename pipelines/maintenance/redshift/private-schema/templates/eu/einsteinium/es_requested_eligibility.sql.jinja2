@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS private.es_requested_eligibility CASCADE;
+
+CREATE VIEW private.es_requested_eligibility  AS
+SELECT
+    es.audit_rev_timestamp,
+    es.audit_operation,
+
+    es.credit_risk_request_id,
+    es.eligibility_user_id,
+    es.eligibility_result,
+    es.eligibility_reasons,
+    es.eligibility_calculated_at,
+    es.created,
+    es.updated,
+    es.requested_purpose,
+
+    es.etl_updated
+FROM private.einsteinium_requested_eligibility AS es
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.es_requested_eligibility OWNER TO {{ default_owner }};

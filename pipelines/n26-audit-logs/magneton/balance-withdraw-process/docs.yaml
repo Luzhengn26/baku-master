@@ -1,0 +1,40 @@
+name: magneton_balance_withdraw_process
+description: Every time that we need to sell an equity asset a withdraw process needs
+  to be placed so we can make a deposit on the customer's N26 account.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The unique id of the withdraw operation
+- name: year_month
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: order_id
+  description: What is the parent order linked to this withdraw operation
+- name: execution_id
+  description: What is the parent execution linked to this withdraw operation
+- name: amount
+  description: The amount of funds withdrew from the customer's virtual wallet
+- name: currency
+  description: The currency used in the withdraw operation
+- name: status
+  description: What is the current status of the top up process
+- name: creation_time
+  description: ''
+- name: partner_operation_id
+  description: The unique identifier of the operation id on the third party side
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

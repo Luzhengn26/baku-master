@@ -1,0 +1,35 @@
+name: wolframium_deferred_job
+description: This table stores background jobs that are executed asynchronously after
+  the main action happened (e.g. sending an email with Shared Spaces T&Cs to the owner
+  and to the invitee after the owner invited the invitee)
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: when the entry was created.
+- name: updated
+  description: when the entry was last updated.
+- name: status
+  description: The current status of the job (CREATED | PROCESSED | FAILED).
+- name: type
+  description: The type of the job.
+- name: body
+  description: JSON body containing params for this job.
+- name: attempt_count
+  description: Current count of job retrials.
+- name: user_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

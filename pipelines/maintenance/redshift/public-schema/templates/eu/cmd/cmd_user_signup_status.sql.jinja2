@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.cmd_user_signup_status CASCADE;
+
+CREATE VIEW public.cmd_user_signup_status AS
+SELECT
+    cmd_user.user_created,
+    cmd_user_signup_status.created::timestamp without time zone AS created,
+    '1970-01-01 00:00:00'::timestamp without time zone + (cmd_user_signup_status.email_confirmation_initiated / 1000.0)::double precision * '00:00:01'::interval AS email_confirmation_initiated,
+    '1970-01-01 00:00:00'::timestamp without time zone + (cmd_user_signup_status.email_confirmation_completed / 1000.0)::double precision * '00:00:01'::interval AS email_confirmation_completed,
+    cmd_user_signup_status.product_selection_completed,
+    cmd_user_signup_status.user_id::varchar(256) AS user_id
+FROM etl_reporting.customer_usersignupstatus AS cmd_user_signup_status
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cmd_user_signup_status.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_signup_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_signup_status TO {{ reader }};
+{%- endfor %}

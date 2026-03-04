@@ -1,0 +1,37 @@
+name: vinyl_reversed_journal_entries
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: reversed_entry_id
+  description: 'Entry ID of the journal entry that has been reversed.'
+- name: reversal_entry_id
+  description: 'Entry ID of the reversal journal entry.'
+- name: created
+  description: 'Timestamp when the record was created in DB'
+- name: updated
+  description: 'Timestamp when the record was last updated in DB'
+- name: reversed_creation_date
+  description: 'Creation date of the reversed journal entry.'
+- name: reversal_creation_date
+  description: 'Creation date of the reversal journal entry.'
+- name: reversed_external_accepted_at
+  description: 'External accepted timestamp of the reversed journal entry.'
+- name: reason
+  description: 'Reason for reversal of the journal entry.'
+- name: user_info_data
+  description: 'Information of internal user in case of manual journal entries.'
+- name: partition_key
+  description: 'Partition key for data partitioning.'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

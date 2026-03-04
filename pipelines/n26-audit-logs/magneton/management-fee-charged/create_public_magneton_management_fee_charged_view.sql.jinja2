@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.magneton_management_fee_charged CASCADE;
+
+CREATE VIEW public.magneton_management_fee_charged AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    year_month,
+    created,
+    updated,
+    fee,
+    currency,
+    account_id,
+    fee_category,
+    status,
+    link_id,
+    etl_updated
+FROM etl_reporting.magneton_management_fee_charged
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_management_fee_charged OWNER TO {{ default_owner }};

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.neptunium_collection_cancellation CASCADE;
+
+CREATE VIEW public.neptunium_collection_cancellation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    operation_id,
+    sepa_cancellation_id,
+    original_sepa_transaction_id,
+    original_creditor_bic,
+    original_settlement_date,
+    reason,
+    status,
+    clearer_created,
+    unsuccessful_status,
+    etl_updated
+FROM etl_reporting.neptunium_collection_cancellation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neptunium_collection_cancellation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.neptunium_collection_cancellation TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,42 @@
+name: chromium_clean_merchant
+description: Each row in this table represents a clean merchant. A clean merchant
+  is a simplifiled and user recognisable name/logo for a merchant. For e.g. A cryptic
+  name like `AMZN *CG8967` would be mapped to a more cleaner name `Amazon` using clean
+  merchant data from this table. The data from this table only makes sense when associated
+  with data from `chromium_unclean_merchant` table.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: name
+  description: Name of the merchant
+- name: name_hash
+  description: Hashed value of the merchant name. This is an unique UUID value for
+    each merchant name.
+- name: logo
+  description: Logo id of the merchant
+- name: metadata
+  description: Additional metadata for merchant
+- name: source_last_updated
+  description: The timestamp when the merchant data was last updated at source
+- name: is_disabled
+  description: Indicates if a mercahnt is disabled
+- name: source
+  description: Source of the merchant data (Zizy, Inernal, etc,.)
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

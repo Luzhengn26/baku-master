@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.hafnium_campaign CASCADE;
+
+CREATE VIEW public.hafnium_campaign AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    created_at,
+    --name,
+    --created_by,
+    template_id,
+    status,
+    file_id,
+    --file_name,
+    row_count,
+    feedback_count,
+    errors_count,
+    error_report_file_id,
+    is_archived,
+    --started_by,
+    started_at,
+    last_feedback_at,
+    completed_at,
+    --updated_by,
+    updated_at
+FROM etl_reporting.hafnium_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.hafnium_campaign OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.hafnium_campaign TO {{ reader }};
+{%- endfor %}

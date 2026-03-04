@@ -1,0 +1,32 @@
+services:
+  fully_configured_db:
+    type: db
+    host: fully_configured-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: fully_configured
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: FULLY_CONFIGURED_USER
+        password_key: FULLY_CONFIGURED_PASSWORD
+
+  sharded_configured_db_shard_0:
+    type: db
+    host: sharded_configured0001-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: sharded_configured00
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDED_CONFIGURED_DB_USER
+        password_key: SHARDED_CONFIGURED_DB_PASSWORD
+  sharded_configured_db_shard_1:
+    type: db
+    host: sharded_configured0001-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: sharded_configured01
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDED_CONFIGURED_DB_USER
+        password_key: SHARDED_CONFIGURED_DB_PASSWORD

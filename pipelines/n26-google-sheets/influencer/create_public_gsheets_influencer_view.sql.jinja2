@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_influencer CASCADE;
+
+CREATE VIEW public.gsheets_mktg_influencer AS
+SELECT
+    country,
+    region,
+    channel,
+    expense_type,
+    campaign_date,
+    cost_with_vat,
+    total_cost_with_vat,
+    campaign_name,
+    impression,
+    total_impression,
+    click,
+    total_click,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_influencer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_influencer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_influencer TO {{ reader }};
+{% endfor %}

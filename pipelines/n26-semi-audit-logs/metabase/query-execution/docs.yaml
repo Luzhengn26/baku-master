@@ -1,0 +1,61 @@
+name: metabase_query_execution
+description: This table contains all metadata on queries being run, which users run
+  them, for how long, if they result into errors, etc.
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: hash
+  description: The hash of the query dictionary. This is a 256-bit SHA3 hash of the
+    query.
+- name: started_at
+  description: Timestamp when query got executed
+- name: running_time
+  description: Query running time
+- name: result_rows
+  description: Number of rows given in the result of the query
+- name: native
+  description: Boolean value (true/false) - Whether the query was a native query,
+    as opposed to an MBQL one (e.g., created with the GUI).
+- name: context
+  description: Short string specifying how this query was executed (ad-hoc, inside
+    a question, in a dashboard, in a pulse, etc)
+- name: error
+  description: Error message returned by failed query, if any
+- name: executor_id
+  description: ID of user who executed the query
+- name: card_id
+  description: ID of the card which is associated with the query execution (if any)
+- name: dashboard_id
+  description: ID of dashboard which is associated with the query execution (if any)
+- name: pulse_id
+  description: ID of pulse where query exists (if any)
+- name: database_id
+  description: ID of database where query runs
+- name: cache_hit
+  description: ''
+- name: action_id
+  description: Identifier for an associated action (if any) linked to the query execution.
+    Used internally by Metabase.
+- name: is_sandboxed
+  description: Boolean flag showing if the query was executed in a sandboxed context.
+    Helps distinguish restricted executions from normal ones.
+- name: embedding_client
+  description: Identifier of the embedding client application. Used to track which
+    external system triggered the query.
+- name: embedding_version
+  description: Version string of the embedding client. Provides compatibility and
+    debugging context for embedded queries.
+- name: parameterized
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: is_cache_hit
+  description: Boolean flag indicating whether the query result was served from cache.
+    Used for performance monitoring.
+- name: is_parameterized
+  description: Boolean flag indicating whether the query was parameterized. Distinguishes
+    static queries from those using variables.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

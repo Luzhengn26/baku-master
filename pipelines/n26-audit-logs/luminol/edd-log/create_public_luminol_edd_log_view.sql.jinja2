@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public_depr.luminol_edd_log CASCADE;
+
+CREATE VIEW public_depr.luminol_edd_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    edd_request_id,
+    log_type,
+    log_time,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting_depr.luminol_edd_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.luminol_edd_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.luminol_edd_log TO {{ reader }};
+{%- endfor %}

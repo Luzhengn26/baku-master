@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.cobalt_financial_relationships CASCADE;
+
+CREATE VIEW public.cobalt_financial_relationships AS
+SELECT
+    relationship_id,
+    user_id,
+    friend_user_id,
+    --friend_nickname,
+    created,
+    updated,
+    status,
+    -- lookup_attribute,
+    last_used,
+    phone_address_book_id,
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation
+FROM etl_reporting.cobalt_financial_relationships
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cobalt_financial_relationships OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cobalt_financial_relationships TO {{ reader }};
+{%- endfor %}

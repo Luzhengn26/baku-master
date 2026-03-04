@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.sm_attachment CASCADE;
+
+CREATE VIEW public.sm_attachment  AS
+SELECT
+    sm.audit_rev_timestamp,
+    sm.audit_operation,
+
+    sm.id,
+    sm.created,
+    sm.key::VARCHAR(2048),
+    sm.filename,
+    sm.content_type::VARCHAR(256),
+    sm.content_length,
+    sm.owner::VARCHAR(65535),
+
+    sm.etl_updated
+FROM etl_reporting.samarium_attachment AS sm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sm_attachment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sm_attachment TO {{ reader }};
+{%- endfor %}

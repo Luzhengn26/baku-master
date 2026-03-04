@@ -1,0 +1,30 @@
+name: metabase_permissions
+description: This table provides information on which permissions sets exist on Metabase.
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: object
+  description: Text field identifying the resource or object the permission applies
+    to. Defines which database, schema, table, or action a given permission entry
+    governs within Metabase's access control system.
+- name: group_id
+  description: Identifier of the group associated with the permission entry. Links
+    the permission to a specific user group, determining which users inherit the defined
+    access rights.
+- name: perm_value
+  description: Text field specifying the level of access granted by the permission
+    entry. Common values include "read", "write", and "none", indicating whether the
+    group can view, modify, or has no access to the specified object.
+- name: perm_type
+  description: Type of permission entry. Used to distinguish between database, schema,
+    table, or collection level permissions.
+- name: collection_id
+  description: Identifier of the collection associated with the permission entry,
+    if applicable. Links the permission to a specific collection of dashboards and
+    questions within Metabase.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

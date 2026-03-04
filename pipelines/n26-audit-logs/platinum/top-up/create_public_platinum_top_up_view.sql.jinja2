@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.platinum_top_up CASCADE;
+
+CREATE VIEW public.platinum_top_up AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    account_id,
+    amount,
+    stripe_id,
+    created,
+    aurum_timestamp,
+    currency,
+    --iban,
+    updated,
+    user_id,
+    fee_percentage,
+    fee,
+    fee_accounting_entry_id,
+    payment_method,
+    payment_flow,
+    status,
+    --stripe_data,
+    batch_id,
+    etl_updated
+FROM etl_reporting.platinum_top_up;
+
+ALTER TABLE public.platinum_top_up OWNER TO {{ default_owner }};

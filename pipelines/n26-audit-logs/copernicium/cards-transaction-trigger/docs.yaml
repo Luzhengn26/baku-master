@@ -1,0 +1,27 @@
+name: copernicium_cards_transaction_trigger
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: rule_id
+  description: Unique identifier of a specific rule which was executed. This can be
+    used to join the table copernicium_automated_rule.
+- name: card_id
+  description: Indicates the card id that will trigger the rule, this field could
+    be nullable if any card triggers the rule
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

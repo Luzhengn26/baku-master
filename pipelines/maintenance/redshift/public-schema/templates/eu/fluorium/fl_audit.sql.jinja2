@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.fl_audit CASCADE;
+
+CREATE VIEW public.fl_audit  AS
+SELECT
+    fl.audit_rev_timestamp,
+    fl.audit_operation,
+
+    fl.id,
+    fl.user_id,
+    json_extract_path_text(fl.command, 'type') AS command__type,
+    fl.created,
+    fl.result,
+    fl.failure_reason,
+
+    fl.etl_updated
+FROM etl_reporting.fluorium_audit AS fl
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fl_audit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.fl_audit TO {{ reader }};
+{%- endfor %}

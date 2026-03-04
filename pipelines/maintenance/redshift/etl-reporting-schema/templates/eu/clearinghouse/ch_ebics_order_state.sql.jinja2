@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.ch_ebics_order_state CASCADE;
+
+CREATE VIEW etl_reporting.ch_ebics_order_state AS
+SELECT
+    id,
+    order_number,
+    channel,
+    state,
+    start_time,
+    payment_type,
+    file_number,
+    sum_amount,
+    number_of_payments,
+    status,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_ebics_order_state
+WITH NO SCHEMA BINDING;
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_direct_debit_request_incoming TO {{ reader }};
+{%- endfor %}

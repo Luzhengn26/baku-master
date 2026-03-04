@@ -1,0 +1,219 @@
+name: Buba_Account_Statement
+schedule: 0 11,14 * * *
+owner: reconciliation-ops@n26.com
+tags:
+  - Transform
+  - S3
+  - PaymentOperations
+  - Bank
+  - CSV
+description:
+  Consumes the new layout of STA files from Bundesbank
+regions:
+  - fra
+
+resources:
+  cpu: 580m
+  memory: 264Mi
+jobs:
+  create-bank-account-statement-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_bank_account_statement_table.sql.jinja2
+        - templates/create_bank_account_statement_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: bank_account_statement_raw
+        view_name: bank_account_statement
+        sortkeys: none
+        diststyle: ALL
+
+  extract-bank-account-statement-files:
+    job_type: ExtractFileJob
+    depends_on:
+      - create-bank-account-statement-table
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/bank_account_statement/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf-16-le
+      output:
+        encoding: utf-16
+        data_level: level_3
+
+  transform-bank-account-statement-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-bank-account-statement-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      source_pipeline_name: Buba_Account_Statement
+      source_job_name: extract-bank-account-statement-files
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf-16
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - party_bic
+          - national_sorting_code
+          - currency_code
+          - account_type
+          - party_address
+          - city
+          - date
+          - cash_account_number
+          - business_date
+          - cash_posting_type
+          - settlement_timestamp
+          - cash_transfer_id
+          - tx_count
+          - reference
+          - end_to_end_identification
+          - counterparty_country_code
+          - counterparty_party_bic
+          - counterparty_account_bic
+          - counterparty_account_service
+          - debit
+          - credit
+          - previous_balance_amount
+          - new_balance_amount
+          - eod_bal
+          # ignored columns
+          #- total_tx_count
+          #- total_settlement_amount_d
+          #- total_settlement_amount_c
+          #- total_eod_bal
+          #- total_tx_count
+          #- total_settlement_amount_d
+          #- total_settlement_amount_c
+          #- total_eod_bal
+          #- total_tx_count
+          #- total_settlement_amount_d
+          #- total_settlement_amount_c
+          #- total_eod_bal
+      output:
+        delimiter: "\t"
+        encoding: utf-16
+        format: csv
+        nullchar: ""
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - party_bic
+          - national_sorting_code
+          - currency_code
+          - account_type
+          - party_address
+          - city
+          - date
+          - cash_account_number
+          - business_date
+          - cash_posting_type
+          - settlement_timestamp
+          - cash_transfer_id
+          - tx_count
+          - reference
+          - end_to_end_identification
+          - counterparty_country_code
+          - counterparty_party_bic
+          - counterparty_account_bic
+          - counterparty_account_service
+          - debit
+          - credit
+          - previous_balance_amount
+          - new_balance_amount
+          - eod_bal
+          - batch_id
+          - etl_source_file
+
+  import-bank-account-statement-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-bank-account-statement-table
+      - transform-bank-account-statement-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bank_account_statement_raw
+      manifest_path: buba-account-statement/Buba_Account_Statement/import-bank-account-statement-files-to-redshift/manifest
+      source_pipeline_name: Buba_Account_Statement
+      source_job_name: transform-bank-account-statement-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - party_bic
+          - national_sorting_code
+          - currency_code
+          - account_type
+          - party_address
+          - city
+          - date
+          - cash_account_number
+          - business_date
+          - cash_posting_type
+          - settlement_timestamp
+          - cash_transfer_id
+          - tx_count
+          - reference
+          - end_to_end_identification
+          - counterparty_country_code
+          - counterparty_party_bic
+          - counterparty_account_bic
+          - counterparty_account_service
+          - debit
+          - credit
+          - previous_balance_amount
+          - new_balance_amount
+          - eod_bal
+          - batch_id
+          - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF16
+        compression: GZIP

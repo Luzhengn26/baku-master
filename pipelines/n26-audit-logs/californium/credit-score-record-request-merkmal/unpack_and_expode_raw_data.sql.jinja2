@@ -1,0 +1,104 @@
+/* 1
+Since we compute the upper and lower bound of the staging table based on the data in the landing table,
+       we can truncate the staging table at the beginning of this process
+*/
+DELETE FROM {{ staging_table_schema|default('ods', true) }}.{{ staging_table_name }}
+WHERE TRUE;
+
+/* 2
+We insert in the staging table the relevant data.
+We compute the maximum rev_timestamp in the landing table,
+   and we define the relevant data as the next 14 days after the max rev_timestamp in the final table
+*/
+INSERT INTO {{ staging_table_schema|default('ods', true) }}.{{ staging_table_name }}
+WITH cteBounds AS (
+    SELECT
+        MAX(rev_timestamp) AS lower_bound,
+        lower_bound + INTERVAL '14 days' AS upper_bound
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    /* Without this predicate, Redshift doesn't utilize sortkey at all
+       even though it should really utilize zone maps and go to the latest
+       block.
+       The condition assumes that the processing wouldn't be stopped for
+       more than 400 days.
+    */
+    WHERE rev_timestamp > SYSDATE - 400
+)
+SELECT
+    src.audit_event_id,
+    src.audit_rev_timestamp,
+    src.audit_tbl_schema,
+    src.audit_tbl_name,
+    src.audit_operation,
+    src.user_id,
+    src.user_created,
+    src.provider,
+    src.requested_on,
+    src.response_raw_value,
+    src.reponse_type,
+    src.updated,
+    src.created,
+    src.batch_id,
+    src.etl_updated
+FROM private.californium_credit_score_record_request_audit_log AS src
+WHERE
+    audit_rev_timestamp > (SELECT c.lower_bound FROM cteBounds AS c)
+    AND audit_rev_timestamp < (SELECT c.upper_bound FROM cteBounds AS c);
+
+/*
+We want to have the SET and the following INSERT INTO as one transaction, given the
+    specificities of the enable_case_sensitive_super_attribute
+https://docs.aws.amazon.com/redshift/latest/dg/r_enable_case_sensitive_super_attribute.html
+*/
+
+
+/* 3
+Unpack and explode the response_value, and insert it in the final table
+*/
+INSERT INTO {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH staging AS (
+    SELECT
+        ca.user_id,
+        ca.provider,
+        ca.audit_rev_timestamp AS rev_timestamp,
+        ca.etl_updated,
+        CASE
+            WHEN IS_VALID_JSON(ca.response_raw_value) THEN JSON_PARSE(ca.response_raw_value)
+            ELSE JSON_PARSE('{}')
+        END AS response_value,
+        ca.requested_on,
+        ca.audit_operation
+    FROM {{ staging_table_schema|default('ods', true) }}.{{ staging_table_name }} AS ca
+), extracted_json AS (
+    SELECT
+        user_id,
+        provider,
+        rev_timestamp,
+        etl_updated,
+        COALESCE(
+            response_value.data.reaktion[0].bonitaetsauskunft.merkmale.merkmalOrTextmerkmal,
+            response_value.data.reaktion[0].nachmeldung.merkmale.merkmalOrTextmerkmal
+        )
+        AS merkmal,
+        COALESCE(response_value.data.reaktion[0].bonitaetsauskunft, response_value.data.reaktion[0].nachmeldung) AS reaction_type,
+        requested_on,
+        audit_operation
+    FROM staging
+    WHERE merkmal IS NOT NULL
+), unnested AS (
+    SELECT
+        exploded.rev_timestamp,
+        exploded.etl_updated,
+        exploded.user_id,
+        exploded.provider,
+        element.merkmalcode,                           --noqa: RF01
+        element.beschreibung   AS merkmaldescription,  --noqa: RF01
+        element                AS merkmal,             --noqa: RF02
+        exploded.reaction_type,
+        exploded.requested_on,
+        exploded.audit_operation
+    FROM
+        extracted_json
+        AS exploded, exploded.merkmal AS element AT index
+)
+SELECT * FROM unnested;

@@ -1,0 +1,62 @@
+name: silane_shadow_user
+description: contains the basic data of the users that started the signup flow even
+  if haven't completed the whole flow
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The shadow user ID for someone who has started the registration process
+    for an N26 account
+- name: created
+  description: Actual creation date of the row in this table
+- name: updated
+  description: Last update date of the row
+- name: user_id
+  description: The user id stored in CMD after signup complete
+- name: email
+  description: email address of the customer
+- name: country
+  description: Country of residence selected in the signup flow
+- name: locale
+  description: The locale associated with the users device
+- name: channel
+  description: channel the user used for signup
+- name: utm_source
+  description: marketing source of the signup user
+- name: utm_medium
+  description: marketing medium of the signup user
+- name: created_at
+  description: Creation date of the shadow user
+- name: closure_group
+  description: The group a user belongs to for the pre-KYC closure pilot project.
+- name: duplicate_user_id
+  description: The user_id of the original user that this user is a duplicate of.
+    This field will be the same as the current user's ID for specific duplicate types
+    like DUPLICATE_EMAIL and DUPLICATE_EMAIL_NAME_DOB.
+- name: duplicate_user_type
+  description: Specifies the type of duplicate data for users who have signed up multiple
+    times. (e.g. DUPLICATE_EMAIL, DUPLICATE_NAME_DOB, DUPLICATE_EMAIL_NAME_DOB, BANNED_CUSTOMER,
+    NONE)
+- name: product_preference
+  description: Product selected on the website (e.g. personal_standard, business_standard)
+- name: utm_click_id
+  description: The click ID associated with the marketing source of the signup user
+- name: platform
+  description: The platform used during the user signup flow. (e.g. NATIVE_ANDROID,
+    NATIVE_IOS, BROWSER_ANDROID, BROWSER_IOS)
+- name: signup_device_token
+  description: The initial device token used during the signup process
+- name: unlocked
+  description: Indicates whether user credentials are unlocked
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

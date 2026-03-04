@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.gd_act_hi_varinst CASCADE;
+
+CREATE VIEW etl_reporting.gd_act_hi_varinst  AS
+SELECT
+    gd.audit_rev_timestamp,
+    gd.audit_operation,
+
+    gd.created,
+    gd.updated,
+    gd.id,
+    gd.name,
+    gd.proc_inst_id,
+    gd.long,
+
+    gd.etl_updated
+FROM etl_reporting.gadolinium_act_hi_varinst AS gd
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.gd_act_hi_varinst OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.gd_act_hi_varinst TO {{ reader }};
+{%- endfor %}

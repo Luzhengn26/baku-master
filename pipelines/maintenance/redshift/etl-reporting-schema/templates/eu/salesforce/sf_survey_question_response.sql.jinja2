@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.sf_survey_question_response CASCADE;
+
+CREATE VIEW etl_reporting.sf_survey_question_response AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to etl_reporting.salesforce_surveyquestionresponse. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    is_deleted,
+    response_short_text,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    response_id,
+    question_id,
+    question_choice_id,
+    survey_version_id,
+    invitation_id,
+    rank,
+    date_value,
+    date_time_value,
+    choice_value,
+    response_value,
+    is_true_or_false,
+    number_value,
+    etl_updated
+FROM etl_reporting.salesforce_surveyquestionresponse
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_survey_question_response OWNER TO {{ default_owner }};

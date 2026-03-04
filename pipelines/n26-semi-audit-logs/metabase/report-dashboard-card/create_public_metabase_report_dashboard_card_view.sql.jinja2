@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.metabase_report_dashboard_card CASCADE;
+
+CREATE VIEW public.metabase_report_dashboard_card AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    created_at,
+    updated_at,
+    sizex,
+    sizey,
+    row,
+    col,
+    card_id,
+    dashboard_id,
+    parameter_mappings,
+    visualization_settings,
+    entity_id
+FROM etl_reporting.metabase_report_dashboard_card
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_report_dashboard_card OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_report_dashboard_card TO {{ reader }};
+{%- endfor %}

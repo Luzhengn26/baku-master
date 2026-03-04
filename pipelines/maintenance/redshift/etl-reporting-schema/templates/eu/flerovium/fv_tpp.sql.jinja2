@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.fv_tpp CASCADE;
+
+CREATE VIEW etl_reporting.fv_tpp  AS
+SELECT
+    fv.audit_rev_timestamp,
+    fv.audit_operation,
+
+    fv.id,
+    fv.name,
+    fv.created,
+    fv.updated,
+    fv.external_tpp_id,
+
+    fv.etl_updated
+FROM etl_reporting.flerovium_tpp AS fv
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fv_tpp OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.fv_tpp TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.oganesson_verification_status CASCADE;
+
+CREATE VIEW public.oganesson_verification_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    status_name,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oganesson_verification_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oganesson_verification_status OWNER TO {{ default_owner }};

@@ -1,0 +1,3 @@
+UPDATE {{ table_schema }}.{{ table_name }}
+SET unlocked = FALSE
+WHERE unlocked IS NULL;

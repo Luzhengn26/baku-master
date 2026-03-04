@@ -1,0 +1,26 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1319';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users as (
+    SELECT DISTINCT
+      initiator_user_id as user_id
+    FROM zno_transaction_info
+    WHERE display_timestamp BETWEEN '2021-01-13 12:02:00' AND '2021-01-13 15:35:00'
+      AND is_visible
+  )
+  SELECT
+    '2021-01-13' :: DATE AS incident_start,
+    '2021-01-13' :: DATE AS incident_end,
+    '1319' AS incident_id,
+    2 AS incident_type,
+    u.user_id,
+    'query' AS source,
+    CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+      LEFT JOIN etl_reporting.{{ table_name }} i
+          ON i.user_id = u.user_id
+          AND i.incident_id = '1319'
+  WHERE i.user_id IS NULL;

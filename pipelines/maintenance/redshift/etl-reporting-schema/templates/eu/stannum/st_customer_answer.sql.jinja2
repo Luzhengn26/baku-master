@@ -1,0 +1,22 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "etl_reporting_depr" schema and view is created against the same in "etl_reporting" schema
+DROP VIEW IF EXISTS etl_reporting.st_customer_answer CASCADE;
+
+CREATE VIEW etl_reporting.st_customer_answer AS
+SELECT
+    id,
+    user_id,
+    question_source,
+    question_id,
+    answer_value,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting_depr.st_customer_answer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.st_customer_answer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.st_customer_answer TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.beryl_user CASCADE;
+
+CREATE VIEW public.beryl_user AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    account_id,
+    --iban,
+    --phone_number,
+    --first_name,
+    --last_name,
+    --alias,
+    --document_id,
+    --document_type,
+    --language,
+    status,
+    created,
+    updated,
+    external_id,
+    accepted_tnc_contracts
+FROM etl_reporting.beryl_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.beryl_user OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.beryl_user TO {{ reader }};
+{%- endfor %}

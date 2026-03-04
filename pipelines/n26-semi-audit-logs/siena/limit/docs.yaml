@@ -1,0 +1,83 @@
+name: siena_limit
+description: Contains treasury portfolio information.
+columns:
+- name: name_exposure_type
+  description: Details the limit type.
+- name: name_exposure_entity_name_table
+  description: "Details the entity to which the limit is defined [Counterparty, Group\
+    \ or Filter \u2013 for various trading limit types)"
+- name: name_exposure_entity_name_display_name
+  description: Details either counterparty/group name or book name for trading limits
+- name: name_exposure_band
+  description: Details the time band where the limit is time-banded (e.g. LER or Revalued
+    FX limits).
+- name: extension_amount
+  description: Details the extension amounts defined to limits
+- name: extension_currency_iso_code
+  description: Displays the ISO code of the Limit currency
+- name: extension_expiry_date
+  description: Details the expiry date for the limit extension
+- name: exposure_name_exposure_type
+  description: Details the exposure type for a limit i.e. for counterparty, group,
+    country or product this could be aggregate. For trading limits this would be the
+    trading limit type e.g. MM stop Loss, Fwd Stop Loss etc. etc.
+- name: exposure_name_exposure_entity_name_table
+  description: "Details the entity to which the limit is defined [Counterparty, Group\
+    \ or Filter \u2013 for various trading limit types)"
+- name: exposure_name_exposure_entity_name_display_name
+  description: Details either counterparty/group name or book name for trading limits
+- name: exposure_name_exposure_band
+  description: Details the time band where the limit is time-banded (e.g. LER or Revalued
+    FX limits).
+- name: currency
+  description: Displays the Currency for settlement
+- name: in_use
+  description: Displays Y where the limit is still in use, otherwise N
+- name: amount_amount
+  description: The displays the actual limit amount in the limit currency
+- name: amount_currency_iso_code
+  description: Displays the ISO code of the Limit currency
+- name: term
+  description: This displays the maximum term defined under a limit
+- name: created_by
+  description: The Id of the user who created the counterparty record.
+- name: creation_date
+  description: Display the date the limit was created
+- name: authorised_by
+  description: Displays the user the Limit was authorised by
+- name: authorised_date
+  description: Displays the date the Limit was authorised
+- name: internal_id
+  description: A uniquely generated number by SQL Server for that specific row (It
+    is not unique per record but per audit trail entry)
+- name: internal_deleted
+  description: A timestamp of when the record was delete/changed from the given state
+    in Siena. (This should be a timestamp of the transaction not when the data hits
+    the rel gateway)
+- name: updated_transaction_id
+  description: The transaction number in Siena when the given record was insert/updated
+    to this state.
+- name: updated_user_id
+  description: The user that the transaction was linked to when the given record was
+    insert/updated to this state.
+- name: updated_date_time
+  description: The timestamp of when the record was insert/updated to this state.
+    (Again should be the timestamp of when the transaction happened not when they
+    rg synced)
+- name: deleted_transaction_id
+  description: The transaction number in Siena when this record was deleted or updated
+    from this state.
+- name: deleted_user_id
+  description: The user that the transaction was linked to when the given record was
+    deleted/updated from this state.
+- name: change_type
+  description: "This is a field from the data change in the transaction. There are\
+    \ only two that you\u2019ll see here \u201CINSERTED\u201D or \u201CUPDATED\u201D\
+    . If you see \u201CINSERTED\u201D this is the state the record (or the specific\
+    \ key in the case of renames) was created. If you see \u201CUPDATED\u201D then\
+    \ this is a state of the record (or specific key) that is an update from the insert\
+    \ or another update."
+- name: batch_id
+  description: batch_id
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

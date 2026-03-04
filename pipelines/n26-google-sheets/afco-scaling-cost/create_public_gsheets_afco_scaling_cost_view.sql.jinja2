@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.gsheets_afco_scaling_cost CASCADE;
+
+CREATE VIEW public.gsheets_afco_scaling_cost AS
+SELECT
+    metric,
+    metric_value,
+    month_metric,
+    last_updated,
+    etl_updated
+FROM etl_reporting.gsheets_afco_scaling_cost
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_afco_scaling_cost OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_afco_scaling_cost TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_afco_scaling_cost
+WHERE 1 = 0;

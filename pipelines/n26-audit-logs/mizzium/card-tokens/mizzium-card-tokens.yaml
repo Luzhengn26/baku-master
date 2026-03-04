@@ -1,0 +1,180 @@
+name: Mizzium_Card_Tokens
+schedule: 1-59/10 * * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Mizzium
+description: Extract audit logs from Mizzium and filter data from the "card_tokens"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 237Mi
+jobs:
+  create-table-20250623084257:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../../audit_log_current_status.sql.jinja2
+        - create_mizzium_card_tokens_20250623084257_table.sql.jinja2
+        - ../../../create_historical_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mizzium_card_tokens_20250623084257_audit_log
+        view_schema: etl_reporting
+        view_name: mizzium_card_tokens
+        historical_view_schema: etl_reporting
+        historical_view_name: mizzium_card_tokens_audit_log
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20250623084257:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Mizzium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)card_tokens(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.card_id
+        - row_data.unique_reference
+        - row_data.digital_pan
+        - row_data.expiration_date
+        - row_data.wallet
+        - row_data.status
+        - row_data.created
+        - row_data.updated
+        - row_data.payment_app_instance_id
+        - row_data.correlation_id
+        - row_data.device_id
+        - row_data.device_name
+        - row_data.device_type
+        - row_data.is_click_to_pay
+        - row_data.pan_source
+        - row_data.sca_info
+        - row_data.activated
+        - row_data.cloud_token_type
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250623084257:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250623084257
+    - transform-raw-to-csv-20250623084257
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mizzium_card_tokens_20250623084257_audit_log
+      manifest_path: rdbms/Mizzium_Card_Tokens/import-to-redshift-20250623084257/manifest
+      source_pipeline_name: Mizzium_Card_Tokens
+      source_job_name: transform-raw-to-csv-20250623084257
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - card_id
+      - unique_reference
+      - digital_pan
+      - expiration_date
+      - wallet
+      - status
+      - created
+      - updated
+      - payment_app_instance_id
+      - correlation_id
+      - device_id
+      - device_name
+      - device_type
+      - is_click_to_pay
+      - pan_source
+      - sca_info
+      - activated
+      - cloud_token_type
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250623084257:
+    depends_on:
+    - create-table-20250623084257
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - create_public_mizzium_card_tokens_view.sql.jinja2
+      run_mode: on-change

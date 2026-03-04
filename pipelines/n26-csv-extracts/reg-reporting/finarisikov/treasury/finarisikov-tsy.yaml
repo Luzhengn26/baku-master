@@ -1,0 +1,161 @@
+name: Import_Finarisikov_Tsy_Data
+schedule: "40 14 * * *"
+owner: treasury@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - finarisikov_tsy
+description: Import delimiter separated files for table finarisikov_tsy from s3:/n26-etl/@data_uploads/reg_reporting/fina-risiko-v/treasury/*.csv
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 178Mi
+jobs:
+  create-finarisikov-tsy-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_etl_reporting_finarisikov_treasury_view.sql.jinja2
+        - create_finarisikov_tsy_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: finarisikov_tsy_raw
+        view_schema: etl_reporting
+        view_name: finarisikov_tsy
+        view_readers:
+          - zurich_service_writer
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-finarisikov-tsy-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/treasury/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf-8-sig
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-finarisikov-tsy-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-finarisikov-tsy-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Finarisikov_Tsy_Data
+      source_job_name:
+        - extract-finarisikov-tsy-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - date
+          - source
+          - report
+          - row_index
+          - description
+          - comment
+          - entity
+          - value
+          - value_sign
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - date
+          - source
+          - report
+          - row_index
+          - description
+          - comment
+          - entity
+          - value
+          - value_sign
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-finarisikov-tsy-table
+      - transform-finarisikov-tsy-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: finarisikov_tsy_raw
+      manifest_path: finarisikov_tsy/Import_Finarisikov_Tsy_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Finarisikov_Tsy_Data
+      source_job_name: transform-finarisikov-tsy-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'YYYY-MM-DD'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - date
+          - source
+          - report
+          - row_index
+          - description
+          - comment
+          - entity
+          - value
+          - value_sign
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: gzip

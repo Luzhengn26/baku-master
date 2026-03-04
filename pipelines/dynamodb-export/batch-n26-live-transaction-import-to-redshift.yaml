@@ -1,0 +1,130 @@
+name: Batch_Live_Transaction_Import
+tags:
+  - Import
+  - DynamoDB
+description:
+  Import data from n26-live-Transaction DynamoDB table into Redshift.
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 4
+  memory: 4gb
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/duplicate_table.sql.jinja2
+      template_variables:
+        source_table_schema: ods
+        source_table_name: n26_live_transaction
+        dest_table_schema: ods
+        dest_table_name: n26_live_transaction_landing
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: n26_live_transaction_landing
+      manifest_path: n26_live_transaction_landing/level_3/manifest
+      source_pipeline_name: Batch_Live_Transaction
+      source_job_name: transform-raw-data
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - eventName
+        - eventTimestamp
+        - id
+        - user_id
+        - event_user_id
+        - event_id
+        - createdTS
+        - updatedTS
+        - visibleTS
+        - smartCreatedTS
+        - userCertified
+        - account_id
+        - card_id
+        - cardProductType
+        - cardWalletType
+        - description
+        - ecbMarkupRate
+        - exchangeRate
+        - issuerFee
+        - amount
+        - mcc
+        - mccGroup
+        - merchantCity
+        - merchantCountry
+        - merchantCountryCode
+        - merchantName
+        - n26Iban
+        - negativeAmount
+        - originalAmount
+        - originalCurrency
+        - partnerAccountIsSepa
+        - partnerBic
+        - partnerIban
+        - partnerName
+        - primaryEventId
+        - recurring
+        - referenceText
+        - rejectionReason
+        - responseCode
+        - terminalId
+        - transferwiseQuoteId
+        - txnCondition
+        - currencyCode
+        - paymentScheme
+        - smartLastModifiedTS
+        - systemCategory
+        - transactionNature
+        - type
+        - linker
+        - linkid
+        - pending
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: \\\\N
+
+  merge-batch-and-stream:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/merge_batch_and_stream.sql.jinja2
+      template_variables:
+        source_table_schema: ods
+        source_table_name: n26_live_transaction_landing
+        dest_table_schema: ods
+        dest_table_name: n26_live_transaction
+        primary_keys:
+          - id
+          - user_id

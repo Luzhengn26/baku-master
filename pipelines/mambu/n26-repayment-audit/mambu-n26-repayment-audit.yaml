@@ -1,0 +1,170 @@
+name: Mambu_Repayment_Audit_Import
+schedule: 29 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu n26_repayment_aud table from Mambu DMS Replica and
+  copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 238Mi
+jobs:
+  create-repayment-audit-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - repayment_audit.sql.jinja2
+      template_variables:
+        table_name: mmbr_n26_repayment_aud
+        etl_reporting_view_name: mmbr_n26_repayment_aud
+        sortkeys: ['rev_timestamp', 'event_id', 'etl_updated']
+        distkey: encoded_key
+  extract-repayment-audit-1722422530:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-repayment-audit-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: n26_repayment_aud
+        source_columns:
+        - EVENT_ID
+        - COMMAND
+        - REV_TIMESTAMP
+        - ENCODEDKEY
+        - ASSIGNEDBRANCHKEY
+        - ASSIGNEDUSERKEY
+        - DUEDATE
+        - INTERESTDUE
+        - INTERESTPAID
+        - LASTPAIDDATE
+        - LASTPENALTYAPPLIEDDATE
+        - NOTES
+        - PARENTACCOUNTKEY
+        - PRINCIPALDUE
+        - PRINCIPALPAID
+        - REPAIDDATE
+        - STATE
+        - ASSIGNEDCENTREKEY
+        - FEESDUE
+        - FEESPAID
+        - PENALTYDUE
+        - PENALTYPAID
+        - TAXINTERESTDUE
+        - TAXINTERESTPAID
+        - TAXFEESDUE
+        - TAXFEESPAID
+        - TAXPENALTYDUE
+        - TAXPENALTYPAID
+        - ORGANIZATIONCOMMISSIONDUE
+        - FUNDERSINTERESTDUE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 100000
+        fetch_column: REV_TIMESTAMP
+        fetch_column_type: timestamptz
+        source_latency_column: REV_TIMESTAMP
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  ### [IMPORTANT]
+  ### In case of backfilling you'd need to add one more CopyFileToRedshiftJob step
+  ### with a reference to a previous extract job: extract-repayment-audit
+  ### Example:
+  ###
+  ###  import-repayment-audit-to-redshift-old:
+  ###    job_type: CopyFileToRedshiftJob
+  ###    ...
+  ###    params:
+  ###      ...
+  ###      source_job_name: extract-repayment-audit
+  ###      ...
+
+  ### Due to the transition to the new fetch column,
+  ### we had to introduce a new job to make it work with queries to the rdbms_catalog
+  import-repayment-audit-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-repayment-audit-1722422530
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_n26_repayment_aud
+      manifest_path: rdbms/Mambu_Repayment_Audit_Import/manifest
+      source_pipeline_name: Mambu_Repayment_Audit_Import
+      source_job_name: extract-repayment-audit-1722422530
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - event_id
+      - command
+      - rev_timestamp
+      - encoded_key
+      - assigned_branch_key
+      - assigned_user_key
+      - due_date
+      - interest_due
+      - interest_paid
+      - last_paid_date
+      - last_penalty_applied_date
+      - notes
+      - parent_account_key
+      - principal_due
+      - principal_paid
+      - repaid_date
+      - state
+      - assigned_centre_key
+      - fees_due
+      - fees_paid
+      - penalty_due
+      - penalty_paid
+      - tax_interest_due
+      - tax_interest_paid
+      - tax_fees_due
+      - tax_fees_paid
+      - tax_penalty_due
+      - tax_penalty_paid
+      - organization_commission_due
+      - funders_interest_due
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

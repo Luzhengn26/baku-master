@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.rn_deletion_acknowledgement CASCADE;
+
+CREATE VIEW etl_reporting.rn_deletion_acknowledgement  AS
+SELECT
+    etl_updated,
+    operation_id,
+    service,
+    created,
+    updated,
+    status
+FROM etl_reporting.radon_deletion_acknowledgement
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.rn_deletion_acknowledgement OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.rn_deletion_acknowledgement TO {{ reader }};
+{%- endfor %}

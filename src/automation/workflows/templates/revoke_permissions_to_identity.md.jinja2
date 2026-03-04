@@ -1,0 +1,16 @@
+### :gem: Revoke permissions - Summary
+:bust_in_silhouette: Requested by: {{ requester_email }}
+
+{% for object, checks in results.items()  -%}
+{%-  set all_checks = namespace(passed = true) -%}
+{%-  for check in checks -%}
+    {%- if not check.passed -%}
+        {% set all_checks.passed = false %}
+    {%- endif -%}
+{%- endfor %}
+{{'###'}} {% if all_checks.passed %} :white_check_mark: APPROVED {% else %} :x: REJECTED {% endif %} {{ '`' }}{{ object }}{{ '`' }}
+{% for check in checks -%}
+-  {% if check['passed'] %} :white_check_mark: {% else %}:x: {% endif %} {{ check['name'] }} {% if check['description'] %} - {{check['description']}} {% endif %}
+{% endfor -%}
+---
+{% endfor %}

@@ -1,0 +1,76 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    encoded_key                     CHARACTER(36) NOT NULL ENCODE ZSTD,
+    activated                       SMALLINT ENCODE ZSTD,
+    creation_date                   TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    description                     CHARACTER VARYING(256) ENCODE ZSTD,
+    gl_code                         CHARACTER VARYING(32) ENCODE ZSTD,
+    last_modified_date              TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    name                            CHARACTER VARYING(256) ENCODE ZSTD,
+    type                            CHARACTER VARYING(256) ENCODE ZSTD,
+    usage                           CHARACTER VARYING(256) ENCODE ZSTD,
+    migration_event_key             CHARACTER(36) ENCODE ZSTD,
+    allow_manual_journal_entries    SMALLINT ENCODE ZSTD,
+    strip_trailing_zeros            SMALLINT ENCODE ZSTD,
+    currency_code                   VARCHAR(3) ENCODE ZSTD,
+    created_etl                     TIMESTAMP ENCODE ZSTD,
+    updated_etl                     TIMESTAMP NOT NULL ENCODE ZSTD,
+    batch_id                        VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }};
+CREATE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.activated,
+    t.creation_date,
+    t.description,
+    t.gl_code,
+    t.last_modified_date,
+    t.name,
+    t.type,
+    t.usage,
+    t.migration_event_key,
+    t.allow_manual_journal_entries,
+    t.strip_trailing_zeros,
+    t.currency_code,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};
+
+-- Why this view: To create a raw view of the table with the same name as
+-- the original table name to make it backward compatible with the integrity
+-- checks and permission assignments
+CREATE OR REPLACE VIEW etl_reporting.{{ etl_reporting_view_name }}_raw AS
+SELECT * FROM etl_reporting.{{ table_name }};
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }}_raw OWNER TO {{ default_owner }};

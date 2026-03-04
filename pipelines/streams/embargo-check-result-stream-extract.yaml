@@ -1,0 +1,152 @@
+name: Auditing_Payment_Embargo_Check_Result_Stream_Import
+schedule: "*/30 * * * *"
+tags:
+  - Import
+  - Kinesis
+description:
+  Extract Embargo check result data from Kinesis. Data definition https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/plumbum/auditing/payment/embargo/check/result/v1beta1/auditing_payment_embargo_check_result_event.proto
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 870m
+  memory: 405Mi
+jobs:
+  extract-payment-embargo-check-result-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: auditing_payment_embargo_check_result_stream
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      shard_batch_size: 500000
+      folder_name: auditing_payment_embargo_check_result
+      schema: raw
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD
+      compression: gzip
+
+  transform-raw-embargo-check-result-to-csv-202310021247:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-payment-embargo-check-result-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Auditing_Payment_Embargo_Check_Result_Stream_Import
+      source_job_name: extract-payment-embargo-check-result-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 1000
+      max_records_per_batch: 20000000
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.plumbum.auditing.payment.embargo.check.result.v1beta1.auditing_payment_embargo_check_result_event_pb2.AuditingPaymentEmbargoCheckResultEvent
+        fields:
+          - transaction_id
+          - user_id
+          - final_validation_status
+          - pending_info
+          - passed_info
+          - failed_info
+          - event_meta_data
+          - scheme
+          - direction
+          - account_id
+          - check_finished_at::DateTime
+      output:
+        format: csv
+        fields:
+          - shard_id
+          - sequence_number
+          - transaction_id
+          - user_id
+          - final_validation_status
+          - pending_info
+          - passed_info
+          - failed_info
+          - event_meta_data
+          - scheme
+          - direction
+          - account_id
+          - check_finished_at::DateTime
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        escapechar: "\\"
+        compression: gzip
+        nullchar: ""
+
+  create-auditing-payment-embargo-check-result-table-202310021247:
+    job_type: RunSqlJob
+    depends_on:
+      - transform-raw-embargo-check-result-to-csv-202310021247
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/auditing_payment_embargo_check_result_202310021247.sql.jinja2
+      template_variables:
+        table_name: auditing_payment_embargo_check_result_202310021247
+        view_name: auditing_payment_embargo_check_result
+
+  import-payment-embargo-check-result-to-redshift-202310021247:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-auditing-payment-embargo-check-result-table-202310021247
+      - transform-raw-embargo-check-result-to-csv-202310021247
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: auditing_payment_embargo_check_result_202310021247
+      manifest_path: embargo_check_result/level_3/manifest
+      source_pipeline_name: Auditing_Payment_Embargo_Check_Result_Stream_Import
+      source_job_name: transform-raw-embargo-check-result-to-csv-202310021247
+      max_files_per_batch: 1000
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - shard_id
+        - sequence_number
+        - transaction_id
+        - user_id
+        - final_validation_status
+        - pending_info
+        - passed_info
+        - failed_info
+        - event_meta_data
+        - scheme
+        - direction
+        - account_id
+        - check_finished_at
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

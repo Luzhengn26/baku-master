@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS public.clearinghouse_credit_transfer_inquiry_response CASCADE;
+
+CREATE VIEW public.clearinghouse_credit_transfer_inquiry_response AS
+SELECT
+    id,
+    bulk_id,
+    submission_date_time,
+    resolved_case_id,
+    original_message_id,
+    original_message_name_id,
+    original_creditor_bic,
+    --original_creditor_iban,
+    --original_creditor_name,
+    original_debtor_bic,
+    --original_debtor_iban,
+    --original_debtor_name,
+    original_instruction_id,
+    original_end_to_end_id,
+    --original_reference_text,
+    original_transaction_id,
+    original_settlement_currency,
+    original_settlement_amount,
+    original_settlement_date,
+    rejection_reason,
+    date_processed,
+    operation_id,
+    operation_type,
+    modification_status_id,
+    response_type,
+    created,
+    updated,
+    investigation_originator_bic,
+    attempt,
+    expected_submission_date_time,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_inquiry_response
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.clearinghouse_credit_transfer_inquiry_response OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.clearinghouse_credit_transfer_inquiry_response TO {{ reader }};
+{%- endfor %}

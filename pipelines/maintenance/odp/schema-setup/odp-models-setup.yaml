@@ -1,0 +1,36 @@
+name: ODP_Models_Setup
+tags:
+  - ODP
+  - Maintenance
+description: Setup roles and permissions to create models in ODP.
+regions:
+  - fra
+jobs:
+  create-user-odp-models-writer:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/create_user_odp_models_writer.sql.jinja2
+      template_variables:
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_MODELS_WRITER_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  create-schemas:
+    job_type: RunSqlJob
+    depends_on: [create-user-odp-models-writer]
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/create_schema_for_odp_models.sql.jinja2
+      template_variables:
+        schema_owner: odp_models_writer
+        schemas:
+          - fincrime

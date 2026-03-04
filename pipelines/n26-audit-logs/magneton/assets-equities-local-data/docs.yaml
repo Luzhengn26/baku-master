@@ -1,0 +1,50 @@
+name: magneton_assets_equities_local_data
+description: Table that contains equities assets information, considering isin, type,
+  name and related metadata
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: isin
+  description: Universal isin of the asset
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: ticker
+  description: Ticker of the asset
+- name: market
+  description: Displayed market of the asset
+- name: type
+  description: Type of the asset (STOCK, ETF, MANAGED_FUND)
+- name: payload
+  description: Unstructured metadata of the asset
+- name: name
+  description: Name of the asset
+- name: logo
+  description: Logo of the asset (fetched from s3)
+- name: updated_at
+  description: Timestamp of the last updated time
+- name: updated_status
+  description: ''
+- name: trading_volume
+  description: Trading volume on partner side
+- name: is_active
+  description: ''
+- name: wkn
+  description: WKN of the asset
+- name: is_fractional_trading
+  description: Flag that determines if fractional trading is enabled for the asset
+- name: is_enabled
+  description: Enablement of an asset. (Soft delete mechanism)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

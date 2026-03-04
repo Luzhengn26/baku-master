@@ -1,0 +1,44 @@
+name: barium_interest
+description: We can store the interest information necessary to generate a statement
+  of fees. This table holds all the interest issued information necessary to generate
+  a statement of fees.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: source_id
+  description: Unique identifier for the interest transaction in Mambu
+- name: user_id
+  description: Unique identifier for the customer
+- name: account_id
+  description: Unique identifier for the account id in which the interest was issued
+- name: amount
+  description: Amount of the interest issued
+- name: currency_code
+  description: Currency code of the interest issued
+- name: interest_rate
+  description: interest rate used to calculate the interest
+- name: interest_source
+  description: Interest source is the type of account that generated the interest
+    (example SAVINGS_ACCOUNT)
+- name: period_start
+  description: Start date for the period used for the interest issuance
+- name: period_end
+  description: End date for the period used for the interest issuance
+- name: issued_at
+  description: Time stamp for when the interest was issued
+- name: created
+  description: Time stamp for when a row is added to the table
+- name: updated
+  description: Time stamp for when a row is updated in the table
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

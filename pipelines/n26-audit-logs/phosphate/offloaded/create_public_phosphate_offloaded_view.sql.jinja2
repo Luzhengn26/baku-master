@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.phosphate_offloaded CASCADE;
+
+CREATE VIEW public.phosphate_offloaded AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    year_month,
+    id,
+    created,
+    updated,
+    account_id,
+    parameter_id,
+    offloaded_at,
+    value_date,
+    balance_amount,
+    balance_currency,
+    offloaded_amount,
+    offloaded_currency,
+    etl_updated
+FROM etl_reporting.phosphate_offloaded
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.phosphate_offloaded OWNER TO {{ default_owner }};

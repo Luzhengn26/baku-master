@@ -1,0 +1,29 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1340';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users AS (
+    SELECT DISTINCT te.user_id
+    FROM te_cards te
+    INNER JOIN msc_secure_transaction st
+        ON te.id=st.card_id
+    WHERE st.created >= '2021-01-26T16:27:00'
+      AND st.created <= '2021-01-26T18:10:00'
+      AND st.risk_model_decision = 'CHALLENGE'
+      AND st.status = 'EXPIRED'
+  )
+  SELECT
+    '2021-02-26' :: DATE AS incident_start,
+    '2021-02-26' :: DATE AS incident_end,
+    '1340' AS incident_id,
+    2 AS incident_type,
+    u.user_id,
+    'query' AS source,
+    CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+      LEFT JOIN etl_reporting.{{ table_name }} i
+          ON i.user_id = u.user_id
+          AND i.incident_id = '1340'
+  WHERE i.user_id IS NULL;

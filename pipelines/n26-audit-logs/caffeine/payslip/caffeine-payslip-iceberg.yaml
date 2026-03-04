@@ -1,0 +1,135 @@
+name: Caffeine_Payslip_Iceberg
+schedule: 0-59/30 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Caffeine
+- Iceberg
+description: Extract audit logs from Caffeine and filter data from the "payslip" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 520m
+  memory: 360Mi
+jobs:
+  create-athena-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_caffeine_payslip_iceberg_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: caffeine_payslip_audit_log
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_column: created
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Caffeine_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)payslip(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data.id
+          - row_data.transaction_id
+          - row_data.barcode
+          - row_data.expires_at
+          - row_data.invalidated_at
+          - row_data.created
+          - row_data.updated
+          - row_data.barcode_type
+          - row_data.store_city
+          - row_data.store_country
+          - row_data.store_name
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-iceberg-table:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+    - create-athena-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: caffeine_payslip_audit_log
+      source_pipeline_name: Caffeine_Payslip_Iceberg
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      input:
+        format: csv
+        delimiter: "\t"
+      output:
+        rename_columns: True
+        fields:
+          - audit_event_id
+          - audit_rev_timestamp
+          - audit_tbl_schema
+          - audit_tbl_name
+          - audit_operation
+          - id
+          - transaction_id
+          - barcode
+          - expires_at
+          - invalidated_at
+          - created
+          - updated
+          - barcode_type
+          - store_city
+          - store_country
+          - store_name
+          - batch_id

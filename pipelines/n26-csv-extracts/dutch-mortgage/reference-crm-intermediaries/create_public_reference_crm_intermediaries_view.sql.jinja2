@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.reference_crm_intermediaries CASCADE;
+
+CREATE VIEW public.reference_crm_intermediaries AS
+SELECT -- noqa: L036
+    nr_pers,
+    nm_pers,
+    kd_aanhf,
+    kd_ttl,
+    dtm_geb_pers,
+    dtm_ovrldn,
+    ind_gesl,
+    kd_bs,
+    kd_ntnltt,
+    nr_inschrf_kvk,
+    nr_sofi,
+    vl_pers,
+    vv_pers,
+    nr_rsin,
+    nm_stttr,
+    kd_srt_tssnpers,
+    kd_srt_tssnpers_oms,
+    etl_updated
+FROM etl_reporting.reference_crm_intermediaries
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.reference_crm_intermediaries OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.reference_crm_intermediaries TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    user_id,
+    kyc_process_id,
+    first_name,
+    last_name,
+    birth_place,
+    birth_date,
+    nationality,
+    gender,
+    created_old,
+    updated_old,
+    zip_url,
+    pdf_url,
+    created,
+    updated,
+    batch_id,
+    etl_updated,
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_operation
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

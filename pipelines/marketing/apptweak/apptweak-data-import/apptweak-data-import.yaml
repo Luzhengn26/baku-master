@@ -1,0 +1,172 @@
+name: Apptweak_Data_Import
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+description: "Import data from the apptweak-platform on a competitor level"
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - apptweak_data_import.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting_depr
+        table_name: mktg_apptweak_downloads
+        sortkeys: none
+        diststyle: ALL
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/fargo/apptweak/\\d{4}-\\d{2}-\\d{2}_\\d{4}-\\d{2}-\\d{2}_apptweak.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Apptweak_Data_Import
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - downloads
+          - avg_ratings
+          - total_cnt
+          - sum_rating_x_cnt
+          - precision
+          - device
+          - country
+          - os
+          - app_id
+          - company
+          - date
+          - updated_at
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - downloads
+          - avg_ratings
+          - total_cnt
+          - sum_rating_x_cnt
+          - precision
+          - device
+          - country
+          - os
+          - app_id
+          - company
+          - date
+          - updated_at
+          - batch_id
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: mktg_apptweak_downloads
+      manifest_path: import/Apptweak_Data_Import/import-files-to-redshift/manifest
+      source_pipeline_name: Apptweak_Data_Import
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - downloads
+        - avg_ratings
+        - total_cnt
+        - sum_rating_x_cnt
+        - precision
+        - device
+        - country
+        - os
+        - app_id
+        - company
+        - date
+        - updated_at
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_apptweak_data_import_view.sql.jinja2

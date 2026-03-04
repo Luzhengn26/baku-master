@@ -1,0 +1,38 @@
+name: braze_users_canvas_experimentstep_splitentry
+description: This event occurs when a user enters a Canvas experiment step path.
+columns:
+- name: id
+  description: (required, string) Globally unique ID for this event
+- name: user_id
+  description: (required, string) Braze user ID of the user who performed this event
+- name: external_user_id
+  description: (optional, string) External ID of the user
+- name: time
+  description: (required, int) UNIX timestamp at which the event happened
+- name: canvas_id
+  description: (optional, string) API ID of the Canvas this event belongs to
+- name: canvas_name
+  description: (optional, string) Name of the Canvas
+- name: canvas_variation_id
+  description: (optional, string) API ID of the Canvas variation this event belongs
+    to
+- name: canvas_variation_name
+  description: (optional, string) Name of the Canvas variation this user received
+- name: experiment_step_id
+  description: (optional, string) API ID of the experiment step this event belongs
+    to
+- name: canvas_step_id
+  description: (optional, string) API ID of the Canvas step this event belongs to
+- name: canvas_step_name
+  description: (optional, string) Name of the Canvas step
+- name: experiment_split_id
+  description: (optional, string) API ID of the experiment split the user enrolled
+    in
+- name: experiment_split_name
+  description: (optional, string) Name of the experiment split
+- name: in_control_group
+  description: (required, boolean) Whether the user was enrolled in the control group
+- name: batch_id
+  description: Unique ID of the batch processed by Baku to update the table
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,46 @@
+DROP VIEW IF EXISTS public.mktg_fb_ad_data CASCADE;
+CREATE OR REPLACE VIEW public.mktg_fb_ad_data AS
+WITH last_state AS (
+    SELECT
+        ad_id,
+        country,
+        date,
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_fb_ad_data
+    GROUP BY ad_id, country, date, etl_source_file
+)
+
+SELECT
+    t.account_id,
+    TO_DATE(t.date, 'YYYY-MM-DD') AS date,
+    t.ad_id,
+    t.country,
+    t.cost,
+    t.reach,
+    t.impressions,
+    t.frequency,
+    t.clicks,
+    t.unique_clicks,
+    t.canvas_avg_view_time,
+    t.video_p25_watched_actions,
+    t.video_p50_watched_actions,
+    t.video_p100_watched_actions,
+    t.campaign_id,
+    t.campaign_name,
+    t.adset_id,
+    t.adset_name,
+    t.ad_name,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.mktg_fb_ad_data AS t
+INNER JOIN last_state
+    USING (ad_id, country, date, etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_fb_ad_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_fb_ad_data TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.lr_card_public_tokens CASCADE;
+
+CREATE VIEW etl_reporting.lr_card_public_tokens  AS
+SELECT
+    c.id,
+    timestamp 'epoch' + c.created/1000.0 * INTERVAL '1 second' AS created,
+    c.updated,
+    c.status,
+    u.user_created,
+    timestamp 'epoch' + c.cardactivated/1000.0 * INTERVAL '1 second' AS card_activated,
+    c.cardtype AS card_type,
+    timestamp 'epoch' + c.updated/1000.0 * INTERVAL '1 second' AS updated_tstamp,
+    c.etl_updated,
+    c.publictoken AS public_token,
+    c.user_id
+FROM etl_reporting.monolith_card AS c
+INNER JOIN etl_reporting.cmd_users AS u
+    ON c.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.lr_card_public_tokens OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lr_card_public_tokens TO {{ reader }};
+{%- endfor %}

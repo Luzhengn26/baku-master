@@ -1,0 +1,32 @@
+name: Redshift_Svl_Query_Metrics_Summary
+schedule: "0 */12 * * *"
+tags:
+  - Maintenance
+description: Pipeline persist Redshift system tables.
+regions:
+  - fra
+
+resources:
+  cpu: 510m
+  memory: 214Mi
+jobs:
+  create-svl-query-metrics-summary-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_svl_query_metrics_summary_hist.sql.jinja2
+        - create_svl_query_metrics_summary_all.sql.jinja2
+
+  insert-svl-query-metrics-summary-history:
+    job_type: RunSqlJob
+    depends_on: [create-svl-query-metrics-summary-history]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - insert_svl_query_metrics_summary_hist.sql.jinja2

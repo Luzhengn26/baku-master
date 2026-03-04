@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.product_billingterm CASCADE;
+
+CREATE VIEW public.product_billingterm AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_membership_id,
+    base_price,
+    currency,
+    frequency,
+    discount_percentage,
+    free_additional_months,
+    created,
+    updated,
+    status,
+    monthly_amount,
+    total_amount
+FROM etl_reporting.product_billingterm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_billingterm OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.product_billingterm TO {{ reader }};
+{%- endfor %}

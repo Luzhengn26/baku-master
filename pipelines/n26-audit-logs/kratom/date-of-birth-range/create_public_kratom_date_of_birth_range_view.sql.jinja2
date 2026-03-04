@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.kratom_date_of_birth_range CASCADE;
+
+CREATE VIEW public.kratom_date_of_birth_range AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    sanctioned_id,
+    dob_start,
+    dob_end,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.kratom_date_of_birth_range
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kratom_date_of_birth_range OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.kratom_date_of_birth_range TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.kratom_date_of_birth_range
+ORDER BY 1 LIMIT 0;

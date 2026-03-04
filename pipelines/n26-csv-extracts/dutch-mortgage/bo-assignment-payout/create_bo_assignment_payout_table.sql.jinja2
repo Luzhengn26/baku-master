@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    aantl_bijlgn_uitbet     BIGINT,
+    bedr_uitbet_bk          DECIMAL(19, 4),
+    ind_verwrkt             VARCHAR(1),
+    kd_aard_pers            BIGINT,
+    kd_bet_knmrk_drdn       VARCHAR(15),
+    kd_srt_bw_ondrpnd       BIGINT,
+    nr_bnk_gro_begnstgde    VARCHAR(34),
+    nr_lnng                 BIGINT,
+    nr_lnngdl_uitbet        BIGINT,
+    nr_trmn_nta             BIGINT,
+    vlgnr_opdrcht           BIGINT,
+    vlgnr_uitbet_bk         BIGINT,
+    vlgnr_uitbet_bk_oms     VARCHAR(72),
+    batch_id                VARCHAR(256) NOT NULL,
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file         VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.na_closure_request CASCADE;
+
+CREATE VIEW public.na_closure_request  AS
+SELECT
+    na.audit_rev_timestamp,
+    na.audit_operation,
+
+    na.id,
+    na.process_id,
+    na.user_id,
+    na.closure_type,
+    na.status,
+    na.reason,
+    na.closure_date,
+    na.created,
+    na.updated,
+
+    na.etl_updated
+FROM etl_reporting.natrium_closure_request AS na
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.na_closure_request OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.na_closure_request TO {{ reader }};
+{%- endfor %}

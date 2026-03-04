@@ -1,0 +1,75 @@
+name: Metabase_View_Logs_Export
+schedule: "9-59/10 * * * *"
+tags:
+  - Export
+  - Magellan
+  - Exclude_Optimisation
+description: Export audit logs of Metabase views in the SIEM format required by the Magellan project.
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 238Mi
+jobs:
+  create-audit-log-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_audit_log_table.sql.jinja2
+      template_variables:
+        table_name: metabase_view_audit_logs
+
+  extract-audit-log:
+    job_type: RunSqlJob
+    depends_on:
+      - create-audit-log-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - extract_audit_logs.sql.jinja2
+      template_variables:
+        table_name: metabase_view_audit_logs
+        max_batch_size: 100000
+
+  export-audit-log:
+    job_type: RedshiftToFileExportJob
+    depends_on:
+      - extract-audit-log
+    source:
+      type: service
+      service_name: redshift_dwh
+    destination:
+      type: service
+      service_name: security_stash_s3
+    archive:
+      type: service
+      service_name: baku_s3
+
+    params:
+      query:
+        template: select_metabase_view_audit_logs.sql.jinja2
+        variables:
+          table_name: metabase_view_audit_logs
+      data_level: level_3
+      upload_path: audit/baku/baku_redshift_metabase_view_audit/%Y/%m/%d/metabase_view_audit_logs_%f.json
+      format:
+        type: JSON
+
+  update-exported-audit-log:
+    job_type: RunSqlJob
+    depends_on:
+      - export-audit-log
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - update_exported_logs.sql.jinja2
+      template_variables:
+        table_name: metabase_view_audit_logs

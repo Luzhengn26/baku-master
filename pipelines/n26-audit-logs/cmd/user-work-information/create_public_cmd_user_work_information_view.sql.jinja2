@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.customer_user_work_information CASCADE;
+
+CREATE VIEW public.customer_user_work_information AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    country,
+    region,
+    --ateco_code,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.customer_user_work_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_user_work_information OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.customer_user_work_information TO {{ reader }};
+{%- endfor %}

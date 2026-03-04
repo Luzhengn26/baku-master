@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.cytosine_bav_accounts CASCADE;
+
+CREATE VIEW public.cytosine_bav_accounts AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    opened_at,
+    closed_at,
+    status,
+    etl_updated
+FROM etl_reporting.cytosine_bav_accounts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cytosine_bav_accounts OWNER TO {{ default_owner }};

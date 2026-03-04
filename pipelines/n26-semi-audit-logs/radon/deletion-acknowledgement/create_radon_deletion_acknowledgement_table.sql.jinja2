@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    operation_id        VARCHAR(64),
+    service             VARCHAR(128),
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    status              VARCHAR(128),
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (operation_id)
+SORTKEY (operation_id, updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

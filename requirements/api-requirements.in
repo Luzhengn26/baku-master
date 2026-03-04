@@ -1,0 +1,8 @@
+-c core-requirements.txt
+fastapi[all]
+gitpython
+jinja2
+oauth2client
+pydantic
+python-multipart
+uvicorn[standard]

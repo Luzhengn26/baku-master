@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.kalium_routings CASCADE;
+
+CREATE VIEW public.kalium_routings AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    created_by,
+    updated_by,
+    residence_country,
+    nationality,
+    legal_entity,
+    level,
+    document_type,
+    document_type_priority,
+
+    etl_updated
+FROM etl_reporting.kalium_routings
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_routings OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.kalium_routings TO {{ reader }};
+{%- endfor %}

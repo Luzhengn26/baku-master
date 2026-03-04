@@ -1,0 +1,90 @@
+name: ODP_Uranium_Referral_Campaign
+schedule: 7-59/5 * * * *
+tags:
+  - Import
+  - RDBMS
+  - Uranium
+  - ODP
+description: Load Uranium's referral_campaign table into ODP
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 530m
+  memory: 210Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_uranium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_uranium_referral_campaign_table.sql.jinja2
+      template_variables:
+        table_schema: uranium
+        table_name: referral_campaign
+        source_pkeys:
+          - id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_uranium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_referral_campaign_private_view.sql.jinja2
+        - templates/create_referral_campaign_public_view.sql.jinja2
+      template_variables:
+        table_schema: uranium
+        table_name: referral_campaign
+        private_schema: uranium_private
+        public_schema: uranium_public
+        view_name: referral_campaign
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_uranium
+    params:
+      schema_name: uranium
+      table_name: referral_campaign
+      source_pipeline_name: Uranium_Referral_Campaign
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      copy_columns:
+        - id
+        - tnc_country
+        - referrer_reward_amount
+        - referee_reward_amount
+        - content_id
+        - created
+        - updated
+        - valid_from
+        - valid_until
+        - campaign_type
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

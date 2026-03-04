@@ -1,0 +1,52 @@
+name: gadolinium_disputed_transactions
+description: This table stores all the disputed transactions of customers. This table
+  is used in later identifying which transactions are visible to customer for dispute
+  and also which can/cannot be disputed.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: chargeback_request_id
+  description: The chargeback request to which this transaction is associated
+- name: transaction_id
+  description: The id of the transaction
+- name: transaction_link_id
+  description: The link id for the transaction
+- name: transaction_type
+  description: The type of transaction
+- name: user_id
+  description: The id of user to which this transaction belongs
+- name: status
+  description: The status of the disputed transaction
+- name: bo_ticket
+  description: The BO Ticket number in Salesforce for this disputed transaction
+- name: created
+  description: Time stamp for when the row was added
+- name: updated
+  description: Time stamp for when the row was updated
+- name: credit_transaction_id
+  description: The refund credit transaction id
+- name: rule_name
+  description: The name of the rule which was satisfied (i.e. this rule knows what
+    decision to make for this dispute)
+- name: rule_engine_outcome
+  description: The outcome of this dispute evaluation from the rules engine
+- name: rule_criteria_name
+  description: The name of the criteria which satisfied the rule
+- name: rule_name_shadow_mode
+  description: ''
+- name: rule_engine_outcome_shadow_mode
+  description: ''
+- name: rule_criteria_name_shadow_mode
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

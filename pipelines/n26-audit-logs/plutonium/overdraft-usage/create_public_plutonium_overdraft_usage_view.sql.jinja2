@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.plutonium_overdraft_usage CASCADE;
+
+CREATE VIEW public.plutonium_overdraft_usage AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    account_id,
+    transaction_id,
+    current_usage_amount,
+    status,
+    overdraft_user_limit_amount,
+    overdraft_max_limit_amount,
+    transaction_timestamp,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.plutonium_overdraft_usage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.plutonium_overdraft_usage OWNER TO {{ default_owner }};

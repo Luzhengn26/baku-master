@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.bo_construction_deposit_deposit_term CASCADE;
+
+CREATE VIEW public.bo_construction_deposit_deposit_term AS
+SELECT
+    nr_lnng,
+    kd_dept,
+    dtm_invr_dept_lptd,
+    dtm_ing_dept,
+    dtm_eind_dept,
+    kd_rdn_mut_lptd,
+    kd_rdn_mut_lptd_oms,
+    etl_updated
+FROM etl_reporting.bo_construction_deposit_deposit_term
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_construction_deposit_deposit_term OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_construction_deposit_deposit_term TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time   TIMESTAMP NOT NULL,
+    arrears_type    VARCHAR(256) ENCODE ZSTD NOT NULL,
+    user_id         VARCHAR(256) ENCODE ZSTD NOT NULL,
+    transaction_id  VARCHAR(256) ENCODE ZSTD,
+    pt_visible_date DATE ENCODE RUNLENGTH,
+    disputed_amount NUMERIC(32, 16) ENCODE ZSTD,
+    ticket          VARCHAR(256) ENCODE ZSTD,
+    status          VARCHAR(256) ENCODE ZSTD,
+    review_date     DATE ENCODE RUNLENGTH,
+    batch_id        VARCHAR(256) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT gs_arrears_presentments_pf_fraud_sheet_pkey PRIMARY KEY (transaction_id)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

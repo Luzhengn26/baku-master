@@ -1,0 +1,425 @@
+name: Import_Meta_Insights_By_Platform_Data
+schedule: "0 */12 * * *"
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table meta_insights_by_platform from s3:/n26-etl/@data_services/fargo/facebook/insights/breakdown_by_platform/*/*.tsv
+regions:
+  - fra
+
+resources:
+  cpu: 1310m
+  memory: 265Mi
+jobs:
+  create-table-20250916:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_meta_insights_by_platform_table_20250916.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: meta_insights_by_platform_raw_20250916
+        view_schema: etl_reporting
+        view_name: meta_insights_by_platform
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/facebook/insights/breakdown_by_platform/.*/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Meta_Insights_By_Platform_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - publisher_platform
+          - platform_position
+          - account_currency
+          - account_id
+          - account_name
+          - action_values
+          - actions
+          - ad_click_actions
+          - ad_id
+          - ad_impression_actions
+          - ad_name
+          - adset_end
+          - adset_id
+          - adset_name
+          - adset_start
+          - attribution_setting
+          - auction_bid
+          - auction_competitiveness
+          - auction_max_competitor_bid
+          - average_purchases_conversion_value
+          - buying_type
+          - campaign_id
+          - campaign_name
+          - canvas_avg_view_percent
+          - canvas_avg_view_time
+          - catalog_segment_actions
+          - catalog_segment_value
+          - catalog_segment_value_mobile_purchase_roas
+          - catalog_segment_value_omni_purchase_roas
+          - catalog_segment_value_website_purchase_roas
+          - clicks
+          - conversion_lead_rate
+          - conversion_leads
+          - conversion_rate_ranking
+          - conversion_values
+          - conversions
+          - converted_product_quantity
+          - converted_product_value
+          - cost_per_15_sec_video_view
+          - cost_per_2_sec_continuous_video_view
+          - cost_per_action_type
+          - cost_per_ad_click
+          - cost_per_conversion
+          - cost_per_conversion_lead
+          - cost_per_dda_countby_convs
+          - cost_per_estimated_ad_recallers
+          - cost_per_inline_link_click
+          - cost_per_inline_post_engagement
+          - cost_per_one_thousand_ad_impression
+          - cost_per_outbound_click
+          - cost_per_thruplay
+          - cost_per_unique_action_type
+          - cost_per_unique_click
+          - cost_per_unique_conversion
+          - cost_per_unique_inline_link_click
+          - cost_per_unique_outbound_click
+          - cpc
+          - cpm
+          - cpp
+          - created_time
+          - creative_media_type
+          - ctr
+          - date_start
+          - date_stop
+          - dda_countby_convs
+          - dda_results
+          - engagement_rate_ranking
+          - estimated_ad_recall_rate
+          - estimated_ad_recallers
+          - frequency
+          - full_view_impressions
+          - full_view_reach
+          - impressions
+          - inline_link_click_ctr
+          - inline_link_clicks
+          - inline_post_engagement
+          - instagram_upcoming_event_reminders_set
+          - instant_experience_clicks_to_open
+          - instant_experience_clicks_to_start
+          - instant_experience_outbound_clicks
+          - interactive_component_tap
+          - landing_page_view_actions_per_link_click
+          - landing_page_view_per_purchase_rate
+          - marketing_messages_cost_per_delivered
+          - marketing_messages_cost_per_link_btn_click
+          - marketing_messages_delivery_rate
+          - marketing_messages_link_btn_click_rate
+          - marketing_messages_media_view_rate
+          - marketing_messages_phone_call_btn_click_rate
+          - marketing_messages_quick_reply_btn_click_rate
+          - marketing_messages_read_rate
+          - marketing_messages_spend
+          - marketing_messages_website_purchase_values
+          - mobile_app_purchase_roas
+          - objective
+          - onsite_conversion_messaging_detected_purchase_deduped
+          - optimization_goal
+          - outbound_clicks
+          - outbound_clicks_ctr
+          - place_page_name
+          - purchase_roas
+          - purchases_per_link_click
+          - qualifying_question_qualify_answer_rate
+          - quality_ranking
+          - reach
+          - result_values_performance_indicator
+          - shops_assisted_purchases
+          - social_spend
+          - spend
+          - total_postbacks_detailed
+          - total_postbacks_detailed_v4
+          - unique_actions
+          - unique_clicks
+          - unique_conversions
+          - unique_ctr
+          - unique_inline_link_click_ctr
+          - unique_inline_link_clicks
+          - unique_link_clicks_ctr
+          - unique_outbound_clicks
+          - unique_outbound_clicks_ctr
+          - unique_video_continuous_2_sec_watched_actions
+          - unique_video_view_15_sec
+          - updated_time
+          - video_15_sec_watched_actions
+          - video_30_sec_watched_actions
+          - video_avg_time_watched_actions
+          - video_continuous_2_sec_watched_actions
+          - video_p100_watched_actions
+          - video_p25_watched_actions
+          - video_p50_watched_actions
+          - video_p75_watched_actions
+          - video_p95_watched_actions
+          - video_play_actions
+          - video_play_curve_actions
+          - video_play_retention_0_to_15s_actions
+          - video_play_retention_20_to_60s_actions
+          - video_play_retention_graph_actions
+          - video_thruplay_watched_actions
+          - video_time_watched_actions
+          - video_view_per_impression
+          - website_ctr
+          - website_purchase_roas
+          - wish_bid
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-20250916
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: meta_insights_by_platform_raw_20250916
+      manifest_path: Import_Meta_Insights_By_Platform_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Meta_Insights_By_Platform_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - publisher_platform
+        - platform_position
+        - account_currency
+        - account_id
+        - account_name
+        - action_values
+        - actions
+        - ad_click_actions
+        - ad_id
+        - ad_impression_actions
+        - ad_name
+        - adset_end
+        - adset_id
+        - adset_name
+        - adset_start
+        - attribution_setting
+        - auction_bid
+        - auction_competitiveness
+        - auction_max_competitor_bid
+        - average_purchases_conversion_value
+        - buying_type
+        - campaign_id
+        - campaign_name
+        - canvas_avg_view_percent
+        - canvas_avg_view_time
+        - catalog_segment_actions
+        - catalog_segment_value
+        - catalog_segment_value_mobile_purchase_roas
+        - catalog_segment_value_omni_purchase_roas
+        - catalog_segment_value_website_purchase_roas
+        - clicks
+        - conversion_lead_rate
+        - conversion_leads
+        - conversion_rate_ranking
+        - conversion_values
+        - conversions
+        - converted_product_quantity
+        - converted_product_value
+        - cost_per_15_sec_video_view
+        - cost_per_2_sec_continuous_video_view
+        - cost_per_action_type
+        - cost_per_ad_click
+        - cost_per_conversion
+        - cost_per_conversion_lead
+        - cost_per_dda_countby_convs
+        - cost_per_estimated_ad_recallers
+        - cost_per_inline_link_click
+        - cost_per_inline_post_engagement
+        - cost_per_one_thousand_ad_impression
+        - cost_per_outbound_click
+        - cost_per_thruplay
+        - cost_per_unique_action_type
+        - cost_per_unique_click
+        - cost_per_unique_conversion
+        - cost_per_unique_inline_link_click
+        - cost_per_unique_outbound_click
+        - cpc
+        - cpm
+        - cpp
+        - created_time
+        - creative_media_type
+        - ctr
+        - date_start
+        - date_stop
+        - dda_countby_convs
+        - dda_results
+        - engagement_rate_ranking
+        - estimated_ad_recall_rate
+        - estimated_ad_recallers
+        - frequency
+        - full_view_impressions
+        - full_view_reach
+        - impressions
+        - inline_link_click_ctr
+        - inline_link_clicks
+        - inline_post_engagement
+        - instagram_upcoming_event_reminders_set
+        - instant_experience_clicks_to_open
+        - instant_experience_clicks_to_start
+        - instant_experience_outbound_clicks
+        - interactive_component_tap
+        - landing_page_view_actions_per_link_click
+        - landing_page_view_per_purchase_rate
+        - marketing_messages_cost_per_delivered
+        - marketing_messages_cost_per_link_btn_click
+        - marketing_messages_delivery_rate
+        - marketing_messages_link_btn_click_rate
+        - marketing_messages_media_view_rate
+        - marketing_messages_phone_call_btn_click_rate
+        - marketing_messages_quick_reply_btn_click_rate
+        - marketing_messages_read_rate
+        - marketing_messages_spend
+        - marketing_messages_website_purchase_values
+        - mobile_app_purchase_roas
+        - objective
+        - onsite_conversion_messaging_detected_purchase_deduped
+        - optimization_goal
+        - outbound_clicks
+        - outbound_clicks_ctr
+        - place_page_name
+        - purchase_roas
+        - purchases_per_link_click
+        - qualifying_question_qualify_answer_rate
+        - quality_ranking
+        - reach
+        - result_values_performance_indicator
+        - shops_assisted_purchases
+        - social_spend
+        - spend
+        - total_postbacks_detailed
+        - total_postbacks_detailed_v4
+        - unique_actions
+        - unique_clicks
+        - unique_conversions
+        - unique_ctr
+        - unique_inline_link_click_ctr
+        - unique_inline_link_clicks
+        - unique_link_clicks_ctr
+        - unique_outbound_clicks
+        - unique_outbound_clicks_ctr
+        - unique_video_continuous_2_sec_watched_actions
+        - unique_video_view_15_sec
+        - updated_time
+        - video_15_sec_watched_actions
+        - video_30_sec_watched_actions
+        - video_avg_time_watched_actions
+        - video_continuous_2_sec_watched_actions
+        - video_p100_watched_actions
+        - video_p25_watched_actions
+        - video_p50_watched_actions
+        - video_p75_watched_actions
+        - video_p95_watched_actions
+        - video_play_actions
+        - video_play_curve_actions
+        - video_play_retention_0_to_15s_actions
+        - video_play_retention_20_to_60s_actions
+        - video_play_retention_graph_actions
+        - video_thruplay_watched_actions
+        - video_time_watched_actions
+        - video_view_per_impression
+        - website_ctr
+        - website_purchase_roas
+        - wish_bid
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20250916
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_meta_insights_by_platform_view.sql.jinja2

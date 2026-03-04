@@ -1,0 +1,127 @@
+name: clearinghouse_credit_transfer_cancellation_rejection_outgoing
+description: Table holds information about rejections of outgoing cancellations for
+  Credit Transfers
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: amount
+  description: Amount of original CT in euros
+- name: clearer_bic
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: creditor_bic
+  description: ''
+- name: creditor_iban
+  description: ''
+- name: creditor_name
+  description: ''
+- name: currency
+  description: Currency code, should always be EUR
+- name: debitor_bic
+  description: ''
+- name: debitor_iban
+  description: ''
+- name: debitor_name
+  description: ''
+- name: end_to_end_id
+  description: ''
+- name: file_cycle_number
+  description: ''
+- name: file_ref
+  description: ''
+- name: instructing_agent
+  description: ''
+- name: reference_text
+  description: ''
+- name: settlement_date
+  description: ''
+- name: submission_date_time
+  description: ''
+- name: assignment_id
+  description: ''
+- name: cancellation_rejection_id
+  description: ''
+- name: charges_amount
+  description: ''
+- name: msg_name_id
+  description: ''
+- name: original_end_to_end_id
+  description: ''
+- name: original_instruction_id
+  description: ''
+- name: original_msg_id
+  description: ''
+- name: original_msg_name_id
+  description: ''
+- name: original_settlement_date
+  description: ''
+- name: original_transaction_id
+  description: ''
+- name: reason_code
+  description: ''
+- name: reason_explaination
+  description: ''
+- name: reason_explanation
+  description: ''
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: operation_id
+  description: ''
+- name: operation_type
+  description: ''
+- name: expected_submission_date_time
+  description: ''
+- name: bulk_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: assignmentid
+  description: ID of an assignment
+- name: cancellationrejectionid
+  description: ID of a cancellation rejection
+- name: chargesamount
+  description: Amount of charges in euros
+- name: creditorbic
+  description: Creditor BIC
+- name: debitorbic
+  description: Debitor BIC
+- name: endtoendid
+  description: End to End ID
+- name: filecyclenumber
+  description: File cycle window number
+- name: fileref
+  description: File reference
+- name: instructingagent
+  description: Instructing agent
+- name: msgnameid
+  description: Message name id
+- name: operationid
+  description: Reference ID of an incoming operation
+- name: operationtype
+  description: Type of incoming operation (RECALL or STATUS_UPDATE)
+- name: originalendtoendid
+  description: End to end if of an original CT
+- name: originalinstructionid
+  description: Instruction id of an original CT
+- name: originalmsgid
+  description: Message ID of an original CT
+- name: originalmsgnameid
+  description: Message name id (for CT typically pacs008 or similar)
+- name: originalsettlementdate
+  description: Settlement date of an original CT
+- name: originaltransactionid
+  description: Transaction id of an original CT
+- name: reasoncode
+  description: Rejection reason code
+- name: reasonexplanation
+  description: Descriptive explanation of a rejection reason
+- name: settlementdate
+  description: Settlement date
+- name: submissiondatetime
+  description: Date and time when record was submitted to EBICS
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

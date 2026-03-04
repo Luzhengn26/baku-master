@@ -1,0 +1,232 @@
+name: Zirconium_Transaction_Audit_Log
+schedule: "6-59/15 * * * *"
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Zirconium
+- SparkDataDep
+description: Extract audit logs from Zirconium and filter data from the "transaction"
+  table
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 10
+  memory: 16Gi
+jobs:
+  create-public-view:
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - create_public_zirconium_transaction_view.sql.jinja2
+      run_mode: on-change
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Zirconium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table-archive
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)transaction(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 25000000
+      parallel_files: 10
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.account_id
+        - row_data.payment_scheme
+        - row_data.type
+        - row_data.currency
+        - row_data.user_certified
+        - row_data.bank_balance_impact
+        - row_data.partner_name
+        - row_data.partner_bic
+        - row_data.partner_iban
+        - row_data.reference_text
+        - row_data.reference_to_original_operation
+        - row_data.mcc_group
+        - row_data.merchant_name
+        - row_data.exchange_rate
+        - row_data.original_amount
+        - row_data.original_currency
+        - row_data.card_type
+        - row_data.partner_account_number
+        - row_data.partner_routing_number
+        - row_data.merchant_country
+        - row_data.merchant_state
+        - row_data.merchant_city
+        - row_data.value_date
+        - row_data.display_date
+        - row_data.creditor_id
+        - row_data.mandate_id
+        - row_data.terminal_id
+        - row_data.partner_bank_name
+        - row_data.link_id
+        - row_data.sepa_product_type
+        - row_data.chain_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_zirconium_transaction_table.sql.jinja2
+      - create_etl_reporting_zirconium_transaction_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: zirconium_transaction_audit_log
+        view_schema: etl_reporting
+        view_name: zirconium_transaction
+        table_name_suffixes:
+          - landing
+          - current
+        sortkeys:
+        - payment_scheme
+        - created
+        distkey: id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: zirconium_transaction_audit_log_landing
+      manifest_path: rdbms/Zirconium_Transaction_Audit_Log/import-to-redshift/manifest
+      source_pipeline_name: Zirconium_Transaction_Audit_Log
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 25000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - account_id
+      - payment_scheme
+      - type
+      - currency
+      - user_certified
+      - bank_balance_impact
+      - partner_name
+      - partner_bic
+      - partner_iban
+      - reference_text
+      - reference_to_original_operation
+      - mcc_group
+      - merchant_name
+      - exchange_rate
+      - original_amount
+      - original_currency
+      - card_type
+      - partner_account_number
+      - partner_routing_number
+      - merchant_country
+      - merchant_state
+      - merchant_city
+      - value_date
+      - display_date
+      - creditor_id
+      - mandate_id
+      - terminal_id
+      - partner_bank_name
+      - link_id
+      - sepa_product_type
+      - chain_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../merge_and_potentially_archive.sql.jinja2
+      - ../../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: false
+        table_schema: ods
+        table_name: zirconium_transaction_audit_log
+        primary_keys:
+        - id
+        fetch_column: updated

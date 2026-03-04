@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.fluorium_legal_address_change CASCADE;
+
+CREATE VIEW public.fluorium_legal_address_change AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    thread_id,
+    --address_line,
+    --street_name,
+    --house_number_block,
+    --zip_code,
+    --city_name,
+    --state,
+    --country_name,
+    is_co_address,
+    status,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.fluorium_legal_address_change
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fluorium_legal_address_change OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.fluorium_legal_address_change TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.fluorium_legal_address_change
+ORDER BY 1 LIMIT 0;

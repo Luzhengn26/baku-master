@@ -1,0 +1,186 @@
+name: Manila_Aui_7
+schedule: 15 3 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Manila
+description: Extract audit logs from Manila and filter data from the "aui_7" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 227Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Manila_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)aui_7(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.a01a_intermediate_type
+        - row_data.a01b_intermediary_code
+        - row_data.a02_information_type
+        - row_data.a03_identification_registration
+        - row_data.c11_personal_data_link
+        - row_data.d11_last_and_first_name
+        - row_data.d13_country_of_residence
+        - row_data.d14a_cab_code
+        - row_data.d14b_description_in_light
+        - row_data.d14c_province_initial
+        - row_data.d15_home_address
+        - row_data.d16_zip_code
+        - row_data.d17_fiscal_code
+        - row_data.d18_date_of_birth
+        - row_data.d19_country_of_birth
+        - row_data.d21_group_of_economic_activities
+        - row_data.d22_ateco_code
+        - row_data.d23_economic_synthetic_sectorization
+        - row_data.d31_account
+        - row_data.d32_report_type
+        - row_data.d41_document_type_presented
+        - row_data.d42_presented_document_number
+        - row_data.d43_release_date
+        - row_data.d44_authority_and_release_locations
+        - row_data.d45_gender
+        - row_data.created
+        - row_data.user_id
+        - row_data.is_deleted
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_manila_aui_7_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: manila_aui_7_20230126153030_audit_log
+        source_primary_keys:
+        - a03_identification_registration
+        view_schema: etl_reporting
+        view_name: manila_aui_7
+        truncate: true
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: a03_identification_registration
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: manila_aui_7_20230126153030_audit_log
+      manifest_path: rdbms/Manila_Aui_7/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Manila_Aui_7
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - a01a_intermediate_type
+      - a01b_intermediary_code
+      - a02_information_type
+      - a03_identification_registration
+      - c11_personal_data_link
+      - d11_last_and_first_name
+      - d13_country_of_residence
+      - d14a_cab_code
+      - d14b_description_in_light
+      - d14c_province_initial
+      - d15_home_address
+      - d16_zip_code
+      - d17_fiscal_code
+      - d18_date_of_birth
+      - d19_country_of_birth
+      - d21_group_of_economic_activities
+      - d22_ateco_code
+      - d23_economic_synthetic_sectorization
+      - d31_account
+      - d32_report_type
+      - d41_document_type_presented
+      - d42_presented_document_number
+      - d43_release_date
+      - d44_authority_and_release_locations
+      - d45_gender
+      - created
+      - user_id
+      - is_deleted
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

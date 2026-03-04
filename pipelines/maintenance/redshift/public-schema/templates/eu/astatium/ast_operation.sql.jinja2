@@ -1,0 +1,103 @@
+DROP VIEW IF EXISTS public.ast_operation CASCADE;
+
+CREATE VIEW public.ast_operation  AS
+
+SELECT
+    etl_updated,
+    id,
+    partition_timestamp,
+    card_id,
+    account_id,
+    card_user_id,
+    story_id,
+    story_first_operation_timestamp,
+    deduplication_key,
+    transaction_type,
+    transaction_category,
+    entry_mode,
+    response_code,
+    wallet,
+    original_amount,
+    original_currency,
+    booking_amount,
+    booking_currency,
+    exchange_rate,
+    network,
+    mcc,
+    merchant_country,
+    terminal_id,
+    finality,
+    fees,
+    signed_hold_impact,
+    signed_settlement_impact,
+    transaction_initiated_timestamp,
+    transaction_initiated_timestamp_network,
+    transaction_initiated_timestamp_merchant,
+    settlement_date,
+    created,
+    updated,
+    ecommerce_category,
+    approval_code,
+    arn,
+    banknet_reference,
+    merchant_city,
+    merchant_name,
+    rejection_reason,
+    retrieval_reference_number,
+    cashback_amount,
+    cashback_currency,
+    sca_status,
+    json_extract_path_text(
+        additional_information::text,
+        'terminalAuthenticationCapability'::character varying::text,
+        true
+    )
+    AS terminal_authentication_capability,
+    json_extract_path_text(
+        additional_information::text,
+        'cardHolderAuthenticationMethod'::character varying::text,
+        true
+    )
+    AS cardholder_authentication_method,
+    json_extract_path_text(
+        additional_information::text, 'fraudScore'::character varying::text,
+        true
+    )
+    AS fraud_score,
+    json_extract_path_text(
+        additional_information::text,
+        'fraudScoreReasonCode'::character varying::text,
+        true
+    )
+    AS fraud_score_reason_code,
+    json_extract_path_text(
+        additional_information::text,
+        'authenticationExternalId'::character varying::text,
+        true
+    )
+    AS authentication_external_id,
+    json_extract_path_text(
+        additional_information::text,
+        'acquiringInstitutionId'::character varying::text,
+        true
+    )
+    AS acquiring_institution_id,
+    json_extract_path_text(
+        additional_information::text,
+        'authorizationRecordId'::character varying::text,
+        true
+    )
+    AS authorization_record_id,
+    json_extract_path_text(
+        additional_information::text,
+        'transactionCondition'::character varying::text, true
+    )
+    AS transaction_condition
+FROM etl_reporting.astatium_operation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ast_operation OWNER TO {{ default_owner }};
+
+{% for reader in default_view_readers %}
+GRANT SELECT ON public.ast_operation TO {{ reader }};
+{%- endfor %}

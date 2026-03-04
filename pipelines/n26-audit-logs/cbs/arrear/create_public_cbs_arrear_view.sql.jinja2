@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.cbs_arrear CASCADE;
+
+CREATE VIEW public.cbs_arrear AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    -- account_number,
+    amount,
+    total_start,
+    start_tstmp,
+    start_transaction_id,
+    end_tstmp,
+    end_transaction_id,
+    -- note,
+    updated,
+    created,
+    -- reason,
+    updated_etl,
+    batch_id,
+    etl_updated
+FROM etl_reporting.cbs_arrear
+-- to be changed to FROM etl_reporting.cbs_arrear once all dependencies are resolved
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_arrear OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_arrear TO {{ reader }};
+{%- endfor %}

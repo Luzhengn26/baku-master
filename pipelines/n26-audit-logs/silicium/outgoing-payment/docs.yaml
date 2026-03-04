@@ -1,0 +1,119 @@
+name: silicium_outgoing_payment
+description: Table contains information about Outgoing SEPA instant transfers
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Id of the transaction.
+- name: created
+  description: Timestamp when the transaction was created.
+- name: updated
+  description: Timestamp when information on this row was last changed.
+- name: status
+  description: Transaction status.
+- name: initiation_type
+  description: ''
+- name: amount
+  description: Transaction amount.
+- name: currency
+  description: Currency of the transaction.
+- name: reference_text
+  description: ''
+- name: customer_user_id
+  description: ''
+- name: customer_account_id
+  description: ''
+- name: creditor_iban
+  description: ''
+- name: creditor_bic
+  description: BIC number of the creditor account.
+- name: creditor_name
+  description: ''
+- name: debtor_iban
+  description: ''
+- name: debtor_bic
+  description: ''
+- name: debtor_name
+  description: ''
+- name: debtor_address_line1
+  description: ''
+- name: debtor_address_line2
+  description: ''
+- name: debtor_country
+  description: ''
+- name: scheme_transaction_id
+  description: Unique id assigned by the original instructing party for the original
+    instructed party.
+- name: external_id
+  description: Unique id assigned by Silicium to identify the Transaction in the technical
+    facilitator
+- name: failure_reason
+  description: Transaction failure reason enum in N26 [Failure Reason Enum](https://github.com/n26/silicium/blob/master/src/main/kotlin/de/tech26/silicium/transfers/payments/model/OutgoingPayment.kt#L206).
+- name: failure_reason_description
+  description: Transaction failure reason description in N26 Failure Context description
+    eg [OutgoingPaymentCanNotBeRouted](https://github.com/n26/silicium/blob/master/src/main/kotlin/de/tech26/silicium/transfers/payments/model/result/PaymentFailureContexts.kt#L66)
+    or [ComplianceTimeout](https://github.com/n26/silicium/blob/master/src/main/kotlin/de/tech26/silicium/transfers/payments/model/result/PaymentFailureContexts.kt#L70).
+- name: reconciliation_status
+  description: Transaction reconciliation status.
+- name: initiation_timestamp
+  description: ''
+- name: owner_user_id
+  description: Account owner User_id joinable to zrh_users table.
+- name: owner_name
+  description: ''
+- name: owner_address_line1
+  description: ''
+- name: owner_address_line2
+  description: ''
+- name: owner_country
+  description: ''
+- name: initiator_user_id
+  description: Transaction initiator User_id joinable to zrh_users table.
+- name: initiator_name
+  description: ''
+- name: initiator_address_line1
+  description: ''
+- name: initiator_address_line2
+  description: ''
+- name: initiator_country
+  description: ''
+- name: space_member_list
+  description: ''
+- name: ach
+  description: Clearing house the payment was processed from.
+- name: product
+  description: Product the payment relates to.
+- name: ach_reference_id
+  description: ''
+- name: debtor_street_name
+  description: ''
+- name: debtor_building_number
+  description: ''
+- name: debtor_postcode
+  description: ''
+- name: debtor_city
+  description: ''
+- name: execution_time
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: account_id
+  description: ID of the customer account.
+- name: debitor_bic
+  description: BIC number of the debitor account.
+- name: debitor_country
+  description: Country of the debitor account.
+- name: type
+  description: Transaction type.
+- name: user_id
+  description: User_id joinable to zrh_users table.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

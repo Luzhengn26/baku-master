@@ -1,0 +1,32 @@
+name: Redshift_Stl_Connection_Log
+schedule: "0 */12 * * *"
+tags:
+  - Maintenance
+description: Pipeline persist Redshift system tables.
+regions:
+  - fra
+
+resources:
+  cpu: 250m
+  memory: 203Mi
+jobs:
+  create-stl-connection-log-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_stl_connection_log_hist.sql.jinja2
+        - create_stl_connection_log_all.sql.jinja2
+
+  insert-stl-connection-log-history:
+    job_type: RunSqlJob
+    depends_on: [create-stl-connection-log-history]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - insert_stl_connection_log_hist.sql.jinja2

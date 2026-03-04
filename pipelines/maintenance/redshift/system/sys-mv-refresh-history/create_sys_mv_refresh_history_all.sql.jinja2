@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS sys.sys_mv_refresh_history_all;
+
+CREATE VIEW sys.sys_mv_refresh_history_all AS
+SELECT
+    h.user_id,
+    h.session_id,
+    h.transaction_id,
+    h.database_name,
+    h.schema_name,
+    h.mv_id,
+    h.mv_name,
+    h.refresh_type,
+    h.status,
+    h.start_time,
+    h.end_time,
+    h.duration
+FROM sys.sys_mv_refresh_history_hist AS h
+
+UNION ALL
+
+SELECT
+    smrh.user_id,
+    smrh.session_id,
+    smrh.transaction_id,
+    smrh.database_name,
+    smrh.schema_name,
+    smrh.mv_id,
+    smrh.mv_name,
+    smrh.refresh_type,
+    smrh.status,
+    smrh.start_time,
+    smrh.end_time,
+    smrh.duration
+FROM SYS_MV_REFRESH_HISTORY AS smrh
+LEFT JOIN sys.sys_mv_refresh_history_hist AS h
+    USING(mv_id, transaction_id, start_time)
+WHERE h.user_id IS NULL;
+
+ALTER TABLE sys.sys_mv_refresh_history_all OWNER TO {{ default_owner }};
+
+GRANT SELECT ON sys.sys_mv_refresh_history_all TO GROUP admins;

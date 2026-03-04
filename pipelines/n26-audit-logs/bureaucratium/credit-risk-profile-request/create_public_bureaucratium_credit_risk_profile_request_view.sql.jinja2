@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.bureaucratium_credit_risk_profile_request CASCADE;
+
+CREATE VIEW public.bureaucratium_credit_risk_profile_request AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    requested_on,
+    --request,
+    --response,
+    --updated,
+    --created,
+    --year_month,
+    requested_purpose,
+    provider,
+    user_id,
+    --error_message,
+    version,
+    etl_updated
+FROM private.bureaucratium_credit_risk_profile_request
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bureaucratium_credit_risk_profile_request OWNER TO {{ default_owner }};

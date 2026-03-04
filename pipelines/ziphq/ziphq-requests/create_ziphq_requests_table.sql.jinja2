@@ -1,0 +1,53 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                          VARCHAR(36),
+    request_number              BIGINT,
+    request_type                VARCHAR(50),
+    external_id                 VARCHAR(255),
+    name                        VARCHAR(1000),
+    description                 VARCHAR(10000),
+    subsidiary                  SUPER,
+    department                  SUPER,
+    vendor                      SUPER,
+    workflow                    SUPER,
+    category                    SUPER,
+    subcategory                 SUPER,
+    owner                       SUPER,
+    creator                     SUPER,
+    requester                   SUPER,
+    purchase_order              SUPER,
+    created_at                  BIGINT,
+    updated_at                  BIGINT,
+    completed_at                BIGINT,
+    canceled_at                 BIGINT,
+    initiated_at                BIGINT,
+    status                      BIGINT,
+    price_detail                SUPER,
+    attachments                 SUPER,
+    request_link                VARCHAR(255),
+    gl_code                     SUPER,
+    item_account                SUPER,
+    location                    SUPER,
+    engagement                  SUPER,
+    amount_usd                  VARCHAR(50),
+    renewal_source_request      SUPER,
+    external_data               SUPER,
+    payment_terms               SUPER,
+    batch_id                    VARCHAR(36) NOT NULL,
+    etl_source_file             VARCHAR(100),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

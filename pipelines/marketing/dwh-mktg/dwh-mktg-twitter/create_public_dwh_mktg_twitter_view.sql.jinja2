@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.dwh_mktg_twitter CASCADE;
+CREATE VIEW public.dwh_mktg_twitter AS
+SELECT
+    date_dd,
+    country,
+    ad_group_name,
+    objective,
+    impressions_nn,
+    cost_without_vat_nn,
+    results_nn,
+    result_type,
+    result_rate,
+    result_rate_type,
+    cost_per_result_nn,
+    created_dd,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.dwh_mktg_twitter
+WHERE etl_updated = (SELECT MAX(etl_updated) FROM etl_reporting.dwh_mktg_twitter )
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_mktg_twitter OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.dwh_mktg_twitter TO {{ reader }};
+{% endfor %}

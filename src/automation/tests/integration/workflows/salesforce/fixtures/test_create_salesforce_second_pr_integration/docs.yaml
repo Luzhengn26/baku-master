@@ -1,0 +1,21 @@
+name: salesforce_user
+description: ''
+columns:
+- name: Id
+  description: ''
+- name: Username
+  description: ''
+- name: LastName
+  description: ''
+- name: FirstName
+  description: ''
+- name: Name
+  description: ''
+- name: CompanyName
+  description: ''
+- name: Email
+  description: ''
+- name: batch_id
+  description: batch identifier during the ETL process
+- name: etl_updated
+  description: timestamp of the last ETL update for the record

@@ -1,0 +1,50 @@
+name: customer_userpreferences
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: This column still needs a description
+- name: user_id
+  description: User unique identifier
+- name: locale
+  description: The user's language setting
+- name: newsletter_opt_in
+  description: Indicator of whether user has opted into receiving newsletters
+- name: visible_as_contact
+  description: Indicator of whether user has opted into being visible as N26 customer
+    to others who have their phone number
+- name: created_old
+  description: ''
+- name: updated_old
+  description: ''
+- name: facebook_audience_consent
+  description: Indicator of whether user has opted into providing his email address
+    to marketing partners in order to exclude him from N26 advertisements and to help
+    N26 better define their user groups
+- name: marketing_push_notifications_opt_in
+  description: ''
+- name: marketing_in_app_update_opt_in
+  description: ''
+- name: data_processing_opt_in
+  description: ''
+- name: marketing_in_app_chat_opt_in
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: record updated timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

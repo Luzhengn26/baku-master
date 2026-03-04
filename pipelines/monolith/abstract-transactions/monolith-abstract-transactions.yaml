@@ -1,0 +1,170 @@
+name: Monolith_Abstract_Transactions
+tags:
+  - Import
+  - MySQL
+  - Monolith
+  - LiveReplica
+description: Extract abstract_transactions table from the Monolith's live replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 213Mi
+jobs:
+  create-abstract-transactions-table-202307181800:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_monolith_abstract_transactions_table_202307181800.sql.jinja2
+      template_variables:
+        table_name: monolith_abstract_transactions_202307181800
+        view_schema: etl_reporting
+        view_name: monolith_abstract_transactions
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-abstract-transactions-table-202307181800
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../maintenance/redshift/public-schema/templates/eu/monolith/lr_abstract_transaction.sql.jinja2
+      - create_public_monolith_abstract_transactions_view.sql.jinja2
+
+  import-abstract-transactions-to-redshift-202307181800:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-abstract-transactions-table-202307181800
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: monolith_abstract_transactions_202307181800_landing
+      manifest_path: rdbms/Monolith_Abstract_Transactions/import-to-redshift-202307181800/manifest
+      source_pipeline_name: ODP_Monolith_Abstract_Transaction
+      source_job_name: extract-data
+      max_files_per_batch: 1000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - discriminator
+        - id
+        - created
+        - updated
+        - approved
+        - confirmed
+        - description
+        - failed
+        - initiated
+        - title
+        - type
+        - visiblets
+        - amount
+        - currencycode
+        - linkid
+        - newamount
+        - oldamount
+        - recurring
+        - acquirerfee
+        - issuerfee
+        - mcc
+        - mccgroup
+        - merchantcity
+        - merchantcountry
+        - merchantid
+        - merchantname
+        - responsecode
+        - terminalid
+        - transactionsource
+        - transactionts
+        - uniquetransactionid
+        - deduplicationid
+        - banktransfertypetext
+        - n26iban
+        - partneraccountban
+        - partneraccountissepa
+        - partnerbankname
+        - partnerbcn
+        - partnerbic
+        - partneriban
+        - partnername
+        - referencetext
+        - transactionid
+        - useraccepted
+        - usercancelled
+        - usercertified
+        - referencetooriginaloperation
+        - fromstauscode
+        - tostatuscode
+        - account_id
+        - card_id
+        - tan_id
+        - user_id
+        - partneremail
+        - partnerphone
+        - p2ptoken
+        - expired
+        - transterminal
+        - barcode
+        - processid
+        - status
+        - redeemed
+        - exchangerate
+        - originalamount
+        - originalcurrency
+        - usersmartcategory
+        - mandatesignaturedate
+        - mandateid
+        - creditoridentifier
+        - creditorname
+        - bankbalanceimpact
+        - availablebalanceimpact
+        - clearedts
+        - authorizationcode
+        - originalauthmessage
+        - originalonlinemessage
+        - sepapurposecode
+        - pkid
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: \\\\N
+
+  merge-and-archive-202307181800:
+    job_type: RunSqlJob
+    depends_on:
+    - import-abstract-transactions-to-redshift-202307181800
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: false
+        table_schema: ods
+        table_name: monolith_abstract_transactions_202307181800
+        primary_keys:
+        - id
+        fetch_column: updated

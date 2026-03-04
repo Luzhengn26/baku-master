@@ -1,0 +1,135 @@
+name: Zirconium_Transaction_Iceberg
+schedule: "8-59/15 * * * *"
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Zirconium
+- Iceberg
+description: Extract audit logs from Zirconium and filter data from the "transaction"
+  table
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 10
+  memory: 16Gi
+jobs:
+  create-athena-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_zirconium_transaction_iceberg_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: zirconium_transaction_audit_log
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_columns:
+          - day(audit_rev_timestamp)
+
+  create-materialized-view:
+    depends_on:
+      - create-athena-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - ../../audit_log_iceberg_current_status_materialized.sql.jinja2
+      run_mode: on-change
+      template_variables:
+        table_schema: lakehouse_ods
+        table_name: zirconium_transaction_audit_log
+        view_schema: etl_reporting
+        view_name: zirconium_transaction
+        source_primary_keys:
+          - id
+        sortkeys:
+          - payment_scheme
+          - created
+        mv_distkey: id
+
+  import-to-iceberg:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+      - create-athena-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: zirconium_transaction_audit_log
+      source_pipeline_name: Zirconium_Transaction_Audit_Log
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      input:
+        format: csv
+        delimiter: "\t"
+      output:
+        rename_columns: True
+        fields:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - created
+        - updated
+        - account_id
+        - payment_scheme
+        - type
+        - currency
+        - user_certified
+        - bank_balance_impact
+        - partner_name
+        - partner_bic
+        - partner_iban
+        - reference_text
+        - reference_to_original_operation
+        - mcc_group
+        - merchant_name
+        - exchange_rate
+        - original_amount
+        - original_currency
+        - card_type
+        - partner_account_number
+        - partner_routing_number
+        - merchant_country
+        - merchant_state
+        - merchant_city
+        - value_date
+        - display_date
+        - creditor_id
+        - mandate_id
+        - terminal_id
+        - partner_bank_name
+        - link_id
+        - sepa_product_type
+        - chain_id
+        - batch_id
+
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-iceberg
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+          - ods.lakehouse_zirconium_transaction_audit_log_mv
+          - etl_reporting.lakehouse_ zirconium_transaction_mv

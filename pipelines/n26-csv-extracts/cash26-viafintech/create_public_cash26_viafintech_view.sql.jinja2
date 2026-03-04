@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.cash26_viafintech;
+
+CREATE VIEW public.cash26_viafintech AS
+SELECT
+    pay_date,
+    pay_time,
+    transaction_id,
+    reference_id,
+    customer_id,
+    amount,
+    currency,
+    type,
+    invoiced_amount,
+    invoiced_state,
+    fee,
+    created_at,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.cash26_viafintech
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cash26_viafintech OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cash26_viafintech TO {{ reader }};
+{%- endfor %}

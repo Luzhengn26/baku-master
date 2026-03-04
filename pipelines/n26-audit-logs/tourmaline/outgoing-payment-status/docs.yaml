@@ -1,0 +1,27 @@
+name: tourmaline_outgoing_payment_status
+description: 'Serves as an enumeration table for various payment statuses within the
+  outgoing payment process. It provides status descriptions with foreign key references
+  to the applicable payment records. Key Columns: id, status_name'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the outgoing payment status enumeration record.
+- name: status_name
+  description: The name or description of the payment status.
+- name: created
+  description: The date and time when the payment status record was created.
+- name: updated
+  description: The date and time when the payment status record was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,46 @@
+name: aquamarine_sepa_clearer_rejection
+description: Table contains SEPA-Clearer rejections details. Contains Rejection identifier,
+  rejection reasons, original transaction reference
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: rejection_file_reference
+  description: Reference to the rejected file.
+- name: rejection_bulk_reference
+  description: Reference to the rejected bulk.
+- name: rejection_reference
+  description: Reference for the rejection.
+- name: file_rejection_reason
+  description: Reason for file rejection.
+- name: bulk_rejection_reason
+  description: Reason for bulk rejection.
+- name: transaction_rejection_reason
+  description: Reason for transaction rejection.
+- name: original_file_reference
+  description: Reference to the original file.
+- name: original_bulk_reference
+  description: Reference to the original bulk.
+- name: original_bulk_type
+  description: Type of the original bulk.
+- name: original_transaction_reference
+  description: Reference to the original transaction.
+- name: resolution
+  description: Resolution for the rejection.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

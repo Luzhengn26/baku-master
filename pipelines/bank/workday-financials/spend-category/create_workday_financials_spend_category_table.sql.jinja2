@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    spend_category_id                           VARCHAR(40),
+    spend_category_name                         VARCHAR(200),
+    active                                      VARCHAR(3),
+    stock_items                                 VARCHAR(3),
+    default_tax_applicability_code              VARCHAR(200),
+    default_tax_applicability_name              VARCHAR(200),
+    allocate_freight                            VARCHAR(3),
+    allocate_other_charges                      VARCHAR(3),
+    spend_category_is_tracked                   VARCHAR(3),
+    intangible                                  VARCHAR(3),
+    lease                                       VARCHAR(3),
+    mapped_spend_category_id                    VARCHAR(200),
+    mapped_spend_category_name                  VARCHAR(200),
+    requisition_fulfillment_source_id           VARCHAR(200),
+    requisition_fulfillment_source_name         VARCHAR(200),
+    level_01_spend_category_hierarchy_id        VARCHAR(200),
+    level_01_spend_category_hierarchy_name      VARCHAR(200),
+    level_02_spend_category_hierarchy_id        VARCHAR(200),
+    level_02_spend_category_hierarchy_name      VARCHAR(200),
+    level_03_spend_category_hierarchy_id        VARCHAR(200),
+    level_03_spend_category_hierarchy_name      VARCHAR(200),
+    level_04_spend_category_hierarchy_id        VARCHAR(200),
+    level_04_spend_category_hierarchy_name      VARCHAR(200),
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                             VARCHAR(256),
+    etl_updated                                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

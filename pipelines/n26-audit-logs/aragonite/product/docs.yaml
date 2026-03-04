@@ -1,0 +1,39 @@
+name: aragonite_product
+description: meta information about products, products are immutable and versioned
+  so no rev_timestamp or audit logs are required
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: product_id
+  description: unique identifier for the product e.g. business_current_deu_20240124.
+    Carbonium accounts have a link to the product_id.
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: product_category
+  description: Category of bank product e.g. DEPOSIT, LOAN
+- name: product_purpose
+  description: which purpose the product serves e.g. PERSONAL, BUSINESS, FREELANCER
+- name: product_group
+  description: sub group of the product within the category e.g. CURRENT, SAVINGS,
+    SPACE
+- name: product_ownership
+  description: ownership model of the product e.g. INDIVIDUAL, JOINT
+- name: product_classification_type
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: product_classification
+  description: area of which the product is targeted for. Mainly relevant for operational
+    accounts. e.g. BUFFER, TREASURY, CONFISCATION
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

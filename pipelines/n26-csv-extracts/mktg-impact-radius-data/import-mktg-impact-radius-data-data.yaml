@@ -1,0 +1,204 @@
+name: Import_Mktg_Impact_Radius_Data_Data
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_impact_radius_data
+  - Deprecated
+description: Import delimiter separated files for table mktg_impact_radius_data from s3:/n26-etl/@data_services/fargo/impact_radius/partner_ad_data/*.tsv
+regions:
+  - fra
+
+resources:
+  cpu: 980m
+  memory: 232Mi
+jobs:
+  create-mktg-impact-radius-data-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_etl_reporting_mktg_impact_radius_data_view.sql.jinja2
+        - create_mktg_impact_radius_data_table.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: mktg_impact_radius_data_raw
+        view_schema: etl_reporting_depr
+        view_name: mktg_impact_radius_data
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-mktg-impact-radius-data-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/impact_radius/partner_ad_data/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-impact-radius-data-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-impact-radius-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Impact_Radius_Data_Data
+      source_job_name:
+        - extract-mktg-impact-radius-data-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - date
+          - ad_name
+          - ad_id
+          - ad_type
+          - landing page
+          - partner_id
+          - partner
+          - impressions
+          - clicks
+          - calls
+          - actions
+          - revenue
+          - cpc_cost
+          - actions_cost
+          - click_cost
+          - client_cost
+          - total_cost
+          - viewable_impressions
+          - cpc
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - date
+          - ad_name
+          - ad_id
+          - ad_type
+          - landing_page
+          - partner_id
+          - partner
+          - impressions
+          - clicks
+          - calls
+          - actions
+          - revenue
+          - cpc_cost
+          - actions_cost
+          - click_cost
+          - client_cost
+          - total_cost
+          - viewable_impressions
+          - cpc
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-impact-radius-data-table
+      - transform-mktg-impact-radius-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: mktg_impact_radius_data_raw
+      manifest_path: Import_Mktg_Impact_Radius_Data_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Impact_Radius_Data_Data
+      source_job_name: transform-mktg-impact-radius-data-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - date
+        - ad_name
+        - ad_id
+        - ad_type
+        - landing_page
+        - partner_id
+        - partner
+        - impressions
+        - clicks
+        - calls
+        - actions
+        - revenue
+        - cpc_cost
+        - actions_cost
+        - click_cost
+        - client_cost
+        - total_cost
+        - viewable_impressions
+        - cpc
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-mktg-impact-radius-data-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_impact_radius_data_view.sql.jinja2

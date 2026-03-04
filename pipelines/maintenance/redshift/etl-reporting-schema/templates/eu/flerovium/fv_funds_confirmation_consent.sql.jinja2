@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.fv_funds_confirmation_consent CASCADE;
+
+CREATE VIEW etl_reporting.fv_funds_confirmation_consent  AS
+SELECT
+    fv.audit_rev_timestamp,
+    fv.audit_operation,
+
+    fv.id,
+    fv.user_id,
+    fv.tpp_id,
+    fv.status_id,
+    fv.account_id,
+    fv.iban,
+    fv.auth_session_id,
+    fv.valid_until,
+    fv.updated,
+    fv.created,
+    fv.certification_status_id,
+    fv.bg_authorization_id,
+    fv.certified_at,
+
+    fv.etl_updated
+FROM etl_reporting.flerovium_funds_confirmation_consent AS fv
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fv_funds_confirmation_consent OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.fv_funds_confirmation_consent TO {{ reader }};
+{%- endfor %}

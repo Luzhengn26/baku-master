@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.copernicium_income_sorter_action CASCADE;
+
+CREATE VIEW public.copernicium_income_sorter_action AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    rule_id,
+    source_space_id,
+    source_account_id,
+    currency,
+    created,
+    updated,
+    -- remaining_percentage,
+
+    etl_updated
+FROM etl_reporting.copernicium_income_sorter_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.copernicium_income_sorter_action OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.copernicium_income_sorter_action TO {{ reader }};
+{%- endfor %}

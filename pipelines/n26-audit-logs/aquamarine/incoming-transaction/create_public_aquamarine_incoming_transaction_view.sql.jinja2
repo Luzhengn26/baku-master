@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.aquamarine_incoming_transaction CASCADE;
+
+CREATE VIEW public.aquamarine_incoming_transaction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    created,
+    updated,
+    partition_date,
+    transaction_type,
+    id,
+    amount,
+    operating_date,
+    originator_bic,
+    --transaction_data,
+    transaction_data_version,
+    transaction_id,
+    transaction_reference,
+    incoming_transaction_bulk_id,
+    etl_updated
+FROM etl_reporting.aquamarine_incoming_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aquamarine_incoming_transaction OWNER TO {{ default_owner }};

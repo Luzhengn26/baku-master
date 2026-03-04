@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS {% raw %}{{ table_schema|default('ods', true) }}{% endraw %}.{% raw %}{{ table_name }}{% endraw %} (
+{%- for col in column_defs  %}
+    {{ col }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+)
+{% raw %}{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}{% endraw %}
+ENCODE AUTO;
+
+ALTER TABLE {% raw %}{{ table_schema|default('ods', true) }}{% endraw %}.{% raw %}{{ table_name }}{% endraw %} OWNER TO {% raw %}{{ default_owner }}{% endraw %};

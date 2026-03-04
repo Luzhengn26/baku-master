@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                       VARCHAR(255),
+    file_id                                  VARCHAR(255),
+    message_name_id                          VARCHAR(255),
+    number_of_operations                     BIGINT,
+    total_amount                             DECIMAL(19,2),
+    created_date_time                        BIGINT,
+    instructing_agent                        VARCHAR(255),
+    instructed_agent                         VARCHAR(255),
+    reconciliation_status                    VARCHAR(255),
+    status                                   VARCHAR(255),
+    created                                  BIGINT,
+    updated                                  BIGINT,
+    reference                                VARCHAR(255),
+    batch_ref                                VARCHAR(255),
+    batch_event_status                       VARCHAR(255),
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

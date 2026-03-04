@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.kalium_analytics_routing_options CASCADE;
+
+CREATE VIEW public.kalium_analytics_routing_options AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    process_type,
+    provider,
+    nb_available_options,
+    initiated_at,
+    etl_updated
+FROM etl_reporting.kalium_analytics_routing_options
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_analytics_routing_options OWNER TO {{ default_owner }};

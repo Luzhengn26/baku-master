@@ -1,0 +1,34 @@
+name: Baku_Local_Test_MSSQL_Extract
+description: Test if we can run a pipeline locally extracting data from MSSQL to CSV on S3
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  extract-mssql-test-table:
+    job_type: ExtractMSSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: mssql_source_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: TO_CONFIGURE
+        source_table_name: TO_CONFIGURE
+        batch_size: TO_CONFIGURE
+        fetch_column: UPDATED_ETL
+        fetch_column_type: TO_CONFIGURE
+        source_latency_interval_seconds: TO_CONFIGURE
+        default_fetch_start: TO_CONFIGURE
+        lock_source_table: False
+        data_level: "level_3"
+      output:
+        delimiter: "|"
+        quotechar: '"'
+        header: True
+        encoding: utf8
+        compression: gzip

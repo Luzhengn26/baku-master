@@ -1,0 +1,57 @@
+-- Each user belongs to exactly one cohort, and the mapping
+-- never changes once a user has been assigned to a cohort.
+INSERT INTO spark_data.cohort_mapping
+WITH preliminary_cohorts AS (
+    SELECT
+        u.user_id,
+        u.account_type,
+        u.normalized_signup_country,
+        u.gender,
+        u.first_transaction_date,
+        -- try to generate as many "full" cohorts with 100 users as possible
+        ROW_NUMBER() OVER (PARTITION BY u.account_type, u.normalized_signup_country, u.gender ORDER BY u.first_transaction_date, u.user_id) / 100 AS preliminary_cohort_id
+    FROM spark_data.raw_users AS u
+    LEFT JOIN spark_data.cohort_mapping AS m USING (user_id)
+    WHERE m.user_id IS NULL
+),
+valid_cohorts AS (
+    SELECT
+        preliminary_cohort_id,
+        spark_data.generate_uuid() AS cohort_id,
+        account_type,
+        normalized_signup_country,
+        gender,
+        MIN(first_transaction_date) AS first_cohort_transaction_date,
+        MAX(first_transaction_date) AS last_cohort_transaction_date
+    FROM preliminary_cohorts
+    GROUP BY preliminary_cohort_id, account_type, normalized_signup_country, gender
+    -- but allow last cohort to be between 50 and 100 users.
+    HAVING COUNT(DISTINCT user_id) > 50
+)
+SELECT
+    p.user_id,
+    v.cohort_id,
+    v.account_type,
+    v.normalized_signup_country,
+    v.gender,
+    v.first_cohort_transaction_date,
+    v.last_cohort_transaction_date
+FROM preliminary_cohorts AS p
+INNER JOIN valid_cohorts AS v USING (account_type, normalized_signup_country, gender, preliminary_cohort_id);
+
+ANALYZE spark_data.cohort_mapping;
+
+-- Validate cohort sizes:
+-- WITH users_per_cohort AS (
+--   SELECT
+--     cohort_id,
+--     count(DISTINCT user_id) AS num_users
+--   FROM spark_data.cohort_mapping
+--   GROUP BY cohort_id
+-- )
+-- SELECT
+--   num_users,
+--   count(*) AS num_cohorts
+-- FROM users_per_cohort
+-- GROUP BY num_users
+-- ORDER BY num_users DESC;

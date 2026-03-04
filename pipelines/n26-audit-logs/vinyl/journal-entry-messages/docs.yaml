@@ -1,0 +1,41 @@
+name: vinyl_journal_entry_messages
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: external_id
+  description: 'UUID to uniquely identify the journal entry message.'
+- name: external_accepted_at
+  description: 'Timestamp when the transaction was accepted in Aurum.'
+- name: global_transaction_id
+  description: 'transaction identifier shared across multiple systems.'
+- name: created
+  description: 'Timestamp when the record was created in DB'
+- name: updated
+  description: 'Timestamp when the record was last updated in DB'
+- name: booking_code
+  description: 'Booking code is a string, it represents how the transaction should be booked in the ledger.'
+- name: amount
+  description: 'Amount of the journal entry message.'
+- name: value_date
+  description: 'Value date of the journal entry message.'
+- name: account_id
+  description: 'Customer account ID associated with the journal entry message.'
+- name: legal_entity
+  description: 'Legal entity associated with the journal entry message.'
+- name: note
+  description: 'Note or description for the journal entry message.'
+- name: partition_key
+  description: 'Partition key for data partitioning.'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

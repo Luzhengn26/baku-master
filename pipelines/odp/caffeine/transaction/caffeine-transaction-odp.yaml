@@ -1,0 +1,170 @@
+name: ODP_Caffeine_Transaction
+schedule: 3-59/15 * * * *
+owner:
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - ODP
+  - Caffeine
+description: Extract audit logs from Caffeine and filter data from the "transaction"
+  table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 470m
+  memory: 229Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Caffeine_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)transaction(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - row_data.id
+          - row_data.status
+          - row_data.user_id
+          - row_data.comment
+          - row_data.amount
+          - row_data.operation
+          - row_data.created
+          - row_data.updated
+          - row_data.currency
+          - row_data.account_id
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_caffeine
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_caffeine_transaction_table.sql.jinja2
+      template_variables:
+        table_schema: caffeine
+        table_name: transaction
+        source_pkeys:
+          - id
+        source_event_ts_column: created
+
+  create-table-partitions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: odp_caffeine
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: caffeine
+        table_name: transaction
+        partition_column: created
+        partition_premake: 12
+        partition_start: '2022-08-01'
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_caffeine
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_transaction_private_view.sql.jinja2
+        - templates/create_transaction_public_view.sql.jinja2
+      template_variables:
+        table_schema: caffeine
+        table_name: transaction
+        private_schema: caffeine_private
+        public_schema: caffeine_public
+        view_name: transaction
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - create-table-partitions
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: odp_caffeine
+    params:
+      schema_name: caffeine
+      table_name: transaction
+      source_pipeline_name: ODP_Caffeine_Transaction
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 50
+      max_records_per_batch: 200000
+      write_mode: merge
+      sort_column: audit_rev_timestamp
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - id
+        - status
+        - user_id
+        - comment
+        - amount
+        - operation
+        - created
+        - updated
+        - currency
+        - account_id
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    learner                                 VARCHAR(120),
+    ecc_learner_created                     VARCHAR(40),
+    course                                  VARCHAR(120),
+    item_due_date                           TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    completion_date                         TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    campaign_assigned                       BOOLEAN,
+    assigned_on                             DATE,
+    campaign_record_status                  VARCHAR(36),
+    batch_id                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                         VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

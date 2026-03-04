@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.tellurium_wallet_eligibility CASCADE;
+
+CREATE VIEW public.tellurium_wallet_eligibility AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    created,
+    card_product,
+    eligible_wallet,
+
+    etl_updated
+FROM etl_reporting.tellurium_wallet_eligibility
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_wallet_eligibility OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tellurium_wallet_eligibility TO {{ reader }};
+{%- endfor %}

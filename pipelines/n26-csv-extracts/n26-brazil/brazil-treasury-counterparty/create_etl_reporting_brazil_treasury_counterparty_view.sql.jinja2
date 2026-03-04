@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }};
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        reporting_date,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY reporting_date
+)
+SELECT t.*
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state USING (reporting_date, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} TO {{ reader }};
+{% endfor %}
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

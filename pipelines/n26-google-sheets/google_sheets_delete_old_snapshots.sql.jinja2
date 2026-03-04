@@ -1,0 +1,6 @@
+DELETE FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE snapshot_time NOT IN (
+    SELECT DISTINCT snapshot_time
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    ORDER BY snapshot_time DESC LIMIT {{ snapshot_limit|default(10, true) }}
+);

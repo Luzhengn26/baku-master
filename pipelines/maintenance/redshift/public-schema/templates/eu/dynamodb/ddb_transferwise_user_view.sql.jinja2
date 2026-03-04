@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.ddb_transferwise_user CASCADE;
+
+CREATE VIEW public.ddb_transferwise_user AS (
+    SELECT
+        etl_updated,
+        removed,
+        user_id,
+        user_created,
+        created,
+        updated,
+        account_type,
+        terms_accepted,
+        access_token,
+        refresh_token,
+        expire_time
+    FROM etl_reporting.ddb_transferwise_user
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ddb_transferwise_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ddb_transferwise_user TO {{ reader }};
+{%- endfor %}

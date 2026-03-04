@@ -1,0 +1,89 @@
+name: salesforce_messagingsession
+description: 'Represents a session on a Messaging channel.'
+columns:
+- name: Id
+  description: 'Record ID.'
+- name: OwnerId
+  description: 'The ID of the owner associated with this Messaging session.'
+- name: IsDeleted
+  description: ''
+- name: Name
+  description: 'The name of this Messaging session. Autonumber, Defaulted on create.'
+- name: CurrencyIsoCode
+  description: ''
+- name: RecordTypeId
+  description: 'The ID of the associated record type.'
+- name: CreatedDate
+  description: 'The time when the Messaging session was created.'
+- name: CreatedById
+  description: 'The ID of the user that created the Messaging session.'
+- name: LastModifiedDate
+  description: 'The time when the Messaging session was updated.'
+- name: LastModifiedById
+  description: 'The ID of the user that updated the Messaging session.'
+- name: SystemModstamp
+  description: ''
+- name: LastViewedDate
+  description: 'The timestamp for when the current user last viewed this record. If this value is null, this record might only have been referenced (LastReferencedDate) and not viewed.'
+- name: LastReferencedDate
+  description: 'The timestamp for when the current user last viewed a record related to this record.'
+- name: MessagingChannelId
+  description: 'The ID of the Messaging channel associated with this Messaging session.'
+- name: MessagingEndUserId
+  description: 'The ID of the Messaging end user associated with this Messaging session.'
+- name: Status
+  description: 'The status of the Messaging session. Possible values are: Active, Consent, Waiting, Paused, Inactive, Ended, Error.'
+- name: CaseId
+  description: 'The ID of the case associated with this Messaging session.'
+- name: LeadId
+  description: 'The ID of the Lead associated with this Messaging session.'
+- name: OpportunityId
+  description: 'The ID of the opportunity record associated with this Messaging session.'
+- name: AcceptTime
+  description: 'The time when an agent accepts an incoming Messaging session.'
+- name: StartTime
+  description: 'The time when the Messaging session started.'
+- name: EndTime
+  description: 'The time when the Messaging session ended.'
+- name: Origin
+  description: 'The origin of this Messaging session. Possible values are: AgentInitiated, ConversationClose, ConversationControlLost, Help, InboundInitiated, OptIn, OptOut, TriggeredOutbound.'
+- name: AgentType
+  description: 'The type of agent that is assigned to the Messaging session. Possible values are: Agent, Bot, BotToAgent, System.'
+- name: SessionKey
+  description: 'The identifier for the Messaging session.'
+- name: TargetUserId
+  description: 'The ID of the target user associated with this Messaging session.'
+- name: ChannelGroup
+  description: ''
+- name: ChannelIntent
+  description: ''
+- name: ChannelLocale
+  description: 'The locale of the associated Messaging channel.'
+- name: EndUserAccountId
+  description: 'The ID of the end user''s account record.'
+- name: EndUserContactId
+  description: 'The ID of the end user''s contact record.'
+- name: ChannelType
+  description: 'The type of the associated Messaging channel. Possible values are: Alexa, AppleBusinessChat, EmbeddedMessaging, Facebook, GoogleHome, Line, Omega, Phone, Text, Voice, WeChat, WebChat, WhatsApp'
+- name: ChannelName
+  description: 'The name of the associated Messaging channel.'
+- name: ChannelKey
+  description: 'The unique identifier for the associated Messaging channel.'
+- name: PreviewDetails
+  description: 'The preview shown to an agent for this Messaging session.'
+- name: EndUserMessageCount
+  description: 'The number of messages sent by the Messaging end user.'
+- name: AgentMessageCount
+  description: 'The number of messages sent by the agent during the session.'
+- name: ChannelEndUserFormula
+  description: 'A concatenation of the Messaging channel and Messaging user.'
+- name: BackOfficeTicket__c
+  description: 'The ID of the associated Back Office Ticket record.'
+- name: Dash26_Einstein_Link__c
+  description: 'The URL of the customer''s profile in Dash26.'
+- name: RecordTypeDeveloperName__c
+  description: 'The api name of the associated record type.'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,153 @@
+name: Silicium_Account
+schedule: 0 */4 * * *
+owner: helios@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Silicium
+description: Extract audit logs from Silicium and filter data from the "account" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 470m
+  memory: 266Mi
+jobs:
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20231101134741
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_silicium_account_view.sql.jinja2
+  create-table-20231101134741:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_silicium_account_20231101134741_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: silicium_account_20231101134741_audit_log
+        source_primary_keys:
+        - account_id
+        view_name: silicium_account
+        view_schema: etl_reporting
+        sortkeys:
+        - account_id
+        - audit_rev_timestamp
+        distkey: account_id
+  transform-raw-to-csv-20231101134741:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Silicium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)account(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.account_id
+        - row_data.created
+        - row_data.updated
+        - row_data.account_status
+        - row_data.iban
+        - row_data.members
+        - row_data.type
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20231101134741:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20231101134741
+    - transform-raw-to-csv-20231101134741
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: silicium_account_20231101134741_audit_log
+      manifest_path: rdbms/Silicium_Account/import-to-redshift-20231101134741/manifest
+      source_pipeline_name: Silicium_Account
+      source_job_name: transform-raw-to-csv-20231101134741
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - account_id
+      - created
+      - updated
+      - account_status
+      - iban
+      - members
+      - type
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

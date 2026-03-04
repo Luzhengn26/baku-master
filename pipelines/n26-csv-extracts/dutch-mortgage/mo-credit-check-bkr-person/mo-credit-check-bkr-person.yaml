@@ -1,0 +1,181 @@
+name: Dutch_Mortgages_Import_Mo_Krediettoetsing_Bkr_Persoon_Data
+schedule: "17 9 * * *"
+owner: mark.vandergeer@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Dutch_Mortgage
+description: Import delimiter separated files to mo_credit_check_bkr_person
+regions:
+- fra
+resources:
+  cpu: 670m
+  memory: 271Mi
+jobs:
+  create-mo-credit-check-bkr-person-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mo_credit_check_bkr_person_table.sql.jinja2
+        - ../../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mo_credit_check_bkr_person_raw
+        view_schema: etl_reporting
+        view_name: mo_credit_check_bkr_person
+
+  transform-mo-credit-check-bkr-person-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+        - extract-dm-archive-files
+      source_file_filter: '.*/N26_MO_Krediettoetsing_bkr_persoon_\d{8}.csv$'
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - loannumber
+          - applicationindexnumber
+          - bkrapplication_ordernumber
+          - person_identifier
+          - addresscurrentsummary
+          - birthdate
+          - bkridentifier
+          - bkrmatchboxmodelscore
+          - fraudpoolhitid
+          - initials
+          - isalias
+          - obligationsamountmonthly
+          - partialscore
+          - prefix
+          - sumbkrcreditak
+          - sumbkrcreditho
+          - sumbkrcredithy
+          - sumbkrcreditoa
+          - sumbkrcreditrh
+          - sumbkrcreditrk
+          - sumbkrcreditrn
+          - sumbkrcreditro
+          - sumbkrcreditsh
+          - sumbkrcreditsk
+          - sumbkrcreditsr
+          - sumbkrcredittc
+          - sumbkrcreditvk
+          - sumbkrcreditzk
+          - sumbkrcreditzo
+          - surname
+          - qualification
+          - score
+          - addressprevioussummary
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mo-credit-check-bkr-person-table
+      - transform-mo-credit-check-bkr-person-reports
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mo_credit_check_bkr_person_raw
+      manifest_path: mo_credit_check_bkr_person/Dutch_Mortgages_Import_Mo_Krediettoetsing_Bkr_Persoon_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Mo_Krediettoetsing_Bkr_Persoon_Data
+      source_job_name: transform-mo-credit-check-bkr-person-reports
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - loannumber
+        - applicationindexnumber
+        - bkrapplication_ordernumber
+        - person_identifier
+        - addresscurrentsummary
+        - birthdate
+        - bkridentifier
+        - bkrmatchboxmodelscore
+        - fraudpoolhitid
+        - initials
+        - isalias
+        - obligationsamountmonthly
+        - partialscore
+        - prefix
+        - sumbkrcreditak
+        - sumbkrcreditho
+        - sumbkrcredithy
+        - sumbkrcreditoa
+        - sumbkrcreditrh
+        - sumbkrcreditrk
+        - sumbkrcreditrn
+        - sumbkrcreditro
+        - sumbkrcreditsh
+        - sumbkrcreditsk
+        - sumbkrcreditsr
+        - sumbkrcredittc
+        - sumbkrcreditvk
+        - sumbkrcreditzk
+        - sumbkrcreditzo
+        - surname
+        - qualification
+        - score
+        - addressprevioussummary
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mo-credit-check-bkr-person-table
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_mo_credit_check_bkr_person_view.sql.jinja2
+      run_mode: on-change

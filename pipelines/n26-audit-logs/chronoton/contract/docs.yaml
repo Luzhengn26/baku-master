@@ -1,0 +1,75 @@
+name: chronoton_contract
+description: 'A row in this table represents a legal document between two parties.
+  Usually between N26 and a customer. We are supporting basically 2 types of contracts:
+  Static and dynamic contracts. Each row is connected to the table `contract_flow`
+  Static contracts are general terms and conditions which are not holding any customer
+  specific data. An example for this would be Advanced electronic signature TnCs.
+  Those documents are usually only accepted, not signed, by the customer. Dynamic
+  contracts are created based on a template, we are inserting customer related data,
+  like name, iban or tax number into the document. This is only requiring a ticked
+  checkbox, to acknowledge the terms and conditions, which is sent to Chronoton. For
+  security reasons we are using one-step certification to make sure it is not interfered.
+  Contracts need to be downloaded and signed with the private key of the user(same
+  key used for strong customer authentication) on the mobile device. This is a legally
+  equivalent to a physical signed document. This is more about informing the customer.
+  It is not a legally binding agreement. N26 price list would be an example.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: contract_flow_id
+  description: FK to the contract flow to which this contract belongs
+- name: status
+  description: One of IN_PROGRESS, COMPLETED, SKIPPED, ERROR, INVALIDATED, EXPIRED.
+    Once all contracts of a contract flow are in state COMPLETED, the contract flow
+    status will also change to COMPLETED.
+- name: required_action
+  description: One of SIGN, ACCEPT, NONE, READ
+- name: offered_document_url
+  description: Link to contract PDF in S3 which is sent to the user for signing/accepting
+- name: offered_document_key
+  description: S3 key of the offered contract PDF
+- name: offered_document_text_content_hash
+  description: Hash of the text content of the offered contract PDF
+- name: offered_document_signed_content_hash
+  description: Hash of the signed content (by N26) of the offered contract PDF
+- name: signed_document_key
+  description: S3 key of the signed contract PDF
+- name: signed_document_url
+  description: Link to the signed contract PDF in S3
+- name: customer_signatures
+  description: Field names of the customer signatures in the contract PDF
+- name: type
+  description: Type of the contract (N26_TNC, E_SIGNATURE, MEMBERSHIP_TNC, etc.)
+- name: discriminator
+  description: Whether this contract is a static or dynamic (PDF contains user specific
+    information) contract
+- name: completed
+  description: Timestamp of when the contract was signed / acceptede
+- name: offered_document_text_content_hashing_algorithm
+  description: ''
+- name: offered_document_signed_content_hashing_algorithm
+  description: ''
+- name: contract_definition_id
+  description: ''
+- name: submitted
+  description: ''
+- name: submission_mode
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

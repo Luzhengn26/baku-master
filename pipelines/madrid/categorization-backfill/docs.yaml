@@ -1,0 +1,46 @@
+name: madrid_categorization_backfill
+description: Table that stores transaction categories for transactions from mid-2018
+  the 8th Jan 2024, when Madrid 3.3 was deployed. `madrid_categorization_backfill`
+  doesn't contain historical card transactions. To get the full history of transaction
+  categories, one can refer to the model `dbt.madrid_transactions`.
+columns:
+- name: account_id
+  description: Unique identifier of user account
+- name: backfill_created
+  description: when backfill entry has been created
+- name: batch_id
+  description: Batch identification for backfilling process
+- name: category
+  description: 'Assigned category for the transactions. The value is enum ordinal
+    for Category enum defined here: https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/transactions/v1/transaction_category.proto'
+- name: category_probability
+  description: Model probability for assigned category
+- name: created
+  description: 'when the entry is created in the database (note: not when the transaction
+    happened)'
+- name: detailed_category
+  description: Category assigned to given transaction
+- name: display_timestamp
+  description: Timestamp shown to user for the transaction
+- name: mcc
+  description: MCC code associated with the transaction
+- name: merchant_name
+  description: ''
+- name: model_id
+  description: Unique identifier of Madrid model used to assign category to transaction
+- name: partner_name
+  description: ''
+- name: payment_scheme
+  description: 'Represents payment scheme of the transaction. Example value: PAYMENT_SCHEME_SEPA'
+- name: reference_text
+  description: ''
+- name: reference_to_original_operation
+  description: ''
+- name: transaction_amount
+  description: Signed transaction amount
+- name: transaction_id
+  description: Unique identifier of transactions
+- name: transaction_type
+  description: 'The type of transaction. Example value: TRANSACTION_TYPE_CT'
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

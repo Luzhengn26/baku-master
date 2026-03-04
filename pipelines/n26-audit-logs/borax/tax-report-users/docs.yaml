@@ -1,0 +1,35 @@
+name: borax_tax_report_users
+description: Table storing users scheduled for tax report processing
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: user_id
+  description: Unique identifier of the user
+- name: tax_year
+  description: Represents the tax year for which the report is generated
+- name: birthplace_code
+  description: ''
+- name: preferred_name
+  description: ''
+- name: legal_entity
+  description: Legal entity that customer belongs to
+- name: processed_at
+  description: Timestamp of when the report was processed
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,33 @@
+CREATE OR REPLACE PROCEDURE admin.sp_kill_idle_connections(timeout INT)
+AS $$
+DECLARE
+    cnt INT;
+    log_details VARCHAR(16383);
+    connection record;
+    my_cursor CURSOR(timeout INT)
+        FOR SELECT * FROM admin.v_open_transaction_state WHERE idle_secs >= timeout;
+BEGIN
+    cnt := 0;
+    log_details := '';
+
+    OPEN my_cursor(timeout) ;
+    LOOP
+      FETCH my_cursor INTO connection;
+      EXIT WHEN NOT FOUND;
+
+      EXECUTE 'SELECT pg_terminate_backend(' || connection.pid || ');';
+      cnt := cnt + 1;
+      log_details := log_details || '{owner=' || connection.txn_owner || ', type=' || connection.prev_query_type || ', stmt=' || connection.prev_querytext || '},';
+    END LOOP;
+
+    CLOSE my_cursor;
+
+    IF cnt > 0 THEN
+        CALL admin.sp_log_dba_task(CURRENT_USER_ID, user, 'Idle connections', 'Killed ' || cnt || ' idle connections', log_details);
+    END IF;
+END;
+$$ LANGUAGE plpgsql
+
+SECURITY INVOKER;
+
+ALTER PROCEDURE admin.sp_kill_idle_connections(timeout INT) OWNER TO {{ default_owner }};

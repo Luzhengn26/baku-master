@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.limonene_device_information CASCADE;
+
+CREATE VIEW public.limonene_device_information AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    token,
+    created,
+    updated,
+    model,
+    manufacturer,
+    os_platform,
+    os_version,
+    app_transparency_tracking_status,
+    advertising_id,
+    timezone_identifier,
+    locale,
+    app_version,
+    etl_updated
+FROM etl_reporting.limonene_device_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.limonene_device_information OWNER TO {{ default_owner }};

@@ -1,0 +1,39 @@
+{% raw %}{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}{% endraw %}
+CREATE TABLE IF NOT EXISTS {% raw %}{{ table_schema|default('ods', true) }}.{{ table_name }}{% endraw %} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    {% for col in source_columns -%}
+    {%- if not col['column_default'] -%}
+    {{ col['column_name'] }} {{ col['column_type'] | indent(width=col['column_indent'], first=True) }},
+    {%- else -%}
+    {{ col['column_name'] }} {{ [col['column_type'], 'DEFAULT', col['column_default']] | join(' ') | indent(width=col['column_indent'], first=True) }},
+    {%- endif %}
+    {% endfor -%}
+
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% raw %}{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}{% endraw %}
+ENCODE AUTO;
+
+ALTER TABLE {% raw %}{{ table_schema|default('ods', true) }}.{{ table_name }}{% endraw %} OWNER TO {% raw %}{{ default_owner }}{% endraw %};
+
+{% raw %}{% endfor %}{% endraw %}

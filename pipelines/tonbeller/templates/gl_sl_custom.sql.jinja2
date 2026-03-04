@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    sl_institutsnr                  VARCHAR(256),
+    sl_listname                     VARCHAR(256),
+    sl_id                           VARCHAR(256),
+    sl_keyword                      VARCHAR(256),
+    sl_order                        NUMERIC(32, 16),
+    sl_value                        VARCHAR(4096),
+    histvon                         VARCHAR(256),
+    histbis                         VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

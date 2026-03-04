@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.bo_arrears_letters_stop CASCADE;
+
+CREATE VIEW public.bo_arrears_letters_stop AS
+SELECT
+    nr_lnng,
+    dtm_ing_brfstp,
+    dtm_eind_brfstp,
+    tkst_rdn_brfstp,
+    kd_rdn_brfstp,
+    oms_rdn_brfstp,
+    etl_updated
+FROM etl_reporting.bo_arrears_letters_stop
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_arrears_letters_stop OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_arrears_letters_stop TO {{ reader }};
+{%- endfor %}

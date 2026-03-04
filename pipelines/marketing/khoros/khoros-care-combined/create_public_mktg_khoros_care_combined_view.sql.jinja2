@@ -1,0 +1,64 @@
+DROP VIEW IF EXISTS public.mktg_khoros_care_combined CASCADE;
+
+CREATE VIEW public.mktg_khoros_care_combined AS
+SELECT
+    type,
+    conversation_id,
+    unique_id,
+    conversation_work_queue,
+    conversation_priority,
+    status,
+    published_date,
+    created_date,
+    closed_date,
+    --assignee_author,
+    assignee_author_display_id,
+    --assignee_author_email,
+    assignee_team,
+    author_uuid,
+    source,
+    author_tags,
+    author_auto_tag_tags,
+    author_manual_tag_tags,
+    conversation_tags_or_post_tags,
+    conversation_tags_or_post_tags_auto_assigned,
+    conversation_tags_or_post_tags_manually_assigned,
+    sentiment,
+    languages,
+    --content,
+    total_posts_order_in_convo,
+    total_posts_post_order,
+    total_responses_response_order,
+    private_post,
+    conversation_response_handle_time,
+    average_tar_minutes,
+    received_during_business_hours,
+    --lsw_conversation_link,
+    survey_type,
+    survey_response,
+    --survey_comments,
+    survey_sent_time,
+    survey_completed_time,
+    survey_primary_responder_on_case,
+    date_claimed,
+    --close_notes,
+    --external_id,
+    agent_activities_combined_responder_rht,
+    agent_activities_combined_assistant_rht,
+    agent_activities_combined_approver_rht,
+    agent_activities_combined_expert_rht,
+    agent_activities_combined_total_wcht,
+    agent_activities_combined_closer_wcht,
+    agent_activities_combined_other_wcht,
+    work_queue_at_time_of_event,
+    total_in_progress_time,
+    khoros_report_from_dt,
+    khoros_report_to_dt,
+    etl_updated
+FROM etl_reporting.mktg_khoros_care_combined
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_khoros_care_combined OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_khoros_care_combined TO {{ reader }};
+{%- endfor %}

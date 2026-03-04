@@ -1,0 +1,35 @@
+name: oxygenium_sanctions_blocking_history
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: 'The primary key of the original sanctions record'
+- name: created
+  description: 'The timestamp when the record was first created'
+- name: updated
+  description: 'The timestamp of the last update to record'
+- name: user_id
+  description: 'Unique user identifier'
+- name: status
+  description: 'The blocking status of the user'
+- name: country
+  description: 'Country identified during the sanctions check'
+- name: city
+  description: 'City identified during the sanctions check'
+- name: ip_address
+  description: 'IP address used by the user'
+- name: device_token
+  description: 'The unique identifier of the device used during the session'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

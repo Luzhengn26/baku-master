@@ -1,0 +1,80 @@
+name: Californium_Credit_Score_Record_Request_Merkmal
+schedule: 0-59/30 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Californium
+description: Extract and unpack data for californium_credit_score_record_request_merkmal_audit_log
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 212Mi
+jobs:
+
+  create-base-and-staging-tables:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_californium_credit_score_record_request_merkmal_table.sql.jinja2
+      template_variables:
+        staging_table_schema: ods
+        staging_table_name: californium_credit_score_record_request_merkmal_20250728174600_stg
+        table_schema: ods
+        table_name: californium_credit_score_record_request_merkmal_20250728174600_audit_log
+        sortkeys:
+        - audit_rev_timestamp
+        - user_id
+        distkey: user_id
+
+  create-private-views:
+    job_type: RunSqlJob
+    depends_on:
+      - create-base-and-staging-tables
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_private_californium_credit_score_record_request_merkmal_view.sql.jinja2
+      - create_private_californium_credit_score_record_request_merkmal_audit_log_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: californium_credit_score_record_request_merkmal_20250728174600_audit_log
+        view_schema: private
+        view_name: californium_credit_score_record_request_merkmal
+        historical_view_schema: private
+        historical_view_name: californium_credit_score_record_request_merkmal_audit_log
+        source_primary_keys:
+        - user_id
+        - rev_timestamp
+        - merkmal
+        sortkeys:
+        - audit_rev_timestamp
+        - user_id
+        distkey: user_id
+
+  unpack-and-explode-raw-data:
+    job_type: RunSqlJob
+    depends_on:
+    - create-base-and-staging-tables
+    - create-private-views
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - unpack_and_expode_raw_data.sql.jinja2
+      template_variables:
+        staging_table_schema: ods
+        staging_table_name: californium_credit_score_record_request_merkmal_20250728174600_stg
+        table_schema: ods
+        table_name: californium_credit_score_record_request_merkmal_20250728174600_audit_log

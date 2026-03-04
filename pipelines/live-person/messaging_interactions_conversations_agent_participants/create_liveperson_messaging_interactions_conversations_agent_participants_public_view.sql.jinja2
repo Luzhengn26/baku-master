@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.liveperson_messaging_interactions_conversations_agent_participants CASCADE;
+
+CREATE VIEW public.liveperson_messaging_interactions_conversations_agent_participants AS
+SELECT
+    conversation_id,
+    brand_id,
+    -- agent_full_name,
+    -- agent_nickname,
+    -- agent_login_name,
+    agent_deleted,
+    agent_id,
+    agent_pid,
+    user_type,
+    user_type_name,
+    "role",  -- noqa: RF06
+    agent_group_name,
+    agent_group_id,
+    "time",  -- noqa: RF06
+    time_l,
+    permission,
+    dialog_id,
+    participant_used,
+    batch_id,
+    etl_updated
+FROM etl_reporting.liveperson_messaging_interactions_conversations_agent_participants
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.liveperson_messaging_interactions_conversations_agent_participants OWNER TO {{ default_owner }};

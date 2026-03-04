@@ -1,0 +1,60 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    balance_transaction_id                  TEXT,
+    created_utc                             TEXT,
+    created                                 TEXT,
+    available_on_utc                        TEXT,
+    available_on                            TEXT,
+    currency                                TEXT,
+    gross                                   NUMERIC(16, 7),
+    fee                                     NUMERIC(16, 7),
+    net                                     NUMERIC(16, 7),
+    reporting_category                      TEXT,
+    source_id                               TEXT,
+    description                             TEXT,
+    customer_facing_amount                  NUMERIC(16, 7),
+    customer_facing_currency                TEXT,
+    automatic_payout_id                     TEXT,
+    automatic_payout_effective_at_utc       TEXT,
+    automatic_payout_effective_at           TEXT,
+    customer_id                             TEXT,
+    customer_email                          TEXT,
+    customer_name                           TEXT,
+    customer_description                    TEXT,
+    shipping_address_line1                  TEXT,
+    shipping_address_line2                  TEXT,
+    shipping_address_city                   TEXT,
+    shipping_address_state                  TEXT,
+    shipping_address_postal_code            TEXT,
+    shipping_address_country                TEXT,
+    charge_id                               TEXT,
+    payment_intent_id                       TEXT,
+    charge_created_utc                      TEXT,
+    charge_created                          TEXT,
+    invoice_id                              TEXT,
+    subscription_id                         TEXT,
+    payment_method_type                     TEXT,
+    card_brand                              TEXT,
+    card_funding                            TEXT,
+    card_country                            TEXT,
+    statement_descriptor                    TEXT,
+    connected_account_id                    TEXT,
+    connected_account_name                  TEXT,
+    connected_account_country               TEXT,
+    batch_id                                TEXT,
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

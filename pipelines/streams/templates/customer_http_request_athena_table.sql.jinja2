@@ -1,0 +1,43 @@
+-- sqlfluff:dialect:athena
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    shard_id                        STRING,
+    sequence_number                 STRING,
+    user_agent                      STRING,
+    user_ip                         STRING,
+    user_id                         STRING,
+    user_locale                     STRING,
+    device_token                    STRING,
+    method                          STRING,
+    path                            STRING,
+    seconds                         BIGINT,
+    nanos                           BIGINT,
+    android_fingerprint             STRING,
+    batch_id                        STRING,
+    etl_updated                     TIMESTAMP,
+    userlocation_city_name          STRING,
+    userlocation_country_name       STRING,
+    userlocation_country_code       STRING,
+    userlocation_latitude           STRING,
+    userlocation_longitude          STRING,
+    connection_network              STRING,
+    connection_type                 STRING,
+    isp_network                     STRING,
+    isp_name                        STRING,
+    isp_organization                STRING,
+    isp_autonomous_system_number    STRING,
+    isp_autonomous_system_org       STRING,
+    isp_mobile_country_code         STRING,
+    isp_mobile_network_code         STRING
+)
+-- noqa: disable=all
+{% if partition_column %}
+PARTITIONED BY ( {{ partition_column }} )
+{% endif %}
+-- noqa: enable=all
+LOCATION 's3://{{ bucket_name }}/{{ path_name }}/{{ table_name }}'
+TBLPROPERTIES (
+    'table_type'='ICEBERG',
+    'format'='parquet',
+    'write_compression'='snappy',
+    'optimize_rewrite_delete_file_threshold'='10'
+)

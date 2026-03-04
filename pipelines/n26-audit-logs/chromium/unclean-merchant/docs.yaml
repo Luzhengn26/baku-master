@@ -1,0 +1,38 @@
+name: chromium_unclean_merchant
+description: Each row in this table represents an unclean merchant. An uclean merchant
+  is a raw merchant data from the original transaction source (mastercard, direct
+  debit merchant etc.) This data is usually associated with data from `chromium_clean_merchant`
+  table joined with `clean_merchant` column.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: name
+  description: ''
+- name: name_hash
+  description: Hashed merchant name of the original merchant name
+- name: country
+  description: Merchant country
+- name: mcc
+  description: Merchant category code received from mastercard
+- name: transaction_type
+  description: Transaction type (1 - Card transaction, 2 - Bank transfer)
+- name: clean_merchant
+  description: Associated clean merchant from chromium_clean_merchant table
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

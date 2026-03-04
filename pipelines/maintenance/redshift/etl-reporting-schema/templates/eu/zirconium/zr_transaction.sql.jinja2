@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS etl_reporting.zr_transaction CASCADE;
+CREATE VIEW etl_reporting.zr_transaction AS
+SELECT
+    id,
+    created,
+    updated,
+    account_id,
+    payment_scheme,
+    type,
+    currency,
+    (TIMESTAMP 'epoch' + user_certified/1000 * INTERVAL '1 second') AS user_certified,
+    bank_balance_impact,
+    partner_name,
+    partner_bic,
+    partner_iban,
+    reference_text,
+    NULLIF(reference_to_original_operation, '') AS reference_to_original_operation,
+    mcc_group,
+    NULLIF(merchant_name, '') AS merchant_name,
+    exchange_rate,
+    original_amount,
+    NULLIF(original_currency, '') AS original_currency,
+    NULLIF(card_type, '') AS card_type,
+    etl_updated,
+    value_date,
+    display_date
+FROM etl_reporting.zirconium_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.zr_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.zr_transaction TO {{ reader }};
+{%- endfor %}

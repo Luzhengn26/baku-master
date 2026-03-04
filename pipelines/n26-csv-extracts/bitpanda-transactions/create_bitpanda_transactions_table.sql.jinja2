@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    fiat_amount                     DECIMAL(18, 2) ENCODE ZSTD,
+    fee                             DECIMAL(10, 2) ENCODE ZSTD,
+    b2b2c_sourcing_fee              DECIMAL(10, 2) ENCODE ZSTD,
+    b2b2c_fees_after_cost           DECIMAL(10, 2) ENCODE ZSTD,
+    b2b2c_revenue_share_perc        DECIMAL(5, 2) ENCODE ZSTD,
+    payout_partner                  VARCHAR(256) ENCODE ZSTD,
+    pid                             VARCHAR(36) ENCODE ZSTD,
+    status                          VARCHAR(256) ENCODE ZSTD,
+    entry_timestamp                 VARCHAR(36) ENCODE ZSTD,
+    type                            VARCHAR(10) ENCODE ZSTD,
+    bp_user_id                      BIGINT ENCODE ZSTD,
+    external_transaction_id         VARCHAR(36) ENCODE ZSTD,
+    cryptocoin_name                 VARCHAR(256) ENCODE ZSTD,
+    asset_type                      VARCHAR(256) ENCODE ZSTD,
+    batch_id                        VARCHAR(256) NOT NULL,
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                 VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,33 @@
+name: Alter_Redshift_Table
+lock_key_params:
+  - jobs.alter-table-layout.dynamic_params.table_schema
+  - jobs.alter-table-layout.dynamic_params.table_name
+tags:
+  - Maintenance
+description: >
+  Change the distribution and sorting of a Redshift table.
+
+  Usage:
+  INSERT INTO baku_metadata.pipeline_execution_queue (pipeline_config, pipeline_parameters)
+    VALUES ('./pipelines/maintenance/redshift/alter_redshift_table.yaml',
+              '{"alter-table-layout": {"table_schema": "etl_reporting",
+                                       "table_name": "test_alter_table",
+                                       "new_sort_columns": ["updated"]}}');
+active_deadline_seconds: 86400  # 24 hours
+pipeline_lock_time_minutes: 1439
+regions:
+  - fra
+
+jobs:
+  alter-table-layout:
+    job_type: AlterRedshiftTableJob
+    depends_on: []
+    redshift:
+      service_name: redshift_dwh
+    dynamic_params:
+      - table_schema
+      - table_name
+      - new_distribution_style
+      - new_distribution_column
+      - new_sort_columns
+    params: {}

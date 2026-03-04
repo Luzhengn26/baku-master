@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.mercury_edd_restrictions_workflow CASCADE;
+
+CREATE VIEW public.mercury_edd_restrictions_workflow AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    edd_request_id,
+    available_from,
+    type,
+    status,
+    etl_updated
+FROM etl_reporting.mercury_edd_restrictions_workflow
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mercury_edd_restrictions_workflow OWNER TO {{ default_owner }};

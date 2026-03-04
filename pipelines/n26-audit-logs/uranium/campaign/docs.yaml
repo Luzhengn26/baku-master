@@ -1,0 +1,62 @@
+name: uranium_campaign
+description: 'This table lists all the coupon code campaigns (e.g. campaign_name:
+  "Employee Benefit", "GORILLAS%", "APPLE_MUSIC%") from Dash26 (coupon code generators,
+  stakeholders can input in many columns in this table). You will know the entire
+  campaign name, campaign description, campaign group, and date range of each coupon
+  availability. "id" in this column can be treated as "campaign_id" and join with
+  other uranium tables. "id" is the primary key.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: campaign_id. Primary key for the table, identifies the row uniquely.
+- name: name
+  description: Name of the marketing campaign. It's decided by stakeholders in Dash26.
+- name: valid_from
+  description: Start of the marketing campaign
+- name: valid_until
+  description: End of the marketing campaign
+- name: description
+  description: Details about the marketing campaign
+- name: valid_all_countries
+  description: Whether or not the campaign is running in all countries where N26 operates.
+- name: external
+  description: Whether the campaign the code belongs to N26 (so that we have to take
+    a certain action - welcome bonus, free premium account giveaway, cashback...etc)
+    or our external partners will handle in their system (discount). For N26 coupons,
+    filter on external is False.
+- name: campaign_group
+  description: Larger aggregation of marketing campaigns (not always available)
+- name: coupon_generating_status
+  description: Status of the coupon generation process for this campaign
+- name: cost_sign_up
+  description: This column needs a description
+- name: cost_kyc_completed
+  description: This column needs a description
+- name: cost_financially_active_user
+  description: This column needs a description
+- name: cost_active_user
+  description: This column needs a description
+- name: updated_at
+  description: ''
+- name: created_at
+  description: ''
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

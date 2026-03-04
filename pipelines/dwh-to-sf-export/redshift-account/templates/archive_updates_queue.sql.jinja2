@@ -1,0 +1,33 @@
+-- Get the oldest timestamp for each table in the queue and put the results
+-- into a table which Metabase can have access. This can be used to calculate the latency.
+
+CREATE TABLE IF NOT EXISTS public.{{ queue_log_name }} (
+    table_name              TEXT NOT NULL,
+    min_etl_updated         TIMESTAMP,
+    num_users               BIGINT,
+    created                 TIMESTAMP DEFAULT SYSDATE
+)
+DISTSTYLE ALL
+SORTKEY(created, min_etl_updated);
+
+ALTER TABLE public.{{ queue_log_name }} OWNER TO {{ default_owner }};
+{% for reader in table_readers %}
+GRANT SELECT ON public.{{ queue_log_name }} TO {{ reader }};
+{%- endfor %}
+
+-- Persist only 90 days. No need for more than this.
+DELETE
+FROM public.{{ queue_log_name }}
+WHERE created < (SELECT MAX(created) - INTERVAL '90 days' FROM public.{{ queue_log_name }});
+
+INSERT INTO public.{{ queue_log_name }} (
+    table_name,
+    min_etl_updated,
+    num_users
+)
+SELECT
+    table_name,
+    MIN(etl_updated) AS etl_updated,
+    COUNT(DISTINCT user_id) AS distinct_users
+FROM salesforce_exports.{{ queue_name }}
+GROUP BY table_name;

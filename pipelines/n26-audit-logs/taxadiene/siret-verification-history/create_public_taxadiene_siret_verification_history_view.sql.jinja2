@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.taxadiene_siret_verification_history CASCADE;
+
+CREATE VIEW public.taxadiene_siret_verification_history AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    --siret_number,
+    --facts,
+    algorithm_version,
+    validated_at,
+    validation_status,
+    etl_updated
+FROM etl_reporting.taxadiene_siret_verification_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.taxadiene_siret_verification_history OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.taxadiene_siret_verification_history TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.taxadiene_siret_verification_history
+ORDER BY 1 LIMIT 0;

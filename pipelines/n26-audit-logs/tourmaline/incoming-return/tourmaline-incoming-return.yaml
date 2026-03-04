@@ -1,0 +1,204 @@
+name: Tourmaline_Incoming_Return
+schedule: 26 * * * *
+owner: worldwiders-team@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Tourmaline
+description: Extract audit logs from Tourmaline and filter data from the "incoming_return"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 570m
+  memory: 238Mi
+jobs:
+  create-table-20241212074750:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_tourmaline_incoming_return_20241212074750_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: tourmaline_incoming_return_20241212074750_audit_log
+        source_primary_keys:
+        - id
+        view_name: tourmaline_incoming_return
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20241212074750:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Tourmaline_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)incoming_return(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.outgoing_payment_id
+        - row_data.fee_id
+        - row_data.outgoing_payment_initiator_user_id
+        - row_data.outgoing_payment_initiator_account_id
+        - row_data.status_id
+        - row_data.internal_payment_id
+        - row_data.refund_fee_id
+        - row_data.conversion_amount
+        - row_data.source_amount
+        - row_data.returned_amount
+        - row_data.total_fee
+        - row_data.partner_reference_text
+        - row_data.credit_suspense_account_reason_id
+        - row_data.created_at
+        - row_data.updated_at
+        - row_data.internal_account_id
+        - row_data.internal_account_user_id
+        - row_data.suspense_account_id
+        - row_data.suspense_account_user_id
+        - row_data.suspense_account_internal_payment_id
+        - row_data.outgoing_payment_beneficiary_name
+        - row_data.amount_returned_to_customer
+        - row_data.outgoing_payment_source_currency_id
+        - row_data.outgoing_payment_target_currency_id
+        - row_data.outgoing_payment_external_exchange_rate
+        - row_data.outgoing_payment_target_amount
+        - row_data.amount_returned_to_suspense_account
+        - row_data.internal_expenses
+        - row_data.fee_expense_booking_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20241212074750:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20241212074750
+    - transform-raw-to-csv-20241212074750
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tourmaline_incoming_return_20241212074750_audit_log
+      manifest_path: rdbms/Tourmaline_Incoming_Return/import-to-redshift-20241212074750/manifest
+      source_pipeline_name: Tourmaline_Incoming_Return
+      source_job_name: transform-raw-to-csv-20241212074750
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - outgoing_payment_id
+      - fee_id
+      - outgoing_payment_initiator_user_id
+      - outgoing_payment_initiator_account_id
+      - status_id
+      - internal_payment_id
+      - refund_fee_id
+      - conversion_amount
+      - source_amount
+      - returned_amount
+      - total_fee
+      - partner_reference_text
+      - credit_suspense_account_reason_id
+      - created_at
+      - updated_at
+      - internal_account_id
+      - internal_account_user_id
+      - suspense_account_id
+      - suspense_account_user_id
+      - suspense_account_internal_payment_id
+      - outgoing_payment_beneficiary_name
+      - amount_returned_to_customer
+      - outgoing_payment_source_currency_id
+      - outgoing_payment_target_currency_id
+      - outgoing_payment_external_exchange_rate
+      - outgoing_payment_target_amount
+      - amount_returned_to_suspense_account
+      - internal_expenses
+      - fee_expense_booking_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20241212074750:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20241212074750
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_tourmaline_incoming_return_view.sql.jinja2

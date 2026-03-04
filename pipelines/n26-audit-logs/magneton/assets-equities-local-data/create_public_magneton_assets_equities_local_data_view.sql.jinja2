@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.magneton_assets_equities_local_data CASCADE;
+
+CREATE VIEW public.magneton_assets_equities_local_data AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    isin,
+    created,
+    updated,
+    ticker,
+    market,
+    type,
+    payload,
+    name,
+    logo,
+    updated_at,
+    updated_status,
+    trading_volume,
+    is_active,
+    wkn,
+    is_fractional_trading,
+    is_enabled,
+    etl_updated
+FROM etl_reporting.magneton_assets_equities_local_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_assets_equities_local_data OWNER TO {{ default_owner }};

@@ -1,0 +1,185 @@
+name: Import_Stripe_Itemized_Payout_Reconciliation
+schedule: "0 13 */1 * *"
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - Stripe
+description:
+  Import stripe's itemized payout reconciliation report.
+regions:
+  - fra
+resources:
+  cpu: 340m
+  memory: 262Mi
+jobs:
+  extract-stripe-payout-reconciliation:
+    job_type: ExtractStripeReportsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: stripe
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: payout_reconciliation.itemized.4
+        exclude_previous_days: 1
+        use_connected_account: False
+        timestamp_field_name: automatic_payout_effective_at_utc
+        columns:
+          - balance_transaction_id
+          - created_utc
+          - created
+          - available_on_utc
+          - available_on
+          - currency
+          - gross
+          - fee
+          - net
+          - reporting_category
+          - source_id
+          - description
+          - customer_facing_amount
+          - customer_facing_currency
+          - automatic_payout_id
+          - automatic_payout_effective_at_utc
+          - automatic_payout_effective_at
+          - customer_id
+          - customer_email
+          - customer_name
+          - customer_description
+          - shipping_address_line1
+          - shipping_address_line2
+          - shipping_address_city
+          - shipping_address_state
+          - shipping_address_postal_code
+          - shipping_address_country
+          - charge_id
+          - payment_intent_id
+          - charge_created_utc
+          - charge_created
+          - invoice_id
+          - subscription_id
+          - payment_method_type
+          - card_brand
+          - card_funding
+          - card_country
+          - statement_descriptor
+          - connected_account_id
+          - connected_account_name
+          - connected_account_country
+        start_filter: "2020-01-01T00:00:00" # Optional: If not given it will get the latest timestamp from catalog.
+        max_batch_hours: 72
+        max_retry: 60
+        error_retry_timeout_in_seconds: 15
+        empty_retry_timeout_in_seconds: 86400 # 24 hours
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+        table_name: stripe_payout_reconciliation
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-stripe-payout-reconciliation
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - stripe_itemized_payout_reconciliation.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: stripe_payout_reconciliation
+        sortkeys: ['created', 'balance_transaction_id']
+        distkey: balance_transaction_id
+
+  import-payout-reconciliation-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: stripe_payout_reconciliation
+      manifest_path: stripe_payout_reconciliation/level_3/manifest
+      source_pipeline_name: Import_Stripe_Itemized_Payout_Reconciliation
+      source_job_name: extract-stripe-payout-reconciliation
+      max_files_per_batch: 10
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - balance_transaction_id
+        - created_utc
+        - created
+        - available_on_utc
+        - available_on
+        - currency
+        - gross
+        - fee
+        - net
+        - reporting_category
+        - source_id
+        - description
+        - customer_facing_amount
+        - customer_facing_currency
+        - automatic_payout_id
+        - automatic_payout_effective_at_utc
+        - automatic_payout_effective_at
+        - customer_id
+        - customer_email
+        - customer_name
+        - customer_description
+        - shipping_address_line1
+        - shipping_address_line2
+        - shipping_address_city
+        - shipping_address_state
+        - shipping_address_postal_code
+        - shipping_address_country
+        - charge_id
+        - payment_intent_id
+        - charge_created_utc
+        - charge_created
+        - invoice_id
+        - subscription_id
+        - payment_method_type
+        - card_brand
+        - card_funding
+        - card_country
+        - statement_descriptor
+        - connected_account_id
+        - connected_account_name
+        - connected_account_country
+        - batch_id
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_stripe_payout_reconciliation_view.sql.jinja2

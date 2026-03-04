@@ -1,0 +1,45 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    id                          VARCHAR(64),
+    created                     BIGINT,
+    updated                     BIGINT,
+    creditdraft_id              VARCHAR(64),
+    is_success                  BOOLEAN,
+    provider                    VARCHAR(256),
+    duration                    BIGINT,
+    loan                        DECIMAL,
+    loan_asked                  DECIMAL,
+    rate                        DECIMAL,
+    effective_rate              DECIMAL,
+    interest                    DECIMAL,
+    insurance_fee               DECIMAL,
+    instalment_amount           DECIMAL,
+    ekf_url                     VARCHAR(256),
+    more_info_needed            BOOLEAN,
+    provider_custom_1           VARCHAR(256),
+    provider_custom_2           VARCHAR(256),
+    total_payout                DECIMAL,
+    total_to_repay              DECIMAL,
+    last_instalment_amount      DECIMAL,
+    status                      VARCHAR(256),
+    provider_approved           BIGINT,
+    selected                    BOOLEAN,
+    commission_fee              DECIMAL,
+    additional_account_required BOOLEAN,
+
+    etl_batch_id        TEXT,
+    etl_updated         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

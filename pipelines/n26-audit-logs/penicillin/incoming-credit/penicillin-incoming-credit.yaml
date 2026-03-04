@@ -1,0 +1,217 @@
+name: Penicillin_Incoming_Credit
+schedule: 45 13 * * *
+owner: carolina.cota@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Penicillin
+description: Extract audit logs from Penicillin and filter data from the "incoming_credit"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1840m
+  memory: 457Mi
+jobs:
+  create-table-20250914205106:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_penicillin_incoming_credit_20250914205106_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: penicillin_incoming_credit_20250914205106_audit_log
+        source_primary_keys:
+        - id
+        - settlement_date
+        view_name: penicillin_incoming_credit
+        view_schema: etl_reporting
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20250914205106:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Penicillin_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-backfill
+      source_file_filter: (\_\_|public/)incoming_credit(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.settlement_date
+        - row_data.created
+        - row_data.updated
+        - row_data.status
+        - row_data.creditor_name
+        - row_data.creditor_iban
+        - row_data.debtor_name
+        - row_data.debtor_iban
+        - row_data.amount
+        - row_data.account_id
+        - row_data.account_owner_id
+        - row_data.reference_text
+        - row_data.charge_bearer
+        - row_data.instruction_id
+        - row_data.end_to_end_id
+        - row_data.uetr
+        - row_data.instructing_agent
+        - row_data.instructed_agent
+        - row_data.debtor_country_of_residence
+        - row_data.debtor_account_identification
+        - row_data.creditor_account_identification
+        - row_data.debtor_postal_address
+        - row_data.remote_id
+        - row_data.creditor_postal_address
+        - row_data.creditor_agent
+        - row_data.debtor_agent
+        - row_data.ultimate_creditor
+        - row_data.ultimate_debtor
+        - row_data.initiating_party
+        - row_data.previous_instructing_agents
+        - row_data.intermediary_agents
+        - row_data.creditor_bic
+        - row_data.debtor_bic
+        - row_data.creditor_country_of_residence
+        - row_data.account_owner_ids
+        - row_data.product_id
+        - row_data.creditor_account_type_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250914205106:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250914205106
+    - transform-raw-to-csv-20250914205106
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: penicillin_incoming_credit_20250914205106_audit_log
+      manifest_path: rdbms/Penicillin_Incoming_Credit/import-to-redshift-20250914205106/manifest
+      source_pipeline_name: Penicillin_Incoming_Credit
+      source_job_name: transform-raw-to-csv-20250914205106
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - settlement_date
+      - created
+      - updated
+      - status
+      - creditor_name
+      - creditor_iban
+      - debtor_name
+      - debtor_iban
+      - amount
+      - account_id
+      - account_owner_id
+      - reference_text
+      - charge_bearer
+      - instruction_id
+      - end_to_end_id
+      - uetr
+      - instructing_agent
+      - instructed_agent
+      - debtor_country_of_residence
+      - debtor_account_identification
+      - creditor_account_identification
+      - debtor_postal_address
+      - remote_id
+      - creditor_postal_address
+      - creditor_agent
+      - debtor_agent
+      - ultimate_creditor
+      - ultimate_debtor
+      - initiating_party
+      - previous_instructing_agents
+      - intermediary_agents
+      - creditor_bic
+      - debtor_bic
+      - creditor_country_of_residence
+      - account_owner_ids
+      - product_id
+      - creditor_account_type_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250914205106:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250914205106
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_penicillin_incoming_credit_view.sql.jinja2

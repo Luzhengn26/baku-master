@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.vinyl_failed_deposit_account_events CASCADE;
+
+CREATE VIEW public.vinyl_failed_deposit_account_events AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    external_id,
+    external_accepted_at,
+    created,
+    updated,
+    account_id,
+    booking_code,
+    value_date,
+    account_transaction_order,
+    event_data,
+    error_message,
+    etl_updated
+FROM etl_reporting.vinyl_failed_deposit_account_events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_failed_deposit_account_events OWNER TO {{ default_owner }};

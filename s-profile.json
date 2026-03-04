@@ -1,0 +1,28 @@
+{
+  "type": "other",
+  "status": "active",
+  "ownership": {
+    "domain": "Platform Engineering",
+    "segment": "Data Platform",
+    "group": "Data Warehouse Engineering",
+    "team": "Data Warehouse & Data Lake",
+    "engineeringManager": "gert.lohmus@n26.com",
+    "productManager": "osian.jones@n26.com"
+  },
+  "contact": {
+    "communicationChannel": "#data-dwh-public",
+    "onCallHandle": "@data-engineering-dwh",
+    "email": "dataengineering-dwh@n26.com"
+  },
+  "subProfiles": [
+    "src/baku/s-profile.json",
+    "tests/s-profile.json",
+    "pipelines/spark-data-export/s-profile.json",
+    "pipelines/n26-audit-logs/astatium/operation/s-profile.json",
+    "pipelines/n26-audit-logs/carbonium/user-account/s-profile.json",
+    "pipelines/n26-audit-logs/cmd/users/s-profile.json",
+    "pipelines/n26-audit-logs/product/usermembership/s-profile.json",
+    "pipelines/n26-audit-logs/zirconium/transaction/s-profile.json"
+  ],
+  "$schema": "https://backstage.tech26.de/api/json-schema/schemas/sprofile"
+}

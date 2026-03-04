@@ -1,0 +1,164 @@
+name: Cyanogen_Blocking_Rule
+schedule: 4-59/15 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Cyanogen
+description: Extract audit logs from Cyanogen and filter data from the "blocking_rule"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv-20251021195623:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Cyanogen_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)blocking_rule(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.account_id
+        - row_data.transaction_type
+        - row_data.creation_user_id
+        - row_data.creation_user_channel
+        - row_data.deletion_user_id
+        - row_data.deletion_user_channel
+        - row_data.is_active
+        - row_data.matchers
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ''
+  create-table-20251021195623:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_cyanogen_blocking_rule_20251021195623_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cyanogen_blocking_rule_20251021195623_audit_log
+        view_schema: etl_reporting
+        view_name: cyanogen_blocking_rule
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  create-public-view-20251021195623:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251021195623
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_cyanogen_blocking_rule_view.sql.jinja2
+  import-to-redshift-20251021195623:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251021195623
+    - transform-raw-to-csv-20251021195623
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cyanogen_blocking_rule_20251021195623_audit_log
+      manifest_path: rdbms/Cyanogen_Blocking_Rule/import-to-redshift-20251021195623/manifest
+      source_pipeline_name: Cyanogen_Blocking_Rule
+      source_job_name: transform-raw-to-csv-20251021195623
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - EMPTYASNULL
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - account_id
+      - transaction_type
+      - creation_user_id
+      - creation_user_channel
+      - deletion_user_id
+      - deletion_user_channel
+      - is_active
+      - matchers
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: ''

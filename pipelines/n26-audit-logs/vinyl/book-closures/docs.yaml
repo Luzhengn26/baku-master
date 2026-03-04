@@ -1,0 +1,39 @@
+name: vinyl_book_closures
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: book_closure_id
+  description: 'Primary key UUID for this record'
+- name: created
+  description: 'Creation date of this record'
+- name: updated
+  description: 'Last update date of this record'
+- name: external_id
+  description: 'External identifier associated with the book closure'
+- name: version
+  description: 'Version of the book closure record'
+- name: started_at
+  description: 'Start date of the book closure'
+- name: ended_at
+  description: 'End date of the book closure'
+- name: status
+  description: 'Status of the book closure'
+- name: performed_at
+  description: 'Timestamp when the book closure was performed'
+- name: performed_by
+  description: 'Information about the internal user who performed the book closure'
+- name: notes
+  description: 'Notes about the book closure'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

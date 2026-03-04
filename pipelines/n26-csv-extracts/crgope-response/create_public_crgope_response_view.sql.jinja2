@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.crgope_response;
+
+CREATE VIEW public.crgope_response AS
+SELECT
+    record_type,
+    period,
+    operation_id,
+    -- person_code,
+    result,
+    result_description,
+    version,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.crgope_response
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.crgope_response OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.crgope_response TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.peppermint_customer_answer_aggregate CASCADE;
+
+CREATE VIEW public.peppermint_customer_answer_aggregate AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    questionnaire_id,
+    submitted_at,
+    created,
+    updated,
+    --employee_email,
+    dirty,
+    etl_updated
+FROM etl_reporting.peppermint_customer_answer_aggregate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.peppermint_customer_answer_aggregate OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.peppermint_customer_answer_aggregate TO {{ reader }};
+{%- endfor %}

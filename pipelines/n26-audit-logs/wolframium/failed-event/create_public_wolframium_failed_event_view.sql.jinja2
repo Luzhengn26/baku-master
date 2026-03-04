@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.wolframium_failed_event CASCADE;
+
+CREATE VIEW public.wolframium_failed_event AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    base_event_id,
+    user_id,
+    type,
+
+    etl_updated
+FROM etl_reporting.wolframium_failed_event
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wolframium_failed_event OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.wolframium_failed_event TO {{ reader }};
+{%- endfor %}

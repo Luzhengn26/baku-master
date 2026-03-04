@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.wdf_cost_center CASCADE;
+CREATE VIEW public.wdf_cost_center AS
+SELECT
+    raw_.cost_center_id,
+    raw_.cost_center_name,
+    raw_.active,
+    raw_.availability_date,
+    raw_.subtype,
+    raw_.level_01_company_hierarchy_id,
+    raw_.level_01_company_hierarchy_name,
+    raw_.level_02_company_hierarchy_id,
+    raw_.level_02_company_hierarchy_name,
+    raw_.level_03_company_hierarchy_id,
+    raw_.level_03_company_hierarchy_name,
+    raw_.level_04_company_hierarchy_id,
+    raw_.level_04_company_hierarchy_name,
+    raw_.level_05_company_hierarchy_id,
+    raw_.level_05_company_hierarchy_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_cost_center_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_cost_center_raw.cost_center_id,
+        max(wdf_cost_center_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_cost_center_raw
+    GROUP BY wdf_cost_center_raw.cost_center_id
+) AS b
+    ON
+        raw_.cost_center_id = b.cost_center_id
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_cost_center OWNER TO data_admin;

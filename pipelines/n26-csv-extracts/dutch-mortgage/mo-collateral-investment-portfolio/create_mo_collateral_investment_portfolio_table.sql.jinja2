@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    security_identifier                BIGINT,
+    loannumber                         BIGINT,
+    applicationindexnumber             BIGINT,
+    loanpart_numberexternal            BIGINT,
+    startdate                          TIMESTAMP WITHOUT TIME ZONE,
+    targetvalue_fundingcapital         DECIMAL(18, 9),
+    initialdepositdeductedfromloan     DECIMAL(18, 9),
+    contractnumber                     VARCHAR(256),
+    duration                           BIGINT,
+    onceonlydepositcustomer            DECIMAL(18, 9),
+    namefordocuments                   VARCHAR(256),
+    name_investmentmanager             VARCHAR(256),
+    currentaccountiban                 VARCHAR(256),
+    enddate                            TIMESTAMP WITHOUT TIME ZONE,
+    periodicdepositamount              DECIMAL(18, 9),
+    productname_long                   TEXT,
+    batch_id                           VARCHAR(256) NOT NULL,
+    etl_updated                        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                    VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

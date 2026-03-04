@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.kalium_selfie_verifications CASCADE;
+
+CREATE VIEW public.kalium_selfie_verifications AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    public_id,
+    process_id,
+    user_id,
+    category,
+    -- callback,
+    ttl_in_seconds,
+    created,
+    updated,
+    status,
+
+    etl_updated
+FROM etl_reporting.kalium_selfie_verifications
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_selfie_verifications OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.kalium_selfie_verifications TO {{ reader }};
+{%- endfor %}

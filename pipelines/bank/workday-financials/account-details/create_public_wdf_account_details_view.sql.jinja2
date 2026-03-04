@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.wdf_account_details CASCADE;
+CREATE VIEW public.wdf_account_details AS
+SELECT
+    raw_.ledger_account_code,
+    raw_.ledger_account_name,
+    raw_.ledger_account_type,
+    raw_.account_set_code,
+    raw_.account_set_name,
+    raw_.active,
+    raw_.parent_ledger_account_summary_code,
+    raw_.parent_ledger_account_summary_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_account_details_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_account_details_raw.ledger_account_code,
+        max(wdf_account_details_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_account_details_raw
+    GROUP BY wdf_account_details_raw.ledger_account_code
+) AS b
+    ON
+        raw_.ledger_account_code = b.ledger_account_code
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_account_details OWNER TO data_admin;

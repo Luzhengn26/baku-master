@@ -1,0 +1,73 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_kyc_user_aud CASCADE;
+
+CREATE VIEW etl_reporting.cmd_kyc_user_aud AS
+WITH combined_hist AS (
+    SELECT
+        etl_updated,
+        user_id,
+        user_created,
+        rev,
+        rev_timestamp,
+        kyc_process_id,
+        first_name,
+        last_name,
+        birth_place,
+        birth_date,
+        nationality,
+        gender,
+        zip_url,
+        pdf_url,
+        created,
+        updated
+    FROM etl_reporting_depr.cmd_kyc_user_aud
+    WHERE rev_timestamp < '2023-01-01'
+
+    UNION ALL
+
+    SELECT
+        cku.etl_updated,
+        cku.user_id,
+        cu.user_created,
+        cku.audit_event_id AS rev,
+        cku.audit_rev_timestamp AS rev_timestamp,
+        cku.kyc_process_id,
+        cku.first_name,
+        cku.last_name,
+        cku.birth_place,
+        CASE
+            WHEN cku.birth_date <= -55843523000000 THEN '1900-01-01'::DATE
+            ELSE TO_DATE(TIMESTAMP 'epoch' + cku.birth_date/1000 * INTERVAL '1 second', 'YYYY-MM-DD')
+        END AS birth_date,
+        cku.nationality,
+        cku.gender,
+        cku.zip_url,
+        cku.pdf_url,
+        cku.created,
+        (EXTRACT(EPOCH FROM cku.updated) * 1000)::BIGINT AS updated
+    FROM etl_reporting.customer_kycuser_audit_log AS cku
+    LEFT JOIN etl_reporting.cmd_users AS cu
+        ON cku.user_id = cu.id
+    WHERE rev_timestamp >= '2023-01-01'
+)
+SELECT
+    etl_updated,
+    user_id,
+    user_created,
+    rev,
+    rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(rev_timestamp) OVER(PARTITION BY user_id ORDER BY rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    kyc_process_id,
+    first_name,
+    last_name,
+    birth_place,
+    birth_date,
+    nationality,
+    gender,
+    zip_url,
+    pdf_url,
+    created,
+    updated
+FROM combined_hist
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_kyc_user_aud OWNER TO {{ default_owner }};

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.gsheets_afc_alerts CASCADE;
+
+CREATE VIEW public.gsheets_afc_alerts AS
+SELECT
+    created_date,
+    user_id,
+    legal_entity,
+    handled_date,
+    event,
+    related_case,
+    etl_updated
+FROM etl_reporting.gsheets_afc_alerts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_afc_alerts OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_afc_alerts TO {{ reader }};
+{% endfor %}

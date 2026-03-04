@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.magneton_xmas_campaign_enrollment CASCADE;
+
+CREATE VIEW public.magneton_xmas_campaign_enrollment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    isin,
+    etl_updated
+FROM etl_reporting.magneton_xmas_campaign_enrollment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_xmas_campaign_enrollment OWNER TO {{ default_owner }};

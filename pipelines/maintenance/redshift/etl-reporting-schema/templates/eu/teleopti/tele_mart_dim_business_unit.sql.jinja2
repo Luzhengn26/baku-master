@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_business_unit CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_business_unit AS
+SELECT
+    business_unit_id,
+    LOWER(business_unit_code) AS business_unit_code,
+    business_unit_name,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date
+FROM etl_reporting.teleopti_dim_business_unit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_business_unit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_business_unit TO {{ reader }};
+{%- endfor %}

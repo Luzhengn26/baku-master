@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.ae_notification CASCADE;
+
+CREATE VIEW public.ae_notification  AS
+SELECT
+    ae.audit_rev_timestamp,
+    ae.audit_operation,
+
+    ae.id,
+    ae.report_id,
+    ae.notification_type,
+    ae.template_id,
+    ae.created_at,
+    json_extract_path_text(ae.sent_by::text, 'type'::text) AS sent_by__type,
+    ae.created,
+    ae.updated,
+
+    ae.etl_updated
+FROM etl_reporting.aether_notification AS ae
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ae_notification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ae_notification TO {{ reader }};
+{%- endfor %}

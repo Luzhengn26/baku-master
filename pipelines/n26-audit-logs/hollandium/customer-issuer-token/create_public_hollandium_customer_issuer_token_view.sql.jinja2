@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.hollandium_customer_issuer_token CASCADE;
+
+CREATE VIEW public.hollandium_customer_issuer_token AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    type,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.hollandium_customer_issuer_token
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.hollandium_customer_issuer_token OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.hollandium_customer_issuer_token TO {{ reader }};
+{%- endfor %}

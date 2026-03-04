@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS etl_reporting.u_rule CASCADE;
+
+CREATE VIEW etl_reporting.u_rule  AS
+SELECT
+    id,
+    TIMESTAMP 'epoch' + created_at/1000.0 * INTERVAL '1 second' AS created,
+    updated_at AS updated,
+    campaign_id
+FROM etl_reporting.uranium_rule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_rule OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_rule TO {{ reader }};
+{%- endfor %}

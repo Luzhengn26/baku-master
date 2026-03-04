@@ -1,0 +1,206 @@
+name: Manila_Aui_1
+schedule: 40 1 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Manila
+description: Extract audit logs from Manila and filter data from the "aui_1" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 220m
+  memory: 188Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Manila_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)aui_1(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.a01a_intermediate_type
+        - row_data.a01b_intermediary_code
+        - row_data.a02_information_type
+        - row_data.a03_identification_registration
+        - row_data.a11_internal_code_branch
+        - row_data.a12a_municipal_cab_code
+        - row_data.a12b_municipal_description
+        - row_data.a12c_municipal_initial
+        - row_data.a21_account_date
+        - row_data.a22_fractional
+        - row_data.a23_cash_flags
+        - row_data.a24_analytical_causal_code
+        - row_data.a25_item_code
+        - row_data.a31a_intemediate_type
+        - row_data.a31b_codice
+        - row_data.a32_intermediary_foreign_country
+        - row_data.a33a_cab_code
+        - row_data.a33b_description_in_light
+        - row_data.a33c_province_initial
+        - row_data.a34_description_counterpart
+        - row_data.a41_account_number
+        - row_data.a42_account_type
+        - row_data.a43_link_type
+        - row_data.a51_registration_date
+        - row_data.a52_registration_type
+        - row_data.a53_connection_registrations
+        - row_data.a54a_state_code
+        - row_data.a54b_adjustment_date
+        - row_data.a54c_identification_registration_modificata
+        - row_data.b11_euro
+        - row_data.b12_currency_code
+        - row_data.b13_monetary_sign
+        - row_data.b14_total_amount
+        - row_data.b15_cash_amount
+        - row_data.created
+        - row_data.user_id
+        - row_data.tx_id
+        - row_data.is_deleted
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_manila_aui_1_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: manila_aui_1_20230126153030_audit_log
+        source_primary_keys:
+        - a03_identification_registration
+        view_schema: etl_reporting
+        view_name: manila_aui_1
+        truncate: true
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: a03_identification_registration
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: manila_aui_1_20230126153030_audit_log
+      manifest_path: rdbms/Manila_Aui_1/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Manila_Aui_1
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - a01a_intermediate_type
+      - a01b_intermediary_code
+      - a02_information_type
+      - a03_identification_registration
+      - a11_internal_code_branch
+      - a12a_municipal_cab_code
+      - a12b_municipal_description
+      - a12c_municipal_initial
+      - a21_account_date
+      - a22_fractional
+      - a23_cash_flags
+      - a24_analytical_causal_code
+      - a25_item_code
+      - a31a_intemediate_type
+      - a31b_codice
+      - a32_intermediary_foreign_country
+      - a33a_cab_code
+      - a33b_description_in_light
+      - a33c_province_initial
+      - a34_description_counterpart
+      - a41_account_number
+      - a42_account_type
+      - a43_link_type
+      - a51_registration_date
+      - a52_registration_type
+      - a53_connection_registrations
+      - a54a_state_code
+      - a54b_adjustment_date
+      - a54c_identification_registration_modificata
+      - b11_euro
+      - b12_currency_code
+      - b13_monetary_sign
+      - b14_total_amount
+      - b15_cash_amount
+      - created
+      - user_id
+      - tx_id
+      - is_deleted
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

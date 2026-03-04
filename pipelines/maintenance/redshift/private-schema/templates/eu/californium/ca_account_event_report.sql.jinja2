@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS private.ca_account_event_report CASCADE;
+
+CREATE VIEW private.ca_account_event_report  AS
+SELECT
+    ca.audit_rev_timestamp,
+    ca.audit_operation,
+
+    ca.id,
+    ca.user_id,
+    ca.user_created,
+    ca.error_message,
+    ca.status,
+    ca.authority_response_id,
+    ca.account_id,
+    ca.account_role,
+    ca.action_type,
+    ca.iban_sha2,
+    ca.created,
+    ca.updated,
+
+    ca.etl_updated
+FROM private.californium_account_event_report AS ca
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ca.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.ca_account_event_report OWNER TO {{ default_owner }};

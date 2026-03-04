@@ -1,0 +1,39 @@
+name: uranium_referral
+description: Table that contains a list of all users that signed up using a friend
+  referral code.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for each row
+- name: user_id
+  description: User ID of the referred user
+- name: referral_code_id
+  description: Referral code used during sign-up
+- name: status
+  description: Status of the referral process (PENDING/COMPLETED)
+- name: referral_campaign_id
+  description: ID of the specific commercial conditions relative to the code used
+    (use this column to link to u_referral_campaign.
+- name: updated_at
+  description: ''
+- name: created_at
+  description: ''
+- name: updated
+  description: Timestamp for when the row was last updated
+- name: created
+  description: Timestamp for when the row was inserted in the table
+- name: is_migrated
+  description: ''
+- name: batch_id
+  description: Batch id for processing on Redshift
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

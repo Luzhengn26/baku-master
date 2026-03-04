@@ -1,0 +1,30 @@
+name: dubnium_secure_transaction_metadata
+description: This table stores the metadata of the transactions.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: partition_date
+  description: the table is partitioned by day based on this column
+- name: transaction_id
+  description: an identifier that when combined with the partition_date, it uniquely
+    identifies a transaction that a metadata pair belongs to
+- name: key
+  description: the key of metadata pair, which is unique per transaction
+- name: value
+  description: the value of the metadata pair
+- name: created
+  description: timestamp when the record was created in the database
+- name: updated
+  description: timestamp when the record was last updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,48 @@
+name: nihonium_eligible_operation
+description: This table holds eligible operations to be split using the TBIL product.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update).
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: User id of the owner of this operation.
+- name: amount
+  description: Amount of the source operation.
+- name: currency
+  description: Currency of the source operation.
+- name: merchant_name
+  description: Name of the merchant from the source operation.
+- name: transaction_date
+  description: Date of the source operation.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: merchant_category
+  description: Merchant Category Code. See dwh_mcc_description table.
+- name: deleted
+  description: Boolean that flags if transaction has been deleted.
+- name: account_id
+  description: Unique identifier of the user's main account. Used to join with cr_account
+    (for example in transaction tables)
+- name: link_id
+  description: used to identify transactions within a chain e.g. AA -> PT.
+- name: type
+  description: ''
+- name: action
+  description: used to identify weather the action was of type CREATE or UPDATE
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

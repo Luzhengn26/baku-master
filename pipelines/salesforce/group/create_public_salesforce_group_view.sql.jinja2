@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.salesforce_group CASCADE;
+
+CREATE VIEW public.salesforce_group AS
+SELECT
+    id,
+    name,
+    developer_name,
+    related_id,
+    type,
+    email,
+    queue_routing_config_id,
+    owner_id,
+    does_send_email_to_members,
+    does_include_bosses,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_group
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_group OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_group TO {{ reader }};
+{%- endfor %}

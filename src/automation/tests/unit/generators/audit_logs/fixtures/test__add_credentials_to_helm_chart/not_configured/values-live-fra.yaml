@@ -1,0 +1,7 @@
+microservice:
+  imageTag: "cdb98d"
+
+  env:
+
+    FAKEDB_DB_PASSWORD: "vault:databases/data/psql/fakedb/baku/reader#db.password"
+    FAKEDB_DB_USER: "vault:databases/data/psql/fakedb/baku/reader#db.username"

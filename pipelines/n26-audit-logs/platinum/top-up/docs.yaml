@@ -1,0 +1,78 @@
+name: platinum_top_up
+description: This table contains all successful Stripe topups. Use pt_charge instead
+  of this as it contains all topups and this one might be deprecated soon.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: account_id
+  description: Unique identifier of account. Used to join with cr_account.
+- name: amount
+  description: ''
+- name: stripe_id
+  description: The payment ID as used by Stripe
+- name: created
+  description: Timestamp for when row is added to table
+- name: aurum_timestamp
+  description: Transaction timestamp as in Aurum
+- name: currency
+  description: Original currency of transaction
+- name: updated
+  description: Timestamp for when row is updated in a a table
+- name: user_id
+  description: ''
+- name: fee_percentage
+  description: ''
+- name: fee
+  description: Fee captured from the customer
+- name: fee_accounting_entry_id
+  description: ''
+- name: payment_method
+  description: ''
+- name: payment_flow
+  description: Type of payment flow {TOPUP, MEMBERSHIP_CHECKOUT, NON_CERTIFIED_TOP_UP}
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: amount_cents
+  description: Amount of transaction in euro cents
+- name: outcome_risk_level
+  description: The risk level in categories as computed by Stripe's risk scoring model
+- name: outcome_risk_score
+  description: The risk level on a scale from 0 - 100 as computed by Stripe's risk
+    scoring model. All transactions with a score below 75 are accepted by us in Europe
+- name: payment_method_details_card_brand
+  description: Brand of the card
+- name: payment_method_details_card_country
+  description: Country code of the card which is used for topup
+- name: payment_method_details_card_fingerprint
+  description: Hashed value of the fingerprint used for topup
+- name: payment_method_details_card_funding
+  description: What card type was used for topup, can be prepaid, debit, credit or
+    unknown
+- name: payment_method_details_card_last4
+  description: Last four digits of the card
+- name: payment_method_details_card_three_d_secure_authenticated
+  description: Indicator whether transaction had to be 3DS authenticated
+- name: payment_method_details_card_three_d_secure_succeeded
+  description: Indicator whether 3DS authentication succeeded
+- name: payment_method_details_card_three_d_secure_version
+  description: The 3DS version which was used for this transaction
+- name: payment_method_details_wallet_type
+  description: What kind of wallet was used
+- name: iban
+  description: IBAN of the account related to the top-up, nullable field
+- name: stripe_data
+  description: Stores structured Stripe-related metadata associated with the top-up, as a JSON/JSONB payload
+- name: status
+  description: Status of the top-up {VALIDATED, CONFIRMED, COMPLETED, FAILED}
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

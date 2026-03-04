@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.cmd_n26_tnc_address CASCADE;
+
+CREATE VIEW public.cmd_n26_tnc_address AS
+SELECT
+    customer_userterms.id::CHAR(36) AS id,
+    customer_userterms.user_id AS user_id,
+    cmd_user.user_created,
+    customer_userterms.created,
+    TIMESTAMP 'epoch' + customer_userterms.accepted::BIGINT / 1000.0 * INTERVAL '1 second' AS accepted,
+    customer_userterms.country::CHAR(3) AS country
+FROM etl_reporting.customer_userterms AS customer_userterms
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON customer_userterms.user_id = cmd_user.id
+WHERE
+    customer_userterms.terms_type = 'N26'
+    AND customer_userterms.version = 2
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_n26_tnc_address OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_n26_tnc_address TO {{ reader }};
+{%- endfor %}

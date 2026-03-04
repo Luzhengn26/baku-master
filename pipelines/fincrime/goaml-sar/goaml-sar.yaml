@@ -1,0 +1,167 @@
+name: Go_Aml_Sar_Import
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Fincrime
+  - AML
+
+description: Import SARs from GoAML from data uploads
+regions:
+  - fra
+resources:
+  cpu: 800m
+  memory: 256Mi
+jobs:
+  create-go-aml-sar-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_goaml_sar_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: goaml_sar
+        sortkeys: none
+        diststyle: ALL
+
+  extract-go-aml-sar-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/goaml_sar/sar_collection_\\d{8}.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-go-aml-sar-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-go-aml-sar-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Go_Aml_Sar_Import
+      source_job_name:
+        - extract-go-aml-sar-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: false
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - report_id
+          - report_type
+          - file
+          - created_by
+          - last_updated_by
+          - org_name
+          - submitting_org
+          - transactions
+          - status
+          - submitted_on
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - report_id
+          - report_type
+          - file
+          - created_by
+          - last_updated_by
+          - org_name
+          - submitting_org
+          - transactions
+          - status
+          - submitted_on
+          - etl_source_file
+          - batch_id
+
+  import-go-aml-sar-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-go-aml-sar-table
+      - transform-go-aml-sar-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: goaml_sar
+      manifest_path: goaml_sar/Go_Aml_Sar_Import/import-to-redshift/manifest
+      source_pipeline_name: Go_Aml_Sar_Import
+      source_job_name: transform-go-aml-sar-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+        - DATEFORMAT AS 'YYYY-MM-DD'
+      copy_columns:
+        - report_id
+        - report_type
+        - file
+        - created_by
+        - last_updated_by
+        - org_name
+        - submitting_org
+        - transactions
+        - status
+        - submitted_on
+        - etl_source_file
+        - batch_id
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: false
+        quotechar: '"'
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-go-aml-sar-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_goaml_sar_view.sql.jinja2

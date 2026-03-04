@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.adrenaline_user_data CASCADE;
+
+CREATE VIEW public.adrenaline_user_data AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    kyc_completed,
+    reverification_initialised,
+    customer_risk_level,
+    created,
+    updated,
+    --tin_valid,
+    business_customer,
+    --legal_entity_country,
+    reverification_required,
+    reverification_completed,
+    id_expiry_date,
+    legal_entity_migration_completed,
+    last_process_completed_at,
+    status,
+    opened_at,
+    etl_updated
+FROM etl_reporting.adrenaline_user_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.adrenaline_user_data OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.adrenaline_user_data TO {{ reader }};
+{%- endfor %}

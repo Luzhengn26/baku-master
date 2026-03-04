@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    audit_operation,
+    audit_rev_timestamp,
+    account_id,
+    created,
+    updated,
+    status,
+    legal_entity,
+    account_overrides,
+    product_id,
+    currency,
+    opened_at,
+    whitelisted_on,
+    whitelisted_at,
+    etl_updated
+
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

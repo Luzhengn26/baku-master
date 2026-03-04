@@ -1,0 +1,55 @@
+-- sqlfluff:dialect:athena
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_event_id                  BIGINT,
+    audit_rev_timestamp             TIMESTAMP,
+    audit_tbl_schema                STRING,
+    audit_tbl_name                  STRING,
+    audit_operation                 STRING,
+
+    id                              STRING,
+    created                         TIMESTAMP,
+    updated                         TIMESTAMP,
+    account_id                      STRING,
+    payment_scheme                  STRING,
+    type                            STRING,
+    currency                        STRING,
+    user_certified                  BIGINT,
+    bank_balance_impact             DECIMAL(16, 2),
+    partner_name                    STRING,
+    partner_bic                     STRING,
+    partner_iban                    STRING,
+    reference_text                  STRING,
+    reference_to_original_operation STRING,
+    mcc_group                       INT,
+    merchant_name                   STRING,
+    exchange_rate                   DECIMAL(16, 2),
+    original_amount                 DECIMAL(16, 2),
+    original_currency               STRING,
+    card_type                       STRING,
+    partner_account_number          STRING,
+    partner_routing_number          STRING,
+    merchant_country                STRING,
+    merchant_state                  STRING,
+    merchant_city                   STRING,
+    value_date                      DATE,
+    display_date                    DATE,
+    creditor_id                     STRING,
+    mandate_id                      STRING,
+    terminal_id                     STRING,
+    partner_bank_name               STRING,
+    link_id                         STRING,
+    sepa_product_type               STRING,
+    chain_id                        STRING,
+    batch_id                        STRING,
+    etl_updated                     TIMESTAMP
+)
+{% if partition_columns %}
+PARTITIONED BY ( {{ partition_columns|join(', ') }} )
+{% endif %}
+LOCATION 's3://{{ bucket_name }}/{{ path_name }}/{{ table_name }}'
+TBLPROPERTIES (
+    'table_type'='ICEBERG',
+    'format'='parquet',
+    'write_compression'='snappy',
+    'optimize_rewrite_delete_file_threshold'='10'
+)

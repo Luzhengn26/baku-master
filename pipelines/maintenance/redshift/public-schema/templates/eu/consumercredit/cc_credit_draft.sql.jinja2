@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.cc_credit_draft CASCADE;
+
+CREATE VIEW public.cc_credit_draft AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.consumercredit_creditdraft.' AS _WARNING,
+    cc.id,
+    cc.created,
+    cc.updated,
+    cc.user_id,
+    cmd_user.user_created,
+    cast(cc.loan_asked * 100 AS BIGINT) AS loan_asked_cents,
+    cc.purpose_id,
+    cc.offer_id,
+    cc.contract_id,
+    TIMESTAMP 'epoch' + cast(cc.disbursed AS BIGINT) / 1000 * INTERVAL '1 second' AS disbursed,
+    TIMESTAMP 'epoch' + cast(cc.cancelled AS BIGINT) / 1000 * INTERVAL '1 second' AS cancelled,
+    TIMESTAMP 'epoch' + cast(cc.rejected AS BIGINT) / 1000 * INTERVAL '1 second' AS rejected,
+    TIMESTAMP 'epoch' + cast(cc.completed AS BIGINT) / 1000 * INTERVAL '1 second' AS completed,
+    cc.repayment_day_of_month,
+    TIMESTAMP 'epoch' + cast(cc.starting_payment_date AS BIGINT) / 1000 * INTERVAL '1 second' AS starting_payment_date,
+    cc.status,
+    --cc.pdf_contract_url,
+    --cc.pdf_contract_key,
+    --cc.loan_granted,
+    --cc.contract_approved,
+    --cc.rejected_reason,
+    cc.batch_id,
+    cc.etl_updated
+FROM etl_reporting.consumercredit_creditdraft AS cc
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cc.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cc_credit_draft OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cc_credit_draft TO {{ reader }};
+{%- endfor %}

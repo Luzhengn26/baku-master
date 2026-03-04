@@ -1,0 +1,43 @@
+-- noqa: disable=RF02
+
+DROP VIEW IF EXISTS etl_reporting.mmbr_custom_field CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+SELECT
+    a.etl_updated,
+    a.encoded_key,
+    id,
+    creation_date,
+    last_modified_date,
+    data_type,
+    is_default,
+    is_required,
+    name,
+    values,
+    amounts,
+    description,
+    type,
+    value_length,
+    index_in_list,
+    customfieldset_encodedkey_oid,
+    state,
+    validation_pattern,
+    view_usage_rights_key,
+    edit_usage_rights_key,
+    built_in_custom_field_id,
+    is_unique,
+    temporary_id,
+    created_etl,
+    a.updated_etl,
+    batch_id
+FROM etl_reporting.{{ table_name }} AS a
+INNER JOIN (SELECT
+    encoded_key,
+    max(updated_etl) AS updated_etl
+FROM etl_reporting.{{ table_name }}
+GROUP BY encoded_key) AS b
+    USING (encoded_key, updated_etl);
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};
+
+-- noqa: enable=RF02

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.gsheets_assistance_kpi_cubes_budget_targets CASCADE;
+
+CREATE VIEW public.gsheets_assistance_kpi_cubes_budget_targets AS
+SELECT
+    kpi,
+    dimension,
+    start_time,
+    period,
+    metric,
+    etl_updated
+FROM etl_reporting.gsheets_assistance_kpi_cubes_budget_targets
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_assistance_kpi_cubes_budget_targets OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_assistance_kpi_cubes_budget_targets TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_assistance_kpi_cubes_budget_targets
+WHERE 1 = 0;

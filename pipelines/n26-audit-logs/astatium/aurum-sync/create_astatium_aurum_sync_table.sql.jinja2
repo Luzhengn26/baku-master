@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    id                  CHARACTER VARYING(256),
+    partition_timestamp TIMESTAMP WITH TIME ZONE,
+    card_id             CHARACTER VARYING(256),
+    transaction_id      CHARACTER VARYING(256),
+    link_id             CHARACTER VARYING(256),
+    signed_amount       NUMERIC(16, 2),
+    booking_date        TIMESTAMP WITH TIME ZONE,
+    published           CHARACTER VARYING(256),
+    accounting_entry    CHARACTER VARYING(8192),
+    created             TIMESTAMP WITH TIME ZONE,
+    updated             TIMESTAMP WITH TIME ZONE,
+    entry_id            CHARACTER VARYING(256),
+
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (audit_rev_timestamp);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

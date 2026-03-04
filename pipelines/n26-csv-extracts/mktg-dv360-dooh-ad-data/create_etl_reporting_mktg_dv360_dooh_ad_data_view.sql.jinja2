@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+
+WITH rn AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY date, advertiser_id, campaign_id, insertion_order_id, line_item_id, creative_id, region_id, city_id ORDER BY etl_updated DESC) AS row_num
+    FROM
+        {{ table_schema|default('ods', true) }}.{{ table_name }}
+)
+
+SELECT
+    date,
+    advertiser,
+    advertiser_id,
+    campaign,
+    campaign_id,
+    insertion_order,
+    insertion_order_id,
+    line_item,
+    line_item_id,
+    creative,
+    creative_id,
+    creative_type,
+    creative_source,
+    advertiser_currency,
+    country,
+    region,
+    region_id,
+    city,
+    city_id,
+    publisher_impressions,
+    cpm,
+    cost,
+    etl_source_file,
+    etl_updated
+FROM
+    rn
+WHERE
+    row_num = 1
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

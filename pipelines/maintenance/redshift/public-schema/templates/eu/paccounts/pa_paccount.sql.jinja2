@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.pa_paccount CASCADE;
+CREATE VIEW public.pa_paccount AS
+SELECT
+    created,
+    account_id,
+    active,
+    allowance,
+    allowance_cents AS deprecated_allowance_cents,
+    updated,
+    adjustment
+FROM etl_reporting.pa_paccount
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pa_paccount OWNER TO {{ default_owner }};
+{% for reader in default_view_readers %}
+GRANT SELECT ON public.pa_paccount TO {{ reader }};
+{%- endfor %}

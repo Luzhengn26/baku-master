@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.taxadiene_personal_tax_id CASCADE;
+
+CREATE VIEW public.taxadiene_personal_tax_id AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    person_id,
+    tax_country,
+    collected_at,
+    changed_at,
+    --tax_number,
+    validation_status,
+    validated_at,
+    etl_updated
+FROM etl_reporting.taxadiene_personal_tax_id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.taxadiene_personal_tax_id OWNER TO {{ default_owner }};

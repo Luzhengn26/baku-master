@@ -1,0 +1,28 @@
+-- Deprecated on 2024-02-19
+DROP VIEW IF EXISTS etl_reporting_depr.cmd_shadow_user CASCADE;
+
+CREATE VIEW etl_reporting_depr.cmd_shadow_user AS
+SELECT
+    cmd_shadow_user.etl_updated,
+    cmd_shadow_user.id::VARCHAR(256) AS id,
+    cmd_shadow_user.email::VARCHAR(256) AS email,
+    cmd_shadow_user.phone::VARCHAR(256) AS phone,
+    cmd_shadow_user.channel::VARCHAR(256) AS channel,
+    cmd_shadow_user.locale::VARCHAR(256) AS locale,
+    cmd_shadow_user.user_id::VARCHAR(256) AS user_id,
+    (EXTRACT(EPOCH FROM cmd_shadow_user.created) * 1000.0)::BIGINT AS created,
+    (EXTRACT(EPOCH FROM cmd_shadow_user.updated) * 1000.0)::BIGINT AS updated,
+    cmd_shadow_user.country::VARCHAR(256) AS country,
+    cmd_shadow_user.email_confirmation_initiated,
+    cmd_shadow_user.email_confirmation_completed,
+    cmd_shadow_user.newsletter_opt_in,
+    cmd_shadow_user.confirmation_token::VARCHAR(256) AS confirmation_token,
+    cmd_shadow_user.confirmation_token_created
+FROM etl_reporting_depr.customer_shadowuser AS cmd_shadow_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting_depr.cmd_shadow_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+-- GRANT SELECT ON etl_reporting_depr.cmd_shadow_user TO {{ reader }};
+{%- endfor %}

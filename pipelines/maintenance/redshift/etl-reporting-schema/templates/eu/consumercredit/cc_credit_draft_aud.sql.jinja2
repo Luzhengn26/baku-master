@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.cc_credit_draft_aud CASCADE;
+
+CREATE VIEW etl_reporting.cc_credit_draft_aud  AS
+SELECT
+    aud.id::VARCHAR(36) AS id,
+    aud.rev::INTEGER AS rev,
+    TIMESTAMP'EPOCH' + INTERVAL '1 second' * (revinfo.revtstmp / 1000.0) AS rev_timestamp,
+    aud.status::VARCHAR(28) AS status,
+    aud.status_mod::SMALLINT AS status_mod,
+    COALESCE(
+        LEAD(TIMESTAMP'EPOCH' + INTERVAL '1 second' * (revinfo.revtstmp / 1000.0)) OVER (PARTITION BY id ORDER BY revinfo.revtstmp),
+        '2100-01-01 00:00:00+00'::TIMESTAMP
+    ) AS end_timestamp
+FROM ods.consumercredit_creditdraft_aud_semi_audit_log AS aud
+INNER JOIN etl_reporting.consumercredit_revinfo AS revinfo
+    ON aud.rev = revinfo.rev
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cc_credit_draft_aud OWNER TO {{ default_owner }};

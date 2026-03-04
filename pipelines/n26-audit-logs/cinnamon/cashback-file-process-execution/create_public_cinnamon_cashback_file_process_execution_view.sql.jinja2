@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.cinnamon_cashback_file_process_execution CASCADE;
+
+CREATE VIEW public.cinnamon_cashback_file_process_execution AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --user_email,
+    filename,
+    transactions_count,
+    executed_at,
+    status,
+    rejection_reasons,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.cinnamon_cashback_file_process_execution
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_cashback_file_process_execution OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cinnamon_cashback_file_process_execution TO {{ reader }};
+{%- endfor %}

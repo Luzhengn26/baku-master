@@ -1,0 +1,61 @@
+{% for suffix in ["landing", "current"] %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} (
+    name_firm                                       VARCHAR(255) NOT NULL,
+    name_centre                                     VARCHAR(255) NOT NULL,
+    full_name                                       VARCHAR(255),
+    telephone_number                                VARCHAR(255),
+    email_address                                   VARCHAR(255),
+    fax_number                                      VARCHAR(255),
+    customer_type                                   VARCHAR(255),
+    clstype                                         VARCHAR(255),
+    clsstart                                        DATE,
+    auto_confirm                                    BOOLEAN,
+    account_officer                                 VARCHAR(255),
+    margin_factor                                   VARCHAR(255),
+    adequacy_ratio_limit                            NUMERIC(38,2),
+    country_code                                    VARCHAR(255),
+    sector_code                                     VARCHAR(255),
+    cparty_group_name                               VARCHAR(255),
+    account_number                                  VARCHAR(255),
+    swift_code                                      VARCHAR(255),
+    clearing_code                                   VARCHAR(255),
+    notes                                           VARCHAR(255),
+    buy_text                                        VARCHAR(255),
+    sell_text                                       VARCHAR(255),
+    time_band_id                                    VARCHAR(255),
+    safe                                            BOOLEAN,
+    margin_trading_type                             VARCHAR(255),
+    exposure_set_account_officer                    VARCHAR(255),
+    exposure_set_exposure_entity_name_table         VARCHAR(255),
+    exposure_set_exposure_entity_name_display_name  VARCHAR(255),
+    exposure_set_expiry_date                        DATE,
+    exposure_set_limit_currency                     VARCHAR(255),
+    exposure_set_review_date                        DATE,
+    exposure_set_cease_trading                      BOOLEAN,
+    exposure_set_limit_notes                        VARCHAR(255),
+    exposure_set_client_contact                     VARCHAR(255),
+    owner                                           VARCHAR(255),
+    lei                                             VARCHAR(255),
+    dealing_interface                               VARCHAR(255),
+    analysis_code                                   VARCHAR(255),
+    authorised                                      BOOLEAN,
+    created_by                                      VARCHAR(255),
+    internal_id                                     BIGINT,
+    internal_deleted                                DATETIME,
+    updated_transaction_id                          VARCHAR(255),
+    updated_user_id                                 VARCHAR(255),
+    updated_date_time                               DATETIME,
+    deleted_transaction_id                          VARCHAR(255),
+    deleted_user_id                                 VARCHAR(255),
+    change_type                                     VARCHAR(255),
+    reporting_dest                                  VARCHAR(255),
+
+    batch_id                                        TEXT,
+    etl_updated                                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (exposure_set_exposure_entity_name_display_name)
+SORTKEY (exposure_set_exposure_entity_name_display_name, etl_updated)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} OWNER TO {{ default_owner }};
+{% endfor %}

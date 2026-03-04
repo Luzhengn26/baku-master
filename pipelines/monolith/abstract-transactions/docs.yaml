@@ -1,0 +1,174 @@
+name: monolith_abstract_transactions
+description: Transaction data from Monolith. Other tables were derived from this one,
+  like ugly_transactions and sneaky_transactions. They are basically subsets or transformations
+  of abstract_transactions.
+columns:
+- name: discriminator
+  description: ''
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, not when the transaction happens.
+- name: updated
+  description: Timestamp of the last update in the row.
+- name: approved
+  description: ''
+- name: confirmed
+  description: ''
+- name: description
+  description: ''
+- name: failed
+  description: Timestamp for when transaction failed.
+- name: initiated
+  description: ''
+- name: title
+  description: ''
+- name: type
+  description: Type of the transaction
+- name: visiblets
+  description: This column still needs a description
+- name: amount
+  description: Amount of transaction in Euros
+- name: currencycode
+  description: Specifies currency of transaction EUR (for all EU customers), GBP (for
+    UK customers)
+- name: linkid
+  description: ''
+- name: newamount
+  description: ''
+- name: oldamount
+  description: ''
+- name: recurring
+  description: ''
+- name: acquirerfee
+  description: ''
+- name: issuerfee
+  description: ''
+- name: mcc
+  description: MCC -> Merchant Category Code. See dwh_mcc_codes table. Used to know
+    the category of transaction in a more detailed manner. Can be joined to dwh_mcc_description.
+- name: mccgroup
+  description: This column still needs a description
+- name: merchantcity
+  description: The city of the counterpart for the transaction. (NOT necessarily the
+    physical location of the transaction counterpart)
+- name: merchantcountry
+  description: The country of the counterpart for the transaction. (NOT necessarily
+    the physical location of the transaction counterpart). Join to dwh_country_codes
+- name: merchantid
+  description: This column still needs a description
+- name: merchantname
+  description: The name of the counterpart for the transaction.
+- name: responsecode
+  description: This column still needs a description
+- name: terminalid
+  description: Id of the terminal the transaction was done at (this identifies one
+    device, not a store or brand)
+- name: transactionsource
+  description: ''
+- name: transactionts
+  description: ''
+- name: uniquetransactionid
+  description: ''
+- name: deduplicationid
+  description: ''
+- name: banktransfertypetext
+  description: ''
+- name: n26iban
+  description: ''
+- name: partneraccountban
+  description: ''
+- name: partneraccountissepa
+  description: ''
+- name: partnerbankname
+  description: ''
+- name: partnerbcn
+  description: ''
+- name: partnerbic
+  description: ''
+- name: partneriban
+  description: ''
+- name: partnername
+  description: ''
+- name: referencetext
+  description: ''
+- name: transactionid
+  description: Unique identification of the transaction, can be used to join with
+    other transaction tables.
+- name: useraccepted
+  description: ''
+- name: usercancelled
+  description: ''
+- name: usercertified
+  description: Time stamp the user certified the transaction (confirmed it on a paired
+    device) for transactions that need certifications.
+- name: referencetooriginaloperation
+  description: Can be used to check more about the category/reason of the transaction
+- name: fromstauscode
+  description: ''
+- name: tostatuscode
+  description: ''
+- name: account_id
+  description: Unique identifier of account. Used to join with cr_account, cr_user_account,
+    etc.
+- name: card_id
+  description: Unique card ID, use this to join with zrh_card.card_id
+- name: tan_id
+  description: ''
+- name: user_id
+  description: unique identifier for our users
+- name: partneremail
+  description: ''
+- name: partnerphone
+  description: ''
+- name: p2ptoken
+  description: ''
+- name: expired
+  description: ''
+- name: transterminal
+  description: ''
+- name: barcode
+  description: ''
+- name: processid
+  description: ''
+- name: status
+  description: ''
+- name: redeemed
+  description: ''
+- name: exchangerate
+  description: ''
+- name: originalamount
+  description: Amount before currency conversion before currency conversion
+- name: originalcurrency
+  description: The original currency used when the transaction takes place
+- name: usersmartcategory
+  description: ''
+- name: mandatesignaturedate
+  description: ''
+- name: mandateid
+  description: ''
+- name: creditoridentifier
+  description: ''
+- name: creditorname
+  description: ''
+- name: bankbalanceimpact
+  description: Amount of transaction that ACTUALLY impact the bank account
+- name: availablebalanceimpact
+  description: Amount of transaction that are visible to user
+- name: clearedts
+  description: ''
+- name: authorizationcode
+  description: This column still needs a description
+- name: originalauthmessage
+  description: ''
+- name: originalonlinemessage
+  description: ''
+- name: sepapurposecode
+  description: ''
+- name: pkid
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

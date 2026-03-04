@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    creditdraft_id,
+    is_success,
+    provider,
+    duration,
+    loan,
+    loan_asked,
+    rate,
+    effective_rate,
+    interest,
+    insurance_fee,
+    instalment_amount,
+    ekf_url,
+    more_info_needed,
+    provider_custom_1,
+    provider_custom_2,
+    total_payout,
+    total_to_repay,
+    last_instalment_amount,
+    status,
+    provider_approved,
+    selected,
+    commission_fee,
+    additional_account_required,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

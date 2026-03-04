@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+
+# Include application's path in SYSPATH to
+# make sure we can use baku modules here.
+# Python Standard Library
+import code
+import os
+import readline
+import sys
+from functools import partial
+from os.path import abspath, dirname
+
+# Third Party Dependencies
+from dotenv import load_dotenv
+
+sys.path.append(dirname(dirname(abspath(__file__))))
+# Baku Dependencies
+from baku.pipeline import load_pipeline
+from config import load_configurations
+
+
+def main():
+    # Load environment variables
+    load_dotenv(".env")
+    load_dotenv(".env.linux", override=True)
+    load_dotenv(".env.local", override=True)
+
+    # Load Baku's configurations
+    config = load_configurations(environment=os.getenv("N26_ENV"), region=os.getenv("N26_REGION"))
+    config.setup_logging(environment=os.getenv("N26_ENV"))
+
+    # Enable tab completion
+    readline.parse_and_bind("tab: complete")
+
+    # Make sure variables are set and dinamicaly initialized objects are
+    # passed to interactive console.
+    variables = globals().copy()
+    variables.update(locals())
+    variables.update(
+        {
+            "env_config": config.env_config,
+            "metadata_handler": config.metadata_handler,
+            "load_pipeline": partial(load_pipeline, config=config, logger=config.logger),
+        }
+    )
+
+    shell = code.InteractiveConsole(variables)
+    shell.interact(
+        banner=(
+            """
+            ██████╗  █████╗ ██╗  ██╗██╗   ██╗    ██╗   ██╗██████╗
+            ██╔══██╗██╔══██╗██║ ██╔╝██║   ██║    ██║   ██║╚════██╗
+            ██████╔╝███████║█████╔╝ ██║   ██║    ██║   ██║ █████╔╝
+            ██╔══██╗██╔══██║██╔═██╗ ██║   ██║    ╚██╗ ██╔╝██╔═══╝
+            ██████╔╝██║  ██║██║  ██╗╚██████╔╝     ╚████╔╝ ███████╗
+            ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝       ╚═══╝  ╚══════╝
+            """
+            "\n\nTry: \n\n"
+            f"  - env_config: Dictionary with environments configurations from {os.getenv('BAKU_ENV_CONFIG')}\n"
+            f"  - metadata_handler: PostgreSQLHandler instance to make it easier to access the metadata tables.\n"
+            f"  - load_pipeline(<pipeline_path>): Initialize a pipeline with the proper environments' configurations.\n"
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

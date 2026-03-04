@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.topaz_consent_event CASCADE;
+
+CREATE VIEW public.topaz_consent_event AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --year_month,
+    id,
+    created,
+    updated,
+    consent_id,
+    event_type,
+    event_timestamp,
+    event_data,
+    mechanism,
+    --metadata,
+    etl_updated
+FROM etl_reporting.topaz_consent_event
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.topaz_consent_event OWNER TO {{ default_owner }};

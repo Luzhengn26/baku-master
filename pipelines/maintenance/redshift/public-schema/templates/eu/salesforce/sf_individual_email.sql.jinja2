@@ -1,0 +1,49 @@
+DROP VIEW IF EXISTS public.sf_individual_email CASCADE;
+
+CREATE VIEW public.sf_individual_email AS
+SELECT
+    'This object is deprecated and will be removed on 2022-09-30. Please change your scripts to point to public.salesforce_case. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    ier.id,
+    date_add('microsec'::text, "right"(
+        strtol(lpad("right"(u.id::text, 12), 16, '0'::text)::character varying, 16)::character varying::text,
+        6
+    )::integer::bigint, '1970-01-01 00:00:00'::timestamp without time zone
+    + (u.created / 1000)::double precision * '00:00:01'::interval) AS user_created,
+    c.user_id_c AS user_id,
+    ier.created_by_id,
+    ier.created_date,
+    ier.et4ae5_clicked_c AS clicked,
+    ier.et4ae5_contact_id_c AS contact_id,
+    ier.et4ae5_date_bounced_c AS date_bounced,
+    ier.et4ae5_date_opened_c AS date_opened,
+    ier.et4ae5_date_sent_c AS date_sent,
+    ier.et4ae5_date_unsubscribed_c AS date_unsubscribed,
+    ier.et4ae5_email_id_c AS email_id,
+    ier.et4ae5_hard_bounce_c AS hard_bounce,
+    ier.et4ae5_merge_id_c AS merge_id,
+    ier.et4ae5_number_of_total_clicks_c AS number_of_total_clicks,
+    ier.et4ae5_number_of_unique_clicks_c AS number_of_unique_clicks,
+    ier.et4ae5_opened_c AS opened,
+    ier.et4ae5_send_definition_c AS send_definition,
+    ier.et4ae5_soft_bounce_c AS soft_bounce,
+    ier.et4ae5_subject_line_c AS subject_line,
+    ier.et4ae5_tracking_as_of_c AS tracking_as_of,
+    ier.et4ae5_triggered_send_definition_c AS triggered_send_definition,
+    ier.et4ae5_triggered_send_definition_name_c AS triggered_send_definition_name,
+    ier.is_deleted,
+    ier.last_modified_by_id,
+    ier.last_modified_date,
+    ier.name,
+    ier.owner_id,
+    ier.system_modstamp,
+    ier.et4ae5_from_address_c AS from_address,
+    ier.et4ae5_from_name_c AS from_name,
+    ier.shadow_id_c AS shadow_user_id
+FROM etl_reporting_depr.salesforce_et4ae5__individualemailresult__c AS ier
+LEFT JOIN etl_reporting.salesforce_contact AS c
+    ON  ier.et4ae5_contact_c = c.id
+LEFT JOIN public.cmd_users AS u
+    ON c.user_id_c = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_individual_email OWNER TO {{ default_owner }};

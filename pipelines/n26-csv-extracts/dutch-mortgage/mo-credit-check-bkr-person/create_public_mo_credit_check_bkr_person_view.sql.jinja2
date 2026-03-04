@@ -1,0 +1,48 @@
+DROP VIEW IF EXISTS public.mo_credit_check_bkr_person CASCADE;
+
+CREATE VIEW public.mo_credit_check_bkr_person AS
+SELECT
+    loannumber,
+    applicationindexnumber,
+    bkrapplication_ordernumber,
+    person_identifier,
+    --addresscurrentsummary,
+    --birthdate,
+    bkridentifier,
+    bkrmatchboxmodelscore,
+    fraudpoolhitid,
+    initials,
+    isalias,
+    obligationsamountmonthly,
+    partialscore,
+    prefix,
+    sumbkrcreditak,
+    sumbkrcreditho,
+    sumbkrcredithy,
+    sumbkrcreditoa,
+    sumbkrcreditrh,
+    sumbkrcreditrk,
+    sumbkrcreditrn,
+    sumbkrcreditro,
+    sumbkrcreditsh,
+    sumbkrcreditsk,
+    sumbkrcreditsr,
+    sumbkrcredittc,
+    sumbkrcreditvk,
+    sumbkrcreditzk,
+    sumbkrcreditzo,
+    --surname,
+    qualification,
+    score,
+    addressprevioussummary,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.mo_credit_check_bkr_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_credit_check_bkr_person OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_credit_check_bkr_person TO {{ reader }};
+{%- endfor %}

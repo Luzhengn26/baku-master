@@ -1,0 +1,4 @@
+id	field_1	field_2	batch_id
+1	"contains a double quote ""a"	"{""a"": 1}"	97cfd4f1-f1d6-45cb-b98c-c1a60ae74fe4
+2	does not contain any quote	"{""a"": 1}"	97cfd4f1-f1d6-45cb-b98c-c1a60ae74fe4
+3	\N	"{""a"": 1, ""b"": null}"	97cfd4f1-f1d6-45cb-b98c-c1a60ae74fe4

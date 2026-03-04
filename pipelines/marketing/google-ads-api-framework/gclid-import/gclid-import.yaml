@@ -1,0 +1,179 @@
+name: Google_Ads_Gclid_Import
+schedule: "0 7,10,12,15 * * *"
+tags:
+  - Import
+  - S3
+  - Google_Ads_Framework
+  - CSV
+description: "Import new GclIds retrieved from the API into the data warehouse"
+regions:
+  - fra
+resources:
+  cpu: 1110m
+  memory: 265Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - gclid_import_table.sql.jinja2
+      template_variables:
+        table_name: mktg_gads_gclid_report
+        sortkeys: ['day', 'customer_id', 'ad_group_id', 'google_click_id']
+        distkey: google_click_id
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/fargo/google/ads_to_dwh/gclid_report/dwh_mktg_gads_gclid_report\\d{4}\\d{2}\\d{2}.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Google_Ads_Gclid_Import
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - day
+          - google_click_id
+          - customer_id
+          - ad_group_id
+          - device
+          - most_specific_location_id
+          - keyword_id
+          - ad_id
+          - match_type
+          - search_network
+          - top_vs_other
+          - click_type
+          - user_list_id
+          - clicks
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - day
+          - google_click_id
+          - customer_id
+          - ad_group_id
+          - device
+          - most_specific_location_id
+          - keyword_id
+          - ad_id
+          - match_type
+          - search_network
+          - top_vs_other
+          - click_type
+          - user_list_id
+          - clicks
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mktg_gads_gclid_report
+      manifest_path: import/Google_Ads_Gclid_Import/import-files-to-redshift/manifest
+      source_pipeline_name: Google_Ads_Gclid_Import
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - day
+        - google_click_id
+        - customer_id
+        - ad_group_id
+        - device
+        - most_specific_location_id
+        - keyword_id
+        - ad_id
+        - match_type
+        - search_network
+        - top_vs_other
+        - click_type
+        - user_list_id
+        - clicks
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_gads_gclid_report_view.sql.jinja2

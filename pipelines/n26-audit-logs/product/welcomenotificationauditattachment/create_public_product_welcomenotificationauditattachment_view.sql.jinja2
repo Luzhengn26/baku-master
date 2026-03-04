@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.product_welcomenotificationauditattachment CASCADE;
+
+CREATE VIEW public.product_welcomenotificationauditattachment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    welcome_notification_audit_id,
+    attachment,
+
+    etl_updated
+FROM etl_reporting.product_welcomenotificationauditattachment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_welcomenotificationauditattachment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.product_welcomenotificationauditattachment TO {{ reader }};
+{%- endfor %}

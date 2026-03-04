@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER DISTKEY,
+    created_at             TIMESTAMPTZ ENCODE AZ64,
+    updated_at             TIMESTAMPTZ ENCODE AZ64,
+    name                   TEXT,
+    base_type              TEXT,
+    semantic_type          TEXT,
+    active                 BOOLEAN,
+    description            VARCHAR(2048),
+    preview_display        BOOLEAN,
+    position               INTEGER,
+    table_id               INTEGER,
+    parent_id              INTEGER,
+    display_name           TEXT,
+    visibility_type        TEXT,
+    fk_target_field_id     INTEGER,
+    last_analyzed          TIMESTAMPTZ ENCODE AZ64,
+    points_of_interest     TEXT,
+    caveats                TEXT,
+    fingerprint            TEXT,
+    fingerprint_version    INTEGER,
+    database_type          TEXT,
+    has_field_values       TEXT,
+    settings               TEXT,
+    database_position      INTEGER,
+    custom_position        INTEGER,
+    effective_type         TEXT,
+    coercion_strategy      TEXT,
+    nfc_path               TEXT,
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL ENCODE AZ64
+)
+DISTSTYLE KEY
+SORTKEY(updated_at);
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO {{ default_owner }};

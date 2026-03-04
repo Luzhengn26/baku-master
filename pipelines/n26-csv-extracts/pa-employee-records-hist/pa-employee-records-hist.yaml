@@ -1,0 +1,375 @@
+name: Import_Pa_Employee_Records_Hist_Data
+schedule: "0 */12 * * *"
+owner: salvador.gabarro@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table pa_employee_records_hist from s3:/n26-live-fra-workday-people-dwh-integration/pa_dwh_employee_details/*.csv
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_pa_employee_records_hist_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: pa_employee_records_hist_raw
+        view_schema: private
+        view_name: pa_employee_records_hist
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: workday_training_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*pa_dwh_employee_details/pa_dwh_employee_details_weekly_\\d{12}\\.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_4
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Pa_Employee_Records_Hist_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_4
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - eid
+          - email
+          - workday_id
+          - payroll_id
+          - workday_name_full
+          - legal_name_full
+          - legal_name_first
+          - legal_name_middle
+          - legal_name_last
+          - declared_gender
+          - declared_birth_date
+          - declared_nationality
+          - declared_marital_status
+          - applicant_id_greenhouse
+          - applicant_id_workday
+          - current_status
+          - date_hire_original
+          - date_hire_current
+          - date_probation_end
+          - date_termination
+          - wfh_arrangement
+          - wfh_arrangement_remote
+          - type_employee
+          - type_external
+          - type_time
+          - type_time_fte
+          - leave_status
+          - leave_start
+          - leave_end
+          - leave_type_service
+          - termination_type
+          - termination_class
+          - termination_category
+          - termination_reason
+          - org_segment
+          - org_supervisory
+          - org_division
+          - org_cost_center
+          - org_cost_center_id
+          - org_cost_center_scaling
+          - org_entity_primary
+          - org_entity_secondary
+          - org_entity_tertiary
+          - employee_ismanager
+          - employee_level
+          - employee_iselt
+          - employee_job_profile
+          - employee_job_family
+          - employee_rate_type
+          - employee_position
+          - employee_position_id
+          - employee_business_title
+          - employee_last_review
+          - employee_last_review_date
+          - employee_factor1
+          - employee_factor2
+          - employee_pbp
+          - time_in_n26_days
+          - time_in_division_days
+          - time_in_level_days
+          - time_in_position_days
+          - time_notice_string
+          - office_address
+          - office_postcode
+          - office_city
+          - office_country
+          - home_address
+          - home_postcode
+          - home_city
+          - home_country
+          - home_currency
+          - manager_level1
+          - manager_level2
+          - manager_level3
+          - manager_level4
+          - manager_level5
+          - manager_level6
+          - manager_level7
+          - manager_level8
+          - manager_level9
+          - workday_update_isoweek
+          - workday_update_yearmonth
+          - workday_update_date
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - eid
+          - email
+          - workday_id
+          - payroll_id
+          - workday_name_full
+          - legal_name_full
+          - legal_name_first
+          - legal_name_middle
+          - legal_name_last
+          - declared_gender
+          - declared_birth_date
+          - declared_nationality
+          - declared_marital_status
+          - applicant_id_greenhouse
+          - applicant_id_workday
+          - current_status
+          - date_hire_original
+          - date_hire_current
+          - date_probation_end
+          - date_termination
+          - wfh_arrangement
+          - wfh_arrangement_remote
+          - type_employee
+          - type_external
+          - type_time
+          - type_time_fte
+          - leave_status
+          - leave_start
+          - leave_end
+          - leave_type_service
+          - termination_type
+          - termination_class
+          - termination_category
+          - termination_reason
+          - org_segment
+          - org_supervisory
+          - org_division
+          - org_cost_center
+          - org_cost_center_id
+          - org_cost_center_scaling
+          - org_entity_primary
+          - org_entity_secondary
+          - org_entity_tertiary
+          - employee_ismanager
+          - employee_level
+          - employee_iselt
+          - employee_job_profile
+          - employee_job_family
+          - employee_rate_type
+          - employee_position
+          - employee_position_id
+          - employee_business_title
+          - employee_last_review
+          - employee_last_review_date
+          - employee_factor1
+          - employee_factor2
+          - employee_pbp
+          - time_in_n26_days
+          - time_in_division_days
+          - time_in_level_days
+          - time_in_position_days
+          - time_notice_string
+          - office_address
+          - office_postcode
+          - office_city
+          - office_country
+          - home_address
+          - home_postcode
+          - home_city
+          - home_country
+          - home_currency
+          - manager_level1
+          - manager_level2
+          - manager_level3
+          - manager_level4
+          - manager_level5
+          - manager_level6
+          - manager_level7
+          - manager_level8
+          - manager_level9
+          - workday_update_isoweek
+          - workday_update_yearmonth
+          - workday_update_date
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: pa_employee_records_hist_raw
+      manifest_path: Import_Pa_Employee_Records_Hist_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Pa_Employee_Records_Hist_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - eid
+        - email
+        - workday_id
+        - payroll_id
+        - workday_name_full
+        - legal_name_full
+        - legal_name_first
+        - legal_name_middle
+        - legal_name_last
+        - declared_gender
+        - declared_birth_date
+        - declared_nationality
+        - declared_marital_status
+        - applicant_id_greenhouse
+        - applicant_id_workday
+        - current_status
+        - date_hire_original
+        - date_hire_current
+        - date_probation_end
+        - date_termination
+        - wfh_arrangement
+        - wfh_arrangement_remote
+        - type_employee
+        - type_external
+        - type_time
+        - type_time_fte
+        - leave_status
+        - leave_start
+        - leave_end
+        - leave_type_service
+        - termination_type
+        - termination_class
+        - termination_category
+        - termination_reason
+        - org_segment
+        - org_supervisory
+        - org_division
+        - org_cost_center
+        - org_cost_center_id
+        - org_cost_center_scaling
+        - org_entity_primary
+        - org_entity_secondary
+        - org_entity_tertiary
+        - employee_ismanager
+        - employee_level
+        - employee_iselt
+        - employee_job_profile
+        - employee_job_family
+        - employee_rate_type
+        - employee_position
+        - employee_position_id
+        - employee_business_title
+        - employee_last_review
+        - employee_last_review_date
+        - employee_factor1
+        - employee_factor2
+        - employee_pbp
+        - time_in_n26_days
+        - time_in_division_days
+        - time_in_level_days
+        - time_in_position_days
+        - time_notice_string
+        - office_address
+        - office_postcode
+        - office_city
+        - office_country
+        - home_address
+        - home_postcode
+        - home_city
+        - home_country
+        - home_currency
+        - manager_level1
+        - manager_level2
+        - manager_level3
+        - manager_level4
+        - manager_level5
+        - manager_level6
+        - manager_level7
+        - manager_level8
+        - manager_level9
+        - workday_update_isoweek
+        - workday_update_yearmonth
+        - workday_update_date
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP

@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.mpts_fmr;
+CREATE VIEW public.mpts_fmr AS
+SELECT
+    doc_id,
+    doc_date,
+    doc_hour,
+    doc_susp_degree,
+    rule_name,
+    transaction_date,
+    transaction_hour,
+    trans_amount,
+    trans_currency,
+    return_code,
+    settl_amount,
+    settl_currency,
+    is_authorisation,
+    mcc_code,
+    trans_country,
+    request_category,
+    trans_type,
+    trans_condition,
+    trans_cond_attr,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.mpts_fmr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mpts_fmr OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mpts_fmr TO {{ reader }};
+{% endfor %}

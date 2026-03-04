@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS sys.stl_load_errors_hist (
+    userid            integer                     ENCODE AZ64,
+    slice             integer                     ENCODE AZ64,
+    tbl               integer                     ENCODE RAW,
+    starttime         timestamp without time zone ENCODE RAW,
+    session           integer                     ENCODE AZ64,
+    query             integer                     ENCODE AZ64,
+    filename          varchar(256)                ENCODE LZO,
+    line_number       bigint                      ENCODE AZ64,
+    colname           varchar(127)                ENCODE LZO,
+    type              varchar(10)                 ENCODE LZO,
+    col_length        varchar(10)                 ENCODE LZO,
+    position          integer                     ENCODE AZ64,
+    raw_line          varchar(1024)               ENCODE LZO,
+    raw_field_value   varchar(1024)               ENCODE LZO,
+    err_code          integer                     ENCODE AZ64,
+    err_reason        varchar(100)                ENCODE LZO,
+    is_partial        integer                     ENCODE AZ64,
+    start_offset      bigint                      ENCODE AZ64
+)
+DISTKEY (query)
+SORTKEY (tbl, query, starttime);

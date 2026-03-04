@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.treasury_vista_rrec;
+
+CREATE VIEW public.treasury_vista_rrec AS
+SELECT
+    rrec2_underlying_exposure_identifier,
+    rrec3_original_collateral_identifier,
+    rrec4_new_collateral_identifier,
+    rrec5_collateral_type,
+    rrec6_geographic_region___collateral,
+    rrec7_occupancy_type,
+    rrec8_lien,
+    rrec9_property_type,
+    rrec10_energy_performance_certificate_value,
+    rrec11_energy_performance_certificate_provider_name,
+    rrec12_current_loan_to_value,
+    rrec13_current_valuation_amount,
+    rrec13_currency,
+    rrec14_current_valuation_method,
+    rrec15_current_valuation_date,
+    rrec16_original_loan_to_value,
+    rrec17_original_valuation_amount,
+    rrec17_currency,
+    rrec18_original_valuation_method,
+    rrec19_original_valuation_date,
+    rrec20_date_of_sale,
+    rrec21_sale_price,
+    rrec21_currency,
+    rrec23_guarantor_type,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.treasury_vista_rrec
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.treasury_vista_rrec OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.treasury_vista_rrec TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.treasury_vista_rrec
+WHERE 1 = 0;

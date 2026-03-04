@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.vanguard_approvals CASCADE;
+
+CREATE VIEW public.vanguard_approvals AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    approval_id,
+    created,
+    updated,
+    --approver_email,
+    approver_title,
+    asset_name,
+    status,
+    approved_at,
+    --approved_by_email,
+    goal_id,
+    is_communication_sent,
+    etl_updated
+FROM etl_reporting.vanguard_approvals
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vanguard_approvals OWNER TO {{ default_owner }};

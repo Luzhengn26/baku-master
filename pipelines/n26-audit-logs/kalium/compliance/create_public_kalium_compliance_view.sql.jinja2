@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.kalium_compliance CASCADE;
+
+CREATE VIEW public.kalium_compliance AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    process_id,
+    compliance_type,
+    completed,
+    etl_updated
+FROM etl_reporting.kalium_compliance
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_compliance OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.kalium_compliance TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.kalium_compliance
+ORDER BY 1 LIMIT 0;

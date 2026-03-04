@@ -1,0 +1,13 @@
+DROP VIEW IF EXISTS {{ view_schema }}.salesforce_{{ source_table }} CASCADE;
+
+CREATE VIEW {{ view_schema }}.salesforce_{{ source_table }} AS
+SELECT
+    {%- for col in source_columns %}
+    --{{ col['column_alias'] }},
+    {%- endfor %}
+    batch_id,
+    etl_updated
+FROM {{ current_state_view_schema }}.salesforce_{{ source_table }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema }}.salesforce_{{ source_table }} OWNER TO {% raw %}{{ default_owner }}{% endraw %};

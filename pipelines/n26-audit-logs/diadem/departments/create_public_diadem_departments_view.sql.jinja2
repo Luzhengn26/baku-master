@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.diadem_departments CASCADE;
+
+CREATE VIEW public.diadem_departments AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    department_name,
+    status,
+    --maintainer,
+    --applies_to,
+    description,
+    --owner_email_address,
+    draft_id,
+    macro_department,
+    --last_submitted_by,
+    last_ticket_id,
+    is_submitted,
+    etl_updated
+FROM etl_reporting.diadem_departments
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diadem_departments OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.diadem_departments TO {{ reader }};
+{%- endfor %}

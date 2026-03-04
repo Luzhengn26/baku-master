@@ -1,0 +1,302 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    encoded_key                                     VARCHAR(32) NOT NULL,
+    account_holder_key                              VARCHAR(32) ENCODE ZSTD,
+    account_holder_type                             VARCHAR(256) ENCODE ZSTD,
+    account_state                                   VARCHAR(256) ENCODE ZSTD,
+    account_sub_state                               VARCHAR(256) ENCODE ZSTD,
+    rescheduled_account_key                         VARCHAR(32) ENCODE ZSTD,
+    assigned_branch_key                             VARCHAR(32) ENCODE ZSTD,
+    assigned_user_key                               VARCHAR(32) ENCODE ZSTD,
+    closed_date                                     TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    last_locked_date                                TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    creation_date                                   TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    approved_date                                   TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    fees_due                                        DECIMAL(38, 10) ENCODE ZSTD,
+    fees_paid                                       DECIMAL(38, 10) ENCODE ZSTD,
+    grace_period                                    INTEGER ENCODE ZSTD,
+    grace_period_type                               VARCHAR(256) ENCODE ZSTD,
+    id                                              VARCHAR(32) ENCODE ZSTD,
+    interest_calculation_method                     VARCHAR(256) ENCODE ZSTD,
+    interest_type                                   VARCHAR(256) ENCODE ZSTD,
+    repayment_schedule_method                       VARCHAR(256) ENCODE ZSTD,
+    interest_application_method                     VARCHAR(256) ENCODE ZSTD,
+    payment_method                                  VARCHAR(256) ENCODE ZSTD,
+    interest_charge_frequency                       VARCHAR(256) ENCODE ZSTD,
+    interest_balance                                DECIMAL(38, 10) ENCODE ZSTD,
+    interest_paid                                   DECIMAL(38, 10) ENCODE ZSTD,
+    interest_rate                                   DECIMAL(38, 20) ENCODE ZSTD,
+    last_modified_date                              TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    last_set_to_arrears_date                        TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    loan_amount                                     DECIMAL(38, 10) ENCODE ZSTD,
+    periodic_payment                                DECIMAL(38, 10) ENCODE ZSTD,
+    loangroup_encodedkey_oid                        VARCHAR(32) ENCODE ZSTD,
+    loan_name                                       VARCHAR(256) ENCODE ZSTD,
+    notes                                           VARCHAR(4096) ENCODE ZSTD,
+    penalty_due                                     DECIMAL(38, 10) ENCODE ZSTD,
+    penalty_paid                                    DECIMAL(38, 10) ENCODE ZSTD,
+    principal_balance                               DECIMAL(38, 10) ENCODE ZSTD,
+    principal_paid                                  DECIMAL(38, 10) ENCODE ZSTD,
+    product_type_key                                VARCHAR(32) ENCODE ZSTD,
+    repayment_installments                          INTEGER ENCODE ZSTD,
+    repayment_period_count                          INTEGER ENCODE ZSTD,
+    repayment_period_unit                           VARCHAR(256) ENCODE ZSTD,
+    accounts_integer_idx                            INTEGER ENCODE ZSTD,
+    migration_event_key                             VARCHAR(32) ENCODE ZSTD,
+    assigned_centre_key                             VARCHAR(32) ENCODE ZSTD,
+    last_account_appraisal_date                     TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    principal_repayment_interval                    INTEGER ENCODE ZSTD,
+    principal_due                                   DECIMAL(38, 10) ENCODE ZSTD,
+    interest_due                                    DECIMAL(38, 10) ENCODE ZSTD,
+    last_interest_review_date                       TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    accrue_late_interest                            SMALLINT ENCODE ZSTD,
+    interest_spread                                 DECIMAL(38, 10) ENCODE ZSTD,
+    interest_ratesource                             VARCHAR(256) ENCODE ZSTD,
+    interest_ratereviewunit                         VARCHAR(256) ENCODE ZSTD,
+    interest_ratereviewcount                        INTEGER ENCODE ZSTD,
+    accrued_interest                                DECIMAL(38, 10) ENCODE ZSTD,
+    last_interest_applied_date                      TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    fees_balance                                    DECIMAL(38, 10) ENCODE ZSTD,
+    penalty_balance                                 DECIMAL(38, 10) ENCODE ZSTD,
+    schedule_due_dates_method                       VARCHAR(256) ENCODE ZSTD,
+    has_custom_schedule                             SMALLINT ENCODE ZSTD,
+    fixed_days_of_month                             VARCHAR(1024) ENCODE ZSTD,
+    short_month_handling_method                     VARCHAR(256) ENCODE ZSTD,
+    tax_rate                                        DECIMAL(38, 10) ENCODE ZSTD,
+    last_tax_rate_review_date                       TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    penalty_rate                                    DECIMAL(38, 20) ENCODE ZSTD,
+    loan_penalty_calculation_method                 VARCHAR(256) ENCODE ZSTD,
+    accrued_penalty                                 DECIMAL(38, 10) ENCODE ZSTD,
+    activation_transaction_key                      VARCHAR(32) ENCODE ZSTD,
+    line_of_credit_key                              VARCHAR(32) ENCODE ZSTD,
+    locked_operations                               VARCHAR(1024) ENCODE ZSTD,
+    interest_commission                             DECIMAL(38, 20) ENCODE ZSTD,
+    default_first_repayment_due_date_offset         DECIMAL(38, 20) ENCODE ZSTD,
+    principal_payment_settings_key                  VARCHAR(32) ENCODE ZSTD,
+    interest_balance_calculation_method             VARCHAR(32) ENCODE ZSTD,
+    disbursement_details_key                        VARCHAR(32) ENCODE ZSTD,
+    arrears_tolerance_period                        INTEGER ENCODE ZSTD,
+    accrue_interest_after_maturity                  SMALLINT ENCODE ZSTD,
+    prepayment_recalculation_method                 VARCHAR(255) ENCODE ZSTD,
+    principal_paid_installment_status               VARCHAR(255) ENCODE ZSTD,
+    elements_recalculation_method                   VARCHAR(256) ENCODE ZSTD,
+    late_payments_recalculation_method              VARCHAR(256) ENCODE ZSTD,
+    apply_intereston_prepayment_method              VARCHAR(256) ENCODE ZSTD,
+    allow_offset                                    SMALLINT ENCODE ZSTD,
+    future_payments_acceptance                      VARCHAR(256) ENCODE ZSTD,
+    redraw_balance                                  DECIMAL(38, 10) ENCODE ZSTD,
+    prepayment_acceptance                           VARCHAR(256) ENCODE ZSTD,
+    interest_from_arrears_accrued                   DECIMAL(38, 10) ENCODE ZSTD,
+    interest_from_arrears_due                       DECIMAL(38, 10) ENCODE ZSTD,
+    interest_from_arrears_paid                      DECIMAL(38, 10) ENCODE ZSTD,
+    interest_from_arrears_balance                   DECIMAL(38, 10) ENCODE ZSTD,
+    interest_rounding_version                       VARCHAR(256) ENCODE ZSTD,
+    account_arrears_settings_key                    VARCHAR(32) ENCODE ZSTD,
+    hold_balance                                    DECIMAL(38, 10) ENCODE ZSTD,
+    created_etl                                     TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    updated_etl                                     TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    batch_id                                        CHARACTER VARYING(36) ENCODE ZSTD,
+    etl_updated                                     TIMESTAMP WITHOUT TIME ZONE DEFAULT SYSDATE ENCODE ZSTD
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }} CASCADE;
+CREATE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.account_holder_key,
+    t.account_holder_type,
+    t.account_state,
+    t.account_sub_state,
+    t.rescheduled_account_key,
+    t.assigned_branch_key,
+    t.assigned_user_key,
+    t.closed_date,
+    t.last_locked_date,
+    t.creation_date,
+    t.approved_date,
+    t.fees_due,
+    t.fees_paid,
+    t.grace_period,
+    t.grace_period_type,
+    t.id,
+    t.interest_calculation_method,
+    t.interest_type,
+    t.repayment_schedule_method,
+    t.interest_application_method,
+    t.payment_method,
+    t.interest_charge_frequency,
+    t.interest_balance,
+    t.interest_paid,
+    t.interest_rate,
+    t.last_modified_date,
+    t.last_set_to_arrears_date,
+    t.loan_amount,
+    t.periodic_payment,
+    t.loangroup_encodedkey_oid,
+    t.loan_name,
+    t.notes,
+    t.penalty_due,
+    t.penalty_paid,
+    t.principal_balance,
+    t.principal_paid,
+    t.product_type_key,
+    t.repayment_installments,
+    t.repayment_period_count,
+    t.repayment_period_unit,
+    t.accounts_integer_idx,
+    t.migration_event_key,
+    t.assigned_centre_key,
+    t.last_account_appraisal_date,
+    t.principal_repayment_interval,
+    t.principal_due,
+    t.interest_due,
+    t.last_interest_review_date,
+    t.accrue_late_interest,
+    t.interest_spread,
+    t.interest_ratesource,
+    t.interest_ratereviewunit,
+    t.interest_ratereviewcount,
+    t.accrued_interest,
+    t.last_interest_applied_date,
+    t.fees_balance,
+    t.penalty_balance,
+    t.schedule_due_dates_method,
+    t.has_custom_schedule,
+    t.fixed_days_of_month,
+    t.short_month_handling_method,
+    t.tax_rate,
+    t.last_tax_rate_review_date,
+    t.penalty_rate,
+    t.loan_penalty_calculation_method,
+    t.accrued_penalty,
+    t.activation_transaction_key,
+    t.line_of_credit_key,
+    t.locked_operations,
+    t.interest_commission,
+    t.default_first_repayment_due_date_offset,
+    t.principal_payment_settings_key,
+    t.interest_balance_calculation_method,
+    t.disbursement_details_key,
+    t.arrears_tolerance_period,
+    t.accrue_interest_after_maturity,
+    t.prepayment_recalculation_method,
+    t.principal_paid_installment_status,
+    t.elements_recalculation_method,
+    t.late_payments_recalculation_method,
+    t.apply_intereston_prepayment_method,
+    t.allow_offset,
+    t.future_payments_acceptance,
+    t.redraw_balance,
+    t.prepayment_acceptance,
+    t.interest_from_arrears_accrued,
+    t.interest_from_arrears_due,
+    t.interest_from_arrears_paid,
+    t.interest_from_arrears_balance,
+    t.interest_rounding_version,
+    t.account_arrears_settings_key,
+    t.hold_balance,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_aud_view_name }} CASCADE;
+-- CAST to BIGINT as some columns overflow for INT
+CREATE VIEW etl_reporting.{{ etl_reporting_aud_view_name }} AS
+SELECT
+    etl_updated AS redshift_etl_updated,
+    updated_etl AS replica_etl_updated,
+    last_modified_date AS source_etl_updated,
+    encoded_key,
+    CASE
+        -- If we get a new row with the same last_modified_date as the previous one, it wasn't updated by Mambu. In this case,
+        -- we use the updated_etl timestamp from the replica as approximation of the actual timestamp for valid_from.
+        WHEN last_modified_date = LAG(last_modified_date) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC)
+            THEN updated_etl
+        ELSE last_modified_date
+    END AS valid_from,
+    COALESCE(
+        CASE
+            -- Similar, if the last_modified date of the next row is the same as the current row, we use updated_etl instead
+            -- as the value for valid_to.
+            WHEN last_modified_date = LEAD(last_modified_date) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC)
+                THEN LEAD(updated_etl) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC) - INTERVAL '00:00:00.000001'
+            ELSE LEAD(last_modified_date) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC) - INTERVAL '00:00:00.000001'
+        END,
+        '2100-01-01 00:00:00'
+    ) AS valid_to,
+    account_holder_key,
+    closed_date,
+    creation_date,
+    fees_due,
+    fees_paid,
+    grace_period,
+    id,
+    interest_balance,
+    interest_paid,
+    interest_rate,
+    loan_amount,
+    periodic_payment,
+    penalty_due,
+    penalty_paid,
+    principal_balance,
+    principal_paid,
+    product_type_key,
+    repayment_installments,
+    repayment_period_count,
+    accounts_integer_idx,
+    principal_repayment_interval,
+    principal_due,
+    interest_due,
+    interest_spread,
+    interest_ratereviewcount AS interest_rate_review_count,
+    accrued_interest,
+    fees_balance,
+    penalty_balance,
+    has_custom_schedule,
+    tax_rate,
+    penalty_rate,
+    accrued_penalty,
+    disbursement_details_key,
+    arrears_tolerance_period,
+    accrue_interest_after_maturity,
+    allow_offset,
+    interest_type,
+    redraw_balance,
+    prepayment_acceptance,
+    interest_from_arrears_accrued,
+    interest_from_arrears_due,
+    interest_from_arrears_paid,
+    interest_from_arrears_balance
+FROM etl_reporting.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_aud_view_name }} OWNER TO {{ default_owner }};

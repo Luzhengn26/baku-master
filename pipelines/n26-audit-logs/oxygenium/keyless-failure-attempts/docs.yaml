@@ -1,0 +1,32 @@
+name: oxygenium_keyless_failure_attempts
+description: This table stores the number of times a user has failed a keyless attempt.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier of the user
+- name: counter
+  description: The number of failed attempts for the user
+- name: created
+  description: The timestamp when the row was created in the database
+- name: updated
+  description: The timestamp when the row was last updated in the database
+- name: fraud_counter
+  description: The number of fraud attempts for the user that are identified as potential
+    fraud
+- name: is_last_fraud
+  description: Whether the most recent attempt was identified as fraud
+- name: last_error_code
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

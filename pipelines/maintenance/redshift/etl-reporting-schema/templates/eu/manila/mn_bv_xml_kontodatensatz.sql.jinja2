@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS etl_reporting.mn_bv_xml_kontodatensatz CASCADE;
+
+CREATE VIEW etl_reporting.mn_bv_xml_kontodatensatz  AS
+SELECT
+    mn.audit_rev_timestamp,
+    mn.audit_operation,
+
+    mn.id,
+    mn.created,
+    mn.bv_xml_created_id::BIGINT,
+    mn.datensatz_type::VARCHAR(256),
+    mn.konto_nummer::VARCHAR(256),
+    mn.einrichtungsdatum::DATE,
+    mn.gueltigkeitsbeginn_datum::DATE,
+    mn.gueltigkeitsbeginn_uhrzeit,
+    mn.konto_inhaber_nachname,
+    mn.konto_inhaber_vorname,
+    mn.konto_inhaber_geburtsdatum::DATE,
+    mn.verfuegungsberechtigter::VARCHAR(14089),
+    mn.strasse,
+    mn.plz_ort_land,
+    mn.idnr,
+    mn.updated,
+
+    mn.etl_updated
+FROM etl_reporting.manila_bv_xml_kontodatensatz AS mn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mn_bv_xml_kontodatensatz OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mn_bv_xml_kontodatensatz TO {{ reader }};
+{%- endfor %}

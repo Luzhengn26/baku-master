@@ -1,0 +1,23 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "etl_reporting_depr" schema and view is created against the same in "public" schema
+DROP VIEW IF EXISTS public.st_document_upload_status CASCADE;
+
+CREATE VIEW public.st_document_upload_status AS
+SELECT
+    id,
+    customer_id,
+    document_type,
+    document_upload_status,
+    failed_reason,
+    number_of_retries,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting_depr.st_document_upload_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.st_document_upload_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.st_document_upload_status TO {{ reader }};
+{%- endfor %}

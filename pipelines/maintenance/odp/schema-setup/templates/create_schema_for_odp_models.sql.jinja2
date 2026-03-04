@@ -1,0 +1,13 @@
+{% for schema_name in schemas %}
+
+-- Create the schema
+CREATE SCHEMA IF NOT EXISTS {{ schema_name }} AUTHORIZATION {{ schema_owner }};
+
+-- Remove public access from the schema
+REVOKE ALL ON SCHEMA {{ schema_name }} FROM PUBLIC;
+
+ALTER DEFAULT PRIVILEGES
+IN SCHEMA {{ schema_name }}
+REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
+{%- endfor %}

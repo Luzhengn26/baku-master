@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.teleopti_dim_date CASCADE;
+
+CREATE VIEW public.teleopti_dim_date AS
+SELECT
+    date_id,
+    date_date,
+    year,
+    year_month,
+    month,
+    month_name,
+    month_resource_key,
+    day_in_month,
+    weekday_number,
+    weekday_name,
+    weekday_resource_key,
+    week_number,
+    year_week,
+    quarter,
+    insert_date,
+    etl_updated
+FROM etl_reporting.teleopti_dim_date
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_dim_date OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_dim_date TO {{ reader }};
+{%- endfor %}

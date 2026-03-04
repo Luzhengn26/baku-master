@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.polonium_ai_insights CASCADE;
+
+CREATE VIEW public.polonium_ai_insights AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    prompt_id,
+    user_id,
+    created,
+    insight_key,
+    insight_cta,
+    expires_on,
+    updated,
+    etl_updated
+FROM etl_reporting.polonium_ai_insights
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.polonium_ai_insights OWNER TO {{ default_owner }};

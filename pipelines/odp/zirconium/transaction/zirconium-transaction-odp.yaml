@@ -1,0 +1,137 @@
+name: ODP_Zirconium_Transaction
+schedule: 2-59/5 * * * *
+owner:
+tags:
+  - Import
+  - RDBMS
+  - Zirconium
+  - ODP
+description: Extract semi audit logs from Zirconium and filter data from the "transaction" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 490m
+  memory: 227Mi
+jobs:
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table-20240305084750]
+    database:
+      service_name: odp_zirconium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_transaction_private_view.sql.jinja2
+        - templates/create_transaction_public_view.sql.jinja2
+      template_variables:
+        table_schema: zirconium
+        table_name: transaction_20240305084750
+        private_schema: zirconium_private
+        public_schema: zirconium_public
+        view_name: transaction
+
+  create-table-20240305084750:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_zirconium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_zirconium_transaction_20240305084750_table.sql.jinja2
+      template_variables:
+        table_schema: zirconium
+        table_name: transaction_20240305084750
+        source_pkeys:
+          - id
+        source_event_ts_column: created
+
+  create-table-partitions-20240305084750:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20240305084750
+    database:
+      service_name: odp_zirconium
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: zirconium
+        table_name: transaction_20240305084750
+        partition_interval: daily
+        partition_column: created
+        partition_premake: 90
+        partition_start: '2018-06-01'
+
+  import-to-odp-20240305084750:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-20240305084750
+      - create-table-partitions-20240305084750
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_zirconium
+    params:
+      schema_name: zirconium
+      table_name: transaction_20240305084750
+      source_pipeline_name: Zirconium_Transaction
+      source_job_name: transform-raw-to-csv-20240213182400
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - id
+        - created
+        - updated
+        - account_id
+        - payment_scheme
+        - type
+        - currency
+        - user_certified
+        - bank_balance_impact
+        - partner_name
+        - partner_bic
+        - partner_iban
+        - reference_text
+        - reference_to_original_operation
+        - mcc_group
+        - merchant_name
+        - exchange_rate
+        - original_amount
+        - original_currency
+        - card_type
+        - partner_account_number
+        - partner_routing_number
+        - merchant_country
+        - merchant_state
+        - merchant_city
+        - value_date
+        - display_date
+        - creditor_id
+        - mandate_id
+        - terminal_id
+        - partner_bank_name
+        - link_id
+        - sepa_product_type
+        - chain_id
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

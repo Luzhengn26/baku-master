@@ -1,0 +1,98 @@
+name: zirconium_transaction
+description: This table originates from the zirconium service, which is responsible
+  for generating balance statements. It stores transaction data to later provide required
+  information in the statement aggregating the information about the user, user's
+  account and transactions in a given time interval. In analytics, we use it to categorize
+  most user transactions, excluding card transactions, which we get from the astatium
+  service.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: identifier of the entry (transaction id)
+- name: created
+  description: 'when the entry is created in the database (note: not when the transaction
+    happened)'
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: account_id
+  description: account identifier
+- name: payment_scheme
+  description: method of transaction, eg. FPS, BACS, SEPA Instant, New Moneybeam Service,
+    SPACES
+- name: type
+  description: transaction type, see the reference table
+- name: currency
+  description: currency type
+- name: user_certified
+  description: epoch timestamp when the transaction actually happened
+- name: bank_balance_impact
+  description: This column still needs a description
+- name: partner_name
+  description: The partner name for the transaction if available
+- name: partner_bic
+  description: partner bank identifier code
+- name: partner_iban
+  description: The partner IBAN for the transaction if available
+- name: reference_text
+  description: Reference text added to the transaction
+- name: reference_to_original_operation
+  description: If it's an N26 initiated transaction this will be the booking rule.
+    Use this for example to differentiate N26 imposed fees (type = 'WEE')
+- name: mcc_group
+  description: category of the transactions, see here for a reference
+- name: merchant_name
+  description: The name of the counterpart for the transaction.
+- name: exchange_rate
+  description: original currency with respect to euro
+- name: original_amount
+  description: Original transaction amount as seen by customer
+- name: original_currency
+  description: Original transaction currency
+- name: card_type
+  description: Card type if PT
+- name: partner_account_number
+  description: partner account number for the transaction if available
+- name: partner_routing_number
+  description: partner routing number for the transaction if available
+- name: merchant_country
+  description: the merchant country number linked to the transaction
+- name: merchant_state
+  description: the merchant state number linked to the transaction
+- name: merchant_city
+  description: the merchant city number linked to the transaction
+- name: value_date
+  description: value_date is the date when amount should be debited or credited to
+    the user
+- name: display_date
+  description: display_date decides in which balance statement the transaction would
+    belong.
+- name: creditor_id
+  description: creditor_id linked to the transaction
+- name: mandate_id
+  description: mandate_id linked to the transaction
+- name: terminal_id
+  description: terminal_id linked to the transaction
+- name: partner_bank_name
+  description: The partner bank name for the transaction if available
+- name: link_id
+  description: external id to the transaction
+- name: sepa_product_type
+  description: ''
+- name: chain_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: batch
+  description: batch_id linked to the transaction
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

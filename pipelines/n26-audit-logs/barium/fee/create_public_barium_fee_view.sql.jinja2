@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.barium_fee CASCADE;
+
+CREATE VIEW public.barium_fee AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    charged_timestamp,
+    id,
+    source,
+    source_id,
+    user_id,
+    amount,
+    currency_code,
+    fee_type_id,
+    link_id,
+    unit_price,
+    unit_type,
+    created,
+    updated,
+    reference_text,
+    issue_reason,
+    fee_platform_fee_id
+FROM etl_reporting.barium_fee
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.barium_fee OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.barium_fee TO {{ reader }};
+{%- endfor %}

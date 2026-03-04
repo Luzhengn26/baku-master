@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.ce_pin_aud CASCADE;
+
+CREATE VIEW etl_reporting.ce_pin_aud AS
+SELECT
+    ce.audit_rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(ce.audit_rev_timestamp) OVER(PARTITION BY ce.n26_user_id ORDER BY ce.audit_rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    ce.id,
+    ce.created,
+    ce.updated,
+    ce.n26_user_id AS user_id,
+    ce.pin_defined,
+    cmd_user.user_created,
+    ce.pin_try_count,
+    NULL AS pin_hash_flag,
+    ce.etl_updated
+FROM etl_reporting.cerium_pin_audit_log AS ce
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ce.n26_user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ce_pin_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ce_pin_aud TO {{ reader }};
+{%- endfor %}

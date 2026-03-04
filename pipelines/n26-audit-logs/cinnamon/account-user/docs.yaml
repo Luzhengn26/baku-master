@@ -1,0 +1,37 @@
+name: cinnamon_account_user
+description: Links a user to an account, along with the account type and purpose.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: user_id
+  description: User id (UUID format)
+- name: account_id
+  description: The account id (UUID format) of an account associated with the user
+- name: purpose
+  description: ''
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: account_type
+  description: ''
+- name: product_purpose
+  description: Product purpose (e.g. PERSONAL, FREELANCER)
+- name: product_group
+  description: 'Product group (e.g. CURRENT, SAVINGS)'
+- name: product_type
+  description: 'Product type (e.g. STANDARD_CURRENT, STANDARD_SUB_ACCOUNT)'
+- name: product_ownership
+  description: 'Product ownership (e.g. INDIVIDUAL, JOINT)'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

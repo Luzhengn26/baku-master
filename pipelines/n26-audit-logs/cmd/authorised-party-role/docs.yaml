@@ -1,0 +1,30 @@
+name: customer_authorised_party_role
+description: '`cmd_authorised_party_role` is the main table that defines possible
+  roles that an authorised party can take on when being linked to a customer and account.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: A unique ID.
+- name: created
+  description: Timestamp the record was created within this table.
+- name: updated
+  description: Timestamp of the last update of the row.
+- name: value
+  description: The name of the authorised party role.
+- name: country
+  description: Country for which the authorised party role is defined. Use dwh_country_codes
+    to "translate" between different ways of describing countries (eg 2 letter to
+    3 letter codes, etc)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

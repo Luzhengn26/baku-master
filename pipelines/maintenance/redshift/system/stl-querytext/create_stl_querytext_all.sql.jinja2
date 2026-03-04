@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS sys.stl_querytext_all;
+
+CREATE VIEW sys.stl_querytext_all AS
+SELECT
+    h.userid,
+    h.xid,
+    h.pid,
+    h.query,
+    h.sequence,
+    h.text
+FROM sys.stl_querytext_hist AS h
+
+UNION ALL
+
+SELECT DISTINCT
+    stl_querytext.userid,
+    stl_querytext.xid,
+    stl_querytext.pid,
+    stl_querytext.query,
+    stl_querytext.sequence,
+    stl_querytext.text::varchar(200)
+FROM stl_querytext
+LEFT JOIN sys.stl_querytext_hist AS h
+    USING (query, sequence)
+WHERE h.query IS NULL;
+
+ALTER TABLE sys.stl_querytext_all OWNER TO {{ default_owner }};
+
+GRANT SELECT ON sys.stl_querytext_all TO GROUP admins;

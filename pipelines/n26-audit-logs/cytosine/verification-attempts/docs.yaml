@@ -1,0 +1,48 @@
+name: cytosine_verification_attempts
+description: Stores each attempt made during a verification process, including status,
+  timestamps, and rejection reasons.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the verification attempt
+- name: created
+  description: Timestamp when the verification attempt record was created
+- name: updated
+  description: Timestamp when the verification attempt record was last updated
+- name: verification_process_id
+  description: ID of the related verification process
+- name: status
+  description: Current status of the attempt (e.g., STARTED, SENT_FOR_EVALUATION,
+    ACCEPTED,)
+- name: rejection_reasons
+  description: JSON object containing the reasons for rejection
+- name: initiated_at
+  description: Timestamp when the verification attempt was initiated
+- name: submitted_at
+  description: Timestamp when the verification attempt was submitted
+- name: processed_by_provider_at
+  description: ''
+- name: processed_at
+  description: ''
+- name: verification_file_url
+  description: ''
+- name: aborted_reason
+  description: Text containing reason for abortion which is only filled on aborted
+    attempts
+- name: video_call_started_at
+  description: Timestamp when the video call starts
+- name: video_call_ended_at
+  description: Timestamp when the video call ends
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

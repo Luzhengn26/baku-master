@@ -1,0 +1,26 @@
+name: Gdpr_Export
+tags:
+  - GDPR
+description: GDPR setup and query.
+regions:
+  - fra
+jobs:
+  create-gdpr-logging:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - etl_admin.gdpr_export_logs.sql
+
+  run-gdpr-export:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - etl_admin.gdpr_export.sql

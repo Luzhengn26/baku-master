@@ -1,0 +1,32 @@
+name: magneton_portfolio_transfer_assets
+description: The table containing the assets and number of shares transferred in a
+  portfolio transfer in Magneton.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: transfer_id
+  description: Unique identifier for the transfer
+- name: asset_code
+  description: Code representing the asset being transferred (e.g., ISIN)
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: num_shares
+  description: Number of shares being transferred
+- name: partner_transfer_id
+  description: Unique identifier for the transfer on the partner side
+- name: settlement_reference
+  description: Reference for the settlement of the transfer
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

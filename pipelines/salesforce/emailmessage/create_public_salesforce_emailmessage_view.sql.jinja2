@@ -1,0 +1,70 @@
+DROP VIEW IF EXISTS public.salesforce_emailmessage CASCADE;
+
+CREATE VIEW public.salesforce_emailmessage AS
+SELECT
+    em.id,
+    em.parent_id,
+    em.activity_id,
+    em.created_by_id,
+    em.created_date,
+    em.last_modified_date,
+    em.last_modified_by_id,
+    em.system_modstamp,
+    --em.text_body,
+    --em.html_body,
+    --em.headers,
+    --em.subject,
+    --em.from_name,
+    FROM_HEX(
+        LEFT(
+            SHA2(em.from_address || salt.hash_salt, 256),
+            16
+        )
+    )::BIGINT AS from_address_bigint,
+    FROM_HEX(
+        LEFT(
+            SHA2(em.to_address || salt.hash_salt, 256),
+            16
+        )
+    )::BIGINT AS to_address_bigint,
+    FROM_HEX(
+        LEFT(
+            SHA2(em.validated_from_address || salt.hash_salt, 256),
+            16
+        )
+    )::BIGINT AS validated_from_address_bigint,
+    --em.cc_address,
+    --em.bcc_address,
+    em.incoming,
+    em.has_attachment,
+    em.status,
+    em.message_date,
+    em.is_deleted,
+    em.reply_to_email_message_id,
+    em.is_private_draft,
+    em.is_externally_visible,
+    em.message_identifier,
+    em.thread_identifier,
+    em.is_client_managed,
+    em.is_tracked,
+    em.is_opened,
+    em.first_opened_date,
+    em.last_opened_date,
+    em.is_bounced,
+    em.email_template_id,
+    em.is_senior_agent_c,
+    em.content_type_c,
+    em.created_at_c,
+    em.message_id_c,
+    em.secure_inbox_sender_type_c,
+    em.is_secure_inbox_message_c,
+    em.batch_id,
+    em.etl_updated
+FROM etl_reporting.salesforce_emailmessage AS em
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_emailmessage OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_emailmessage TO {{ reader }};
+{%- endfor %}

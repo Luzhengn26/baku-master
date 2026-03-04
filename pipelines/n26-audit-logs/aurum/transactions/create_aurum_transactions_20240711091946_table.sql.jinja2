@@ -1,0 +1,41 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+    {% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    sequence            BIGINT,
+    created             TIMESTAMP WITHOUT TIME ZONE,
+    updated             TIMESTAMP WITHOUT TIME ZONE,
+    provider_id         INTEGER,
+    external_id         VARCHAR,
+    account_id          VARCHAR(64),
+    amount_cents        BIGINT,
+    creator_id          INTEGER,
+    chain_id            VARCHAR(64),
+    amount              NUMERIC(16, 2),
+    booking_code        VARCHAR(256),
+    value_date          DATE,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined and distkey is not none -%}
+DISTKEY ({{ distkey }})
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{%- if sortkeys is defined and sortkeys != [] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{%-  else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

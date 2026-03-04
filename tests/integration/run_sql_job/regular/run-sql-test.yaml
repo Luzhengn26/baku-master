@@ -1,0 +1,19 @@
+name: Baku_Test_Redshift_Query
+tags:
+  - Test
+description: Test if we can run a simple pipeline with a RunSqlJob in Redshift.
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  run-simple-redshift-query:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+      labels:
+        team: dwh
+    params:
+      sql_template_paths:
+        - simple_query.sql.jinja2

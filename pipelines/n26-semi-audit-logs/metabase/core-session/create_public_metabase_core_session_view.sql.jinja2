@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.metabase_core_session CASCADE;
+
+CREATE VIEW public.metabase_core_session AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    user_id,
+    created_at,
+    anti_csrf_token
+FROM etl_reporting.metabase_core_session
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_core_session OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_core_session TO {{ reader }};
+{%- endfor %}

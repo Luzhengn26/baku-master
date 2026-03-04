@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.thulium_user_to_cashback CASCADE;
+
+CREATE VIEW public.thulium_user_to_cashback AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    year,
+    month,
+    status,
+    created,
+    updated,
+    user_cashback_type,
+    sum,
+    percentage
+FROM etl_reporting.thulium_user_to_cashback
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.thulium_user_to_cashback OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.thulium_user_to_cashback TO {{ reader }};
+{%- endfor %}

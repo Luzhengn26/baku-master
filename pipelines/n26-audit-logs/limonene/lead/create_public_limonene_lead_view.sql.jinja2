@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.limonene_lead CASCADE;
+
+CREATE VIEW public.limonene_lead AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    provider_lead_id,
+    created,
+    updated,
+    provider,
+    shadow_user_id,
+    --lead_data,
+    created_at,
+    etl_updated
+FROM etl_reporting.limonene_lead
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.limonene_lead OWNER TO {{ default_owner }};

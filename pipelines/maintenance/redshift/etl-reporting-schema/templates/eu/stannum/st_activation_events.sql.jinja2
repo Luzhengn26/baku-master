@@ -1,0 +1,21 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "etl_reporting_depr" schema and view is created against the same in "etl_reporting" schema
+DROP VIEW IF EXISTS etl_reporting.st_activation_events CASCADE;
+
+CREATE VIEW etl_reporting.st_activation_events AS
+SELECT
+    id,
+    plan_id,
+    customer_id,
+    event_time,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting_depr.st_activation_events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.st_activation_events OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.st_activation_events TO {{ reader }};
+{%- endfor %}

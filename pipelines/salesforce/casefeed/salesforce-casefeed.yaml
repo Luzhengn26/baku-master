@@ -1,0 +1,248 @@
+name: Salesforce_Casefeed
+schedule: 8-59/15 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "casefeed" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 256Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_casefeed_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_casefeed_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting
+        view_name: salesforce_casefeed
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: ParentId
+          alias: parent_id
+        - name: Type
+          alias: type
+        - name: CreatedById
+          alias: created_by_id
+        - name: CreatedDate
+          alias: created_date
+        - name: IsDeleted
+          alias: is_deleted
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: CommentCount
+          alias: comment_count
+        - name: LikeCount
+          alias: like_count
+        - name: Title
+          alias: title
+        - name: Body
+          alias: body
+        - name: LinkUrl
+          alias: link_url
+        - name: IsRichText
+          alias: is_rich_text
+        - name: RelatedRecordId
+          alias: related_record_id
+        - name: InsertedById
+          alias: inserted_by_id
+        - name: NetworkScope
+          alias: network_scope
+        - name: Visibility
+          alias: visibility
+        - name: BestCommentId
+          alias: best_comment_id
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: casefeed
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Casefeed
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.ParentId
+        - row_data.Type
+        - row_data.CreatedById
+        - row_data.CreatedDate
+        - row_data.IsDeleted
+        - row_data.LastModifiedDate
+        - row_data.SystemModstamp
+        - row_data.CommentCount
+        - row_data.LikeCount
+        - row_data.Title
+        - row_data.Body
+        - row_data.LinkUrl
+        - row_data.IsRichText
+        - row_data.RelatedRecordId
+        - row_data.InsertedById
+        - row_data.NetworkScope
+        - row_data.Visibility
+        - row_data.BestCommentId
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_casefeed_20230418190000_landing
+      manifest_path: salesforce/Salesforce_Casefeed/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_Casefeed
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - ParentId
+      - Type
+      - CreatedById
+      - CreatedDate
+      - IsDeleted
+      - LastModifiedDate
+      - SystemModstamp
+      - CommentCount
+      - LikeCount
+      - Title
+      - Body
+      - LinkUrl
+      - IsRichText
+      - RelatedRecordId
+      - InsertedById
+      - NetworkScope
+      - Visibility
+      - BestCommentId
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_casefeed_20230418190000
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230418190000:
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_casefeed_view.sql.jinja2
+      run_mode: on-change

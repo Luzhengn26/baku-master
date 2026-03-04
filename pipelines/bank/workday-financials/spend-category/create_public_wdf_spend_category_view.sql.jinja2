@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS public.wdf_spend_category CASCADE;
+CREATE VIEW public.wdf_spend_category AS
+SELECT
+    raw_.spend_category_id,
+    raw_.spend_category_name,
+    raw_.active,
+    raw_.stock_items,
+    raw_.default_tax_applicability_code,
+    raw_.default_tax_applicability_name,
+    raw_.allocate_freight,
+    raw_.allocate_other_charges,
+    raw_.spend_category_is_tracked,
+    raw_.intangible,
+    raw_.lease,
+    raw_.mapped_spend_category_id,
+    raw_.mapped_spend_category_name,
+    raw_.requisition_fulfillment_source_id,
+    raw_.requisition_fulfillment_source_name,
+    raw_.level_01_spend_category_hierarchy_id,
+    raw_.level_01_spend_category_hierarchy_name,
+    raw_.level_02_spend_category_hierarchy_id,
+    raw_.level_02_spend_category_hierarchy_name,
+    raw_.level_03_spend_category_hierarchy_id,
+    raw_.level_03_spend_category_hierarchy_name,
+    raw_.level_04_spend_category_hierarchy_id,
+    raw_.level_04_spend_category_hierarchy_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_spend_category_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_spend_category_raw.spend_category_id,
+        max(wdf_spend_category_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_spend_category_raw
+    GROUP BY wdf_spend_category_raw.spend_category_id
+) AS b
+    ON
+        raw_.spend_category_id = b.spend_category_id
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_spend_category OWNER TO data_admin;

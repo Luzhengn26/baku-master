@@ -1,0 +1,24 @@
+{% for suffix in ["landing", "current"] %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} (
+    name_firm                    VARCHAR(255) NOT NULL,
+    name_centre                  VARCHAR(255) NOT NULL,
+    credit_rating_usage          VARCHAR(255) NOT NULL,
+    credit_rating_agency         VARCHAR(255),
+    credit_rating_name           VARCHAR(255),
+    internal_id                  BIGINT,
+    internal_deleted             DATETIME,
+    updated_transaction_id       VARCHAR(255),
+    updated_user_id              VARCHAR(255),
+    updated_date_time            DATETIME,
+    deleted_transaction_id       VARCHAR(255),
+    deleted_user_id              VARCHAR(255),
+    change_type                  VARCHAR(255),
+
+    batch_id                     TEXT,
+    etl_updated                  TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (internal_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} OWNER TO {{ default_owner }};
+{% endfor %}

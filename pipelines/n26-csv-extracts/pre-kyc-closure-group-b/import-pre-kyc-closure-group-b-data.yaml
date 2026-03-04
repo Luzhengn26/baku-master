@@ -1,0 +1,192 @@
+name: Import_Pre_Kyc_Closure_Group_B_Data
+schedule: "0 */6 * * *"
+owner: lu.zheng@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - pre_kyc_closure_group_b
+description: Import delimiter separated files for table pre_kyc_closure_group_b from s3:/n26-etl/@data_services/fargo/acquire/signup_data/*.csv
+regions:
+  - fra
+
+resources:
+  cpu: 950m
+  memory: 232Mi
+jobs:
+  create-pre-kyc-closure-group-b-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_pre_kyc_closure_group_b_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: pre_kyc_closure_group_b_raw
+        view_schema: etl_reporting
+        view_name: pre_kyc_closure_group_b
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-pre-kyc-closure-group-b-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/acquire/signup_data/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-pre-kyc-closure-group-b-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-pre-kyc-closure-group-b-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Pre_Kyc_Closure_Group_B_Data
+      source_job_name:
+        - extract-pre-kyc-closure-group-b-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - user_id
+          - first_name
+          - last_name
+          - birth_date
+          - email
+          - country_tnc_legal
+          - legal_entity
+          - language
+          - user_created
+          - email_confirm_group
+          - email_confirmed_timestamp
+          - nationality
+          - newsletter_opt_in
+          - user_signed_up_month
+          - user_signed_up_period
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - user_id
+          - first_name
+          - last_name
+          - birth_date
+          - email
+          - country_tnc_legal
+          - legal_entity
+          - language
+          - user_created
+          - email_confirm_group
+          - email_confirmed_timestamp
+          - nationality
+          - newsletter_opt_in
+          - user_signed_up_month
+          - user_signed_up_period
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-pre-kyc-closure-group-b-table
+      - transform-pre-kyc-closure-group-b-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: pre_kyc_closure_group_b_raw
+      manifest_path: pre_kyc_closure_group_b_raw/Import_Pre_Kyc_Closure_Group_B_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Pre_Kyc_Closure_Group_B_Data
+      source_job_name: transform-pre-kyc-closure-group-b-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - user_id
+        - first_name
+        - last_name
+        - birth_date
+        - email
+        - country_tnc_legal
+        - legal_entity
+        - language
+        - user_created
+        - email_confirm_group
+        - email_confirmed_timestamp
+        - nationality
+        - newsletter_opt_in
+        - user_signed_up_month
+        - user_signed_up_period
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-pre-kyc-closure-group-b-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_pre_kyc_closure_group_b_view.sql.jinja2

@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_skill CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_skill AS
+SELECT
+    etl_updated,
+    skill_id,
+    LOWER(skill_code) AS skill_code,
+    skill_name,
+    time_zone_id,
+    LOWER(forecast_method_code) AS forecast_method_code,
+    forecast_method_name,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    is_deleted
+FROM etl_reporting.teleopti_dim_skill
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_skill OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_skill TO {{ reader }};
+{%- endfor %}

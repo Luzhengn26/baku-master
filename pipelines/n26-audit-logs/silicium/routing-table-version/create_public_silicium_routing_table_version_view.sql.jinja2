@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.silicium_routing_table_version CASCADE;
+
+CREATE VIEW public.silicium_routing_table_version AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    participant_report_id,
+    psp_report_id,
+    created,
+    updated,
+    version,
+    active,
+    published,
+    archived,
+    tips_report_id
+FROM etl_reporting.silicium_routing_table_version
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_routing_table_version OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.silicium_routing_table_version TO {{ reader }};
+{%- endfor %}

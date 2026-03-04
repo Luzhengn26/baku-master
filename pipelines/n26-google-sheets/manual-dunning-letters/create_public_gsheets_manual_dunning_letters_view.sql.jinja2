@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.gsheets_manual_dunning_letters CASCADE;
+
+CREATE VIEW public.gsheets_manual_dunning_letters AS
+SELECT
+    user_id,
+    creation_date,
+    dunning_status,
+    dunning_deadline,
+    overdue_amount_eur,
+    etl_updated
+FROM etl_reporting.gsheets_manual_dunning_letters
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_manual_dunning_letters OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_manual_dunning_letters TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_manual_dunning_letters
+ORDER BY 1 LIMIT 0;

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.st_customer CASCADE;
+
+CREATE VIEW public.st_customer AS
+SELECT
+    id,
+    user_id,
+    user_created,
+    partner_customer_id,
+    partner_iban,
+    status,
+    tax_country_usa,
+    tax_country,
+    birth_date,
+    gender_code,
+    country_code,
+    nationality_code,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting_depr.st_customer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.st_customer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.st_customer TO {{ reader }};
+{%- endfor %}

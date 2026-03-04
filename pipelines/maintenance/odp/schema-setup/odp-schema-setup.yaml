@@ -1,0 +1,679 @@
+name: ODP_Schema_Setup
+tags:
+  - ODP
+  - Maintenance
+description: Maintenance pipeline to create and configure service specific schema.
+regions:
+  - fra
+jobs:
+  astatium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: astatium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_ASTATIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  beryl-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: beryl
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_BERYL_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  carbonium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: carbonium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_CARBONIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  cerium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: cerium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_CERIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  clearinghouse-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: clearinghouse
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_CLEARINGHOUSE_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  cobalt-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: cobalt
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_COBALT_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  cmd-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: cmd
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_CMD_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  darwin-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: darwin
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_DARWIN_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  dubnium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: dubnium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_DUBNIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  fluorium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: fluorium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_FLUORIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  mambu-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: mambu
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_MAMBU_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  nickel-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: nickel
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_NICKEL_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  oxygenium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: oxygenium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_OYXGENIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  platinum-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: platinum
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_PLATINUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  plumbum-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: plumbum
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_PLUMBUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  samarium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: samarium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_SAMARIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  silicium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: silicium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_SILICIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  zirconium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: zirconium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_ZIRCONIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  salesforce-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: salesforce
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_SALESFORCE_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  fluorine-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: fluorine
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_FLUORINE_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  linnaeus-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: linnaeus
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_LINNAEUS_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  stibium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: stibium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_STIBIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  hassium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: hassium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_HASSIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  argentum-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: argentum
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_ARGENTUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  consumercredit-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: consumercredit
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_CONSUMERCREDIT_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  caffeine-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: caffeine
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_CAFFEINE_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  copernicium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: copernicium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_COPERNICIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  plutonium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: plutonium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_PLUTONIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  magneton-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: magneton
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_MAGNETON_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  uranium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: uranium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_URANIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  wolframium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: wolframium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_WOLFRAMIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  product-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: product
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_PRODUCT_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  dynamo-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: dynamo
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_DYNAMO_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  # monolith-schema:
+  #   job_type: RunSqlJob
+  #   depends_on: []
+  #   database:
+  #     service_name: odp_master
+  #   params:
+  #     run_mode: once
+  #     sql_template_paths:
+  #       - templates/bootstrap_service_schema.sql.jinja2
+  #     template_variables:
+  #       service: monolith
+  #       admin_schema_name: etl_admin
+  #       database_name: odp
+  #       env_var__schema_writer_password: ODP_MONOLITH_PASSWORD
+  #       env_var__master_user: ODP_MASTER_USERNAME
+
+  zincum-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: zincum
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_ZINCUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  stannum-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: stannum
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_STANNUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  kalium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: kalium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_KALIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  luminol-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: luminol
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_LUMINOL_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  silane-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: silane
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_SILANE_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  tourmaline-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: tourmaline
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_TOURMALINE_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  neptunium-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: neptunium
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_NEPTUNIUM_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME
+
+  aragonite-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/bootstrap_service_schema.sql.jinja2
+      template_variables:
+        service: aragonite
+        admin_schema_name: etl_admin
+        database_name: odp
+        env_var__schema_writer_password: ODP_ARAGONITE_PASSWORD
+        env_var__master_user: ODP_MASTER_USERNAME

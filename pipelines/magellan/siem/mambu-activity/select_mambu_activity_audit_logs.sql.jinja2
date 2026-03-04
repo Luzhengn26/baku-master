@@ -1,0 +1,9 @@
+SELECT
+  trim(actor) as actor,
+  trim(event_name) as event_name,
+  trim(event_type) as event_type,
+  tstamp::text as tstamp,
+  trim(source) as source,
+  replace(description, '"', '''') as description
+FROM siem.{{ table_name }}
+WHERE to_export = 't';

@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.plutonium_overdraft_history CASCADE;
+
+CREATE VIEW public.plutonium_overdraft_history AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    history_id,
+    user_id,
+    account_id,
+    amount,
+    user_amount,
+    potential_amount,
+    type,
+    status,
+    changed_by,
+    created,
+    currency,
+    generated_at,
+    updated,
+    contract_flow_id,
+    country,
+    interest_rate,
+    etl_updated
+FROM etl_reporting.plutonium_overdraft_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.plutonium_overdraft_history OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.plutonium_overdraft_history TO {{ reader }};
+{%- endfor %}

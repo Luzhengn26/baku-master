@@ -1,0 +1,61 @@
+name: mercury_request_for_info
+description: Contains all the rfi cases of mercury.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a a table
+- name: task_id
+  description: Task number of the case
+- name: case_id
+  description: Salesforce Case id of the case
+- name: thread_id
+  description: Thread Id of the case
+- name: customer_id
+  description: Customer Id of the case
+- name: customer_language
+  description: Customer language when the case opened
+- name: sent_date
+  description: Date when the case was sent
+- name: due_date
+  description: Due Date when the case was sent
+- name: reminder_scheduled_date
+  description: ''
+- name: reminder_sent_date
+  description: ''
+- name: reminder_status
+  description: ''
+- name: last_modified_date
+  description: Last date that the case was modified
+- name: type
+  description: Type of the RFI case
+- name: legal_entity
+  description: Legal Entity of RFI case
+- name: documents
+  description: Documents requested for the RFI case
+- name: transactions
+  description: ''
+- name: questions
+  description: ''
+- name: flow_type
+  description: ''
+- name: status
+  description: ''
+- name: request_type
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

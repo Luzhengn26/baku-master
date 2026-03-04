@@ -1,0 +1,215 @@
+name: Neptunium_Collection_Reversal
+schedule: 15 17 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Neptunium
+description: Extract audit logs from Neptunium and filter data from the "collection_reversal"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 470m
+  memory: 227Mi
+jobs:
+  create-table-20251008064914:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_neptunium_collection_reversal_20251008064914_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: neptunium_collection_reversal_20251008064914_audit_log
+        view_schema: etl_reporting
+        view_name: neptunium_collection_reversal
+        source_primary_keys:
+        - id
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20251008064914:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Neptunium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)collection_reversal(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.operation_id
+        - row_data.sepa_reversal_id
+        - row_data.original_sepa_transaction_id
+        - row_data.original_settlement_date
+        - row_data.reason
+        - row_data.status
+        - row_data.transaction_id
+        - row_data.reference_text
+        - row_data.amount
+        - row_data.original_creditor_name
+        - row_data.original_creditor_iban
+        - row_data.original_creditor_bic
+        - row_data.original_creditor_id
+        - row_data.original_debtor_name
+        - row_data.original_debtor_iban
+        - row_data.original_debtor_bic
+        - row_data.account_audit_id
+        - row_data.settlement_date
+        - row_data.user_id
+        - row_data.account_id
+        - row_data.mandate_id
+        - row_data.batch_ref
+        - row_data.rejection_reason
+        - row_data.original_collection_id
+        - row_data.clearer_created
+        - row_data.account_currency
+        - row_data.account_status
+        - row_data.account_role
+        - row_data.redirected_user_id
+        - row_data.redirected_account_role
+        - row_data.redirected_account_id
+        - row_data.redirected_account_currency
+        - row_data.redirected_account_status
+        - row_data.redirected_debtor_iban
+        - row_data.member_ids
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251008064914:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251008064914
+    - transform-raw-to-csv-20251008064914
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: neptunium_collection_reversal_20251008064914_audit_log
+      manifest_path: rdbms/Neptunium_Collection_Reversal/import-to-redshift-20251008064914/manifest
+      source_pipeline_name: Neptunium_Collection_Reversal
+      source_job_name: transform-raw-to-csv-20251008064914
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - operation_id
+      - sepa_reversal_id
+      - original_sepa_transaction_id
+      - original_settlement_date
+      - reason
+      - status
+      - transaction_id
+      - reference_text
+      - amount
+      - original_creditor_name
+      - original_creditor_iban
+      - original_creditor_bic
+      - original_creditor_id
+      - original_debtor_name
+      - original_debtor_iban
+      - original_debtor_bic
+      - account_audit_id
+      - settlement_date
+      - user_id
+      - account_id
+      - mandate_id
+      - batch_ref
+      - rejection_reason
+      - original_collection_id
+      - clearer_created
+      - account_currency
+      - account_status
+      - account_role
+      - redirected_user_id
+      - redirected_account_role
+      - redirected_account_id
+      - redirected_account_currency
+      - redirected_account_status
+      - redirected_debtor_iban
+      - member_ids
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20251008064914:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251008064914
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_neptunium_collection_reversal_view.sql.jinja2

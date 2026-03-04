@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cmd_users CASCADE;
+
+CREATE OR REPLACE VIEW public.cmd_users AS
+SELECT
+    cmd_user_curr.id AS id,
+    cmd_user_hist.user_created,
+    (EXTRACT(EPOCH FROM cmd_user_curr.created) * 1000.0)::BIGINT AS created,
+    (EXTRACT(EPOCH FROM cmd_user_curr.updated) * 1000.0)::BIGINT AS updated,
+    cmd_user_curr.closed_at,
+    cmd_user_curr.gender::VARCHAR(8) AS gender,
+    cmd_user_curr.nationality::VARCHAR(3) AS nationality
+    --FROM_UNIXTIME(cmd_user_curr.birth_date / 1000)::DATE AS birth_date
+FROM etl_reporting.customer_users AS cmd_user_curr
+LEFT JOIN etl_reporting_depr.cmd_users AS cmd_user_hist
+    ON cmd_user_curr.id = cmd_user_hist.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_users TO {{ reader }};
+{%- endfor %}

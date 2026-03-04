@@ -1,0 +1,31 @@
+name: manila_it_cab_code_file
+description: This table stores metadata related to the files processed to generate
+  manila_it_cab_code table. Each time a file is processed correctly, a new record
+  is stored in this table.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row. Generated BIGSERIAL
+- name: created
+  description: Provisioned database trigger based creation timestamp of the row
+- name: reference_date
+  description: CAB file reference date
+- name: raw_filepath
+  description: File path in manila S3 bucket
+- name: raw_file_hash
+  description: File hash (MD5)
+- name: file_type
+  description: Either globale or variati, depending on the CAB file type
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

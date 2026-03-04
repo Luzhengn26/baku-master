@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    vlgnr_opdrcht           BIGINT,
+    nr_bercht               BIGINT,
+    kd_srt_bercht           VARCHAR(4),
+    kd_tpe_mut              VARCHAR(4),
+    kd_stat_bercht_aktl     VARCHAR(4),
+    dtm_ontv_bercht         TIMESTAMP WITHOUT TIME ZONE,
+    kd_betlwze              VARCHAR(4),
+    nr_bercht_versie        VARCHAR(32),
+    nr_prcs                 BIGINT,
+    nr_tk_hfd               BIGINT,
+    kd_bet_knmrk            VARCHAR(32),
+    nm_pkkt                 VARCHAR(64),
+    batch_id                VARCHAR(36) NOT NULL,
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file         VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

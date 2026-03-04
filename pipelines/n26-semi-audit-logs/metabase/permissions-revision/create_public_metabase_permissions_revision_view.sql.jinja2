@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.metabase_permissions_revision CASCADE;
+
+CREATE VIEW public.metabase_permissions_revision AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    before,
+    after,
+    user_id,
+    created_at,
+    remark
+FROM etl_reporting.metabase_permissions_revision
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_permissions_revision OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_permissions_revision TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+name: Unit_Test_Pipeline
+jobs:
+  not-the-merge-job-202401000000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../merge_and_potentially_archive.sql.jinja2
+      - ../../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: false
+        table_schema: ods
+        table_name: testdb_testtable_202401000000_audit_log
+        primary_keys:
+        - id
+        - partition_timestamp
+        fetch_column: audit_rev_timestamp

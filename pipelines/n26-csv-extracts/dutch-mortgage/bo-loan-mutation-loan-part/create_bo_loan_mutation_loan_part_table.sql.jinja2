@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    vlgnr_opdrcht                   BIGINT,
+    nr_lnng                         BIGINT,
+    nr_lnngdl                       BIGINT,
+    perc_akternte_afgsprkn          DECIMAL(26, 16),
+    perc_akternte_defntf            DECIMAL(26, 16),
+    aantl_mnd_rntevst_afgsprkn      BIGINT,
+    kd_vststl_rnteperc_afgsprkn     VARCHAR(4),
+    kd_verrekwze_bte                BIGINT,
+    vlgnr_prod                      BIGINT,
+    kd_bepl_tpopslg                 VARCHAR(4),
+    kd_aflswze_afgesprkn            BIGINT,
+    ind_bte_afkp_bestmd             VARCHAR(2),
+    kd_srt_opdrcht_stat_lnngdl      VARCHAR(4),
+    dtm_ref_rnte                    TIMESTAMP WITHOUT TIME ZONE,
+    ind_behd_rnte                   VARCHAR(2),
+    lptd_lnngdl                     BIGINT,
+    bedr_bte                        DECIMAL(19, 4),
+    ind_bte_te_innen                VARCHAR(2),
+    ind_bte_gebkt                   VARCHAR(2),
+    nr_vrwrde                       BIGINT,
+    ind_hist_rnte_ontbrk            VARCHAR(2),
+    kd_tpe_omzttng                  VARCHAR(4),
+    id_penaltyspecification         VARCHAR(64),
+    batch_id                        VARCHAR(36) NOT NULL,
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                 VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

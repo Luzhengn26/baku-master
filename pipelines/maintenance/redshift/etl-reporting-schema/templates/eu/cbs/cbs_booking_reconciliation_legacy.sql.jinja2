@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.cbs_booking_reconciliation_legacy CASCADE;
+
+CREATE VIEW etl_reporting.cbs_booking_reconciliation_legacy AS
+SELECT
+    etl_updated,
+    action_id,
+    transaction_id,
+    scheme_flow_id,
+    batch_ref,
+    amount,
+    processed_timestamp,
+    published_timestamp,
+    created AS created_etl,
+    updated AS updated_etl
+FROM etl_reporting.cbs_booking_reconciliation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cbs_booking_reconciliation_legacy OWNER TO {{ default_owner }};
+
+{% for reader in etl_reporting_view_readers %}
+GRANT SELECT ON etl_reporting.cbs_booking_reconciliation_legacy TO {{ reader }};
+{%- endfor %}

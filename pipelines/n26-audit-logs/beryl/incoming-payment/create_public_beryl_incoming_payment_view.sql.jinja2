@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.beryl_incoming_payment CASCADE;
+
+CREATE VIEW public.beryl_incoming_payment AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    account_id,
+    --initiator_bizum_alias,
+    --target_iban,
+    --target_phone_number,
+    --target_bizum_alias,
+    amount,
+    currency,
+    --reference_text,
+    status,
+    bizum_operation_ref,
+    bizum_transaction_id,
+    bizum_end_to_end_id,
+    created,
+    updated,
+    request_id,
+    completed,
+    type
+FROM etl_reporting.beryl_incoming_payment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.beryl_incoming_payment OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.beryl_incoming_payment TO {{ reader }};
+{%- endfor %}

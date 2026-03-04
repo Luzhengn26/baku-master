@@ -1,0 +1,26 @@
+{% extends "base.jinja2" %}
+
+{% block title %}
+Logout
+{% endblock %}
+
+{% block content %}
+
+<script type="text/javascript">
+window.onload = function () {
+    google_sign_out();
+};
+</script>
+
+<div class="row">
+    <div class="column column-100">
+        <div align="center"><h4 id="logout-status">Signing out...</h4></div>
+    </div>
+</div>
+<div class="row">
+    <div class="column column-100">
+        <div align="center">Go back to <a href="{{ url_for('login') }}">login</a></div>
+    </div>
+</div>
+
+{% endblock %}

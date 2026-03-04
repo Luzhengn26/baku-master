@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.paccounts_monthly_calculation_results CASCADE;
+
+CREATE VIEW public.paccounts_monthly_calculation_results AS
+SELECT
+    created,
+    updated,
+    account_id,
+    group_trigger_ts,
+    year,
+    month,
+    incoming,
+    spending,
+    raw_allowance,
+    income_allowance,
+    activated_allowance,
+    income_payout,
+    carryover,
+    carryover_payout,
+    balance,
+    carryover_bundle,
+    overlap_spending,
+    limit_adjustment,
+    creditor_payout,
+    dd_dr_adjustment,
+    batch_id,
+    etl_updated
+FROM etl_reporting.paccounts_monthly_calculation_results
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.paccounts_monthly_calculation_results OWNER TO {{ default_owner }};
+
+{% for reader in default_view_readers %}
+GRANT SELECT ON public.paccounts_monthly_calculation_results TO {{ reader }};
+{%- endfor %}

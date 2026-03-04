@@ -1,0 +1,193 @@
+name: Captan_Conversation_Events
+schedule: 4-59/10 * * * *
+owner: darkhan.mukatay@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Captan
+description: Extract audit logs from Captan and filter data from the "conversation_events"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 238Mi
+jobs:
+  create-table-20260130102154:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_captan_conversation_events_20260130102154_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: captan_conversation_events_20260130102154_audit_log
+        view_schema: etl_reporting
+        view_name: captan_conversation_events
+        source_primary_keys:
+        - year_month
+        - id
+        sortkeys:
+        - year_month
+        - audit_rev_timestamp
+        distkey: year_month
+  transform-raw-to-csv-20260130102154:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Captan_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)conversation_events(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.year_month
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.event_created
+        - row_data.language
+        - row_data.conversation_id
+        - row_data.is_bot_action
+        - row_data.user_id
+        - row_data.action_name
+        - row_data.action_policy
+        - row_data.active_flow
+        - row_data.message_text
+        - row_data.message_buttons
+        - row_data.message_custom
+        - row_data.guardrail_action
+        - row_data.cited_article_refs
+        - row_data.retrieval_latency
+        - row_data.rag_guardrail_action
+        - row_data.rag_cited_article_refs
+        - row_data.rag_retrieval_latency
+        - row_data.rag_generation_latency
+        - row_data.rag_input_token_count
+        - row_data.rag_output_token_count
+        - row_data.rag_retrieved_documents_count
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ''
+  import-to-redshift-20260130102154:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20260130102154
+    - transform-raw-to-csv-20260130102154
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: captan_conversation_events_20260130102154_audit_log
+      manifest_path: rdbms/Captan_Conversation_Events/import-to-redshift-20260130102154/manifest
+      source_pipeline_name: Captan_Conversation_Events
+      source_job_name: transform-raw-to-csv-20260130102154
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      - EMPTYASNULL
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - year_month
+      - id
+      - created
+      - updated
+      - event_created
+      - language
+      - conversation_id
+      - is_bot_action
+      - user_id
+      - action_name
+      - action_policy
+      - active_flow
+      - message_text
+      - message_buttons
+      - message_custom
+      - guardrail_action
+      - cited_article_refs
+      - retrieval_latency
+      - rag_guardrail_action
+      - rag_cited_article_refs
+      - rag_retrieval_latency
+      - rag_generation_latency
+      - rag_input_token_count
+      - rag_output_token_count
+      - rag_retrieved_documents_count
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ''
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20260130102154:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20260130102154
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_captan_conversation_events_view.sql.jinja2

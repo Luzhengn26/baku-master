@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_absence CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_absence AS
+SELECT
+    absence_id,
+    LOWER(absence_code) AS absence_code,
+    absence_name,
+    display_color,
+    in_contract_time,
+    in_contract_time_name,
+    in_paid_time,
+    in_paid_time_name,
+    in_work_time,
+    in_work_time_name,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    is_deleted,
+    display_color_html,
+    absence_shortname
+FROM etl_reporting.teleopti_dim_absence
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_absence OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_absence TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    display_timestamp,
+    external_id,
+    initiator_user_id,
+    account_id,
+    amount,
+    currency,
+    title,
+    reference_text,
+    category,
+    is_user_category,
+    associated_user_ids,
+    link_id,
+    merchant_id,
+    is_visible,
+    type,
+    payment_scheme,
+    is_migration,
+    status,
+    merchant_name,
+    logo_uri,
+    transaction_metadata ->> 'note' AS note,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WHERE audit_operation != 'D';

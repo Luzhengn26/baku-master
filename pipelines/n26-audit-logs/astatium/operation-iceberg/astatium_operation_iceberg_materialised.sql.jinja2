@@ -1,0 +1,11 @@
+-- Intermediate incremental materialized view to calculate latest audit_rev_timestamp per PKs combination
+DROP MATERIALIZED VIEW IF EXISTS ods.lakehouse_{{ table_name }}_latest_update_mv CASCADE;
+CREATE MATERIALIZED VIEW ods.lakehouse_{{ table_name }}_latest_update_mv -- noqa
+DISTKEY ({% if mv_distkey %}{{ mv_distkey }}{% else %}{{ source_primary_keys[0] }}{% endif %})
+SORTKEY ({{ source_primary_keys | join(', ') }})
+AUTO REFRESH YES
+AS
+SELECT *
+FROM {{ table_schema }}.{{ table_name }};
+
+ALTER TABLE ods.lakehouse_{{ table_name }}_latest_update_mv OWNER TO {{ default_owner }};

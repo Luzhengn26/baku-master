@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS private.testdb_test_table CASCADE;
+
+CREATE VIEW private.testdb_test_table AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --test_column_a,
+    --test_column_b,
+    --test_column_c,
+    etl_updated
+FROM private.testdb_test_table
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.testdb_test_table OWNER TO {{ default_owner }};

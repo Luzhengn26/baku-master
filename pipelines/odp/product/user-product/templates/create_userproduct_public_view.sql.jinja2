@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    product_id,
+    status,
+    user_id,
+    country,
+    order_id,
+    start_time,
+    subscription_id,
+    subscription_valid_from,
+    subscription_valid_until,
+    created,
+    updated,
+    id,
+    created_at,
+    updated_at,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

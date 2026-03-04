@@ -1,0 +1,147 @@
+name: PG_Copy_Job_Event_Logs
+tags:
+  - Metadata
+  - Job
+description: Import metadata from archived table in PG DWH to new one (for the last 1.5 years)
+regions:
+  - fra
+resources:
+  cpu: 2
+  memory: 4gb
+jobs:
+  extract-job-meta-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: baku_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    database:
+      service_name: baku_db
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: baku_metadata
+        source_table_name: job_event_log_archive
+        source_columns:
+          - id
+          - created
+          - job_id
+          - job_name
+          - job_type
+          - pipeline_id
+          - job_state
+          - event_info
+          - metrics
+        source_where_conditions:
+          - created::date >= '2022-06-01' # last one year
+        batch_size: 100000
+        fetch_column: created
+        fetch_column_type: timestamptz
+        source_latency_interval_seconds: 600
+        default_fetch_start: "'2010-01-01 00:00:00+00'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-job-meta-table]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: PG_Copy_Job_Event_Logs
+      source_job_name:
+        - extract-job-meta-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - id
+          - created
+          - job_id
+          - job_name
+          - job_type
+          - pipeline_id
+          - job_state
+          - event_info
+          - metrics
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - id
+          - created
+          - job_id
+          - job_name
+          - job_type
+          - pipeline_id
+          - job_state
+          - event_info
+          - metrics
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-job-meta-to-pg-dwh:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: baku_db
+    params:
+      schema_name: baku_metadata
+      table_name: job_event_log
+      source_pipeline_name: PG_Copy_Job_Event_Logs
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 100000
+      max_files_per_batch: 50
+      copy_columns:
+        - id
+        - created
+        - job_id
+        - job_name
+        - job_type
+        - pipeline_id
+        - job_state
+        - event_info
+        - metrics
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

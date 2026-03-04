@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.salesforce_groupmember CASCADE;
+
+CREATE VIEW public.salesforce_groupmember AS
+SELECT
+    id,
+    group_id,
+    user_or_group_id,
+    system_modstamp,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_groupmember
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_groupmember OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_groupmember TO {{ reader }};
+{%- endfor %}

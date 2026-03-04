@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS salesforce_exports.tmp_{{ tmp_misc_data_table }} (
+    user_id                      TEXT NOT NULL,
+    MC_Token__pc                 TEXT NOT NULL,
+    MC_Token_2__pc               TEXT NOT NULL,
+    MAE_Token__pc                TEXT NOT NULL,
+    Legal_Entity__pc             TEXT NULL,
+    Account_Id__pc               TEXT NULL,
+    IBAN__pc                     TEXT NULL,
+    Promocode__pc                TEXT NOT NULL,
+    Is_Crypto_User__c            TEXT NOT NULL,
+    IBAN_Migration_Timestamp__c  TEXT NOT NULL,
+    Avg_90_days_Euro_balance__pc TEXT NOT NULL,
+    Balance_valid_from__pc       TEXT NOT NULL,
+    Balance_valid_Until__pc      TEXT NOT NULL,
+    Card_Amount_Euro_30_days__pc TEXT NOT NULL,
+    Card_Valid_from__pc          TEXT NOT NULL,
+    Card_Valid_Until__pc         TEXT NOT NULL,
+    HVC_Start_Date__pc           TEXT NOT NULL,
+    HVC_End_Date__pc             TEXT NOT NULL,
+    IS_HVC__pc                   BOOLEAN,
+    Recently_Dropped__pc         BOOLEAN,
+    IsPAU__pc                    BOOLEAN
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_misc_data_table }} OWNER TO {{ default_owner }};

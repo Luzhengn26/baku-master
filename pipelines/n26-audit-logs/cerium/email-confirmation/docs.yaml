@@ -1,0 +1,47 @@
+name: cerium_email_confirmation
+description: Table that contains the status of the email confirmation links. Each
+  row correspond to a email_confirmation_link process started by the user for Standard
+  Repairing or Recovery Repair Device. To get actual status name you should join it
+  with cerium_email_confirmation_status
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: When the audit record was made
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: One of I, U or D to designate the type of operation
+- name: id
+  description: Unqiue identifier of the email_confirmation
+- name: public_id
+  description: Another unique identifier of the email_confirmation for cerium purposses.
+- name: n26_user_id
+  description: Unique identifier of the user
+- name: session_id
+  description: Unique identifier generated for the session
+- name: category
+  description: Indicates the kind of repairing, REPAIRING = standard repairing, RECOVERY_REPAIRING
+    = HRR or Fallback Auth
+- name: callback
+  description: callback of the email_confirmation. Currently is not working
+- name: recipient
+  description: ''
+- name: status_id
+  description: Unique identifier to join with email_confirmation_status
+- name: details_id
+  description: Unique identifier to join with email_confirmation_details
+- name: ttl_in_seconds
+  description: Time to Live i.e. how long the certification process lasts before expiry
+- name: initiating_device_token
+  description: ''
+- name: created
+  description: record created timestamp
+- name: updated
+  description: record updated timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

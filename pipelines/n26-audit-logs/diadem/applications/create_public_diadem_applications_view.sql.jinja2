@@ -1,0 +1,60 @@
+DROP VIEW IF EXISTS public.diadem_applications CASCADE;
+
+CREATE VIEW public.diadem_applications AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    application_name,
+    --business_owner,
+    valid_from,
+    vendor_name,
+    --system_administrator,
+    --access_manager,
+    access_permission_concept,
+    valid_thru,
+    modality,
+    sso_support,
+    purpose,
+    contains_business_data,
+    contains_customer_data,
+    contains_personal_data,
+    status,
+    gatekeeper_id,
+    unique_name,
+    interface_type,
+    license_type,
+    security_assessment,
+    transfer_encryption_method,
+    tpra_url,
+    comment,
+    --user_export_details,
+    --data_owner,
+    --configuration_manager,
+    is_single_user,
+    is_critical,
+    tpra_category,
+    security_assessment_url,
+    is_bank_critical,
+    remote_accessibility,
+    are_logs_available,
+    logs_aggregation_type,
+    draft_id,
+    domain,
+    access_management_description,
+    tpra_status,
+    information_cluster,
+    last_ticket_id,
+    --last_submitted_by,
+    is_submitted,
+    etl_updated
+FROM etl_reporting.diadem_applications
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diadem_applications OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.diadem_applications TO {{ reader }};
+{%- endfor %}

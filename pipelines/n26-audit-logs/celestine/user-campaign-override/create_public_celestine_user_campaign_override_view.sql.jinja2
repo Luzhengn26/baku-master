@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.celestine_user_campaign_override CASCADE;
+
+CREATE VIEW public.celestine_user_campaign_override AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    campaign_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.celestine_user_campaign_override
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.celestine_user_campaign_override OWNER TO {{ default_owner }};

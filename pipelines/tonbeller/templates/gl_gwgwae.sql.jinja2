@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    waeiso                          VARCHAR(256),
+    waetxt                          VARCHAR(256),
+    waeland                         VARCHAR(1024),
+    waenum                          NUMERIC(32, 16),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,56 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    id                     VARCHAR(128),
+    user_id                VARCHAR(128),
+    order_id               VARCHAR(128),
+    order_status           VARCHAR(128),
+    delivery_mode          VARCHAR(128),
+    reissue_reason         VARCHAR(128),
+    price_override         NUMERIC(10, 2),
+    created                TIMESTAMPTZ,
+    updated                TIMESTAMPTZ,
+    replaced_card_id       VARCHAR(128),
+    incident_description   VARCHAR(512),
+    incident_location      VARCHAR(256),
+    design_type            VARCHAR(128),
+    issued_by              VARCHAR(128),
+    physical_card_type     VARCHAR(128),
+    physical_card_design   VARCHAR(128),
+    initial_reissue_reason VARCHAR(128),
+    hydra_card_id          VARCHAR(128),
+    order_requested_date   TIMESTAMPTZ,
+    created_at             TIMESTAMPTZ,
+    base_price             NUMERIC(16, 2),
+    issue_price            NUMERIC(16, 2),
+    delivery_price         NUMERIC(16, 2),
+    card_country           VARCHAR(8),
+    user_membership_id     VARCHAR(36),
+
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

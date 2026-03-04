@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.kalium_core_data_check_result CASCADE;
+
+CREATE VIEW public.kalium_core_data_check_result AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    process_id,
+    check_type,
+    result,
+    result_reason,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.kalium_core_data_check_result
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_core_data_check_result OWNER TO {{ default_owner }};

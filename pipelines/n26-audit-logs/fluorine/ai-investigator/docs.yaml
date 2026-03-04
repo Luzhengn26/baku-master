@@ -1,0 +1,35 @@
+name: fluorine_ai_investigator
+description: AI-generated investigation assessments from Argus.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) of the AI investigator record
+- name: created
+  description: Timestamp when the AI investigator record was created
+- name: updated
+  description: Timestamp when the AI investigator record was last updated
+- name: status
+  description: Status of the AI investigation (PENDING, IN_PROGRESS, COMPLETED, FAILED)
+- name: ai_response
+  description: JSON field containing the AI-generated investigation response including case analysis, conclusions and structured findings
+- name: investigation_id
+  description: UUID of the investigation that was processed by the AI
+- name: failure_reason
+  description: Text description of why the AI investigation failed (null if successful)
+- name: model_version
+  description: Version identifier of the AI model used for the investigation
+- name: argus_batch_id
+  description: Timestamp-based batch identifier (format yyyy_MM_dd_HH_mm_ss) grouping multiple investigations that were unloaded from Redshift and sent to Argus for AI processing at the same time
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

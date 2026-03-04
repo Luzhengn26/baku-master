@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.dakar_model CASCADE;
+
+CREATE VIEW public.dakar_model AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    name,
+    version,
+    meta,
+    etl_updated
+FROM etl_reporting.dakar_model
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dakar_model OWNER TO {{ default_owner }};

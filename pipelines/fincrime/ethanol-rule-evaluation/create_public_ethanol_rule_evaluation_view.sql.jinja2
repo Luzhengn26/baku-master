@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public_depr.ethanol_rule_evaluations CASCADE;
+
+CREATE VIEW public_depr.ethanol_rule_evaluations AS
+SELECT
+    evaluationId,
+    userId,
+    outTxOriginatorUserId,
+    accountOwnerIds,
+    paymentId,
+    paymentSource,
+    paymentDirection,
+    paymentAmount,
+    paymentCreatedTime,
+    ruleId,
+    isHit,
+    ruleName,
+    ruleVersion,
+    ruleStatus,
+    windowSize,
+    logicalExpression,
+    evaluatedExpression,
+    evaluatedAt,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting_depr.ethanol_rule_evaluations
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.ethanol_rule_evaluations OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.ethanol_rule_evaluations TO {{ reader }};
+{%- endfor %}

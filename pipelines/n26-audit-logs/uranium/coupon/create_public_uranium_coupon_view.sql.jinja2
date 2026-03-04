@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.uranium_coupon CASCADE;
+
+CREATE VIEW public.uranium_coupon AS
+SELECT
+    id,
+    --code,
+    campaign_id,
+    counter,
+    max_counter,
+    owner_user_id,
+    is_external,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_coupon
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_coupon OWNER TO {{ default_owner }};

@@ -1,0 +1,26 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "etl_reporting_depr" schema and view is created against the same in "public" schema
+DROP VIEW IF EXISTS public.st_transaction CASCADE;
+
+CREATE VIEW public.st_transaction AS
+SELECT
+    id,
+    amount,
+    plan_id,
+    type,
+    status,
+    user_certification_date,
+    partner_id,
+    created,
+    updated,
+    internal_id,
+    received_date,
+    etl_updated
+FROM etl_reporting_depr.st_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.st_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.st_transaction TO {{ reader }};
+{%- endfor %}

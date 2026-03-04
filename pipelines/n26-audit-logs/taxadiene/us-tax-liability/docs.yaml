@@ -1,0 +1,32 @@
+name: taxadiene_us_tax_liability
+description: Table that contains info if a user is tax liable in US.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: UUID of the N26 user, primary key of the table
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: is_us_tax_liable
+  description: Boolean value stating if a user is US tax liable
+- name: upserted_at
+  description: Timestamp when the data was inserted or updated
+- name: answered_at
+  description: ''
+- name: set_non_liable_by_employee_at
+  description: Timestamp when the employee deleted US tax id for the user (null if
+    this action has never been performed)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

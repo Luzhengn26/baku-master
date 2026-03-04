@@ -1,0 +1,214 @@
+name: Luminol_Dry_Run_Three_Point_Five
+schedule: 10-59/15 * * * *
+owner: marc.forment@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Luminol
+description: Extract audit logs from Luminol and filter data from the "dry_run_3point5"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 930m
+  memory: 270Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Luminol_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)dry_run_3point5(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.request_id
+        - row_data.legal_entity
+        - row_data.income_range_value
+        - row_data.income_range_risk
+        - row_data.income_range_impact
+        - row_data.industry_value
+        - row_data.industry_risk
+        - row_data.industry_impact
+        - row_data.nationality_value
+        - row_data.nationality_risk
+        - row_data.nationality_impact
+        - row_data.product_type_value
+        - row_data.product_type_risk
+        - row_data.product_type_impact
+        - row_data.purpose_of_account_value
+        - row_data.purpose_of_account_risk
+        - row_data.purpose_of_account_impact
+        - row_data.txn_types_value
+        - row_data.txn_types_risk
+        - row_data.txn_types_impact
+        - row_data.zip_code_value
+        - row_data.zip_code_risk
+        - row_data.zip_code_impact
+        - row_data.static_score
+        - row_data.static_rating
+        - row_data.dynamic_score
+        - row_data.dynamic_rating
+        - row_data.dynamic_features
+        - row_data.rating_before_transition
+        - row_data.rating_after_transition
+        - row_data.rating_updated_at
+        - row_data.model_version
+        - row_data.created
+        - row_data.updated
+        - row_data.static_rating_created_at
+        - row_data.dynamic_rating_created_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_luminol_dry_run_3point5_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: luminol_dry_run_3point5_audit_log
+        view_schema: etl_reporting
+        view_name: luminol_dry_run_3point5
+        source_primary_keys:
+        - request_id
+        sortkeys:
+        - request_id
+        - audit_rev_timestamp
+        distkey: request_id
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_luminol_dry_run_3point5_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: luminol_dry_run_3point5_audit_log
+      manifest_path: rdbms/Luminol_Dry_Run_Three_Point_Five/import-to-redshift/manifest
+      source_pipeline_name: Luminol_Dry_Run_Three_Point_Five
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - request_id
+      - legal_entity
+      - income_range_value
+      - income_range_risk
+      - income_range_impact
+      - industry_value
+      - industry_risk
+      - industry_impact
+      - nationality_value
+      - nationality_risk
+      - nationality_impact
+      - product_type_value
+      - product_type_risk
+      - product_type_impact
+      - purpose_of_account_value
+      - purpose_of_account_risk
+      - purpose_of_account_impact
+      - txn_types_value
+      - txn_types_risk
+      - txn_types_impact
+      - zip_code_value
+      - zip_code_risk
+      - zip_code_impact
+      - static_score
+      - static_rating
+      - dynamic_score
+      - dynamic_rating
+      - dynamic_features
+      - rating_before_transition
+      - rating_after_transition
+      - rating_updated_at
+      - model_version
+      - created
+      - updated
+      - static_rating_created_at
+      - dynamic_rating_created_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

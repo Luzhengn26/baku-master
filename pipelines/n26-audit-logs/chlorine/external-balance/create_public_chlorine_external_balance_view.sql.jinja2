@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.chlorine_external_balance CASCADE;
+
+CREATE VIEW public.chlorine_external_balance AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    external_account_id,
+    provider_report_id,
+    amount,
+    currency,
+    balance_date,
+    created,
+    updated,
+    source,
+    etl_updated
+FROM etl_reporting.chlorine_external_balance
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chlorine_external_balance OWNER TO {{ default_owner }};

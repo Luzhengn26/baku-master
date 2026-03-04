@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.cerium_email_confirmation CASCADE;
+
+CREATE VIEW public.cerium_email_confirmation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    public_id,
+    n26_user_id,
+    session_id,
+    category,
+    callback,
+    -- recipient,
+    status_id,
+    details_id,
+    ttl_in_seconds,
+    initiating_device_token,
+    created,
+    updated,
+
+    etl_updated
+FROM etl_reporting.cerium_email_confirmation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cerium_email_confirmation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cerium_email_confirmation TO {{ reader }};
+{%- endfor %}

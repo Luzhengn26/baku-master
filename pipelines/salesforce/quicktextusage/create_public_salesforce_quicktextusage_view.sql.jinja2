@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.salesforce_quicktextusage CASCADE;
+
+CREATE VIEW public.salesforce_quicktextusage AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    quick_text_id,
+    folder_id,
+    channel,
+    launch_source,
+    logged_time,
+    user_id,
+    app_context,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_quicktextusage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_quicktextusage OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_quicktextusage TO {{ reader }};
+{%- endfor %}

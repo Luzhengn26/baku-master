@@ -1,0 +1,206 @@
+name: Import_Qa_Workbooks_Data
+schedule: "0 */5 * * *"
+owner: moses.stevens@n26.com
+tags:
+  - Import
+  - S3
+  - Google_Sheets
+  - qa_workbooks
+description: Extract google sheet data from sheet_id -> 1FYhEBAI1XrtjchDouAW6RGWwUcx1L7FnEMSm4CmhNqA and tab_name -> qa_workbooks.
+regions:
+  - fra
+
+resources:
+  cpu: 500m
+  memory: 281Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1FYhEBAI1XrtjchDouAW6RGWwUcx1L7FnEMSm4CmhNqA # example sheet_id (https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit#gid=0)
+        tab_name: qa_workbooks
+        tab_columns:
+          - source_case
+          - workbook_source
+          - data_field_1
+          - data_field_2
+          - data_field_3
+          - data_field_4
+          - data_field_5
+          - data_field_6
+          - data_field_7
+          - data_field_8
+          - data_field_9
+          - quality_check_1
+          - quality_check_2
+          - quality_check_3
+          - quality_check_4
+          - quality_check_5
+          - quality_check_6
+          - quality_check_7
+          - quality_check_8
+          - quality_check_9
+          - quality_check_10
+          - quality_check_11
+          - quality_check_12
+          - quality_check_13
+          - quality_check_14
+          - quality_check_15
+          - quality_check_16
+          - quality_check_17
+          - quality_check_18
+          - quality_check_19
+          - quality_check_20
+          - second_lod_1
+          - second_lod_2
+          - second_lod_3
+          - second_lod_4
+          - second_lod_5
+          - second_lod_6
+          - second_lod_7
+          - second_lod_8
+          - second_lod_9
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_qa_workbooks_table.sql.jinja2
+        - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_qa_workbooks_raw
+        view_schema: etl_reporting
+        view_name: gsheets_qa_workbooks
+        sortkeys: ['snapshot_time', 'data_field_2']
+        diststyle: AUTO
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_gsheets_qa_workbooks_view.sql.jinja2
+
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-gsheets-data
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_qa_workbooks_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Qa_Workbooks_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - snapshot_time
+        - source_case
+        - workbook_source
+        - data_field_1
+        - data_field_2
+        - data_field_3
+        - data_field_4
+        - data_field_5
+        - data_field_6
+        - data_field_7
+        - data_field_8
+        - data_field_9
+        - quality_check_1
+        - quality_check_2
+        - quality_check_3
+        - quality_check_4
+        - quality_check_5
+        - quality_check_6
+        - quality_check_7
+        - quality_check_8
+        - quality_check_9
+        - quality_check_10
+        - quality_check_11
+        - quality_check_12
+        - quality_check_13
+        - quality_check_14
+        - quality_check_15
+        - quality_check_16
+        - quality_check_17
+        - quality_check_18
+        - quality_check_19
+        - quality_check_20
+        - second_lod_1
+        - second_lod_2
+        - second_lod_3
+        - second_lod_4
+        - second_lod_5
+        - second_lod_6
+        - second_lod_7
+        - second_lod_8
+        - second_lod_9
+        - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ","
+        quotechar: '"'
+        nullchar: ""
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_qa_workbooks_raw
+        snapshot_limit: 10

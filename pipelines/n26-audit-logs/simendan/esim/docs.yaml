@@ -1,0 +1,46 @@
+name: simendan_esim
+description: This table stores information about esims purchased by N26 customers.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to identify an esim
+- name: external_id
+  description: Unique ID to identify an esim from the external provider
+- name: user_id
+  description: N26 user ID
+- name: status
+  description: Status of the eSIM (PENDING, ACTIVE, INACTIVE)
+- name: created
+  description: Timestamp for when an esim was created (db technical field)
+- name: updated
+  description: Timestamp for when an esim was updated (db technical field)
+- name: installation_status
+  description: Status of the eSIM installation (NOT_PROVISIONED, READY_TO_INSTALL,
+    INSTALLED)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: eid
+  description: Identifier of the eSIM
+- name: iccid
+  description: Identifier of the SIM card
+- name: matching_id
+  description: Id used for installation
+- name: phone_number
+  description: Phone number for that eSIM
+- name: phone_number_id
+  description: Unique id for the phone number
+- name: qr_code
+  description: QR code used for eSIM installation
+- name: smdp_address
+  description: Address used for installation
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

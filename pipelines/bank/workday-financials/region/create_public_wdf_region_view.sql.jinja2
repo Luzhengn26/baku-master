@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.wdf_region CASCADE;
+CREATE VIEW public.wdf_region AS
+SELECT
+    raw_.region_id,
+    raw_.region_name,
+    raw_.active,
+    raw_.availability_date,
+    raw_.level_01_region_hierarchy_id,
+    raw_.level_01_region_hierarchy_name,
+    raw_.level_02_region_hierarchy_id,
+    raw_.level_02_region_hierarchy_name,
+    raw_.level_03_region_hierarchy_id,
+    raw_.level_03_region_hierarchy_name,
+    raw_.level_04_region_hierarchy_id,
+    raw_.level_04_region_hierarchy_name,
+    raw_.level_05_region_hierarchy_id,
+    raw_.level_05_region_hierarchy_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_region_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_region_raw.region_id,
+        max(wdf_region_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_region_raw
+    GROUP BY wdf_region_raw.region_id
+) AS b
+    ON
+        raw_.region_id = b.region_id
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_region OWNER TO data_admin;

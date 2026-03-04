@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.sf_survey_response CASCADE;
+CREATE VIEW etl_reporting.sf_survey_response AS
+SELECT
+    'This is a reference to a static historical object.' AS deprecation_warning,
+    related_case_id,
+    created_date,
+    systemmodstamp,
+    support_satisfaction,
+    nps,
+    nps_text,
+    customer_effort,
+    customer_effort_text,
+    agent_satisfaction,
+    agent_satisfaction_text,
+    resolved_rate,
+    resolved_rate_text,
+    times_contacted,
+    money_data_safe,
+    preferred_channel,
+    etl_updated
+FROM etl_reporting_depr.sf_survey_response
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_survey_response OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sf_survey_response TO {{ reader }};
+{%- endfor %}

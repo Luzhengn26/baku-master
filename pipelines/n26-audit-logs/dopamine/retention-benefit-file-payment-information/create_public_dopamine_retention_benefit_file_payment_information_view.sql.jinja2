@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.dopamine_retention_benefit_file_payment_information CASCADE;
+
+CREATE VIEW public.dopamine_retention_benefit_file_payment_information AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    payment_id,
+    created,
+    updated,
+    file_id,
+    amount,
+    --beneficiary_nif,
+    --beneficiary_account_nrbe,
+    --beneficiary_account_branch,
+    --beneficiary_account_number,
+    --beneficiary_account_control_digit,
+    --beneficiary_full_name,
+    --beneficiary_province_code,
+    --beneficiary_employment_office_code,
+    --beneficiary_province_name,
+    --receipt_number,
+    --beneficiary_cip,
+    status,
+    failure_reason,
+    paid_at,
+    --description,
+    --expedient_id,
+    --creditor_name,
+    --debtor_name,
+    --debtor_nif,
+    etl_updated
+FROM etl_reporting.dopamine_retention_benefit_file_payment_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dopamine_retention_benefit_file_payment_information OWNER TO {{ default_owner }};

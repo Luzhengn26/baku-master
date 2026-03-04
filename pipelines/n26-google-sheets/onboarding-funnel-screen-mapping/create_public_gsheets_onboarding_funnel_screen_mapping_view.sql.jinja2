@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.gsheets_onboarding_funnel_screen_mapping CASCADE;
+
+CREATE VIEW public.gsheets_onboarding_funnel_screen_mapping AS
+SELECT
+    screen_id,
+    screen_name,
+    snowplow_event_action,
+    snowplow_event_label,
+    app_version_valid_from_major,
+    app_version_valid_from_minor,
+    app_version_valid_to_major,
+    app_version_valid_to_minor,
+    etl_updated
+FROM etl_reporting.gsheets_onboarding_funnel_screen_mapping
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_onboarding_funnel_screen_mapping OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_onboarding_funnel_screen_mapping TO {{ reader }};
+{% endfor %}
+
+-- DQ: queriability check
+SELECT 1 
+FROM public.gsheets_onboarding_funnel_screen_mapping 
+ORDER BY 1 
+LIMIT 0;

@@ -1,0 +1,150 @@
+name: Einsteinium_Internal_Credit_Score
+schedule: 50 4 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Einsteinium
+description: Extract audit logs from Einsteinium and filter data from the "internal_credit_score"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 228Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Einsteinium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2022-10-12-bis
+      source_file_filter: (\_\_|public/)internal_credit_score(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_4
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.created
+        - row_data.updated
+        - row_data.score
+        - row_data.purpose
+        - row_data.credit_bureau_score_date
+        - row_data.last_update_date
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_einsteinium_internal_credit_score_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      - create_einsteinium_internal_credit_score_audit_log.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: einsteinium_internal_credit_score_20230126153030_audit_log
+        view_schema: private
+        view_name: einsteinium_internal_credit_score
+        historical_view_schema: private
+        historical_view_name: einsteinium_internal_credit_score_audit_log
+        source_primary_keys:
+        - user_id
+        - purpose
+        - credit_bureau_score_date
+        sortkeys:
+        - audit_rev_timestamp
+        - user_id
+        - purpose
+        distkey: user_id
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: einsteinium_internal_credit_score_20230126153030_audit_log
+      manifest_path: rdbms/Einsteinium_Internal_Credit_Score/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Einsteinium_Internal_Credit_Score
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - created
+      - updated
+      - score
+      - purpose
+      - credit_bureau_score_date
+      - last_update_date
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

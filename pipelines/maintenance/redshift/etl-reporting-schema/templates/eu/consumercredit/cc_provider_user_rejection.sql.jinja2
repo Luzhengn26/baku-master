@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.cc_provider_user_rejection CASCADE;
+
+CREATE VIEW etl_reporting.cc_provider_user_rejection AS
+SELECT
+    c.etl_updated::TIMESTAMP AS etl_updated,
+    c.id::VARCHAR(128) AS id,
+    c.created::BIGINT AS created,
+    c.provider::VARCHAR(256) AS provider,
+    c.user_id::VARCHAR(256) AS user_id,
+    cmd_user.user_created::TIMESTAMP AS user_created,
+    c.draft_id::VARCHAR(128) AS draft_id,
+    c.reason::VARCHAR(256) AS reason
+FROM etl_reporting.consumercredit_provider_user_rejection AS c
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON c.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cc_provider_user_rejection OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cc_provider_user_rejection TO {{ reader }};
+{%- endfor %}

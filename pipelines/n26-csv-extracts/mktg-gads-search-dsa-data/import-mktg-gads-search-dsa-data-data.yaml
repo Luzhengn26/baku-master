@@ -1,0 +1,170 @@
+name: Import_Mktg_Gads_Search_Dsa_Data_Data
+schedule: "0 */12 * * *"
+owner: yu-huai.lin@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_gads_search_dsa_data
+description: Import delimiter separated files for table mktg_gads_search_dsa_data from s3:/n26-etl/@data_services/fargo/google/ads_to_dwh/search_dsa_data/*.tsv
+regions:
+  - fra
+
+resources:
+  cpu: 1070m
+  memory: 265Mi
+jobs:
+  create-mktg-gads-search-dsa-data-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_mktg_gads_search_dsa_data_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: mktg_gads_search_dsa_data_raw
+        view_schema: etl_reporting
+        view_name: mktg_gads_search_dsa_data
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: none
+        diststyle: ALL
+
+  extract-mktg-gads-search-dsa-data-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/google/ads_to_dwh/search_dsa_data/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-gads-search-dsa-data-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-gads-search-dsa-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Gads_Search_Dsa_Data_Data
+      source_job_name:
+        - extract-mktg-gads-search-dsa-data-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - customer_id
+          - day
+          - campaign_id
+          - ad_group_id
+          - impressions
+          - clicks
+          - cost
+          - conversions
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - customer_id
+          - day
+          - campaign_id
+          - ad_group_id
+          - impressions
+          - clicks
+          - cost
+          - conversions
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-gads-search-dsa-data-table
+      - transform-mktg-gads-search-dsa-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mktg_gads_search_dsa_data_raw
+      manifest_path: mktg_gads_search_dsa_data/Import_Mktg_Gads_Search_Dsa_Data_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Gads_Search_Dsa_Data_Data
+      source_job_name: transform-mktg-gads-search-dsa-data-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - customer_id
+          - day
+          - campaign_id
+          - ad_group_id
+          - impressions
+          - clicks
+          - cost
+          - conversions
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mktg-gads-search-dsa-data-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_gads_search_dsa_data_view.sql.jinja2

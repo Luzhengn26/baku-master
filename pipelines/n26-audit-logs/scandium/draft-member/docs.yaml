@@ -1,0 +1,67 @@
+name: scandium_draft_member
+description: A draft of the membership before it is officially activated. A row in
+  this table is connected to a set of preconditions (e.g. KYC completed, eSignatune
+  done) which must be completed before the membership can be activated.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for this table
+- name: created
+  description: Time stamp for when row is added to table
+- name: country
+  description: The legal country of the user
+- name: product_type
+  description: ID of the chosen product for signup / upgrade
+- name: action
+  description: One of SIGNUP, UPGRADE, RETRO
+- name: questionnaire_payload
+  description: ''
+- name: precondition_satisfied
+  description: Whether all preconditions are completed
+- name: event_sent
+  description: Whether a preconditions satisfied event was sent
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: user_id
+  description: Unique identifier for the user
+- name: all_fulfilled_patched
+  description: ''
+- name: user_selection_payload
+  description: The card preferences (delivery, design, etc.) the user selected for
+    upgrade (only used for upgrade with eSignature)
+- name: contract_flow_id
+  description: The id of the contract flow in chronoton (only used for upgrade with
+    eSignature)
+- name: membership_version
+  description: The membership the user wants to upgrade to (only used for upgrade
+    with eSignature)
+- name: contracts_payload
+  description: Metadata about the contracts a user has signed (only used for upgrade
+    with eSignature)
+- name: order_id
+  description: ID of the upgrade membership request (only used for upgrade with eSignature)
+- name: trial
+  description: ''
+- name: billing_term_frequency
+  description: ''
+- name: billing_term_discount
+  description: ''
+- name: account_purpose
+  description: ''
+- name: membership_tier
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: dwh_sha256_hash
+  description: This column still needs a description
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

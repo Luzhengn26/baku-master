@@ -1,0 +1,178 @@
+name: Adrenaline_User_Data
+schedule: 40 */4 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Adrenaline
+description: Extract audit logs from Adrenaline and filter data from the "user_data"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 265Mi
+jobs:
+  create-table-20250130145609:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_adrenaline_user_data_20250130145609_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: adrenaline_user_data_20250130145609_audit_log
+        source_primary_keys:
+        - user_id
+        view_name: adrenaline_user_data
+        view_schema: etl_reporting
+        sortkeys:
+        - user_id
+        - audit_rev_timestamp
+        distkey: user_id
+  transform-raw-to-csv-20250130145609:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Adrenaline_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)user_data(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.kyc_completed
+        - row_data.reverification_initialised
+        - row_data.customer_risk_level
+        - row_data.created
+        - row_data.updated
+        - row_data.tin_valid
+        - row_data.id_document_valid
+        - row_data.business_customer
+        - row_data.tnc_country
+        - row_data.legal_entity_country
+        - row_data.reverification_required
+        - row_data.id_expiry_date
+        - row_data.user_deceased
+        - row_data.reverification_completed
+        - row_data.legal_entity_migration_completed
+        - row_data.last_process_completed_at
+        - row_data.status
+        - row_data.opened_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250130145609:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250130145609
+    - transform-raw-to-csv-20250130145609
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: adrenaline_user_data_20250130145609_audit_log
+      manifest_path: rdbms/Adrenaline_User_Data/import-to-redshift-20250130145609/manifest
+      source_pipeline_name: Adrenaline_User_Data
+      source_job_name: transform-raw-to-csv-20250130145609
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT as 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - kyc_completed
+      - reverification_initialised
+      - customer_risk_level
+      - created
+      - updated
+      - tin_valid
+      - id_document_valid
+      - business_customer
+      - tnc_country
+      - legal_entity_country
+      - reverification_required
+      - id_expiry_date
+      - user_deceased
+      - reverification_completed
+      - legal_entity_migration_completed
+      - last_process_completed_at
+      - status
+      - opened_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250130145609:
+    depends_on:
+    - create-table-20250130145609
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_adrenaline_user_data_view.sql.jinja2
+      run_mode: on-change

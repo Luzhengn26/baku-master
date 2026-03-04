@@ -1,0 +1,6 @@
+ {% if pipeline.is_locked %}
+ <i class="material-icons" style="color: blue; opacity: 75%;" title="Pipeline is locked">lock</i>
+ {% else %}
+ {% set color = 'green' if pipeline.is_active else 'lightgray' %}
+ <i class="material-icons" style="color: {{ color }}; opacity: 75%;" title="Pipeline is unlocked">lock_open</i>
+ {% endif %}

@@ -1,0 +1,89 @@
+name: Test_File_Extract
+tags:
+  - Import
+  - S3
+description:
+  Blah.
+regions:
+  - local
+
+jobs:
+  extract-file:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_other
+    destination:
+      type: service
+      service_name: baku_s3_another
+    catalog:
+      type: service
+      service_name: baku_db
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/ABC_\\d{6}.csv.*$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        unpack_archive: false
+        encoding: utf8
+        data_level: level_3
+
+  transform-extracted-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-file
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    database:
+      service_name: baku_db
+    params:
+      source_pipeline_name: Test_File_Extract
+      source_job_name:
+        - extract-file
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - Rank
+          - Team/NOC
+          - Gold
+          - Silver
+          - Bronze
+          - Total
+          - "Rank by Total"
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - Rank
+          - Team/NOC
+          - Gold
+          - Silver
+          - Bronze
+          - Total
+          - "Rank by Total"
+          - etl_source_file
+          - batch_id

@@ -1,0 +1,203 @@
+name: baku-stack
+
+services:
+  baku:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        LOG_DIR: $LOG_DIR
+        N26_ENV: $N26_ENV
+      target: dev
+      secrets:
+        - n26_pip_index_url
+    env_file:
+      - .env.common
+      - .env
+    container_name: baku_local
+    volumes:
+      - ./src/api:/app/api
+      - ./src/automation:/app/automation
+      - ./src/baku:/app/baku
+      - ./src/bin:/app/bin
+      - ./src/config:/app/config
+      - ./configs:/app/configs
+      - ./pipelines:/app/pipelines
+      - ./tests:/app/tests
+      - ./requirements:/app/requirements
+      - ./pyproject.toml:/app/pyproject.toml
+    ports:
+      - "5000:5000"
+    command: >
+      sh -c "./wait-for-local-services.sh &&
+             /app/api/bin/run"
+    depends_on:
+      - dwh_realtime
+      - flyway
+      - mysql_source_db
+      - mssql_source_db
+      - localstack
+      - postgresql_source_db
+    networks:
+      - baku
+
+  flyway:
+    container_name: flyway
+    platform: linux/amd64
+    image: artifactory.cd-tech26.de/docker/flyway/flyway:10.3
+    depends_on:
+      - baku_db
+    command: -connectRetries=60 migrate
+    environment:
+      FLYWAY_URL: jdbc:postgresql://baku_db:5432/baku
+      FLYWAY_USER: master
+      FLYWAY_PASSWORD: pass
+      FLYWAY_POSTGRESQL_TRANSACTIONAL_LOCK: "false"
+    volumes:
+      - ./db/migration:/flyway/sql
+    networks:
+      - baku
+
+  baku_db:
+    container_name: baku_db
+    image: artifactory.cd-tech26.de/docker/n26/provisioned-postgres-15.5:latest
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U master -d baku"]
+      interval: 2s
+      timeout: 1s
+      retries: 12
+    environment:
+      POSTGRES_DB: baku
+      POSTGRES_USER: master
+      POSTGRES_PASSWORD: pass
+    volumes:
+      - ./db/scripts/create_custom_schema.sql:/docker-entrypoint-initdb.d/create_custom_schema.sql
+    ports:
+      - "5462:5432"
+    networks:
+      - baku
+
+  mysql_source_db:
+    container_name: mysql_source_db
+    image: artifactory.cd-tech26.de/docker/mariadb:10.5.8
+    restart: always
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_USER: "user"
+      MYSQL_PASSWORD: "password"
+      MYSQL_DATABASE: "test26"
+      MYSQL_ROOT_PASSWORD: "password"
+    command: ['mysqld', '--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-db:/var/lib/mysql
+    networks:
+      - baku
+
+  mssql_source_db:
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_SA_PASSWORD: 123abc#C
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    ports:
+      - "1433:1433"
+    networks:
+      - baku
+
+  postgresql_source_db:
+    container_name: postgresql_source_db
+    image: artifactory.cd-tech26.de/docker/n26/provisioned-postgres-15.5:latest
+    command: postgres -c idle_in_transaction_session_timeout=10000
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U test_baku_bl_sr -d test26" ]
+      interval: 2s
+      timeout: 1s
+      retries: 12
+    environment:
+      POSTGRES_DB: test26
+      POSTGRES_USER: test_baku_bl_sr
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    networks:
+      - baku
+
+  dwh_realtime:
+    container_name: dwh_realtime
+    restart: always
+    image: artifactory.cd-tech26.de/docker/postgres:15.5
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U data_admin -d baku"]
+      interval: 2s
+      timeout: 1s
+      retries: 12
+    environment:
+      POSTGRES_DB: baku
+      POSTGRES_USER: data_admin
+      POSTGRES_PASSWORD: test_user
+    ports:
+      - "5435:5432"
+    networks:
+      - baku
+
+  iceberg_sql_catalog:
+    container_name: iceberg_sql_catalog
+    restart: always
+    image: artifactory.cd-tech26.de/docker/postgres:15.5
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U data_admin -d postgres"]
+      interval: 2s
+      timeout: 1s
+      retries: 12
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: data_admin
+      POSTGRES_PASSWORD: test_user
+    ports:
+      - "5436:5432"
+    networks:
+      - baku
+
+  localstack:
+    container_name: localstack
+    image: artifactory.cd-tech26.de/docker/localstack/localstack:1.0.4
+    environment:
+      - SERVICES=s3,kinesis,dynamodb
+      - EDGE_PORT=4566
+      - DEFAULT_REGION=eu-central-1
+      - DEBUG=1
+      - AWS_ACCESS_KEY_ID=localstack
+      - AWS_SECRET_ACCESS_KEY=localstack
+      - KINESIS_LATENCY=10
+      - KINESIS_PROVIDER=kinesalite
+    ports:
+      - "4566:4566"
+    networks:
+      - baku
+
+  sftp_server:
+    container_name: sftp_server
+    image: artifactory.cd-tech26.de/docker/atmoz/sftp:latest
+    volumes:
+      - sftp_data:/home/foo/upload
+    ports:
+      - "2222:22"
+    command: foo:pass:1001
+    networks:
+      - baku
+
+volumes:
+  sftp_data:
+  mysql-db:
+
+networks:
+  baku:
+    driver: bridge
+    name: baku
+
+secrets:
+  n26_pip_index_url:
+    environment: N26_PIP_INDEX_URL

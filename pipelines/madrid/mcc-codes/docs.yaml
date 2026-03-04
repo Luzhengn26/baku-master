@@ -1,0 +1,16 @@
+name: madrid_categorization_mcc_codes_mapping
+description: Maps MCCs to transaction categories defined by Madrid.
+columns:
+- name: mcc_group
+  description: Transaction MCC code group.
+- name: mcc_code
+  description: Transaction MCC code.
+- name: category
+  description: 'Assigned category for the transactions. The value is enum ordinal
+    for Category enum defined here: https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/transactions/v1/transaction_category.proto'
+- name: detailed_category
+  description: Category assigned to given transaction.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

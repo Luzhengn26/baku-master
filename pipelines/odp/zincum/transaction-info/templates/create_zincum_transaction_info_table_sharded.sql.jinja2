@@ -1,0 +1,53 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_rev_timestamp TIMESTAMPTZ,
+    audit_operation     VARCHAR(4),
+    shard_id            SMALLINT,
+
+    id                   VARCHAR(64),
+    created              TIMESTAMPTZ,
+    updated              TIMESTAMPTZ,
+    display_timestamp    TIMESTAMPTZ,
+    external_id          VARCHAR(64),
+    initiator_user_id    VARCHAR(64),
+    account_id           VARCHAR(64),
+    amount               NUMERIC(16, 2),
+    currency             VARCHAR(128),
+    title                VARCHAR(256),
+    reference_text       VARCHAR(2048),
+    category             SMALLINT,
+    is_user_category     BOOLEAN,
+    associated_user_ids  VARCHAR(512),
+    link_id              VARCHAR(256),
+    merchant_id          VARCHAR(100),
+    is_visible           BOOLEAN,
+    type                 SMALLINT,
+    payment_scheme       SMALLINT,
+    is_migration         BOOLEAN,
+    status               SMALLINT,
+    merchant_name        VARCHAR(256),
+    logo_uri             VARCHAR(256),
+    transaction_metadata JSONB,
+
+    etl_batch_id         TEXT,
+    etl_updated          TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }}, {{ source_event_ts_column }})
+) PARTITION BY RANGE ({{ source_event_ts_column }});
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_audit_operation_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(audit_operation);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_user_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(initiator_user_id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

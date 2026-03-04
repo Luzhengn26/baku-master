@@ -1,0 +1,104 @@
+name: Dubnium_Secure_Transaction_Metadata_Merge
+schedule: 5-59/15 * * * *
+owner: card-transactions-team@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Dubnium
+- Keep_Schedule
+description: Test pipeline to check on Merge performance in Live table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 470m
+  memory: 227Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_dubnium_secure_transaction_metadata_merge_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: dubnium_secure_transaction_metadata_merge
+        table_name_suffixes:
+        - landing
+        - current
+        sortkeys:
+        - partition_date
+        distkey: transaction_id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: dubnium_secure_transaction_metadata_merge_landing
+      manifest_path: rdbms/Dubnium_Secure_Transaction_Metadata_Merge/import-to-redshift/manifest
+      source_pipeline_name: Dubnium_Secure_Transaction_Metadata
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 2000
+      max_records_per_batch: 100000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - partition_date
+      - transaction_id
+      - key
+      - value
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-dubnium-secure-transaction-metadata:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../merge_and_potentially_archive.sql.jinja2
+      - ../../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: false
+        table_schema: ods
+        table_name: dubnium_secure_transaction_metadata_merge
+        primary_keys:
+        - partition_date
+        - transaction_id
+        - key
+        fetch_column: audit_rev_timestamp

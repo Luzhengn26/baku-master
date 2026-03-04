@@ -1,0 +1,65 @@
+name: dubnium_card_not_enrolled_secure_transaction
+description: This Table keeps records of cards that are not enrolled with Netcetera
+  which are used to initiate 3DS authentication flows. Primary purpose of this table
+  is to detect and analyze bin range scan attacks. Non-malicious scenarios in which
+  we would receive these requests include both cards that weren't issued yet or cards
+  that were terminated already.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: acs_transaction_id
+  description: a unique transaction id(EMVCo transaction id) that comes from our 3DS
+    partner
+- name: external_transaction_id
+  description: a transaction identifier of uuid type used to match authentication
+    information to authorization and enable dynamic linking
+- name: acs_card_id
+  description: Card ID from our 3DS partner Netcetera ACS
+- name: external_ecommerce_indicator
+  description: indicator that is received from our 3DS partner
+- name: exemption_identifier
+  description: The exemption identifier in Netcetera ACS. Example values MERCHANT_WHITELIST,
+    RISK_EXEMPTION, LOW_VALUE_EXEMPTION, MERCHANT_INITIATED_TRANSACTION or VIP_EXEMPTION
+- name: merchant_url
+  description: url of the merchant involved in the transaction
+- name: merchant_id
+  description: id of the merchant involved in the transaction
+- name: merchant_name
+  description: name of the merchant involved in the transaction
+- name: merchant_country_code
+  description: country code of the merchant involved in the transaction
+- name: original_amount
+  description: ''
+- name: original_currency
+  description: ''
+- name: cardholder_ip
+  description: ip of the cardholder
+- name: acq_bin
+  description: A unique identifier set up in the network (mastercard) assigned to
+    merchant's bank
+- name: transaction_channel
+  description: refers to the channel though which the transaction was initiated eg
+    web / app / 3RI
+- name: protocol_version
+  description: 3ds version, identifies the network protocol used to send the information,
+    limits the amount of information received,
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: amount
+  description: amount of the transaction
+- name: currency
+  description: currency of the transaction
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,193 @@
+/*
+Contains all of the inner join parts of the original salesforce query
+involving mostly tables from CMD and Monolith
+
+all later steps have left join logic only
+
+calculate this first after the initial batch
+then use the resulting table instead of the first step batch
+*/
+INSERT INTO salesforce_exports.tmp_{{ table_name }} (
+    user_id,
+    UserID__c,
+    UserID__pc,
+    FirstName,
+    Lastname,
+    -- Gender__pc,
+    -- Salutation,
+    -- PersonBirthdate,
+    -- birthPlace__pc,
+    -- PersonMobilephone,
+    -- Phone,
+    nationality__pc,
+    -- PersonEmail,
+    accountCreatedDateTime__pc,
+    Account_Closed__pc,
+    cardActivatedDateTime__pc,
+    language__pc,
+    Newsletter_OptIn__pc,
+    PersonMailingPostalCode,
+    PersonMailingCity,
+    PersonMailingStreet,
+    -- country__pc,
+    PersonMailingCountry,
+    TC_country__pc,
+    Device__pc,
+    OS__pc,
+    App_Version__pc,
+    Shadow_id__pc,
+    Landing_Page__pc,
+    monetary_incentive_activated__pc,
+    emailVerifiedDateTime__pc,
+    hashed_email__pc
+)
+WITH card_activations AS (
+    SELECT
+        user_id,
+        card_activated,
+        ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY created ASC) AS row_num
+    FROM public.lr_card
+), last_login AS (
+    SELECT
+        --last_login_device_manufacturer || ' ' || last_login_device_model AS last_login_device,
+        NULL::text AS last_login_device,
+        last_login_os,
+        last_login_os_major,
+        last_login_os_minor,
+        last_login_app_version,
+        user_id
+    FROM dbt.zrh_users
+)
+SELECT
+    sf_batch.user_id                                                                    AS user_id,  -- noqa: AL09
+    cmd_users.id                                                                        AS UserID__c,
+    cmd_users.id                                                                        AS UserID__pc,
+    LEFT(
+        CASE
+            WHEN cmd_kyc_user.first_name IN ('N/A', 'n/a', 'NA', 'na', 'Na') OR cmd_kyc_user.first_name IS NULL
+                THEN cmd_users.first_name
+            ELSE INITCAP(cmd_kyc_user.first_name)
+        END, 40
+    )                                                                                   AS FirstName,
+    LEFT(
+        CASE
+            WHEN cmd_kyc_user.first_name IN ('N/A', 'n/a', 'NA', 'na', 'Na') THEN cmd_users.last_name
+            WHEN cmd_kyc_user.last_name IN ('N/A', 'n/a', 'NA', 'na', 'Na') OR cmd_kyc_user.last_name IS NULL
+                THEN cmd_users.last_name
+            ELSE INITCAP(cmd_kyc_user.last_name)
+        END, 80
+    )                                                                                   AS Lastname,
+    -- COALESCE(
+    --    CASE
+    --        WHEN cmd_kyc_user.gender = 'MALE' THEN '0'
+    --        WHEN cmd_kyc_user.gender = 'FEMALE' THEN '1'
+    --    END,
+    --    CASE
+    --        WHEN cmd_users.gender = 'MALE' THEN '0'
+    --        WHEN cmd_users.gender = 'FEMALE' THEN '1'
+    --    END,
+    --    '#N/A'
+    -- )                                                                                   AS Gender__pc,
+    -- COALESCE(
+    --     CASE
+    --         WHEN cmd_kyc_user.gender = 'MALE' THEN 'Herr'
+    --         WHEN cmd_kyc_user.gender = 'FEMALE' THEN 'Frau'
+    --     END,
+    --     CASE
+    --         WHEN cmd_users.gender = 'MALE' THEN 'Herr'
+    --         WHEN cmd_users.gender = 'FEMALE' THEN 'Frau'
+    --     END,
+    --     'N/A'
+    -- )                                                                                   AS Salutation,
+    -- COALESCE(
+    --     CASE
+    --         WHEN cmd_kyc_user.birth_date  < '1910-01-01'::date THEN '1910-01-01'::date::text
+    --         ELSE cmd_kyc_user.birth_date::text
+    --     END,
+    --     (timestamp 'epoch' + (cmd_users.birth_date / 1000) * INTERVAL '1 second')::date::text,
+    --     '#N/A'
+    -- )                                                                                           AS PersonBirthdate,
+    -- COALESCE(LEFT(cmd_kyc_user.birth_place, 50), LEFT(cmd_users.birth_place, 50), 'N/A')        AS birthPlace__pc,
+    -- COALESCE(cmd_users.phone_number :: text, '#N/A')                                            AS PersonMobilephone,
+    -- COALESCE(cmd_users.phone_number :: text, '#N/A')                                            AS Phone,
+    COALESCE(LEFT(cmd_kyc_user.nationality, 50), LEFT(cmd_users.nationality, 50), 'N/A')        AS nationality__pc,
+    -- CASE
+    --     WHEN
+    --         cmd_users.email IS NULL OR LENGTH(TRIM(cmd_users.email)) > 80 OR TRIM(cmd_users.email) !~* {{ sf_regex }}
+    --         THEN 'email_is_invalid@' || cmd_users.id::text || '.com'
+    --     ELSE TRIM(cmd_users.email)
+    -- END                                                                                         AS PersonEmail,
+    CASE
+        WHEN cmd_users.created IS NULL THEN '#N/A'
+        ELSE REPLACE(DATE_TRUNC('seconds', cmd_users.created)::timestamp::text, ' ', 'T') || 'Z'
+    END                                                                                         AS accountCreatedDateTime__pc,
+    CASE
+        WHEN cmd_users.closed_at IS NULL THEN '#N/A'
+        ELSE REPLACE(DATE_TRUNC('second', cmd_users.closed_at)::timestamp::text, ' ', 'T') || 'Z'
+    END                                                                                         AS Account_Closed__pc,
+    CASE
+        WHEN lr_card.card_activated IS NULL THEN '#N/A'
+        ELSE REPLACE(DATE_TRUNC('second', lr_card.card_activated)::timestamp::text, ' ', 'T') || 'Z'
+    END                                                                                         AS cardActivatedDateTime__pc,
+    CASE
+        WHEN LEFT(cmd_user_preferences.locale, 2) IN ('de', 'es', 'it', 'fr') THEN UPPER(LEFT(cmd_user_preferences.locale, 2))
+        ELSE 'EN'
+    END                                                                                         AS language__pc,
+    CASE
+        WHEN cmd_user_preferences.newsletter_opt_in = 1 THEN 'True'
+        ELSE 'False'
+    END                                                                                         AS  Newsletter_OptIn__pc,
+    COALESCE(LEFT(TRIM(REPLACE(REPLACE(cmd_address.zip_code, '\r', ''), '\n', '')), 20), 'N/A') AS PersonMailingPostalCode,
+    COALESCE(LEFT(TRIM(REPLACE(REPLACE(cmd_address.city, '\r', ''), '\n', '')), 40), 'N/A')     AS PersonMailingCity,
+    COALESCE(
+        LEFT(
+            CASE
+                WHEN
+                    LENGTH(TRIM(REPLACE(REPLACE(cmd_address.address_line1, '\r', ''), '\n', ''))) > 1
+                    THEN CONCAT(TRIM(REPLACE(REPLACE(cmd_address.address_line1, '\r', ''), '\n', '')), '{{ new_line_chars }}')
+                ELSE ''
+            END
+            || CASE
+                WHEN
+                    LENGTH(TRIM(REPLACE(REPLACE(cmd_address.address_line2, '\r', ''), '\n', ''))) > 1
+                    THEN CONCAT(TRIM(REPLACE(REPLACE(cmd_address.address_line2, '\r', ''), '\n', '')), '{{ new_line_chars }}')
+                ELSE ''
+            END
+            || TRIM(REPLACE(REPLACE(cmd_address.street, '\r', ''), '\n', ''))
+            || ' '
+            || TRIM(REPLACE(REPLACE(cmd_address.house_number_block, '\r', ''), '\n', '')),
+            255
+        ),
+        'N/A'
+    )                                                                                   AS PersonMailingStreet,
+    -- COALESCE(address_country_codes.two_letter, 'N/A')                                   AS country__pc,
+    COALESCE(address_country_codes.long_form, 'N/A')                                    AS PersonMailingCountry,
+    COALESCE(tnc_address_country_codes.two_letter, 'N/A')                               AS TC_country__pc,
+    COALESCE(LEFT(last_login.last_login_device, 64), 'Unknown')                         AS Device__pc,
+
+    CASE last_login.last_login_os
+        WHEN 1 THEN 'Android' || COALESCE(' ' || last_login.last_login_os_major || COALESCE('.' || last_login.last_login_os_minor, ''), '')
+        WHEN 2 THEN 'iOS' || COALESCE(' ' || last_login.last_login_os_major || COALESCE('.' || last_login.last_login_os_minor, ''), '')
+        ELSE 'Unknown'
+    END                                                                                AS OS__pc,
+    COALESCE(last_login.last_login_app_version, 'Unknown')                             AS App_Version__pc,
+    COALESCE(silane_shadow_user.id::text, 'N/A')                                          AS Shadow_id__pc,
+    COALESCE(silane_shadow_user.channel::text, 'N/A')                                     AS Landing_Page__pc,
+    '' AS monetary_incentive_activated__pc,
+    COALESCE(TO_CHAR(silane_email_status.email_confirmation_completed, 'YYYY-MM-DD"T"HH:mi:ss') || 'Z', '#N/A') AS emailVerifiedDateTime__pc,
+    COALESCE(SHA2(LOWER(cmd_users.email) || salt.hash_salt, 256), 'N/A')               AS hashed_email__pc
+FROM salesforce_exports.tmp_{{ queue_batch_table }} AS sf_batch
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+INNER JOIN etl_reporting.customer_users AS cmd_users                        ON cmd_users.id = sf_batch.user_id
+INNER JOIN etl_reporting.customer_address AS cmd_address                    ON cmd_address.user_id = sf_batch.user_id AND cmd_address.type = 'SHIPPING'
+LEFT JOIN etl_reporting.cmd_kyc_user AS cmd_kyc_user                        ON cmd_kyc_user.user_id = sf_batch.user_id
+LEFT JOIN etl_reporting.cmd_user_preferences AS cmd_user_preferences        ON cmd_user_preferences.user_id = sf_batch.user_id
+LEFT JOIN etl_reporting.silane_shadow_user AS silane_shadow_user            ON silane_shadow_user.user_id = sf_batch.user_id
+LEFT JOIN etl_reporting.silane_email_confirmation_status AS silane_email_status ON silane_email_status.user_id = sf_batch.user_id
+LEFT JOIN public.cmd_n26_tnc_address AS cmd_n26_tnc_address               ON cmd_n26_tnc_address.user_id = sf_batch.user_id
+LEFT JOIN public.dwh_country_codes AS tnc_address_country_codes           ON tnc_address_country_codes.three_letter = cmd_n26_tnc_address.country
+LEFT JOIN public.dwh_country_codes AS address_country_codes               ON address_country_codes.three_letter = cmd_address.country
+LEFT JOIN card_activations AS lr_card                                     ON lr_card.user_id = sf_batch.user_id AND lr_card.row_num = 1
+LEFT JOIN last_login AS last_login                                        ON last_login.user_id = sf_batch.user_id;
+
+ANALYZE salesforce_exports.tmp_{{ table_name }};

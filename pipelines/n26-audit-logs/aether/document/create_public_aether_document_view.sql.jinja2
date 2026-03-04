@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.aether_document CASCADE;
+
+CREATE VIEW public.aether_document AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    document_type,
+    report_id,
+    storage_key,
+    storage_version,
+    document_source,
+    created,
+    updated,
+
+    etl_updated
+FROM etl_reporting.aether_document
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aether_document OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.aether_document TO {{ reader }};
+{%- endfor %}

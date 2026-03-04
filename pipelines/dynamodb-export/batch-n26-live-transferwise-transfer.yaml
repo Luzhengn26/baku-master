@@ -1,0 +1,203 @@
+name: Batch_Live_Transferwise_Transfer
+tags:
+  - Import
+  - DynamoDB
+description:
+  Extract data from n26-live-TransferWiseTransfer DynamoDB table.
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 4
+  memory: 4gb
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/duplicate_table.sql.jinja2
+      template_variables:
+        source_table_schema: ods
+        source_table_name: n26_live_transferwise_transfer
+        dest_table_schema: ods
+        dest_table_name: n26_live_transferwise_transfer_landing
+
+  extract-dynamodb-table:
+    job_type: ExtractDynamoDBTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: dynamodb
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        data_level: level_3
+        table_name: n26-live-TransferWiseTransfer
+        batch_size: 400000
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        escapechar: "\\"
+        header: true
+        encoding: utf8
+        compression: gzip
+        partition_keys: []
+
+  transform-raw-data:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-dynamodb-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Batch_Live_Transferwise_Transfer
+      source_job_name:
+        - extract-dynamodb-table
+      source_schema: raw
+      destination_schema: csv
+      max_files_per_batch: 4
+      max_records_per_batch: 1600000
+      parallel_files: 4
+      data_level: level_3
+      input:
+        header: true
+        source_type: csv
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        ignore_null_byte: true
+      output:
+        format: csv
+        fields:
+          - eventName
+          - eventTimestamp
+          - id
+          - user_id
+          - event_user_id
+          - event_id
+          - version
+          - currency
+          - rate
+          - reference
+          - fee
+          - target_amount
+          - quote_type
+          - quote_id
+          - source_amount
+          - subtitle
+          - country
+          - name
+          - accountHash
+          - deliver_estimate
+          - email
+          - certified_ts
+          - tw_response
+          - type
+          - created_ts
+          - cancelled_ts
+          - tw_reference
+          - target_account_details
+          - target_account
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        escapechar: "\\"
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-data
+      - create-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: n26_live_transferwise_transfer_landing
+      manifest_path: n26_live_transferwise_transfer_landing/level_3/manifest
+      source_pipeline_name: Batch_Live_Transferwise_Transfer
+      source_job_name: transform-raw-data
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - eventName
+        - eventTimestamp
+        - id
+        - user_id
+        - event_user_id
+        - event_id
+        - version
+        - currency
+        - rate
+        - reference
+        - fee
+        - target_amount
+        - quote_type
+        - quote_id
+        - source_amount
+        - subtitle
+        - country
+        - name
+        - accountHash
+        - deliver_estimate
+        - email
+        - certified_ts
+        - tw_response
+        - type
+        - created_ts
+        - cancelled_ts
+        - tw_reference
+        - target_account_details
+        - target_account
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: \\\\N
+
+  # merge-batch-and-stream:
+  #   job_type: RunSqlJob
+  #   depends_on: []
+  #   database:
+  #     service_name: redshift_dwh
+  #   params:
+  #     run_mode: on-change
+  #     sql_template_paths:
+  #       - templates/merge_batch_and_stream.sql.jinja2
+  #     template_variables:
+  #       source_table_schema: ods
+  #       source_table_name: n26_live_transferwise_transfer_landing
+  #       dest_table_schema: ods
+  #       dest_table_name: n26_live_transferwise_transfer
+  #       primary_keys:
+  #         - id
+  #         - user_id

@@ -1,0 +1,76 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+(
+    encoded_key              VARCHAR(32),
+    assigned_branch_key      VARCHAR(32),
+    assigned_user_key        VARCHAR(32),
+    creation_date            TIMESTAMP WITH TIME ZONE,
+    group_name               TEXT,
+    id                       VARCHAR(32),
+    last_modified_date       TIMESTAMP WITH TIME ZONE,
+    loan_cycle               INT,
+    notes                    VARCHAR(2048),
+    migration_event_key      VARCHAR(32),
+    assigned_centre_key      VARCHAR(32),
+    mobile_phone1            TEXT,
+    home_phone               TEXT,
+    email_address            TEXT,
+    client_role_key          VARCHAR(32),
+    preferred_language       VARCHAR(32),
+    created_etl              TIMESTAMP WITH TIME ZONE,
+    updated_etl              TIMESTAMP WITH TIME ZONE,
+    batch_id                 VARCHAR(36),
+    etl_updated              TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }};
+CREATE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.assigned_branch_key,
+    t.assigned_centre_key,
+    t.assigned_user_key,
+    t.client_role_key,
+    t.creation_date,
+    t.email_address,
+    t.encoded_key,
+    t.group_name,
+    t.home_phone,
+    t.id,
+    t.last_modified_date,
+    t.loan_cycle,
+    t.migration_event_key,
+    t.mobile_phone1,
+    t.notes,
+    t.preferred_language,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id,
+    t.etl_updated
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};

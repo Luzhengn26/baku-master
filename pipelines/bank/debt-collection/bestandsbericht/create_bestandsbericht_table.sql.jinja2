@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    mandant                         VARCHAR(32),
+    order_number                    SMALLINT,
+    reason                          VARCHAR(64),
+    user_id                         VARCHAR(64),
+    claim_number                    VARCHAR(64),
+    phase                           VARCHAR(64),
+    handover_date                   DATE,
+    collection_status               VARCHAR(64),
+    action                          VARCHAR(128),
+    main_claim_handover             FLOAT,
+    main_claim_basis                FLOAT,
+    is_instalment_plan              SMALLINT,
+    instalment_status               VARCHAR(32),
+    instalment_agreed_n             FLOAT,
+    instalment_agreed_amount        FLOAT,
+    main_claim_payment              FLOAT,
+    main_claim_open                 FLOAT,
+    payment_date                    DATE,
+    main_claim_payment_accumulated  FLOAT,
+    invoice_month                   VARCHAR(32),
+    invoice_country                 VARCHAR(32),
+    batch_id                        VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                 VARCHAR(256),
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    collection_id                   VARCHAR(32)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

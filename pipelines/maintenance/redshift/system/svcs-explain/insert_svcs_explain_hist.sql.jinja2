@@ -1,0 +1,15 @@
+INSERT INTO sys.svcs_explain_hist
+SELECT DISTINCT
+    se.userid,
+    se.query,
+    se.nodeid,
+    se.parentid,
+    se.plannode,
+    se.info
+FROM svcs_explain AS se
+LEFT JOIN sys.svcs_explain_hist AS h
+    ON
+        se.query=h.query
+        AND se.nodeid = h.nodeid
+        AND se.plannode::VARCHAR(400)= h.plannode
+WHERE h.userid IS NULL;

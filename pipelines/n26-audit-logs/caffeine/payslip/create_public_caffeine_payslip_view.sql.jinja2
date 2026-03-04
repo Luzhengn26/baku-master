@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.caffeine_payslip CASCADE;
+
+CREATE VIEW public.caffeine_payslip AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    transaction_id,
+    barcode,
+    expires_at,
+    invalidated_at,
+    created,
+    updated,
+    barcode_type,
+    store_name,
+    store_city,
+    store_country,
+    store_zipcode,
+    --store_street_and_no,
+    --store_latitude,
+    --store_longitude,
+    etl_updated
+FROM etl_reporting.caffeine_payslip
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.caffeine_payslip OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.caffeine_payslip TO {{ reader }};
+{%- endfor %}

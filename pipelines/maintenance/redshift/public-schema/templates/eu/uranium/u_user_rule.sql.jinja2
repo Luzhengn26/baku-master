@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.u_user_rule CASCADE;
+
+CREATE VIEW public.u_user_rule  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.uranium_userrule.' AS _WARNING,
+    id,
+    created,
+    updated,
+    user_id,
+    user_created,
+    rule_id,
+    status
+FROM etl_reporting.u_user_rule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_user_rule OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_user_rule TO {{ reader }};
+{%- endfor %}

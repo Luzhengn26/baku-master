@@ -1,0 +1,33 @@
+name: miracle_arrear_event
+description: 'Stores arrears status of user accounts'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: 'Unique id'
+- name: user_id
+  description: 'N26 user id'
+- name: account_id
+  description: 'N26 account id'
+- name: account_type
+  description: 'Type to distinguish arrears type like Loan, Overdraft or TOD'
+- name: status
+  description: 'To determine if IN or Out of arrears'
+- name: activated_at
+  description: 'Time when account when In or Out of arrears'
+- name: created
+  description: 'Row Created'
+- name: updated
+  description: 'Row Updated'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

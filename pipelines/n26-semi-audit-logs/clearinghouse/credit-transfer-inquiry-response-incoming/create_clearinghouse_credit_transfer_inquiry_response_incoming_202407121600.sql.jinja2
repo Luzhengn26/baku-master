@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                       VARCHAR(255),
+    bulk_id                                  VARCHAR(255),
+    expected_submission_date_time            BIGINT,
+    submission_date_time                     BIGINT,
+    resolved_case_id                         VARCHAR(35),
+    investigation_originator_bic             VARCHAR(11),
+    original_message_id                      VARCHAR(35),
+    original_message_name_id                 VARCHAR(36),
+    original_creditor_bic                    VARCHAR(11),
+    original_creditor_iban                   VARCHAR(34),
+    original_creditor_name                   VARCHAR(70),
+    original_debtor_bic                      VARCHAR(11),
+    original_debtor_iban                     VARCHAR(34),
+    original_debtor_name                     VARCHAR(70),
+    original_instruction_id                  VARCHAR(35),
+    original_end_to_end_id                   VARCHAR(35),
+    original_reference_text                  VARCHAR(140),
+    original_transaction_id                  VARCHAR(35),
+    original_settlement_amount               DECIMAL(19,2),
+    original_settlement_currency             VARCHAR(3),
+    original_settlement_date                 DATE,
+    status                                   VARCHAR(4),
+    modification_status_id                   VARCHAR(35),
+    processed_date                           DATE,
+    original_next_agent                      VARCHAR(11),
+    claim_of_non_receipt_rejection_reason    VARCHAR(50),
+    new_settlement_date                      DATE,
+    created                                  BIGINT,
+    updated                                  BIGINT,
+    original_category_purpose_code           VARCHAR(100),
+    resolution_fee_amount                    DECIMAL(19,2),
+    resolution_fee_creditor_iban             VARCHAR(255),
+    resolution_fee_creditor_bic              VARCHAR(255),
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

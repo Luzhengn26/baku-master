@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.fl_audit CASCADE;
+
+CREATE VIEW etl_reporting.fl_audit  AS
+SELECT
+    fl.audit_rev_timestamp,
+    fl.audit_operation,
+
+    fl.id,
+    fl.user_id,
+    fl.command::VARCHAR(1024),
+    fl.created,
+    fl.result,
+    fl.failure_reason,
+    fl.updated,
+
+    fl.etl_updated
+FROM etl_reporting.fluorium_audit AS fl
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fl_audit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.fl_audit TO {{ reader }};
+{%- endfor %}

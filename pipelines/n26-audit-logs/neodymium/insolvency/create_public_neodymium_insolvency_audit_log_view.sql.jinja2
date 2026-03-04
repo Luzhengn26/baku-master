@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.neodymium_insolvency_audit_log CASCADE;
+
+CREATE VIEW public.neodymium_insolvency_audit_log AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    --external_id,
+    --transfer_file_number,
+    language,
+    status,
+    currency,
+    --internal_file_number,
+    type,
+    origin_date,
+    original_amount,
+    delivery_date,
+    notify_customer,
+    district_court_file_number,
+    legacy_id,
+    legacy_insolvency_details,
+    --rules,
+    created_at,
+    updated_at
+FROM etl_reporting.neodymium_insolvency_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_insolvency_audit_log OWNER TO {{ default_owner }};

@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.cmd_user_account_usage CASCADE;
+
+CREATE VIEW public.cmd_user_account_usage AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated
+FROM etl_reporting.customer_user_account_usage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_account_usage OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_account_usage TO {{ reader }};
+{%- endfor %}

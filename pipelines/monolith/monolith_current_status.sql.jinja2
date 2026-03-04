@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS {{ view_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema }}.{{ view_name }} AS
+WITH last_update AS (
+    SELECT
+        id,
+        MAX(updated) AS latest_update
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY id
+)
+SELECT t.*
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN last_update AS u
+    ON
+        t.id = u.id
+        AND t.updated = u.latest_update
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema }}.{{ view_name }} OWNER TO {{ default_owner }};

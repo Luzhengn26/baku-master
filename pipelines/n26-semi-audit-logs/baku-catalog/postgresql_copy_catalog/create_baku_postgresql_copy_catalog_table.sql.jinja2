@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                     BIGINT NOT NULL,
+    pipeline_name          VARCHAR(256),
+    pipeline_id            VARCHAR(256),
+    job_name               VARCHAR(256),
+    job_id                 VARCHAR(256),
+    db_config_name         VARCHAR(256),
+    destination_db_name    VARCHAR(256),
+    destination_table      VARCHAR(256),
+    copy_status            VARCHAR(32),
+    num_records_copied     BIGINT,
+    confirmed_at           TIMESTAMP WITH TIME ZONE,
+    created                TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated                TIMESTAMP WITH TIME ZONE NOT NULL,
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (updated)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

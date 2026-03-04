@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.dopamine_embargo_phase_one_candidate CASCADE;
+
+CREATE VIEW public.dopamine_embargo_phase_one_candidate AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    created,
+    updated,
+    request_file_id,
+    --nif,
+    user_id,
+    account_id,
+    --iban,
+    record_code,
+    --debtor_name,
+    debtor_address,
+    debtor_city,
+    debtor_cip_code,
+    debt_id,
+    account_security_code,
+    etl_updated
+FROM etl_reporting.dopamine_embargo_phase_one_candidate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dopamine_embargo_phase_one_candidate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dopamine_embargo_phase_one_candidate TO {{ reader }};
+{%- endfor %}

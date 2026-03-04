@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.aquamarine_reconciliation_record CASCADE;
+
+CREATE VIEW public.aquamarine_reconciliation_record AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    transactions_processed,
+    transactions_rejected,
+    amount_processed,
+    amount_rejected,
+    operating_date,
+    reconciliation_file_type,
+    reconciliation_record_type,
+    bulk_reference,
+    etl_updated
+FROM etl_reporting.aquamarine_reconciliation_record
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aquamarine_reconciliation_record OWNER TO {{ default_owner }};

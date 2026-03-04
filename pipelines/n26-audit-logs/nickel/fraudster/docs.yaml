@@ -1,0 +1,44 @@
+name: nickel_fraudster
+description: High Risk Customers (HRCs)
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: timestamp that marks the beginning of the valid period
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: type of audit operation of the row (e.g. I for Insert, D for Delete
+    and U for Update)
+- name: id
+  description: uniquely identified Nickel entry
+- name: created
+  description: when the entry was created
+- name: updated
+  description: when the entry was updated
+- name: first_name
+  description: customer's first name
+- name: last_name
+  description: customer's last name
+- name: birth_date
+  description: customer's birth date
+- name: user_id
+  description: unique user ID
+- name: user_token
+  description: user token
+- name: comments
+  description: any comments written by the reporter
+- name: reporter
+  description: the email address of the reporter of the user
+- name: reported_at
+  description: when the HRC event was reported
+- name: category_id
+  description: the category ID. Used to join to nickel_fraud_category.id
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_batch_id
+  description: identifier of each batch
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.dwh_zurich_test_coverage;
+
+CREATE VIEW public.dwh_zurich_test_coverage AS
+SELECT
+    covered_models,
+    covered_columns,
+    total_models,
+    total_columns,
+    columns_test_coverage,
+    model_test_coverage,
+    "timestamp",
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.dwh_zurich_test_coverage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_zurich_test_coverage OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dwh_zurich_test_coverage TO {{ reader }};
+{%- endfor %}

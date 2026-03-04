@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    -- required fields
+    eventName                          VARCHAR(8) DEFAULT NULL,
+    eventTimestamp                     BIGINT DEFAULT NULL,
+    event_index                        BIGINT,
+    session_id                         VARCHAR(64),
+    created_at_date                    DATE,
+    -- event fields
+    access_requests                    VARCHAR(1024),
+    cluster_name                       VARCHAR(256),
+    code                               VARCHAR(16),
+    addr_remote                        VARCHAR(64),
+    ei                                 BIGINT,
+    event                              VARCHAR(64),
+    namespace                          VARCHAR(1024),
+    kubernetes_cluster                 VARCHAR(512),
+    kubernetes_groups                  VARCHAR(16),
+    login                              VARCHAR(512),
+    proto                              VARCHAR(64),
+    request_path                       VARCHAR(64),
+    resource_api_group                 VARCHAR(64),
+    resource_kind                      VARCHAR(32),
+    resource_namespace                 VARCHAR(32),
+    response_code                      BIGINT,
+    server_host_name                   VARCHAR(64),
+    sid                                VARCHAR(64),
+    time                               TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    uid                                VARCHAR(64),
+    "user"                             VARCHAR(256),
+    user_kind                          BIGINT,
+    verb                               VARCHAR(64),
+    -- required fields
+    event_type                         VARCHAR(64),
+    created_at                         BIGINT,
+    batch_id                           VARCHAR(36) DEFAULT NULL,
+    etl_updated                        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

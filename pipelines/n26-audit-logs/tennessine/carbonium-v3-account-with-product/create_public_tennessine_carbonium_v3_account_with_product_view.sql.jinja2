@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.tennessine_carbonium_v3_account_with_product CASCADE;
+
+CREATE VIEW public.tennessine_carbonium_v3_account_with_product AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    created,
+    updated,
+    --payload,
+    account_status,
+    account_type,
+    legal_entity,
+    --iban,
+    bic,
+    --external_ids,
+    users,
+    is_preferred,
+    is_internal,
+    opened_at,
+    closed_at,
+    currency,
+    product_id,
+    product_classification,
+    etl_updated
+FROM etl_reporting.tennessine_carbonium_v3_account_with_product
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tennessine_carbonium_v3_account_with_product OWNER TO {{ default_owner }};

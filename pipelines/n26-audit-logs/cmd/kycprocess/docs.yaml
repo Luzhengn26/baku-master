@@ -1,0 +1,48 @@
+name: customer_kycprocess
+description: Details of every attempted KYC
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID for each initiated KYC process
+- name: user_id
+  description: ''
+- name: provider
+  description: KYC Provider (LUMIERE, SAFENED, IDNOW, PERSONAL, POSTIDENT)
+- name: provider_id
+  description: ''
+- name: status
+  description: Status of the KYC attempt e.g. if completed this is 'COMPLETED' if,
+    blocked 'BLOCKED' etc.
+- name: initiated
+  description: Timestamp for KYC initiation
+- name: completed
+  description: Timestamp for KYC completed (if it was unsuccessful this is NULL)
+- name: created_old
+  description: ''
+- name: updated_old
+  description: ''
+- name: version
+  description: ''
+- name: status_reason
+  description: If KYC was not successful a reason can be provided
+- name: download_url
+  description: ''
+- name: created
+  description: Record created timestamp
+- name: updated
+  description: Record updated timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: id_now_token_sha2
+  description: This column still needs a description
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

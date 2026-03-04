@@ -1,0 +1,21 @@
+name: Redshift_Query_Metrics
+schedule: "30 * * * *"
+tags:
+  - Maintenance
+description: Collect query metrics for Redshift.
+regions:
+  - fra
+
+resources:
+  cpu: 480m
+  memory: 213Mi
+jobs:
+  collect-query-metrics:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - query_metrics.sql.jinja2

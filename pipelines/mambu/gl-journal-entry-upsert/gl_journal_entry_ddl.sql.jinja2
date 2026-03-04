@@ -1,0 +1,71 @@
+-- gljournal entry upsert pipeline DDL
+-- the initial latest table is missing columns which this template adds
+-- this template will eventually replace `gl_journal_entry_latest.sql`
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+(
+    encoded_key                          VARCHAR(32) NOT NULL ENCODE ZSTD,
+    account_key                          VARCHAR(32) ENCODE ZSTD,
+    amount                               NUMERIC(38, 10) ENCODE ZSTD,
+    entry_id                             BIGINT ENCODE ZSTD,
+    creation_date                        TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    glaccount_encodedkey_oid             VARCHAR(32) ENCODE BYTEDICT,
+    notes                                VARCHAR(256) ENCODE ZSTD,
+    product_type                         VARCHAR(256) ENCODE BYTEDICT,
+    entry_date                           TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    transaction_id                       VARCHAR(32) ENCODE ZSTD,
+    type                                 VARCHAR(256) ENCODE ZSTD,
+    user_key                             VARCHAR(32) ENCODE ZSTD,
+    assigned_branch_key                  VARCHAR(32) ENCODE ZSTD,
+    reversal_entry_key                   VARCHAR(32) ENCODE ZSTD,
+    product_key                          VARCHAR(32) ENCODE ZSTD,
+    created_etl                          TIMESTAMP ENCODE ZSTD,
+    updated_etl                          TIMESTAMP NOT NULL ENCODE ZSTD,
+    batch_id                             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                          TIMESTAMP ENCODE ZSTD
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+GRANT SELECT ON etl_reporting.{{ table_name }} TO manila_service_reader;
+
+-- same columns as the main "raw" table
+-- if this works okay we could alter table append from this table to the main raw table
+-- this would avoid the full table scans on the raw table
+CREATE TABLE IF NOT EXISTS migration.{{ staging_table_name }} (
+    encoded_key                          VARCHAR(32) NOT NULL ENCODE ZSTD,
+    account_key                          VARCHAR(32) ENCODE ZSTD,
+    amount                               NUMERIC(38, 10) ENCODE ZSTD,
+    entry_id                             BIGINT ENCODE ZSTD,
+    creation_date                        TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    glaccount_encodedkey_oid             VARCHAR(32) ENCODE BYTEDICT,
+    notes                                VARCHAR(256) ENCODE ZSTD,
+    product_type                         VARCHAR(256) ENCODE BYTEDICT,
+    entry_date                           TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    transaction_id                       VARCHAR(32) ENCODE ZSTD,
+    type                                 VARCHAR(256) ENCODE ZSTD,
+    user_key                             VARCHAR(32) ENCODE ZSTD,
+    assigned_branch_key                  VARCHAR(32) ENCODE ZSTD,
+    reversal_entry_key                   VARCHAR(32) ENCODE ZSTD,
+    product_key                          VARCHAR(32) ENCODE ZSTD,
+    created_etl                          TIMESTAMP ENCODE ZSTD,
+    updated_etl                          TIMESTAMP NOT NULL ENCODE ZSTD,
+    batch_id                             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                          TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTKEY (encoded_key)
+COMPOUND SORTKEY (encoded_key, updated_etl, etl_updated);
+
+ALTER TABLE migration.{{ staging_table_name }} OWNER TO {{ default_owner }};

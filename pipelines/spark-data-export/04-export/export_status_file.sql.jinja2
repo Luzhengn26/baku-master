@@ -1,0 +1,10 @@
+UNLOAD ('
+    SELECT 1 as _success, CURRENT_DATE AS exported_at
+') TO 's3://n26-live-fra-spark-data/status'
+IAM_ROLE 'arn:aws:iam::995043411658:role/machine-fra-live-baku-redshift_assume_role'
+FORMAT CSV
+PARTITION BY (exported_at) INCLUDE
+HEADER
+DELIMITER AS ','
+ALLOWOVERWRITE
+PARALLEL OFF;

@@ -1,0 +1,43 @@
+-- Small Catch: What if a user changes a file manually in the workday bucket
+-- (A file with the same name that has been already processed successfully)
+-- Although as per fortknox26, there are some IAM roles who have access to
+-- the files, in the Workday s3 bucket but there usually has been no manual
+-- intervention and the file names are always unique with varying timestamp in the
+-- file_name suffix e.g. "WD_DWH_Account_Balance_N26_Bank_GMBH_20201212041103.txt"
+-- Also, they are machine generated and coming directly from Workday with timestamp
+
+-- After experiments with:
+-- rank() over (partition by accounting_period, etl_source_file sort by etl_updated desc
+-- for file name deduplication, the query plan for the view becomes very expensive
+-- overall, so not including this part
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    raw_.company_code,
+    raw_.company_name,
+    raw_.accounting_period,
+    raw_.ledger_account_code,
+    raw_.ledger_account_name,
+    raw_.transaction_currency,
+    raw_.total_transaction_credit_amount,
+    raw_.total_transaction_debit_amount,
+    raw_.ending_balance,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_dwh_account_balance_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_dwh_account_balance_raw.accounting_period,
+        max(wdf_dwh_account_balance_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_dwh_account_balance_raw
+    GROUP BY wdf_dwh_account_balance_raw.accounting_period
+) AS b
+    ON
+        raw_.accounting_period = b.accounting_period
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

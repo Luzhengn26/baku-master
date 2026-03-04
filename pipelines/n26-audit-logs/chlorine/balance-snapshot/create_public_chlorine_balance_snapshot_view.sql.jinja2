@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.chlorine_balance_snapshot CASCADE;
+
+CREATE VIEW public.chlorine_balance_snapshot AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    external_account_id,
+    balance_date,
+    balance,
+    currency,
+    --created,
+    --updated,
+    --year_month,
+    etl_updated
+FROM etl_reporting.chlorine_balance_snapshot
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chlorine_balance_snapshot OWNER TO {{ default_owner }};

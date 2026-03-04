@@ -1,0 +1,61 @@
+name: scandium_user_contract
+description: Contains metadata about the contracts a user has to sign / accept during
+  signup with eSignature.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key of rows in this table
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: confirmed
+  description: Timestamp when the contract was signed / accepted
+- name: content_type
+  description: Whether it's a static or dynamic contract (i.e. contracts containing
+    customer specific placeholders)
+- name: user_id
+  description: Unique identifier for the user
+- name: signing_status
+  description: One of CONFIRMED (i.e. the contract was signed / accepted), WAITING_FOR_CONFIRMATION
+- name: required_action
+  description: One of SIGN, ACCEPT, NONE
+- name: contract_type
+  description: Identifies the nature of the contract, e.g. E_SIGNATURE, N26_TNC, ALLIANZ_INSURANCE,
+    MEMBERSHIP_TNC
+- name: offered_document
+  description: Link to the offered contract in S3
+- name: offered_document_hash
+  description: Hash of the offered contract
+- name: confirmed_document
+  description: Link to the signed contract in S3
+- name: confirmed_document_hash
+  description: Hash of the of the signed contract
+- name: confirmation_action
+  description: Whether the contract needs to be signed or accepted
+- name: sign_version
+  description: Either 1, 2 or 3. Depending on the app version different eSignature
+    features are available (3 being the full feature set)
+- name: draft_member_action
+  description: Always SIGNUP
+- name: original_template
+  description: The template used to generate the contract PDF
+- name: confirmed_doc_content_length
+  description: Size of the signed contract PDF
+- name: offered_doc_content_length
+  description: Size of the offered contract PDF
+- name: offered_document_content_hash
+  description: Hash of the text content of the offered contract
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

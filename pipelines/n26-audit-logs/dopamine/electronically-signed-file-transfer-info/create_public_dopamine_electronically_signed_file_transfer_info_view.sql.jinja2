@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.dopamine_electronically_signed_file_transfer_info CASCADE;
+
+CREATE VIEW public.dopamine_electronically_signed_file_transfer_info AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    transfer_id,
+    created,
+    updated,
+    file_id,
+    payment_group_information_id,
+    payment_group_number_of_transactions,
+    payment_group_control_sum,
+    payment_end_to_end_id,
+    amount,
+    executed_at,
+    --creditor_name,
+    --creditor_iban,
+    status,
+    failure_reason,
+    etl_updated
+FROM etl_reporting.dopamine_electronically_signed_file_transfer_info
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dopamine_electronically_signed_file_transfer_info OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dopamine_electronically_signed_file_transfer_info TO {{ reader }};
+{%- endfor %}

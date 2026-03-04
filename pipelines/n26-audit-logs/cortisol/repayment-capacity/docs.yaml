@@ -1,0 +1,51 @@
+name: cortisol_repayment_capacity
+description: Table that stores the calculated repayment capacities for every user
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for this repayment capacity entry
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: user_id
+  description: Unique identifier of the user for which the repayment capacity was
+    calculated
+- name: account_id
+  description: Unique identifier of the account used for the calculation
+- name: model
+  description: Name and version of the model used to calculate the repayment capacity
+- name: is_valid
+  description: Whether the repayment capacity can be used or not (depending on data
+    available and constrains).
+- name: incomes
+  description: Incomes calculated according to the model for the time window
+- name: expenses
+  description: Expenses calculated according to the model for the time window
+- name: amount
+  description: Calculated repayment capacity for the user
+- name: currency
+  description: Currency of the repayment capacity
+- name: calculated_time
+  description: Timestamp of when the calculation process took place
+- name: effective_time
+  description: Timestamp used as the end date of the timewindow used for the model.
+    This is the date that should be used to decide which is the lastest repayment
+    capacity for a given model, to allow us to run calculations on past data
+- name: version
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

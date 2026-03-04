@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.np_outgoing_credit CASCADE;
+
+CREATE VIEW public.np_outgoing_credit  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.creditor_bic,
+    np.debtor_bic,
+    np.amount,
+    np.settlement_date,
+    np.sepa_transaction_id,
+    np.operation_id,
+    np.user_id,
+    np.account_id,
+    np.batchref,
+    np.payment_created,
+    np.status,
+    np.rejection_reason,
+    np.payment_rejected,
+    np.payment_rejection_type,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_outgoing_credit AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.np_outgoing_credit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.np_outgoing_credit TO {{ reader }};
+{%- endfor %}

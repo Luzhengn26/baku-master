@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS siem.{{ table_name }} (
+  etl_updated       TIMESTAMPTZ NOT NULL,
+  actor             TEXT,
+  event_name        TEXT NOT NULL,
+  event_type        TEXT NOT NULL,
+  tstamp            TIMESTAMP WITH TIME ZONE NOT NULL,
+  source            TEXT NOT NULL,
+  description       TEXT NOT NULL,
+  to_export         BOOLEAN
+)
+DISTKEY (event_name)
+SORTKEY (tstamp);
+ALTER TABLE siem.{{ table_name }} OWNER TO data_admin;

@@ -1,0 +1,33 @@
+name: Redshift_Generic_Canary
+schedule:  "4 7-19/1 * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Canary
+  - Maintenance
+description: As part of a canary deployment, this pipeline runs simple queries against the Redshift Serverless Generic to ensure connectivity and basic functionality.
+allow_parallel_pipelines: false
+active_deadline_seconds: 1800 # 30 minutes
+regions:
+  - fra
+
+jobs:
+  run-canary-public-data-share-query:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/query_public_data_share.sql.jinja2
+
+  run-canary-private-data-share-query:
+    job_type: RunSqlJob
+    depends_on:
+    - run-canary-public-data-share-query
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/query_private_data_share.sql.jinja2

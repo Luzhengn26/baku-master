@@ -1,0 +1,28 @@
+DELETE FROM sys.svv_table_info_hist WHERE snapshot_dt = current_date;
+
+INSERT INTO sys.svv_table_info_hist
+
+SELECT
+    svv.database,
+    svv.schema,
+    svv.table_id,
+    svv.table,
+    svv.encoded,
+    svv.diststyle,
+    svv.sortkey1,
+    svv.max_varchar,
+    svv.sortkey1_enc,
+    svv.sortkey_num,
+    svv.size,
+    svv.pct_used,
+    svv.empty,
+    svv.unsorted,
+    svv.stats_off,
+    svv.tbl_rows,
+    svv.skew_sortkey1,
+    svv.skew_rows,
+    svv.estimated_visible_rows,
+    svv.risk_event,
+    svv.vacuum_sort_benefit,
+    svv.create_time
+FROM svv_table_info AS svv;

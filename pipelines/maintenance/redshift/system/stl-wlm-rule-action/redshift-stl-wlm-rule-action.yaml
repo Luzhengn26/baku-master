@@ -1,0 +1,32 @@
+name: Redshift_Stl_Wlm_Rule_Action
+schedule: 0 */12 * * *
+tags:
+- Maintenance
+- stl_wlm_rule_action
+description: Pipeline persist Redshift system tables.
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 213Mi
+jobs:
+  create-stl-wlm-rule-action:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_stl_wlm_rule_action_hist.sql.jinja2
+      - create_stl_wlm_rule_action_all.sql.jinja2
+  insert-stl-wlm-rule-action:
+    job_type: RunSqlJob
+    depends_on:
+    - create-stl-wlm-rule-action
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - insert_stl_wlm_rule_action_hist.sql.jinja2

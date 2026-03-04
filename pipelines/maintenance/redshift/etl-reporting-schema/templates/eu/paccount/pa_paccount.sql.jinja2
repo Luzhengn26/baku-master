@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.pa_paccount CASCADE;
+
+CREATE VIEW etl_reporting.pa_paccount AS
+SELECT
+    created::TIMESTAMP AS created,
+    account_id::VARCHAR(36) AS account_id,
+    active::SMALLINT AS active,
+    (allowance*100)::BIGINT AS allowance_cents,
+    REPLACE(notes, '\n', ' ')::VARCHAR(319) AS notes,
+    updated::TIMESTAMP AS updated,
+    adjustment::NUMERIC(19, 2) AS adjustment,
+    allowance::NUMERIC(19, 2) AS allowance
+FROM etl_reporting.paccounts_paccount
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pa_paccount OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pa_impact TO {{ reader }};
+{%- endfor %}

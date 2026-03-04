@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.gadolinium_chargeback_evaluation CASCADE;
+
+CREATE VIEW public.gadolinium_chargeback_evaluation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    chargeback_request_id,
+    outcome,
+    created,
+    updated,
+    request_version,
+    response_version,
+    response_meta,
+    etl_updated
+FROM etl_reporting.gadolinium_chargeback_evaluation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gadolinium_chargeback_evaluation OWNER TO {{ default_owner }};

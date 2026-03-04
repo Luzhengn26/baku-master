@@ -1,0 +1,188 @@
+name: Product_Cardorder
+schedule: 14 */4 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Product
+description: Extract audit logs from Product and filter data from the "cardorder"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 393Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Product_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)cardorder(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.user_id
+        - row_data.order_id
+        - row_data.order_status
+        - row_data.delivery_mode
+        - row_data.reissue_reason
+        - row_data.price_override
+        - row_data.created
+        - row_data.updated
+        - row_data.replaced_card_id
+        - row_data.incident_description
+        - row_data.incident_location
+        - row_data.design_type
+        - row_data.issued_by
+        - row_data.physical_card_type
+        - row_data.physical_card_design
+        - row_data.initial_reissue_reason
+        - row_data.hydra_card_id
+        - row_data.order_requested_date
+        - row_data.created_at
+        - row_data.base_price
+        - row_data.issue_price
+        - row_data.delivery_price
+        - row_data.card_country
+        - row_data.user_membership_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_product_cardorder_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: product_cardorder_20230126153030_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: product_cardorder
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: product_cardorder_20230126153030_audit_log
+      manifest_path: rdbms/Product_Cardorder/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Product_Cardorder
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - user_id
+      - order_id
+      - order_status
+      - delivery_mode
+      - reissue_reason
+      - price_override
+      - created
+      - updated
+      - replaced_card_id
+      - incident_description
+      - incident_location
+      - design_type
+      - issued_by
+      - physical_card_type
+      - physical_card_design
+      - initial_reissue_reason
+      - hydra_card_id
+      - order_requested_date
+      - created_at
+      - base_price
+      - issue_price
+      - delivery_price
+      - card_country
+      - user_membership_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20230126153030:
+    depends_on:
+    - create-table-20230126153030
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_product_cardorder_view.sql.jinja2
+      run_mode: on-change

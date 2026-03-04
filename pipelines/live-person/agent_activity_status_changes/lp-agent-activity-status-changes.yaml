@@ -1,0 +1,166 @@
+name: Live_Person_Agent_Activity_Status_Changes
+schedule: 0 * * * *
+tags:
+  - Import
+  - API
+  - LivePerson
+description: Retrieve data from the "Agent Activity" domain using the "Get Status Change" method and import it to Redshift
+allow_parallel_pipelines: False
+default_active_state: true
+regions:
+  - fra
+resources:
+  cpu: 550m
+  memory: 252Mi
+jobs:
+  create-table-202506121200:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_agent_activity_status_changes_table.sql.jinja2
+        - ../create_etl_reporting_live_person_view.sql.jinja2
+      template_variables:
+        table_name: liveperson_agent_activity_status_changes_202506121200
+        view_name: liveperson_agent_activity_status_changes
+        sortkeys: ['time']
+        diststyle: AUTO
+
+  extract-live-person-data-202506121200:
+    job_type: ExtractLivePersonReportJob
+    depends_on: []
+    source:
+      type: live_person
+      service_name: live_person
+    destination:
+      type: service
+      service_name: baku_s3_api
+    params:
+      input:
+        domain_api_name: Agent Activity API
+        method_name: Get Status Changes
+        default_fetch_start: '2024-06-01T00:00:00.000Z'
+        source_latency_minutes: 70
+        max_batch_hours: 96
+        request_query_parameters:
+          limit: 1000  # 1000 status changes per page
+      output:
+        data_level: level_3
+        compression: gzip
+
+  transform-source-files-202506121200:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-live-person-data-202506121200
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Live_Person_Agent_Activity_Status_Changes
+      source_job_name:
+        - extract-live-person-data-202506121200
+        - extract-live-person-data-202506231200
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        source_type: csv
+        nullchar: ""
+        quotechar: '"'
+        include_source: true
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - records.agentId
+          - records.employeeId
+          - records.agentLoginName
+          - records.agentUserName
+          - records.agentGroupId
+          - records.time
+          - records.sessionId
+          - records.sequenceNumber
+          - records.statusType
+          - records.statusSubType
+          - records.statusReasonId
+          - records.statusReasonText
+          - records.prevStatusChangeTime
+          - etl_source_file
+          - batch_id
+
+  import-to-redshift-202506121200:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-202506121200
+      - transform-source-files-202506121200
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: liveperson_agent_activity_status_changes_202506121200
+      manifest_path: import/Live_Person_Agent_Activity_Status_Changes/import-to-redshift-202506121200/manifest
+      source_pipeline_name: Live_Person_Agent_Activity_Status_Changes
+      source_job_name: transform-source-files-202506121200
+      max_files_per_batch: 100
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - agent_id
+        - employee_id
+        - agent_login_name
+        - agent_user_name
+        - agent_group_id
+        - time
+        - session_id
+        - sequence_number
+        - status_type
+        - status_sub_type
+        - status_reason_id
+        - status_reason_text
+        - prev_status_change_time
+        - etl_source_file
+        - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table-202506121200 ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_agent_activity_status_changes_public_view.sql.jinja2

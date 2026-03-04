@@ -1,0 +1,71 @@
+INSERT INTO spark_data.transformed_transactions
+  WITH export_batch_id AS (
+    SELECT spark_data.generate_uuid() AS batch_id
+  ), filtered_merchant_names AS (
+    SELECT
+      m.user_id,
+      m.transaction_date,
+      m.transaction_id,
+      LISTAGG(a.allowed_word, ' ') WITHIN GROUP (ORDER BY word_position ASC) AS filtered_merchant_name
+    FROM spark_data.merchant_name_words m
+    JOIN spark_data.allowed_merchant_name_words a USING (transaction_date, merchant_or_partner_identifier)
+    WHERE a.allowed_word = m.word
+    GROUP BY m.user_id, m.transaction_date, m.transaction_id
+  ), filtered_partner_names AS (
+    SELECT
+      m.user_id,
+      m.transaction_date,
+      m.transaction_id,
+      LISTAGG(a.allowed_word, ' ') WITHIN GROUP (ORDER BY word_position ASC) AS filtered_partner_name
+    FROM spark_data.partner_name_words m
+    JOIN spark_data.allowed_partner_name_words a USING (transaction_date, merchant_or_partner_identifier)
+    WHERE a.allowed_word = m.word
+    GROUP BY m.user_id, m.transaction_date, m.transaction_id
+  ), filtered_reference_texts AS (
+    SELECT
+      m.user_id,
+      m.transaction_date,
+      m.transaction_id,
+      LISTAGG(a.allowed_word, ' ') WITHIN GROUP (ORDER BY word_position ASC) AS filtered_reference_text
+    FROM spark_data.reference_text_words m
+    JOIN spark_data.allowed_reference_text_words a USING (transaction_date, merchant_or_partner_identifier)
+    WHERE a.allowed_word = m.word
+    GROUP BY m.user_id, m.transaction_date, m.transaction_id
+  )
+  SELECT
+    r.etl_updated,
+    b.batch_id,
+
+    r.user_id,
+    r.transaction_id,
+
+    r.transaction_date,
+    r.transaction_type,
+    r.original_transaction_type,
+    m.cohort_id,
+
+    r.original_currency,
+    (r.original_amount * (1.0 + (r.noise_percentage / 100.0))) :: NUMERIC(16, 2) AS original_amount_with_noise,
+    (r.amount * (1.0 + (r.noise_percentage / 100.0))) :: NUMERIC(16, 2) AS amount_with_noise,
+
+    fmn.filtered_merchant_name AS merchant_name_sanitized,
+    CASE
+      WHEN api.allowed_partner_iban IS NOT NULL THEN r.hashed_partner_iban
+    END AS partner_iban_hashed,
+    fpn.filtered_partner_name AS partner_name_sanitized,
+    frn.filtered_reference_text AS reference_text_sanitized,
+
+    r.normalized_iban_country_code
+
+  FROM spark_data.raw_transactions r
+  LEFT JOIN spark_data.transformed_transactions t USING (user_id, transaction_date, transaction_id)
+  JOIN spark_data.cohort_mapping m USING (user_id)
+  CROSS JOIN export_batch_id b
+  LEFT JOIN filtered_merchant_names fmn USING (user_id, transaction_date, transaction_id)
+  LEFT JOIN filtered_partner_names fpn USING (user_id, transaction_date, transaction_id)
+  LEFT JOIN filtered_reference_texts frn USING (user_id, transaction_date, transaction_id)
+  LEFT JOIN spark_data.allowed_partner_ibans api ON api.transaction_date = r.transaction_date AND api.allowed_partner_iban = r.partner_iban
+  WHERE t.transaction_id IS NULL
+    AND r.transaction_date < CURRENT_DATE;
+
+ANALYZE spark_data.transformed_transactions;

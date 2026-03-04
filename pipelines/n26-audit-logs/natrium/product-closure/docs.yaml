@@ -1,0 +1,35 @@
+name: natrium_product_closure
+description: This table feeds into the na_closure_process. Defines the products the
+  user currently holds to determine the method for closure in the backend.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: process_id
+  description: Can be joined to 'id ' in natrium_closure_process
+- name: product_type
+  description: Type of products the user held when Natrium identifies the user for
+    closure
+- name: status
+  description: WAITING, ERROR, COMPLETED
+- name: error_message
+  description: Specifies specific reasons for why a closure might fail to be processed.
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: completed
+  description: natrium_product_closure
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

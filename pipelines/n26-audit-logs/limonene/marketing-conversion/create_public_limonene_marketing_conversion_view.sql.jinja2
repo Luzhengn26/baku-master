@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.limonene_marketing_conversion CASCADE;
+
+CREATE VIEW public.limonene_marketing_conversion AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --year_month,
+    id,
+    created,
+    updated,
+    marketing_click_id,
+    channel,
+    conversion_action,
+    operation_id,
+    conversion_value,
+    user_id,
+    -- is_marketing_consent_given,
+    converted_at,
+    etl_updated
+FROM etl_reporting.limonene_marketing_conversion
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.limonene_marketing_conversion OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.limonene_marketing_conversion TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.limonene_marketing_conversion
+ORDER BY 1 LIMIT 0;

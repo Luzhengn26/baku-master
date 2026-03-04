@@ -1,0 +1,48 @@
+name: cinnamon_campaign_step_execution
+description: 'Holds information about the execution of a campaign step for a user,
+  such as the execution interval and status of the execution. A campaign step execution
+  is created with status PENDING, and can be updated when one of the following things
+  happens: - Another execution of the same step is scheduled - The user no longer
+  meets the conditions of the step - A reward is issued The campaign step also contains
+  a reward ID. This ID will be used in the event that a reward is issued as a result
+  of the campaign step execution, and can be used to link the execution to the reward.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: user_id
+  description: User id (UUID format)
+- name: campaign_step_id
+  description: Campaign step id (UUID format)
+- name: last_execution_date
+  description: Beginning of the execution interval, always inclusive
+- name: execution_date
+  description: End of execution interval, always exclusive. The execution interval
+    will include all transactions from last_execution_date to execution_date
+- name: execution_count
+  description: Number of executions of the campaign step for the user
+- name: status
+  description: Status of the campaign step execution. It will be PENDING until it
+    is processed.
+- name: processed_at
+  description: Date in which the campaign step was processed. It will be null until
+    it is processed.
+- name: automatic_reward_id
+  description: This ID (UUID format) will be used for the reward, in the event that
+    a reward is issued. If the reward is a cashback transaction, this ID will be set
+    as the transaction ID
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

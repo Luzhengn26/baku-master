@@ -1,0 +1,34 @@
+name: oxygenium_authentication_challenge_step_validations
+description: This table stores the Auth Challenges Step validations created by the
+  users
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update).
+- name: year_month
+  description: Used for the table partition (yyyy-MM-01)
+- name: id
+  description: Unique identifier of the table, primary key
+- name: challenge_id
+  description: FK for authentication_challenges
+- name: step
+  description: Challenge step name
+- name: try_count
+  description: Count the number of attempts
+- name: status_id
+  description: FK for authentication_challenge_step_validation_status
+- name: created
+  description: Row created timestamp
+- name: updated
+  description: Row updated timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

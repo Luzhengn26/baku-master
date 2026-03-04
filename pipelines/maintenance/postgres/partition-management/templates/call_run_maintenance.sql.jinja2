@@ -1,0 +1,11 @@
+-- noqa: disable=all
+
+{% for table_name in tables %}
+-- based on data collected in default partition, creates child partitions for current settings
+SELECT * FROM partman.partition_data_time(p_parent_table:='{{ table_name }}');
+
+-- based on config, create child partitions for future
+SELECT * FROM partman.run_maintenance(p_parent_table:='{{ table_name }}');
+{% endfor %}
+
+-- noqa: enable=all

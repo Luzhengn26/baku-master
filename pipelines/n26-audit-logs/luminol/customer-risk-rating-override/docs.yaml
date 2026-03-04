@@ -1,0 +1,50 @@
+name: luminol_customer_risk_rating_override
+description: CRR scores can be overridden by AFC operations or EDD(enhanced due diligence)
+  assessment. To still maintain the original calculated score a new customer_risk_rating_override
+  row is created which is related to the original `customer_risk_rating`. The overridden
+  score between 0.0 and 1.0 The overridden risk category which could be `LOW`, `MEDIUM`,
+  `HIGH` or `UNACCEPTABLE` risk.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier of the user for customer risk rating (primary key)
+- name: scoring_time
+  description: time when customer risk rating score was calculated (primary key)
+- name: risk_category
+  description: override of original risk classification one of LOW, MEDIUM, HIGH,
+    UNACCEPTABLE, customer risk classification ( PII data )
+- name: risk_rating
+  description: override of original accumulated customer risk score between 0.0 and
+    1.0 (double percision) (PII data)
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: weighting_model_version
+  description: reference to the weighting model used for calculating customer risk
+    rating
+- name: edd_request_id
+  description: reference to the edd case which resulted in the override
+- name: id
+  description: ''
+- name: crr_override_trigger
+  description: the type of use case that triggered the crr override
+- name: salesforce_link
+  description: link to the salesforce case
+- name: notes
+  description: brief description of why the CRR rating was overridden
+- name: skip_edd_if_eligible
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

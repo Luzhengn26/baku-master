@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public_depr.cpd_aml_analysis_final_2024;
+
+CREATE VIEW public_depr.cpd_aml_analysis_final_2024 AS
+SELECT
+    user_id,
+    --user_iban,
+    cpd_debit_date,
+    cpd_debit_amount,
+    cpd_customer_balance,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.cpd_aml_analysis_final_2024
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.cpd_aml_analysis_final_2024 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.cpd_aml_analysis_final_2024 TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public_depr.cpd_aml_analysis_final_2024
+ORDER BY 1 LIMIT 0;

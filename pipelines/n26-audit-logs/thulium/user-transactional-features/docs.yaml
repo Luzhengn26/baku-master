@@ -1,0 +1,38 @@
+name: thulium_user_transactional_features
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier for the customer
+- name: cashback_percentage
+  description: Percentage of cashback the customer is entitled to. Dependent on membership
+    tier.
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: fair_use_policy
+  description: ''
+- name: travel_cashback
+  description: ''
+- name: valid_from
+  description: ''
+- name: fx_markup_fee
+  description: ''
+- name: atm_notifications
+  description: ''
+- name: gambling_fee
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,135 @@
+name: ECB_BIC_To_LEI
+schedule: "35 21 * * *"
+tags:
+  - Reschedule
+  - Import
+  - Web
+  - CSV
+description: "Download a mapping table for BIC codes to LEI codes from GLEIF."
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 214Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ecb_mapping_bic_to_lei_pre_copy.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: csv_bic_to_lei
+        sortkeys: none
+        diststyle: ALL
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: "" # no service name for HTTPS
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: "https://www.gleif.org/content/4-lei-data/7-lei-mapping/1-download-bic-to-lei-relationship-files/bic_lei_gleif_v1_monthly_full_{}.csv"
+        template_format: "%Y%m%d"
+        max_lookback: 30  # only go back 30 days
+        match_type: datetime
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: ECB_BIC_To_LEI
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        source_type: rdbms
+        include_source: true
+        fields:
+          - bic
+          - lei
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - bic
+          - lei
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: csv_bic_to_lei
+      manifest_path: import/ECB_BIC_To_LEI/import-files-to-redshift/manifest
+      source_pipeline_name: ECB_BIC_To_LEI
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - bic
+        - lei
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

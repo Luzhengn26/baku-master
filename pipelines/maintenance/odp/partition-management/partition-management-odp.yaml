@@ -1,0 +1,163 @@
+name: ODP_Partition_Extension
+schedule: "0 1 * * *"
+tags:
+  - Maintenance
+  - Partitions
+description: Extends partitions for existing tables based on current date in Aurora ODP
+regions:
+  - fra
+resources:
+  cpu: 310m
+  memory: 214Mi
+jobs:
+  extend-argentum-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: argentum
+        tables:
+          - completed_transaction
+          - transaction_details
+
+  extend-astatium-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: astatium
+        tables:
+          - operation_20240108
+
+  extend-caffeine-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: caffeine
+        tables:
+          - transaction
+
+  extend-copernicium-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: copernicium
+        tables:
+          - spaces_money_transfer_action
+
+  extend-magneton-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: magneton
+        tables:
+          - crypto_trading_transaction
+
+  extend-mambu-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: mambu
+        tables:
+          - savings_transaction_202311151612
+
+  extend-plutonium-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: plutonium
+        tables:
+          - overdraft
+
+  extend-zincum-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: zincum
+        tables:
+          - tag_sharded
+          - transaction_info_sharded
+
+  extend-zirconium-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: zirconium
+        tables:
+          - transaction_20240305084750
+
+  extend-tourmaline-partitions:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/call_run_maintenance.sql.jinja2
+      template_variables:
+        schema: tourmaline
+        tables:
+          - outgoing_payment

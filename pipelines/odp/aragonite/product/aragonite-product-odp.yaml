@@ -1,0 +1,140 @@
+name: ODP_Aragonite_Product
+schedule: 19-59/30 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Aragonite
+  - ODP
+description: Extract audit logs from Aragonite and filter data from the "product" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - live
+resources:
+  cpu: 510m
+  memory: 237Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_aragonite
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_aragonite_product_table.sql.jinja2
+      template_variables:
+        table_schema: aragonite
+        table_name: product
+        source_pkeys:
+          - product_id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_aragonite
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_product_private_view.sql.jinja2
+        - templates/create_product_public_view.sql.jinja2
+      template_variables:
+        table_schema: aragonite
+        table_name: product
+        private_schema: aragonite_private
+        public_schema: aragonite_public
+        view_name: product
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Aragonite_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)product(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - row_data.product_id
+          - row_data.created
+          - row_data.updated
+          - row_data.product_category
+          - row_data.product_purpose
+          - row_data.product_group
+          - row_data.product_ownership
+          - row_data.product_classification_type
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_aragonite
+    params:
+      schema_name: aragonite
+      table_name: product
+      source_pipeline_name: ODP_Aragonite_Product
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      copy_columns:
+        - product_id
+        - created
+        - updated
+        - product_category
+        - product_purpose
+        - product_group
+        - product_ownership
+        - product_classification_type
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS public.u_action_rule CASCADE;
+
+CREATE VIEW public.u_action_rule  AS
+SELECT
+    rule_id,
+    action_id,
+    etl_updated
+FROM etl_reporting.u_action_rule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_action_rule OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_action_rule TO {{ reader }};
+{%- endfor %}

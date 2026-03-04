@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_taxnumber CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_taxnumber AS
+SELECT
+    etl_updated,
+    id AS id,
+    user_id AS user_id,
+    country::VARCHAR(256) AS country,
+    number::VARCHAR(256) AS number,
+    (EXTRACT(EPOCH FROM created) * 1000.0)::BIGINT AS created,
+    (EXTRACT(EPOCH FROM updated) * 1000.0)::BIGINT AS updated
+FROM etl_reporting.customer_taxnumber
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_taxnumber OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cmd_taxnumber TO {{ reader }};
+{%- endfor %}

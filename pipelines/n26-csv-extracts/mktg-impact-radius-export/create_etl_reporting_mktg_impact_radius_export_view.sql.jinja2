@@ -1,0 +1,92 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH source_ad_name AS (
+    SELECT
+        ad_id,
+        ad_name,
+        ROW_NUMBER() OVER (PARTITION BY ad_id ORDER BY etl_updated DESC, date DESC, clicks DESC) AS row_num
+    FROM
+        {{ table_schema|default('ods', true) }}.{{ table_name }}
+),
+source_ad_name_dedup AS (
+    SELECT
+        ad_id,
+        ad_name
+    FROM
+        source_ad_name
+    WHERE
+        row_num = 1
+),
+clean_input_source AS (
+    SELECT
+        date,
+        country,
+        partner_id,
+        partner,
+        ad_id,
+        etl_source_file,
+        etl_updated,
+        SUM(raw_clicks)  AS raw_clicks,
+        SUM(clicks)      AS clicks,
+        SUM(actions)     AS actions,
+        SUM(action_cost) AS action_cost,
+        SUM(cpc_cost)    AS cpc_cost,
+        SUM(total_cost)  AS total_cost
+    FROM
+        {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY
+        1,2,3,4,5,6,7
+),
+clean_input AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY date, country, partner_id, ad_id ORDER BY etl_updated DESC) AS row_num
+    FROM
+        clean_input_source
+),
+agg_clean_input AS (
+    SELECT
+        date,
+        country,
+        partner_id,
+        partner,
+        ad_id,
+        etl_source_file,
+        etl_updated,
+        SUM(raw_clicks)  AS raw_clicks,
+        SUM(clicks)      AS clicks,
+        SUM(actions)     AS actions,
+        SUM(action_cost) AS action_cost,
+        SUM(cpc_cost)    AS cpc_cost,
+        SUM(total_cost)  AS total_cost
+    FROM
+        clean_input
+    WHERE
+        row_num = 1
+    GROUP BY 1,2,3,4,5,6,7
+)
+
+SELECT
+    rd.date,
+    rd.country,
+    rd.partner_id,
+    rd.partner,
+    rd.ad_id,
+    sand.ad_name,
+    rd.raw_clicks,
+    rd.clicks,
+    rd.actions,
+    rd.cpc_cost,
+    rd.action_cost,
+    rd.total_cost,
+    rd.etl_source_file,
+    rd.etl_updated
+FROM
+    agg_clean_input AS rd
+LEFT JOIN
+    source_ad_name_dedup AS sand
+    ON rd.ad_id = sand.ad_id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

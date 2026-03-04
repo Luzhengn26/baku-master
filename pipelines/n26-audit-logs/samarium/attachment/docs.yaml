@@ -1,0 +1,39 @@
+name: samarium_attachment
+description: Details of Attachments in Secure Inbox messages. Can be joined with sm_message
+  through the sm_message_attachment table
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: key
+  description: This column still needs a description
+- name: filename
+  description: File Name of the Secure Inbox Attachment
+- name: content_type
+  description: File type of the Secure Inbox Attachment (e.g. application/pdf)
+- name: content_length
+  description: Lengh of the file in bytes
+- name: owner
+  description: Description of the attachment owner. Has attrbures such as name of
+    service(in case the attachment was sent by a service), user id (in case the attachment
+    was sent by a user), or employee email (in case the attachment was sent by an
+    employee)
+- name: updated
+  description: ''
+- name: is_read
+  description: Boolean indicator of whether the attachment has been read
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

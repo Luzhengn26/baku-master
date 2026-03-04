@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS etl_reporting.mn_aui_5 CASCADE;
+
+CREATE VIEW etl_reporting.mn_aui_5  AS
+SELECT
+    mn.audit_rev_timestamp,
+    mn.audit_operation,
+
+    mn.a01a_intermediate_type::VARCHAR(256),
+    mn.a01b_intermediary_code::VARCHAR(256),
+    mn.a02_information_type::VARCHAR(256),
+    mn.a03_identification_registration,
+    mn.c31_personal_data_link,
+    mn.f11_last_and_first_name,
+    mn.f13_country_of_residence::VARCHAR(256),
+    mn.f14a_cab_code,
+    mn.f14b_description_in_light,
+    mn.f14c_province_initial::VARCHAR(256),
+    mn.f15,
+    mn.f16,
+    mn.f31_rapport,
+    mn.created,
+    mn.user_id::VARCHAR(256),
+    DECODE(mn.is_deleted, 'false', 0, 'true', 1, NULL)::BOOLEAN AS is_deleted,
+    mn.updated,
+
+    mn.etl_updated
+FROM etl_reporting.manila_aui_5 AS mn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mn_aui_5 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mn_aui_5 TO {{ reader }};
+{%- endfor %}

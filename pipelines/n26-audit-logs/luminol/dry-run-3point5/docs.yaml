@@ -1,0 +1,91 @@
+name: luminol_dry_run_3point5
+description: Stores CRR 3.5 monthly recalculation dry runs
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier of the user
+- name: request_id
+  description: Unique identifier of the request
+- name: legal_entity
+  description: legal entity tied to the request
+- name: income_range_value
+  description: Income range value of the user (PII data)
+- name: income_range_risk
+  description: Risk associated to the income range value (PII data)
+- name: income_range_impact
+  description: Income range impact on the resulting risk (PII data)
+- name: industry_value
+  description: Industry of the user (PII data)
+- name: industry_risk
+  description: Risk associated to the industry value (PII data)
+- name: industry_impact
+  description: Industry impact on the resulting risk (PII data)
+- name: nationality_value
+  description: Nationality of the user (PII data)
+- name: nationality_risk
+  description: Risk associated to the nationality value (PII data)
+- name: nationality_impact
+  description: Nationality impact on the resulting risk (PII data)
+- name: product_type_value
+  description: Product of the user (PII data)
+- name: product_type_risk
+  description: Risk associated to the product value (PII data)
+- name: product_type_impact
+  description: Product type impact on the resulting risk (PII data)
+- name: purpose_of_account_value
+  description: Purpose of account of the user (PII data)
+- name: purpose_of_account_risk
+  description: Risk associated to the purpose of account value (PII data)
+- name: purpose_of_account_impact
+  description: Purpose of account impact on the resulting risk (PII data)
+- name: txn_types_value
+  description: tnx types of the user (PII data)
+- name: txn_types_risk
+  description: Risk associated to the tnx types value (PII data)
+- name: txn_types_impact
+  description: Tnx types impact on the resulting risk (PII data)
+- name: zip_code_value
+  description: Zip code of the user (PII data)
+- name: zip_code_risk
+  description: Risk associated to the zip code value (PII data)
+- name: zip_code_impact
+  description: Zip code impact on the resulting risk (PII data)
+- name: static_score
+  description: static risk score value
+- name: static_rating
+  description: static risk rating value
+- name: dynamic_score
+  description: dynamic risk score value
+- name: dynamic_rating
+  description: dynamic risk scode value
+- name: dynamic_features
+  description: dynamic risk features (PII data)
+- name: rating_before_transition
+  description: risk rating before transition
+- name: rating_after_transition
+  description: risk rating after transition
+- name: rating_updated_at
+  description: timestamp of the rating calculation
+- name: model_version
+  description: Version of the model used to calculate the rating
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: static_rating_created_at
+  description: Timestamp when the static rating was created
+- name: dynamic_rating_created_at
+  description: Timestamp when the dynamic rating was created
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

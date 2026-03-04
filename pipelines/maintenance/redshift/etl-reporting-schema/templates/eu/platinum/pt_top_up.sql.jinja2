@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS etl_reporting.pt_top_up CASCADE;
+
+CREATE VIEW etl_reporting.pt_top_up  AS
+SELECT
+    pt.audit_rev_timestamp,
+    pt.audit_operation,
+
+    pt.id,
+    pt.account_id,
+    pt.amount * 100 AS amount_cents,
+    pt.stripe_id,
+    pt.created,
+    pt.updated,
+    pt.aurum_timestamp,
+    pt.currency::VARCHAR(256),
+    NULL AS outcome_risk_level,
+    NULL AS outcome_risk_score,
+    NULL AS payment_method_details_card_brand,
+    NULL AS payment_method_details_card_country,
+    NULL AS payment_method_details_card_fingerprint,
+    NULL AS payment_method_details_card_last4,
+    NULL AS payment_method_details_card_funding,
+    NULL AS payment_method_details_card_three_d_secure_authenticated,
+    NULL AS payment_method_details_card_three_d_secure_succeeded,
+    NULL AS payment_method_details_card_three_d_secure_version,
+    NULL AS payment_method_details_wallet_type,
+    pt.fee,
+    pt.payment_method,
+    pt.payment_flow,
+
+    pt.etl_updated
+FROM etl_reporting.platinum_top_up AS pt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pt_top_up OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pt_top_up TO {{ reader }};
+{%- endfor %}

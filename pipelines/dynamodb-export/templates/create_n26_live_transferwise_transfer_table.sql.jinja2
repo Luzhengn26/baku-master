@@ -1,0 +1,38 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    eventName                                           VARCHAR(8),
+    eventTimestamp                                      BIGINT,
+    -- DynamoDB Partition key and Sort key
+    id                                                  VARCHAR(64),
+    user_id                                             VARCHAR(64),
+    -- NewImage/OldImage items
+    event_user_id                                       VARCHAR(64),
+    event_id                                            VARCHAR(64),
+    version                                             SMALLINT,
+    currency                                            VARCHAR(16),
+    rate                                                DECIMAL(38,10),
+    reference                                           VARCHAR(256),
+    fee                                                 DECIMAL(38,10),
+    target_amount                                       DECIMAL(38,10),
+    quote_type                                          VARCHAR(16),
+    quote_id                                            VARCHAR(32),
+    source_amount                                       DECIMAL(38,10),
+    subtitle                                            VARCHAR(32),
+    country                                             VARCHAR(64),
+    name                                                VARCHAR(128),
+    accountHash                                         VARCHAR(64),
+    deliver_estimate                                    BIGINT,
+    email                                               VARCHAR(64),
+    certified_ts                                        BIGINT,
+    tw_response                                         VARCHAR(512),
+    type                                                VARCHAR(64),
+    created_ts                                          BIGINT,
+    cancelled_ts                                        BIGINT,
+    tw_reference                                        VARCHAR(64),
+    -- next two fields contain json as a string
+    target_account_details                              VARCHAR(512),
+    target_account                                      VARCHAR(512),
+    batch_id                                            VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

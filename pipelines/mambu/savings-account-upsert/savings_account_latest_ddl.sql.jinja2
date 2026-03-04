@@ -1,0 +1,143 @@
+-- table creation for the savings account upsert pipeline
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ staging_table }} (
+    encoded_key                          VARCHAR(32) NOT NULL,
+    account_holder_key                   VARCHAR(32) ENCODE ZSTD,
+    account_holder_type                  VARCHAR(256) ENCODE ZSTD,
+    account_state                        VARCHAR(256) ENCODE ZSTD,
+    account_type                         VARCHAR(256) ENCODE ZSTD,
+    accrued_interest                     NUMERIC(38, 10) ENCODE ZSTD,
+    assigned_branch_key                  VARCHAR(32) ENCODE ZSTD,
+    assigned_user_key                    VARCHAR(32) ENCODE ZSTD,
+    balance                              NUMERIC(38, 10) ENCODE ZSTD,
+    closed_date                          TIMESTAMP ENCODE ZSTD,
+    creation_date                        TIMESTAMP ENCODE ZSTD,
+    approved_date                        TIMESTAMP ENCODE ZSTD,
+    activation_date                      TIMESTAMP ENCODE ZSTD,
+    id                                   VARCHAR(32) ENCODE ZSTD,
+    last_account_appraisal_date          TIMESTAMP ENCODE ZSTD,
+    last_interest_calculation_date       TIMESTAMP ENCODE ZSTD,
+    last_interest_stored_date            TIMESTAMP ENCODE ZSTD,
+    last_modified_date                   TIMESTAMP ENCODE ZSTD,
+    maturity_date                        TIMESTAMP ENCODE ZSTD,
+    max_withdrawal_amount               NUMERIC(38, 10) ENCODE ZSTD,
+    name                                 VARCHAR(256) ENCODE ZSTD,
+    product_type_key                     VARCHAR(32) ENCODE ZSTD,
+    recommended_deposit_amount           NUMERIC(38, 10) ENCODE ZSTD,
+    target_amount                        NUMERIC(38, 10) ENCODE ZSTD,
+    migration_event_key                  VARCHAR(32) ENCODE ZSTD,
+    assigned_centre_key                  VARCHAR(32) ENCODE ZSTD,
+    overdraft_interest_accrued           NUMERIC(38, 10) ENCODE ZSTD,
+    overdraft_amount                     NUMERIC(38, 10) ENCODE ZSTD,
+    interest_due                         NUMERIC(38, 10) ENCODE ZSTD,
+    fees_due                             NUMERIC(38, 10) ENCODE ZSTD,
+    overdraft_limit                      NUMERIC(38, 10) ENCODE ZSTD,
+    overdraft_expiry_date                TIMESTAMP  ENCODE ZSTD,
+    allow_overdraft                      VARCHAR(8)  ENCODE ZSTD,
+    locked_balance                       NUMERIC(38, 10)  ENCODE ZSTD,
+    interest_payment_point               VARCHAR(256)  ENCODE ZSTD,
+    withholding_tax_source_key           VARCHAR(32)  ENCODE ZSTD,
+    last_overdraft_interest_review_date  TIMESTAMP  ENCODE ZSTD,
+    line_of_credit_key                   VARCHAR(32)  ENCODE ZSTD,
+    interest_settings_key                VARCHAR(32)  ENCODE ZSTD,
+    overdraft_interest_settings_key      VARCHAR(32)  ENCODE ZSTD,
+    locked_date                          TIMESTAMP  ENCODE ZSTD,
+    currency_code                        VARCHAR(32)  ENCODE ZSTD,
+    last_set_to_arrears_date             TIMESTAMP  ENCODE ZSTD,
+    hold_balance                         NUMERIC(38, 10)  ENCODE ZSTD,
+    technical_overdraft_amount           NUMERIC(38, 10)  ENCODE ZSTD,
+    technical_overdraft_interest_accrued NUMERIC(38, 10)  ENCODE ZSTD,
+    technical_interest_due               NUMERIC(38, 10)  ENCODE ZSTD,
+    blocked_balance                      NUMERIC(38, 10)  ENCODE ZSTD,
+    forward_available_balance            NUMERIC(38, 10)  ENCODE ZSTD,
+    created_etl                          TIMESTAMP  ENCODE ZSTD,
+    updated_etl                          TIMESTAMP NOT NULL  ENCODE ZSTD,
+    batch_id                             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                          TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ staging_table }} OWNER TO {{ default_owner }};
+
+
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ latest_table }} (
+    encoded_key                          VARCHAR(32) NOT NULL,
+    account_holder_key                   VARCHAR(32) ENCODE ZSTD,
+    account_holder_type                  VARCHAR(256) ENCODE ZSTD,
+    account_state                        VARCHAR(256) ENCODE ZSTD,
+    account_type                         VARCHAR(256) ENCODE ZSTD,
+    accrued_interest                     NUMERIC(38, 10) ENCODE ZSTD,
+    assigned_branch_key                  VARCHAR(32) ENCODE ZSTD,
+    assigned_user_key                    VARCHAR(32) ENCODE ZSTD,
+    balance                              NUMERIC(38, 10) ENCODE ZSTD,
+    closed_date                          TIMESTAMP ENCODE ZSTD,
+    creation_date                        TIMESTAMP ENCODE ZSTD,
+    approved_date                        TIMESTAMP ENCODE ZSTD,
+    activation_date                      TIMESTAMP ENCODE ZSTD,
+    id                                   VARCHAR(32) ENCODE ZSTD,
+    last_account_appraisal_date          TIMESTAMP ENCODE ZSTD,
+    last_interest_calculation_date       TIMESTAMP ENCODE ZSTD,
+    last_interest_stored_date            TIMESTAMP ENCODE ZSTD,
+    last_modified_date                   TIMESTAMP ENCODE ZSTD,
+    maturity_date                        TIMESTAMP ENCODE ZSTD,
+    max_withdrawal_amount                NUMERIC(38, 10) ENCODE ZSTD,
+    name                                 VARCHAR(256) ENCODE ZSTD,
+    product_type_key                     VARCHAR(32) ENCODE ZSTD,
+    recommended_deposit_amount           NUMERIC(38, 10) ENCODE ZSTD,
+    target_amount                        NUMERIC(38, 10) ENCODE ZSTD,
+    migration_event_key                  VARCHAR(32) ENCODE ZSTD,
+    assigned_centre_key                  VARCHAR(32) ENCODE ZSTD,
+    overdraft_interest_accrued           NUMERIC(38, 10) ENCODE ZSTD,
+    overdraft_amount                     NUMERIC(38, 10) ENCODE ZSTD,
+    interest_due                         NUMERIC(38, 10) ENCODE ZSTD,
+    fees_due                             NUMERIC(38, 10) ENCODE ZSTD,
+    overdraft_limit                      NUMERIC(38, 10) ENCODE ZSTD,
+    overdraft_expiry_date                TIMESTAMP ENCODE ZSTD,
+    allow_overdraft                      VARCHAR(8) ENCODE ZSTD,
+    locked_balance                       NUMERIC(38, 10) ENCODE ZSTD,
+    interest_payment_point               VARCHAR(256) ENCODE ZSTD,
+    withholding_tax_source_key           VARCHAR(32) ENCODE ZSTD,
+    last_overdraft_interest_review_date  TIMESTAMP ENCODE ZSTD,
+    line_of_credit_key                   VARCHAR(32) ENCODE ZSTD,
+    interest_settings_key                VARCHAR(32) ENCODE ZSTD,
+    overdraft_interest_settings_key      VARCHAR(32) ENCODE ZSTD,
+    locked_date                          TIMESTAMP ENCODE ZSTD,
+    currency_code                        VARCHAR(32) ENCODE ZSTD,
+    last_set_to_arrears_date             TIMESTAMP ENCODE ZSTD,
+    hold_balance                         NUMERIC(38, 10) ENCODE ZSTD,
+    technical_overdraft_amount           NUMERIC(38, 10) ENCODE ZSTD,
+    technical_overdraft_interest_accrued NUMERIC(38, 10) ENCODE ZSTD,
+    technical_interest_due               NUMERIC(38, 10) ENCODE ZSTD,
+    blocked_balance                      NUMERIC(38, 10) ENCODE ZSTD,
+    forward_available_balance            NUMERIC(38, 10) ENCODE ZSTD,
+    created_etl                          TIMESTAMP ENCODE ZSTD,
+    updated_etl                          TIMESTAMP NOT NULL ENCODE ZSTD,
+    batch_id                             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                          TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ latest_table }} OWNER TO {{ default_owner }};

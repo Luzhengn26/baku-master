@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.salesforce_back_office_ticket__history CASCADE;
+
+CREATE VIEW public.salesforce_back_office_ticket__history AS
+SELECT
+    id,
+    is_deleted,
+    parent_id,
+    created_by_id,
+    created_date,
+    field,
+    data_type,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_back_office_ticket__history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_back_office_ticket__history OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_back_office_ticket__history TO {{ reader }};
+{%- endfor %}

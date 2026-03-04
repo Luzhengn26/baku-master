@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.mmbr_interest_base_settings CASCADE;
+CREATE VIEW public.mmbr_interest_base_settings AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_interest_base_settings_raw
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.interest_rate_review_count,
+    t.interest_rate_review_unit,
+    t.interest_rate_source,
+    t.interest_charge_frequency,
+    t.interest_charge_frequency_count,
+    t.interest_rate_terms,
+    t.accrue_interest_after_maturity,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.mmbr_interest_base_settings_raw AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_interest_base_settings OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_interest_base_settings TO {{ reader }};
+{%- endfor %}

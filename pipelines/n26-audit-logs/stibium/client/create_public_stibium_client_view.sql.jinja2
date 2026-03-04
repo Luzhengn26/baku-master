@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.stibium_client CASCADE;
+
+CREATE VIEW public.stibium_client AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    status,
+    partner_id,
+    source,
+    --referring_client_id,
+    risk_profile,
+    version,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.stibium_client
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.stibium_client OWNER TO {{ default_owner }};

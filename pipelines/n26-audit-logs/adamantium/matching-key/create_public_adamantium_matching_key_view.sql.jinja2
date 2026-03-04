@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.adamantium_matching_key CASCADE;
+
+CREATE VIEW public.adamantium_matching_key AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    link_id,
+    matching_key_type,
+    matching_key_value,
+    card_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.adamantium_matching_key
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.adamantium_matching_key OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.adamantium_matching_key TO {{ reader }};
+{%- endfor %}

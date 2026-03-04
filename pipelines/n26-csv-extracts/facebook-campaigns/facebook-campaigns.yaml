@@ -1,0 +1,227 @@
+name: Import_Facebook_Campaigns_Data
+schedule: "0 */12 * * *"
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table facebook_campaigns from s3:/n26-etl/@data_services/fargo/facebook/campaigns/*/*.tsv
+regions:
+  - fra
+
+resources:
+  cpu: 1210m
+  memory: 973Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_facebook_campaigns_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: facebook_campaigns_raw
+        view_schema: etl_reporting
+        view_name: facebook_campaigns
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/facebook/campaigns/.*/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Facebook_Campaigns_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - account_id
+          - adlabels
+          - bid_strategy
+          - boosted_object_id
+          - brand_lift_studies
+          - budget_rebalance_flag
+          - budget_remaining
+          - buying_type
+          - campaign_group_active_time
+          - can_create_brand_lift_study
+          - can_use_spend_cap
+          - configured_status
+          - created_time
+          - daily_budget
+          - effective_status
+          - has_secondary_skadnetwork_reporting
+          - id
+          - is_budget_schedule_enabled
+          - is_skadnetwork_attribution
+          - issues_info
+          - last_budget_toggling_time
+          - lifetime_budget
+          - name
+          - objective
+          - pacing_type
+          - primary_attribution
+          - promoted_object
+          - recommendations
+          - smart_promotion_type
+          - source_campaign
+          - source_campaign_id
+          - source_recommendation_type
+          - special_ad_categories
+          - special_ad_category
+          - special_ad_category_country
+          - spend_cap
+          - start_time
+          - status
+          - stop_time
+          - topline_id
+          - updated_time
+          - adbatch
+          - execution_options
+          - iterative_split_test_configs
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: facebook_campaigns_raw
+      manifest_path: Import_Facebook_Campaigns_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Facebook_Campaigns_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - account_id
+        - adlabels
+        - bid_strategy
+        - boosted_object_id
+        - brand_lift_studies
+        - budget_rebalance_flag
+        - budget_remaining
+        - buying_type
+        - campaign_group_active_time
+        - can_create_brand_lift_study
+        - can_use_spend_cap
+        - configured_status
+        - created_time
+        - daily_budget
+        - effective_status
+        - has_secondary_skadnetwork_reporting
+        - id
+        - is_budget_schedule_enabled
+        - is_skadnetwork_attribution
+        - issues_info
+        - last_budget_toggling_time
+        - lifetime_budget
+        - name
+        - objective
+        - pacing_type
+        - primary_attribution
+        - promoted_object
+        - recommendations
+        - smart_promotion_type
+        - source_campaign
+        - source_campaign_id
+        - source_recommendation_type
+        - special_ad_categories
+        - special_ad_category
+        - special_ad_category_country
+        - spend_cap
+        - start_time
+        - status
+        - stop_time
+        - topline_id
+        - updated_time
+        - adbatch
+        - execution_options
+        - iterative_split_test_configs
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_facebook_campaigns_view.sql.jinja2

@@ -1,0 +1,128 @@
+name: Mambu_Savings_Account_Latest_Import
+schedule: 27,57 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Import previously extracted savingsaccount data from S3 to Redshift and
+  upsert to latest row version table
+allow_parallel_pipelines: false
+pipeline_lock_time_minutes: 180
+active_deadline_seconds: 9000
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 227Mi
+jobs:
+  create-savings-account-upsert-tables:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - savings_account_latest_ddl.sql.jinja2
+      template_variables:
+        staging_table: mmbr_savings_account_staging
+        latest_table: mmbr_savings_account
+        sortkeys: ['encoded_key', 'updated_etl', 'etl_updated']
+        distkey: encoded_key
+  import-savings-account-upsert-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-savings-account-upsert-tables
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_savings_account_staging
+      manifest_path: rdbms/Mambu_Savings_Account_Latest_Import/manifest
+      source_pipeline_name: Mambu_Savings_Account_Import
+      source_job_name: extract-savings-account
+      max_files_per_batch: 1000
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - account_holder_key
+      - account_holder_type
+      - account_state
+      - account_type
+      - accrued_interest
+      - assigned_branch_key
+      - assigned_user_key
+      - balance
+      - closed_date
+      - creation_date
+      - approved_date
+      - activation_date
+      - id
+      - last_account_appraisal_date
+      - last_interest_calculation_date
+      - last_interest_stored_date
+      - last_modified_date
+      - maturity_date
+      - max_withdrawal_amount
+      - name
+      - product_type_key
+      - recommended_deposit_amount
+      - target_amount
+      - migration_event_key
+      - assigned_centre_key
+      - overdraft_interest_accrued
+      - overdraft_amount
+      - interest_due
+      - fees_due
+      - overdraft_limit
+      - overdraft_expiry_date
+      - allow_overdraft
+      - locked_balance
+      - interest_payment_point
+      - withholding_tax_source_key
+      - last_overdraft_interest_review_date
+      - line_of_credit_key
+      - interest_settings_key
+      - overdraft_interest_settings_key
+      - locked_date
+      - currency_code
+      - last_set_to_arrears_date
+      - hold_balance
+      - technical_overdraft_amount
+      - technical_overdraft_interest_accrued
+      - technical_interest_due
+      - blocked_balance
+      - forward_available_balance
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  upsert-savings-account-to-latest-table:
+    job_type: RunSqlJob
+    depends_on:
+    - import-savings-account-upsert-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - savings_account_latest_upsert.sql.jinja2
+      template_variables:
+        staging_table: mmbr_savings_account_staging
+        latest_table: mmbr_savings_account

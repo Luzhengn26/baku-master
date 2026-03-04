@@ -1,0 +1,17 @@
+name: Redshift_Metadata
+tags:
+  - Maintenance
+description: Create view to show load errors from STL_LOAD_ERRORS in Redshift.
+regions:
+  - fra
+
+jobs:
+  create-load-errors-view:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - create_load_errors_view.sql.jinja2

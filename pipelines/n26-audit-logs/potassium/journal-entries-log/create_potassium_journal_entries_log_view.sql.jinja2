@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.potassium_journal_entries_log CASCADE;
+
+CREATE VIEW public.potassium_journal_entries_log AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    value_date,
+    type,
+    booking_code,
+    legal_entity,
+    amount,
+    status,
+    product_id,
+    posted_at,
+    reverted_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.potassium_journal_entries_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.potassium_journal_entries_log OWNER TO {{ default_owner }};

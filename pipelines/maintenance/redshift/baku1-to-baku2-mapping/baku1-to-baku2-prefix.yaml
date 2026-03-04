@@ -1,0 +1,16 @@
+name: Baku1_X_Baku2_Prefix_Mapping
+tags:
+  - Maintenance
+description: Create admin.xref_baku1_x_baku2_prefix reference table in Redshift.
+regions:
+  - fra
+jobs:
+  create-country-codes:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_xref_baku1_x_baku2_prefix.sql.jinja2

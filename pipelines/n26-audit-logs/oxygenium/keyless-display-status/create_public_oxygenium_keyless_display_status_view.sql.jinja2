@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.oxygenium_keyless_display_status CASCADE;
+
+CREATE VIEW public.oxygenium_keyless_display_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    feature_id,
+    display_count_total,
+    next_display_available_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oxygenium_keyless_display_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_keyless_display_status OWNER TO {{ default_owner }};

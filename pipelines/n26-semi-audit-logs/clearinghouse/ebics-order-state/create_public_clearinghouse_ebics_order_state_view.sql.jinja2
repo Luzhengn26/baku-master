@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.clearinghouse_ebics_order_state CASCADE;
+
+CREATE VIEW public.clearinghouse_ebics_order_state AS
+SELECT
+    id,
+    order_number,
+    channel,
+    state,
+    start_time,
+    payment_type,
+    file_number,
+    sum_amount,
+    number_of_payments,
+    status,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_ebics_order_state
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.clearinghouse_ebics_order_state OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.clearinghouse_ebics_order_state TO {{ reader }};
+{%- endfor %}

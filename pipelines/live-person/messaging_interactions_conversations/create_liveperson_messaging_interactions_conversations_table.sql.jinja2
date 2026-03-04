@@ -1,0 +1,90 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    start_time                          TIMESTAMPTZ,
+    start_time_l                        BIGINT,
+    end_time                            VARCHAR(32),
+    end_time_l                          BIGINT,
+    conversation_end_time               TIMESTAMPTZ,
+    conversation_end_time_l             BIGINT,
+    full_dialog_end_time                TIMESTAMPTZ,
+    full_dialog_end_time_l              BIGINT,
+    duration                            BIGINT,
+    conversation_id                     VARCHAR(256),
+    brand_id                            BIGINT,
+    latest_agent_id                     BIGINT,
+    latest_agent_nickname               VARCHAR(256),
+    latest_agent_full_name              VARCHAR(256),
+    latest_agent_login_name             VARCHAR(256),
+    agent_deleted                       BOOLEAN,
+    latest_skill_id                     BIGINT,
+    latest_skill_name                   VARCHAR(256),
+    source                              VARCHAR(256),
+    close_reason                        VARCHAR(256),
+    close_reason_description            VARCHAR(256),
+    mcs                                 BIGINT,
+    alerted_mcs                         BIGINT,
+    status                              VARCHAR(256),
+    full_dialog_status                  VARCHAR(256),
+    first_conversation                  BOOLEAN,
+    device                              VARCHAR(256),
+    device_model                        VARCHAR(256),
+    operating_system                    VARCHAR(256),
+    operating_system_version            VARCHAR(256),
+    latest_agent_group_id               BIGINT,
+    latest_agent_group_name             VARCHAR(256),
+    latest_queue_state                  VARCHAR(256),
+    is_partial                          BOOLEAN,
+    visitor_id                          VARCHAR(256),
+    session_id                          VARCHAR(256),
+    interaction_context_id              BIGINT,
+    time_zone                           VARCHAR(512),
+    features                            VARCHAR(512),
+    language                            VARCHAR(32),
+    integration                         VARCHAR(32),
+    integration_version                 VARCHAR(32),
+    app_id                              VARCHAR(64),
+    app_version                         VARCHAR(32),
+    ip_address                          VARCHAR(32),
+    latest_handler_account_id           BIGINT,
+    latest_handler_skill_id             BIGINT,
+    first_intent_name                   VARCHAR(256),
+    first_intent_label                  VARCHAR(256),
+    campaign_engagement_id              BIGINT,
+    campaign_engagement_name            VARCHAR(256),
+    campaign_id                         BIGINT,
+    campaign_name                       VARCHAR(256),
+    goal_id                             BIGINT,
+    goal_name                           VARCHAR(256),
+    engagement_source                   VARCHAR(256),
+    visitor_behavior_id                 BIGINT,
+    visitor_behavior_name               VARCHAR(256),
+    engagement_application_id           VARCHAR(256),
+    engagement_application_name         VARCHAR(256),
+    engagement_application_type_id      VARCHAR(256),
+    engagement_application_type_name    VARCHAR(256),
+    visitor_profile_id                  BIGINT,
+    visitor_profile_name                VARCHAR(256),
+    lob_id                              BIGINT,
+    lob_name                            VARCHAR(256),
+    location_id                         BIGINT,
+    location_name                       VARCHAR(256),
+    profile_system_default              BOOLEAN,
+    behavior_system_default             BOOLEAN,
+    etl_source_file                     VARCHAR(256),
+    batch_id                            VARCHAR(36),
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

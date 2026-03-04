@@ -1,0 +1,49 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    report_date               TIMESTAMP NOT NULL,
+    calc_date                 TIMESTAMP,
+    instrument_id             VARCHAR(256) NOT NULL,
+    user_id                   VARCHAR(256),
+    legal_entity              VARCHAR(64),
+    country                   VARCHAR(10),
+    on_balance_ead            NUMERIC(18, 2),
+    off_balance_eod           NUMERIC(18, 2),
+    maturity_date             VARCHAR(256),
+    initial_pd                NUMERIC(18, 2),
+    current_rating            NUMERIC(18, 2),
+    pd                        NUMERIC(18, 2),
+    lgd                       NUMERIC(18, 2),
+    current_limit             NUMERIC(18, 2),
+    stage                     VARCHAR(1),
+    ecl_on                    NUMERIC(18, 2),
+    ecl_off                   NUMERIC(18, 2),
+    dpd                       VARCHAR(15),
+    ccf                       NUMERIC(18, 2),
+    is_ifrs                   VARCHAR(15),
+    instrument_type           VARCHAR(256),
+    instrument                VARCHAR(256),
+    product_flag              VARCHAR(256),
+    isoffbalance              VARCHAR(32),
+    fbsfi                     VARCHAR(4),
+    imsfi                     VARCHAR(7),
+    pfsfi                     VARCHAR(4),
+    tpdfi                     VARCHAR(4),
+    risgr                     VARCHAR(1),
+    batch_id                  VARCHAR(256) NOT NULL,
+    etl_source_file           VARCHAR(256),
+    etl_updated               TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

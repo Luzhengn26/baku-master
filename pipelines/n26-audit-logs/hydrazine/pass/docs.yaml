@@ -1,0 +1,67 @@
+name: hydrazine_pass
+description: The pass table stores information about airport lounge passes ordered
+  by users. Each pass represents a unit of access, tied to an external partner system
+  via identifiers and codes, and includes metadata related to usage, payment, and
+  the pass lifecycle. Contains a list of access passes purchased by users, in coordination
+  with external partners. These passes grant a limited number of entries and may be
+  free, discounted, or full-price. Each pass includes information about the user,
+  payment, and status, and can be linked to external services through partner identifiers.
+  Can be joined with pass_detail on pass_id.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for each specific pass record, serving as the primary
+    key for the table.
+- name: user_id
+  description: The unique identifier of the customer who owns the pass.
+- name: partner_order_id
+  description: An optional unique identifier for the order within the partner system.
+    This field depends on the order status.
+- name: partner_user_id
+  description: The unique identifier of the user within the partner's system.
+- name: charge_id
+  description: Unique identifier for the charge of the customer's pass. This field
+    depends on whether the pass is associated with a charge. (amount > 0)
+- name: code
+  description: ''
+- name: first_name
+  description: ''
+- name: last_name
+  description: ''
+- name: amount
+  description: The monetary amount charged for this specific pass.
+- name: currency
+  description: The currency of the `amount` (e.g., 'EUR').
+- name: number_of_entries
+  description: The total number of entries permitted by this pass.
+- name: status
+  description: The current status of the pass (e.g., 'draft', 'created', 'no_balance',
+    'failed', 'active', 'used', 'cancelled', 'to_be_cancelled').
+- name: ordered_at
+  description: The timestamp when the pass was ordered or purchased.
+- name: expires_at
+  description: The timestamp when the pass will expire and no longer be valid for
+    use.
+- name: cancelled_at
+  description: The timestamp when the pass was cancelled, if applicable. This field
+    will be `NULL` if the pass is not cancelled.
+- name: used_at
+  description: The timestamp when the pass was used. This field will be `NULL` if
+    the pass has not been used.
+- name: created
+  description: The timestamp when the record was initially created in the database.
+- name: updated
+  description: The timestamp when the record was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,104 @@
+name: kalium_processes
+description: 'Each row in this table is a kalium process of a user. This process can
+  be either KYC, SELFIE_VERIFICATION, DOCUMENT_RENEWAL or ADDRESS_VERIFICATION (this
+  can be filtered with the type column). For all process types (except ADDRESS_VERIFICATION),
+  a process is initiated in kalium (and hence in this table) when the user selects
+  a document on the document selection screen and clicks the continue button. Note
+  that this differs from the cmd_kyc_process initiated description which is fired
+  when the data is submitted by the user (e.g. if user sends photos for photo kyc).
+  In consequence, kalium processes has more rows than cmd_kyc_process. ADDRESS_VERIFICATIONS
+  are triggered for eligible users after completing all other post-provider checks.
+  For more information on address verification data, check [this confluence page](https://number26-jira.atlassian.net/wiki/spaces/PS/pages/3321364602/Address+Verification+Initiative+-+Data+Overview#Backend-implementation.1).
+  Although kalium is a service introduced in 2020 it should contain all historic kyc
+  processes ever attempted at N26. Note: KYC with any status (including COMPLETED)
+  can be manually reset by CS. In these situations, the row corresponding to the KYC
+  process that was reset has its previous status changed to RESET and the user is
+  prompted to re-do their KYC. This means that to compute the number of completed
+  KYCs we need to look for rows with non-null values in the completed column, rather
+  than filtering for status = ''COMPLETED'' (otherwise we will miss completed KYCs
+  that were reset).'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique Identifier of KYC process. Referred to as process_id in tables
+    linked to kalium_processes via the foreign key id.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp the row was updated in the database
+- name: user_id
+  description: Unique N26 user identifier
+- name: provider
+  description: The KYC provider, such as IDNOW. SAFENED is the old name for FOURTHLINE.
+    ARIAD_NEXT/ARIAD_NEXT_MANUAL is an IDnow product to verify addresses. RELIANCE,
+    seen in the routing_options source, is an approach used in certain markets and
+    currently performed by Fourthline, as opposed to an outsourcing approach used
+    in Germany, France and Italy.
+- name: provider_reference_id
+  description: Use this to join data to provider specific datasource. This is equal
+    to the process_id in Stibium for fourthline processes, the token for IDNow, Socure
+    reference ID, session.processId, Postident Ref No. or customer provider_id in
+    various other services.
+- name: status
+  description: The status of the KYC process. Includes USER_SUBMITTED (= user uploade
+    data), CORE_INFO_ERROR/IMPROPER_DOCS (fourthline/socure yellow flow), EMBARGO_PENDING,
+    INTERRUPTED (user interrupted flow and exited the app), SUBMITTED_TO_PROVIDER
+    (kalium has sent data to a provider service), TIMED_OUT (not used for fourthline;
+    provider SLA timed out), INITIATED (document selected), RESET (happens if CS resets
+    KYC status).
+- name: status_reason
+  description: More detailed reason for the kalium status (often coming from the provider-specific
+    microservices, such as stibium and idnow).
+- name: initiated
+  description: Timestamp when KYC process was initiated. This timestamp may come from
+    various points in the KYC flow depending on the provider. For the first step in
+    the KYC flow, see the 'initatiated_at' timestamp in kalium_analytics_routing_options.
+- name: completed
+  description: When the KYC process successfully completed.
+- name: zip_url
+  description: The URL to the ZIP file of the KYC process.
+- name: pdf_url
+  description: The URL to the PDF file of the KYC process.
+- name: primary_document
+  description: Primary document submitted (only available for KYC processes from mid
+    2020 onwards).
+- name: secondary_document
+  description: Secondary document submitted (only available for KYC processes from
+    mid 2020 onwards).
+- name: type
+  description: Used to distinguish KYC process records from various other processes
+- name: provider_completed
+  description: Timestamp for when Kalium receives a response from the provider specific
+    microservices (stibium and idnow). This is not exactly the moment when we receive
+    a response from the provider, as there is some processing that Stibium and Idnow
+    need to do before sending the data to kalium (which is run periodically with a
+    cron job), but should be close enough for most purposes. Only available for type
+    = 'KYC'.
+- name: tnc_country
+  description: ''
+- name: legal_entity
+  description: ''
+- name: submitted_to_provider_at
+  description: ''
+- name: method
+  description: KYC method used for the process (e.g., VIDEO, EID); nullable for older
+    records.
+- name: cancelled_at
+  description: ''
+- name: risk_assessment_passed
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

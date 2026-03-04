@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.au_time_boxed_limits CASCADE;
+
+CREATE VIEW public.au_time_boxed_limits  AS
+SELECT
+    au.audit_rev_timestamp,
+    au.audit_operation,
+
+    au.sequence,
+    au.created::TIMESTAMP WITHOUT TIME ZONE,
+    au.updated::TIMESTAMP WITHOUT TIME ZONE,
+    au.chain_id::VARCHAR(64),
+    au.provider_id,
+    au.external_id::VARCHAR(256),
+    au.account_id,
+    au.value_cents,
+    au.valid_from::TIMESTAMP WITHOUT TIME ZONE,
+    au.valid_to::TIMESTAMP WITHOUT TIME ZONE,
+
+    au.etl_updated
+FROM etl_reporting.aurum_time_boxed_limits AS au
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.au_time_boxed_limits OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.au_time_boxed_limits TO {{ reader }};
+{%- endfor %}

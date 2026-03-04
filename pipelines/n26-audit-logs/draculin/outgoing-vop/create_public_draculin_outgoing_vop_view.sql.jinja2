@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.draculin_outgoing_vop CASCADE;
+
+CREATE VIEW public.draculin_outgoing_vop AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created_at,
+    created,
+    updated,
+    request_id,
+    originator_user_id,
+    --beneficiary_iban,
+    --beneficiary_bic,
+    --beneficiary_provided_name,
+    vop_result,
+    --beneficiary_verified_name,
+    request_timestamp,
+    response_timestamp,
+    etl_updated
+FROM etl_reporting.draculin_outgoing_vop
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.draculin_outgoing_vop OWNER TO {{ default_owner }};

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.topaz_consent CASCADE;
+
+CREATE VIEW public.topaz_consent AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    processing_activity,
+    expires_at,
+    version,
+    --event_timestamps,
+    account_id,
+    last_event_type,
+    --last_event_updated_at,
+    legal_entity,
+    tnc_country,
+    etl_updated
+FROM etl_reporting.topaz_consent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.topaz_consent OWNER TO {{ default_owner }};

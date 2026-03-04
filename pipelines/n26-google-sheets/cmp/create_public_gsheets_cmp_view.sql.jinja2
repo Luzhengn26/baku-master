@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.gsheets_cmp CASCADE;
+
+CREATE VIEW public.gsheets_cmp AS
+SELECT
+    ds,
+    market,
+    reason,
+    type,
+    forecast,
+    etl_updated
+FROM etl_reporting.gsheets_cmp
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_cmp OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_cmp TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_cmp
+ORDER BY 1 LIMIT 0;

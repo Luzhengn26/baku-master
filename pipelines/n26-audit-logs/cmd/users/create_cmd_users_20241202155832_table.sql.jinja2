@@ -1,0 +1,60 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    id                             VARCHAR(255),
+    phone_number                   VARCHAR(255),
+    email                          VARCHAR(255),
+    first_name                     VARCHAR(255),
+    last_name                      VARCHAR(255),
+    birth_date                     BIGINT,
+    birth_place                    VARCHAR(255),
+    gender                         VARCHAR(255),
+    nationality                    VARCHAR(255),
+    first_ip                       VARCHAR(255),
+    created_old                    BIGINT,
+    updated_old                    BIGINT,
+    closed_at                      TIMESTAMP WITHOUT TIME ZONE,
+    national_identification_number VARCHAR(256),
+    card_name                      VARCHAR(256),
+    spouse_name                    VARCHAR(256),
+    preferred_name                 VARCHAR(256),
+    middle_name                    VARCHAR(256),
+    birth_country                  VARCHAR(256),
+    is_us_tax_liable               BOOLEAN,
+    has_us_citizenship             BOOLEAN,
+    previous_name                  VARCHAR(256),
+    created                        TIMESTAMPTZ,
+    updated                        TIMESTAMPTZ,
+    legal_entity_id                SMALLINT,
+    deceased_on                    DATE,
+    is_authorised_party_only       BOOLEAN,
+    self_declared_gender           VARCHAR(256),
+    created_at                     TIMESTAMPTZ,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

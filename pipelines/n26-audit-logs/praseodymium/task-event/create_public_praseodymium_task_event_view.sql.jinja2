@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.praseodymium_task_event CASCADE;
+
+CREATE VIEW public.praseodymium_task_event AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    task_id,
+    substring(sent_by, 0, 7) || '..' AS masked_sent_by,
+    json_extract_path_text(payload, 'type') AS payload_type,
+    substring(coalesce(json_extract_path_text(payload, 'assignee', 'email'), json_extract_path_text(payload, 'assignee')), 0, 7) || '..' AS payload_masked_assignee
+FROM etl_reporting.praseodymium_task_event
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.praseodymium_task_event OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.praseodymium_task_event TO {{ reader }};
+{%- endfor %}

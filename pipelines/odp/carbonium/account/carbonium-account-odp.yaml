@@ -1,0 +1,159 @@
+name: ODP_Carbonium_Account
+schedule: 4-59/5 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Carbonium
+  - ODP
+description: Extract audit logs from Carbonium and filter data from the "account" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 2370Mi
+jobs:
+  create-table-202511051700:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: odp_carbonium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_carbonium_account_table_202511051700.sql.jinja2
+      template_variables:
+        table_schema: carbonium
+        table_name: account_202511051700
+        source_pkeys:
+          - id
+
+  create-views-202511051700:
+    job_type: RunSqlJob
+    depends_on: [ create-table-202511051700 ]
+    database:
+      service_name: odp_carbonium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_account_private_view_202511051700.sql.jinja2
+        - templates/create_account_public_view_202511051700.sql.jinja2
+        - templates/create_account_compatibility_private_view.sql.jinja2
+      template_variables:
+        table_schema: carbonium
+        table_name: account_202511051700
+        private_schema: carbonium_private
+        public_schema: carbonium_public
+        view_name: account
+
+  transform-raw-to-csv-202511051700:
+    job_type: TransformRawFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Carbonium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)account(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - row_data.id
+          - row_data.type
+          - row_data.legal_entity
+          - row_data.currency
+          - row_data.status
+          - row_data.created
+          - row_data.updated
+          - row_data.role
+          - row_data.closed_at
+          - row_data.opened_at
+          - row_data.profile_id
+          - row_data.product_id
+          - row_data.previous_states
+          - row_data.closure_type
+          - row_data.ledger_key
+          - row_data.is_internal
+          - row_data.technical_overdraft_account_id
+          - row_data.parent_account_id
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-odp-202511051700:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-202511051700
+      - transform-raw-to-csv-202511051700
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_carbonium
+    params:
+      schema_name: carbonium
+      table_name: account_202511051700
+      source_pipeline_name: ODP_Carbonium_Account
+      source_job_name: transform-raw-to-csv-202511051700
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      copy_columns:
+        - id
+        - type
+        - legal_entity
+        - currency
+        - status
+        - created
+        - updated
+        - role
+        - closed_at
+        - opened_at
+        - profile_id
+        - product_id
+        - previous_states
+        - closure_type
+        - ledger_key
+        - is_internal
+        - technical_overdraft_account_id
+        - parent_account_id
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

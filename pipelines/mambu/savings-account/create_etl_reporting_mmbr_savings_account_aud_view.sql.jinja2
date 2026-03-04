@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }};
+
+CREATE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+SELECT
+    etl_updated AS redshift_etl_updated,
+    updated_etl AS replica_etl_updated,
+    last_modified_date AS source_etl_updated,
+    encoded_key,
+    CASE
+        -- If we get a new row with the same last_modified_date as the previous one, it wasn't updated by Mambu. In this case,
+        -- we use the updated_etl timestamp from the replica as approximation of the actual timestamp for valid_from.
+        WHEN last_modified_date = LAG(last_modified_date) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC)
+            THEN updated_etl
+        ELSE last_modified_date
+    END AS valid_from,
+    COALESCE(
+        CASE
+            -- Similar, if the last_modified date of the next row is the same as the current row, we use updated_etl instead
+            -- as the value for valid_to.
+            WHEN last_modified_date = LEAD(last_modified_date) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC)
+                THEN LEAD(updated_etl) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC) - INTERVAL '00:00:00.000001'
+            ELSE LEAD(last_modified_date) OVER (PARTITION BY encoded_key ORDER BY updated_etl ASC) - INTERVAL '00:00:00.000001'
+        END,
+        '2100-01-01 00:00:00'
+    ) AS valid_to,
+    account_holder_key,
+    product_type_key,
+    accrued_interest,
+    (balance * 100) :: BIGINT AS balance_cents,
+    overdraft_interest_accrued,
+    (overdraft_amount * 100) :: BIGINT AS overdraft_amount_cents,
+    (interest_due * 100) :: BIGINT AS interest_due_cents,
+    (fees_due * 100) AS fees_due_cents,
+    (overdraft_limit * 100) :: BIGINT AS overdraft_limit_cents,
+    CASE
+        WHEN allow_overdraft = 'b''\\x00''' THEN FALSE
+        WHEN allow_overdraft = 'b''\\x01''' THEN TRUE
+    END AS allow_overdraft,
+    last_set_to_arrears_date
+FROM etl_reporting.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};

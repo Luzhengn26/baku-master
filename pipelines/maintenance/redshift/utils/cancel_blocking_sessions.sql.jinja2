@@ -1,0 +1,13 @@
+CREATE OR REPLACE PROCEDURE maintenance.cancel_blocking_sessions(user_pattern TEXT, max_duration INT) AS $$
+DECLARE
+  rec RECORD;
+BEGIN
+  FOR rec IN SELECT * FROM admin.v_get_blocking_locks WHERE username ILIKE user_pattern AND block_min > max_duration LOOP
+    RAISE INFO 'Cancelling session % from user % (blocking since % seconds)', rec.pid, rec.username, rec.block_sec;
+    EXECUTE 'SELECT pg_terminate_backend(' || rec.pid || ');';
+  END LOOP;
+END;
+$$ LANGUAGE plpgsql;
+
+CALL maintenance.cancel_blocking_sessions('mb_%', 5);
+CALL maintenance.cancel_blocking_sessions('%_reader', 30);

@@ -1,0 +1,57 @@
+DROP VIEW IF EXISTS public.transaction_monitoring_dag CASCADE;
+
+CREATE VIEW public.transaction_monitoring_dag AS
+SELECT
+    t.nr_lnng,
+    t.reden_1,
+    t.reden_2,
+    t.reden_3,
+    t.reden_4,
+    t.reden_5,
+    t.reden_6,
+    t.reden_7,
+    t.reden_8,
+    t.reden_9,
+    t.bedrag_ontvangst,
+    --t.iban_ontvangst,
+    t.valutadatum_ontvangst,
+    --t.specificatie_ontvangst,
+    --t.uitgefilterde_naam_spec,
+    --t.naam_eerste_rekeninghouder,
+    --t.naam_tweede_rekeninghouder,
+    --t.straat_eerste_rekeninghouder,
+    --t.huisnr_eerste_rekhouder,
+    --t.postcode_eerste_rekeninghouder,
+    --t.wplts_eerste_rekhouder,
+    --t.iban_incasso,
+    t.ingangsdatum_lening,
+    t.hoofdsom_lening,
+    t.schuldrest_ultimo_vorige_maand,
+    t.achterstbdr_ultimo_vrg_maand,
+    t.betaalwijze_maandtermijnen,
+    t.ontv_als_perc_van_toetsink_jaar,
+    t.lti,
+    t.ltv,
+    t.nr_gldgvr,
+    t.nr_zklke_rltie,
+    t.nr_zklke_org,
+    t.nr_rel_bkng,
+    t.uitgesloten_trefwoord,
+    t.dtm_verwrk_bkng,
+    t.ind_match_voorl,
+    t.ind_match_naam,
+    t.reden1_perc,
+    t.reden2_bedr,
+    t.kd_aflswze_oms,
+    t.kd_rdn_afls_oms,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.transaction_monitoring_dag AS t
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.transaction_monitoring_dag OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.transaction_monitoring_dag TO {{ reader }};
+{%- endfor %}

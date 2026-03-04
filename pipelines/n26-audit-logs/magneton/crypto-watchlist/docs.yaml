@@ -1,0 +1,26 @@
+name: magneton_crypto_watchlist
+description: This table contains the information about crypto assets added in watchlist
+  by users. Even non crypto user can have assets in watchlist.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: N26 user id
+- name: asset_id
+  description: Crypto asset id added in users watchlist
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

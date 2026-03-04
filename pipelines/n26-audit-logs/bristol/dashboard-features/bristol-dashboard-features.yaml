@@ -1,0 +1,170 @@
+name: Bristol_Dashboard_Features
+schedule: 27-59/30 * * * *
+owner: moses.stevens@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Bristol
+description: Extract audit logs from Bristol and filter data from the "dashboard_features" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Bristol_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)dashboard_features(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.assessment_id
+        - row_data.instance
+        - row_data.dashboard_id
+        - row_data.dashboard_name
+        - row_data.dashboard_description
+        - row_data.average_total_runtime
+        - row_data.max_failure_rate
+        - row_data.max_card_count
+        - row_data.last_updated
+        - row_data.owners
+        - row_data.assessed_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        
+        nullchar: ""
+        
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_bristol_dashboard_features_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: bristol_dashboard_features_audit_log
+        view_schema: etl_reporting
+        view_name: bristol_dashboard_features
+        source_primary_keys: ['id']
+        sortkeys: ['id', 'audit_rev_timestamp']
+        distkey: id
+        
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bristol_dashboard_features_audit_log
+      manifest_path: rdbms/Bristol_Dashboard_Features/import-to-redshift/manifest
+      source_pipeline_name: Bristol_Dashboard_Features
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      - TRUNCATECOLUMNS
+      - EMPTYASNULL
+      
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - assessment_id
+      - instance
+      - dashboard_id
+      - dashboard_name
+      - dashboard_description
+      - average_total_runtime
+      - max_failure_rate
+      - max_card_count
+      - last_updated
+      - owners
+      - assessed_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        
+        nullchar: ""
+        
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_bristol_dashboard_features_view.sql.jinja2

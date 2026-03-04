@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.idnow_forecasts CASCADE;
+CREATE OR REPLACE VIEW public.idnow_forecasts AS
+WITH recent AS (
+    SELECT SUBSTRING(etl_source_file, 13, 10) AS date_of_upload
+    FROM etl_reporting.idnow_forecasts
+)
+SELECT
+    forecast_submission,
+    provider,
+    date,
+    weekday,
+    deu,
+    eng,
+    esp,
+    fra,
+    ita,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.idnow_forecasts
+WHERE SUBSTRING(etl_source_file, 13, 10) = (SELECT MAX(recent.date_of_upload) FROM recent)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.idnow_forecasts OWNER TO {{ default_owner }};

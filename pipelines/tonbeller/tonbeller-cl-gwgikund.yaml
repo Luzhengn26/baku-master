@@ -1,0 +1,280 @@
+name: Tonbeller_CL_GWGIKUND_Import
+schedule: "35 */4 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWGIKUND table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 500m
+  memory: 242Mi
+jobs:
+  create-cl-gwgikund-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwgikund.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwgikund_raw
+        view_name: tonbeller_cl_gwgikund
+
+  extract-cl-gwgikund:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwgikund-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWGIKUND
+        source_columns:
+        - INSTITUTSNR
+        - KUNDNR
+        - KU_ALIAS
+        - KU_FUNDSTELLE
+        - KU_TREFFERPROZ
+        - KU_NCCT_LAND
+        - H_NCCT_LAND
+        - V_NCCT_LAND
+        - NAT_NCCT_LAND
+        - SEGNR
+        - KDALTER
+        - ANZ_TAGE_KD_EROEFF
+        - GEB_NCCT_LAND
+        - LIEFERDAT
+        - GEHMO
+        - DATGEH
+        - GES_VERM
+        - ANT_VERM
+        - KD_SP_01
+        - KD_SP_02
+        - KD_SP_03
+        - KD_SP_04
+        - KD_SP_05
+        - KD_SP_06
+        - KD_SP_07
+        - KD_SP_08
+        - KD_SP_09
+        - KD_SP_10
+        - KD_SP_11
+        - KD_SP_12
+        - KD_SP_13
+        - KD_SP_14
+        - KD_SP_15
+        - KD_SP_16
+        - KD_SP_17
+        - KD_SP_18
+        - KD_SP_19
+        - KD_SP_20
+        - KD_SP_21
+        - KD_SP_22
+        - KD_SP_23
+        - KD_SP_24
+        - KD_SP_25
+        - KD_SP_26
+        - KD_SP_27
+        - KD_SP_28
+        - KD_SP_29
+        - KD_SP_30
+        - KD_SP_31
+        - KD_SP_32
+        - KD_SP_33
+        - KD_SP_34
+        - KD_SP_35
+        - KD_SP_36
+        - KD_SP_37
+        - KD_SP_38
+        - KD_SP_39
+        - KD_SP_40
+        - KD_SP_41
+        - KD_SP_42
+        - KD_SP_43
+        - KD_SP_44
+        - KD_SP_45
+        - KD_SP_46
+        - KD_SP_47
+        - KD_SP_48
+        - KD_NP_01
+        - KD_NP_02
+        - KD_NP_03
+        - KD_NP_04
+        - KD_NP_05
+        - KD_NP_06
+        - KD_NP_07
+        - KD_NP_08
+        - KD_NP_09
+        - KD_NP_10
+        - ANZKTO
+        - ANZKTO_EIGENE
+        - ANZKTO_VFB
+        - CLOSEDATTIME
+        - SL_LISTNAME
+        - SL_ID
+        - PEP_PROVIDER
+        - PEP_FUNDSTELLE
+        - PEP_TYP
+        - PEP_PEPDATUM
+        - PEP_STATUS
+        - PEP_TREFFERPROZ
+        - PEP_RISIKO
+        - PEP_STATUS_DET
+        - PEP_PSTATUSERBE
+        - PEP_RISIKOERBE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwgikund-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwgikund
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwgikund_raw
+      manifest_path: rdbms/Tonbeller_CL_GWGIKUND_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWGIKUND_Import
+      source_job_name: extract-cl-gwgikund
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - institutsnr
+        - kundnr
+        - ku_alias
+        - ku_fundstelle
+        - ku_trefferproz
+        - ku_ncct_land
+        - h_ncct_land
+        - v_ncct_land
+        - nat_ncct_land
+        - segnr
+        - kdalter
+        - anz_tage_kd_eroeff
+        - geb_ncct_land
+        - lieferdat
+        - gehmo
+        - datgeh
+        - ges_verm
+        - ant_verm
+        - kd_sp_01
+        - kd_sp_02
+        - kd_sp_03
+        - kd_sp_04
+        - kd_sp_05
+        - kd_sp_06
+        - kd_sp_07
+        - kd_sp_08
+        - kd_sp_09
+        - kd_sp_10
+        - kd_sp_11
+        - kd_sp_12
+        - kd_sp_13
+        - kd_sp_14
+        - kd_sp_15
+        - kd_sp_16
+        - kd_sp_17
+        - kd_sp_18
+        - kd_sp_19
+        - kd_sp_20
+        - kd_sp_21
+        - kd_sp_22
+        - kd_sp_23
+        - kd_sp_24
+        - kd_sp_25
+        - kd_sp_26
+        - kd_sp_27
+        - kd_sp_28
+        - kd_sp_29
+        - kd_sp_30
+        - kd_sp_31
+        - kd_sp_32
+        - kd_sp_33
+        - kd_sp_34
+        - kd_sp_35
+        - kd_sp_36
+        - kd_sp_37
+        - kd_sp_38
+        - kd_sp_39
+        - kd_sp_40
+        - kd_sp_41
+        - kd_sp_42
+        - kd_sp_43
+        - kd_sp_44
+        - kd_sp_45
+        - kd_sp_46
+        - kd_sp_47
+        - kd_sp_48
+        - kd_np_01
+        - kd_np_02
+        - kd_np_03
+        - kd_np_04
+        - kd_np_05
+        - kd_np_06
+        - kd_np_07
+        - kd_np_08
+        - kd_np_09
+        - kd_np_10
+        - anzkto
+        - anzkto_eigene
+        - anzkto_vfb
+        - closedattime
+        - sl_listname
+        - sl_id
+        - pep_provider
+        - pep_fundstelle
+        - pep_typ
+        - pep_pepdatum
+        - pep_status
+        - pep_trefferproz
+        - pep_risiko
+        - pep_status_det
+        - pep_pstatuserbe
+        - pep_risikoerbe
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.simendan_change_plan CASCADE;
+
+CREATE VIEW public.simendan_change_plan AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    esim_id,
+    requested_at,
+    scheduled_at,
+    discarded_at,
+    plan_offering_id,
+    reason,
+    status,
+    created,
+    updated,
+    completed_at,
+    plan_offering_discount_id,
+    original_plan_id,
+    resulting_plan_id,
+    etl_updated
+FROM etl_reporting.simendan_change_plan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_change_plan OWNER TO {{ default_owner }};

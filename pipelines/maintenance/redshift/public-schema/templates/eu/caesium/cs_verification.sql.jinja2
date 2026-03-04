@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.cs_verification CASCADE;
+
+CREATE VIEW public.cs_verification  AS
+SELECT
+    cs.audit_rev_timestamp,
+    cs.audit_operation,
+
+    cs.id,
+    cs.created,
+    cs.updated,
+    cs.user_id::VARCHAR(256),
+    cmd_user.user_created,
+    cs.status::VARCHAR(256),
+    cs.expires_at,
+    cs.callback_at,
+    cs.channel_id,
+    cs.can_attempt_expiration_at,
+
+    cs.etl_updated
+FROM etl_reporting.caesium_verification AS cs
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cs.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cs_verification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cs_verification TO {{ reader }};
+{%- endfor %}

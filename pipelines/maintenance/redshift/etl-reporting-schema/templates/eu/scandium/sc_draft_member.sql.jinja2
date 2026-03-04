@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.sc_draft_member CASCADE;
+
+CREATE VIEW etl_reporting.sc_draft_member  AS
+SELECT
+    sc.audit_rev_timestamp,
+    sc.audit_operation,
+
+    sc.id::VARCHAR(256),
+    sc.created,
+    sc.country,
+    sc.product_type,
+    sc.action,
+    sc.questionnaire_payload::VARCHAR(65535),
+    sc.precondition_satisfied,
+    sc.event_sent,
+    sc.updated,
+    sc.user_id,
+    cmd_user.user_created,
+
+    sc.etl_updated
+FROM etl_reporting.scandium_draft_member AS sc
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON sc.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sc_draft_member OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sc_draft_member TO {{ reader }};
+{%- endfor %}

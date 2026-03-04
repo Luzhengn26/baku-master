@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.cmd_user_preferences CASCADE;
+
+CREATE VIEW public.cmd_user_preferences AS
+SELECT
+    cmd_user_preferences.id,
+    cmd_user_preferences.created,
+    cmd_user_preferences.updated,
+    cmd_user.user_created,
+    cmd_user_preferences.locale,
+    cmd_user_preferences.newsletter_opt_in,
+    cmd_user_preferences.visible_as_contact,
+    cmd_user_preferences.facebook_audience_consent,
+    cmd_user_preferences.marketing_push_notifications_opt_in,
+    cmd_user_preferences.marketing_in_app_update_opt_in,
+    cmd_user_preferences.data_processing_opt_in,
+    cmd_user_preferences.marketing_in_app_chat_opt_in,
+    cmd_user_preferences.user_id
+FROM etl_reporting.customer_userpreferences AS cmd_user_preferences
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cmd_user_preferences.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_preferences OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_preferences TO {{ reader }};
+{%- endfor %}

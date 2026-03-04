@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.mktg_asa_campaign_overview CASCADE;
+CREATE OR REPLACE VIEW public.mktg_asa_campaign_overview AS
+WITH
+most_recent AS (
+    SELECT
+        campaign_id,
+        campaign_name,
+        status,
+        etl_source_file,
+        etl_updated,
+        ROW_NUMBER() OVER (PARTITION BY campaign_id ORDER BY date DESC) AS row_num
+    FROM
+        etl_reporting.mktg_asa_campaign_overview
+)
+SELECT
+    campaign_id,
+    campaign_name,
+    status,
+    etl_source_file,
+    etl_updated
+FROM
+    most_recent
+WHERE
+    row_num = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_asa_campaign_overview OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_asa_campaign_overview TO {{ reader }};
+{%- endfor %}

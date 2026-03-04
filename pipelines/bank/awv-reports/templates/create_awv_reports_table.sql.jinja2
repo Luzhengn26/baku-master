@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    id                                          VARCHAR(32) NOT NULL PRIMARY KEY,
+    booking_date                                DATE ENCODE DELTA,
+    purpose_of_payment                          VARCHAR(256),
+    type                                        VARCHAR(32),
+    ba                                          INTEGER,
+    country_code                                VARCHAR(32),
+    identifier                                  INTEGER,
+    amount_in_eur                               VARCHAR(32),
+    cancel                                      VARCHAR(32),
+    etl_source_file                             VARCHAR(256),
+    batch_id                                    VARCHAR(256),
+    etl_updated                                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

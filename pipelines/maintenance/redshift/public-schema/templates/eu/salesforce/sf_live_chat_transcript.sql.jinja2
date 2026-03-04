@@ -1,0 +1,46 @@
+DROP VIEW IF EXISTS public.sf_live_chat_transcript CASCADE;
+
+CREATE VIEW public.sf_live_chat_transcript AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_livechattranscript. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    lt.id,
+    to_char(lt.system_modstamp, 'YYYY-MM-DD') + 'T' + to_char(lt.system_modstamp, 'HH24:MI:SS') AS systemmodstamp,
+    lt.created_by_id,
+    lt.created_date,
+    lt.account_id,
+    lt.abandoned,
+    lt.chat_duration,
+    lt.wait_time,
+    lt.ended_by,
+    lt.average_response_time_operator,
+    lt.average_response_time_visitor,
+    lt.max_response_time_operator,
+    lt.max_response_time_visitor,
+    lt.operator_message_count,
+    lt.visitor_message_count,
+    lt.live_chat_button_id,
+    lb.developer_name,
+    lt.owner_id,
+    lt.platform,
+    lt.is_chatbot_c AS is_chatbot,
+    lt.chatbot_transcript_c AS chatbot_transcript,
+    lt.tag_c AS chat_tag,
+    lt.caesium_uuid_c AS caesium_uuid,
+    lt.is_escalated_c AS is_escalated,
+    lt.user_id_c#userid__c AS user_id, -- noqa: L012, L057, PRS
+    lt.chat_origin_c AS chat_origin,
+    lt.language_c AS language,
+    lt.legal_entity_c AS legal_entity,
+    lt.skill_c AS skill,
+    lt.intent_c AS intent,
+    lt.etl_updated
+FROM etl_reporting.salesforce_livechattranscript AS lt
+LEFT JOIN etl_reporting.salesforce_livechatbutton AS lb
+    ON lt.live_chat_button_id = lb.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_live_chat_transcript OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_live_chat_transcript TO {{ reader }};
+{%- endfor %}

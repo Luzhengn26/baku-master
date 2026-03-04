@@ -1,0 +1,59 @@
+name: potassium_account_accruals_log
+description: Table that displays account accruals log containing accrual calculations
+  per account and value date.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key.
+- name: created
+  description: Record creation timestamp.
+- name: updated
+  description: Record update timestamp.
+- name: account_id
+  description: Account identifier.
+- name: product_id
+  description: Product identifier (UUID).
+- name: balance
+  description: Account balance used for accrual calculation.
+- name: balance_type
+  description: Balance type used for accrual calculation.
+- name: interest_rate
+  description: Effective interest rate used for the accrual calculation.
+- name: overdraft_limit
+  description: Overdraft limit for the account at the time of accrual calculation.
+- name: accrual_type
+  description: Type of the accrual. A single account can have multiple accruals for
+    a value date.
+- name: accrual_amount
+  description: Actual accrual amount calculated for the accrual type.
+- name: value_date
+  description: Day for which the accrual is effective.
+- name: issued_on
+  description: Used for versioning entries in the table.
+- name: balance_calculated_at
+  description: Timestamp when the balance used for accrual calculation was calculated.
+- name: accrual_status
+  description: Indicates the status of the accrual, e.g. ALLOWED, DISABLED_DUE_TO_ACC_STATUS,
+    DISABLED_DUE_TO_GRACE_PERIOD
+- name: overridden_amount
+  description: The previously calculated accrual amount that was overridden by a new
+    calculation.
+- name: overridden_accrual_id
+  description: id of the accrual that was overridden by this accrual.
+- name: last_for_period
+  description: Indicates if this is the last accrual for the period.
+- name: applied_interest_rates
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

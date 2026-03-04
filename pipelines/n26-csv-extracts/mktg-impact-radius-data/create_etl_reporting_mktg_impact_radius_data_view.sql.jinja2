@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH rn AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY date, partner_id, ad_id ORDER BY etl_updated DESC) AS row_num
+    FROM
+        {{ table_schema|default('ods', true) }}.{{ table_name }}
+)
+SELECT
+    date,
+    ad_name,
+    ad_id,
+    ad_type,
+    landing_page,
+    partner_id,
+    partner,
+    impressions,
+    clicks,
+    calls,
+    actions,
+    revenue,
+    cpc_cost,
+    actions_cost,
+    click_cost,
+    client_cost,
+    total_cost,
+    viewable_impressions,
+    cpc,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM
+    rn
+WHERE
+    row_num = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.reference_crm_notaries CASCADE;
+
+CREATE VIEW public.reference_crm_notaries AS
+SELECT -- noqa: L036
+    nr_pers,
+    dtm_geb_pers,
+    ind_gesl,
+    kd_aanhf,
+    kd_bs,
+    kd_ntnltt,
+    kd_ttl,
+    nm_pers,
+    nr_sofi,
+    vl_pers,
+    vv_pers,
+    dtm_ovrldn,
+    nr_inschrf_kvk,
+    nr_rsin,
+    etl_updated
+FROM etl_reporting.reference_crm_notaries
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.reference_crm_notaries OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.reference_crm_notaries TO {{ reader }};
+{%- endfor %}

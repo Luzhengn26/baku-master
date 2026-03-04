@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.pre_kyc_closure_group_b;
+
+CREATE VIEW public.pre_kyc_closure_group_b AS
+SELECT
+    user_id,
+    -- first_name,
+    -- last_name,
+    -- birth_date,
+    -- email,
+    country_tnc_legal,
+    -- legal_entity,
+    language,
+    -- user_created,
+    -- email_confirm_group,
+    email_confirmed_timestamp,
+    nationality,
+    newsletter_opt_in,
+    user_signed_up_month,
+    -- user_signed_up_period,
+    etl_source_file,
+    etl_updated
+FROM {{ write_schema_prefix }}{{ view_schema|default('etl_reporting', true) }}.pre_kyc_closure_group_b
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pre_kyc_closure_group_b OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pre_kyc_closure_group_b TO {{ reader }};
+{%- endfor %}

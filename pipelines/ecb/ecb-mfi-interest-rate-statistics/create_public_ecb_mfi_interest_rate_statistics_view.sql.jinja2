@@ -1,0 +1,51 @@
+DROP VIEW IF EXISTS public.ecb_mfi_interest_rate_statistics CASCADE;
+
+CREATE VIEW public.ecb_mfi_interest_rate_statistics AS
+SELECT
+    key                   ,
+    freq                  ,
+    ref_area              ,
+    bs_rep_sector         ,
+    bs_item               ,
+    maturity_not_irate    ,
+    data_type_mir         ,
+    amount_cat            ,
+    bs_count_sector       ,
+    currency_trans        ,
+    ir_bus_cov            ,
+    time_period           ,
+    obs_value             ,
+    obs_status            ,
+    obs_conf              ,
+    obs_pre_break         ,
+    obs_com               ,
+    time_format           ,
+    breaks                ,
+    collection            ,
+    compiling_org         ,
+    diss_org              ,
+    dom_ser_ids           ,
+    publ_ecb              ,
+    publ_mu               ,
+    publ_public           ,
+    unit_index_base       ,
+    compilation           ,
+    coverage              ,
+    decimals              ,
+    nat_title             ,
+    source_agency         ,
+    title                 ,
+    title_compl           ,
+    unit                  ,
+    unit_mult             ,
+    batch_id              ,
+    etl_source_file       ,
+    etl_updated
+FROM etl_reporting.ecb_mfi_interest_rate_statistics
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ecb_mfi_interest_rate_statistics OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ecb_mfi_interest_rate_statistics TO {{ reader }};
+{%- endfor %}

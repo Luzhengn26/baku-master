@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    reporting_date            TIMESTAMP NOT NULL,
+    user_id                   BIGINT NOT NULL,
+    account_number            BIGINT NOT NULL,
+    account_id                BIGINT NOT NULL,
+    account_type              VARCHAR(256) NOT NULL,
+    account_creation_date     TIMESTAMP NOT NULL,
+    balance_eur               NUMERIC(18, 2) NOT NULL,
+    currency_eur              VARCHAR(3) NOT NULL,
+    balance_brl               NUMERIC(18, 2) NOT NULL,
+    currency_brl              VARCHAR(3) NOT NULL,
+    interest_paid_eur         NUMERIC(18, 2),
+    interest_paid_brl         NUMERIC(18, 2),
+    overdraft_limit           NUMERIC(18, 2),
+    overdraft_timestamp       TIMESTAMP,
+    sllp_ewb                  NUMERIC(18, 2),
+    gllp_pwb                  NUMERIC(18, 2),
+    etl_updated_br            TIMESTAMP NOT NULL,
+    credit_card_portfolio_eur NUMERIC(18, 2),
+    cc_interest_paid_eur      NUMERIC(18, 2),
+    batch_id                  VARCHAR(256) NOT NULL,
+    etl_source_file           VARCHAR(256),
+    etl_updated               TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS public.{{ table_name }} (
+    id                 INTEGER IDENTITY(0, 1),
+    pipeline_name      TEXT NOT NULL,
+    table_name         TEXT NOT NULL,
+    row_count          INTEGER NOT NULL,
+    last_fetched       TIMESTAMP WITH TIME ZONE,
+    etl_updated        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (etl_updated);
+
+ALTER TABLE public.{{ table_name }} OWNER TO {{ default_owner }};
+
+INSERT INTO public.{{ table_name }} (pipeline_name, table_name, row_count, last_fetched)
+  {% for item in pipeline_table_combinations %}
+  {% set list_ = item.split(';') %}
+  SELECT '{{ list_[0] }}' AS pipeline_name, '{{ list_[1] }}_audit_log' AS table_name, COUNT(*) AS row_count, max(audit_rev_timestamp) AS last_fetched FROM etl_reporting.{{ list_[1] }}_audit_log
+  {% if not loop.last %}
+  UNION ALL
+  {% endif %}{% if loop.last %};{% endif %}
+  {% endfor %}

@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.tellurium_card_holders CASCADE;
+
+CREATE VIEW public.tellurium_card_holders AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    card_id,
+    person_id,
+    role,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.tellurium_card_holders
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_card_holders OWNER TO {{ default_owner }};

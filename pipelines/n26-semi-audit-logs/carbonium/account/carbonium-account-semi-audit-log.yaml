@@ -1,0 +1,262 @@
+name: Carbonium_Account_Semi_Audit_Log
+owner:
+tags:
+- Import
+- N26_Semi_Audit_Log
+- RDBMS
+- Carbonium
+- Keep_Schedule
+- Deprecated
+description: Extract semi audit logs from Carbonium and filter data from the "account"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- staging
+- live
+resources:
+  cpu: 1
+  memory: 512Mi
+jobs:
+  extract-postgresql-table-20240424155000:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: carbonium_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: account
+        source_columns:
+        - id
+        - type
+        - legal_entity
+        - currency
+        - status
+        - created
+        - updated
+        - role
+        - closed_at
+        - opened_at
+        - profile_id
+        - product_id
+        - is_internal
+        source_where_conditions: []
+        batch_size: 250000
+        fetch_column: updated
+        fetch_column_type: timestamptz
+        source_latency_interval_seconds: 600
+        default_fetch_start: '''2010-01-01 00:00:00+00'''
+        terminate_long_running_transactions: true
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+        partition_keys: []
+  transform-raw-to-csv-20240424155000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-postgresql-table-20240424155000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Carbonium_Account_Semi_Audit_Log
+      source_job_name:
+      - extract-postgresql-table-20240424155000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - id
+        - type
+        - legal_entity
+        - currency
+        - status
+        - created
+        - updated
+        - role
+        - closed_at
+        - opened_at
+        - profile_id
+        - product_id
+        - is_internal
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - id
+        - type
+        - legal_entity
+        - currency
+        - status
+        - created
+        - updated
+        - role
+        - closed_at
+        - opened_at
+        - profile_id
+        - product_id
+        - is_internal
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20240424155000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_carbonium_account_table.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      - create_carbonium_account_compatibility_view.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: carbonium_account_20240424155000_semi_audit_log
+        view_schema: etl_reporting_depr
+        view_name: carbonium_account_v2
+        comp_view_schema: etl_reporting_depr
+        comp_view_name: carbonium_account
+        source_primary_keys:
+        - id
+  import-to-redshift-20240424155000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240424155000
+    - transform-raw-to-csv-20240424155000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: carbonium_account_20240424155000_semi_audit_log
+      manifest_path: rdbms/Carbonium_Account_Semi_Audit_Log/import-to-redshift/manifest
+      source_pipeline_name: Carbonium_Account_Semi_Audit_Log
+      source_job_name: transform-raw-to-csv-20240424155000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - type
+      - legal_entity
+      - currency
+      - status
+      - created
+      - updated
+      - role
+      - closed_at
+      - opened_at
+      - profile_id
+      - product_id
+      - is_internal
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240424155000:
+    depends_on:
+    - create-table-20240424155000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_carbonium_account_view.sql.jinja2
+  create-semi-audit-log-view-20240424155000:  # make a separate job because of Deadlock issue
+    depends_on:
+      - create-table-20240424155000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_carbonium_account_semi_audit_log_view.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: carbonium_account_20240424155000_semi_audit_log
+        historical_view_schema: etl_reporting_depr
+        historical_view_name: carbonium_account_semi_audit_log
+  create-semi-audit-log-view-deprecated:  # TODO: remove once AE create a DBT model. Ref: https://chat.google.com/room/AAAA14n6rC0/vcdfTeuWSm4/ZLytOKGPOXA?cls=10
+    depends_on:
+      - create-table-20240424155000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_carbonium_account_semi_audit_log_depr_view.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: carbonium_account_semi_audit_log # deprecated table
+        historical_view_schema: etl_reporting_depr
+        historical_view_name: carbonium_account_semi_audit_log
+  create-public-semi-audit-log-view-20240424155000:
+    depends_on:
+      - create-semi-audit-log-view-20240424155000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - create_public_carbonium_account_semi_audit_log_view.sql.jinja2
+      run_mode: on-change
+  create-comp-public-view:
+    depends_on:
+      - create-semi-audit-log-view-20240424155000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - create_public_carbonium_account_compatibility_view.sql.jinja2
+      run_mode: on-change

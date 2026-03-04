@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.silicon_survey CASCADE;
+
+CREATE VIEW public.silicon_survey AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    survey_name,
+    created,
+    updated,
+    use_case,
+    submission_interval_in_minutes,
+    display_name,
+    description,
+    status,
+    activated_at,
+    deactivated_at,
+    team_name,
+    segment_name,
+    owners,
+    created_at,
+    is_anonymous,
+    etl_updated
+FROM etl_reporting.silicon_survey
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_survey OWNER TO {{ default_owner }};

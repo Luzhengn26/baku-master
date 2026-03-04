@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    id                              NUMERIC(32, 16),
+    institutsnr                     VARCHAR(256),
+    stelle_id                       NUMERIC(32, 16),
+    federal_regulator               VARCHAR(256),
+    filername                       VARCHAR(256),
+    tin                             VARCHAR(256),
+    tin_type                        VARCHAR(256),
+    fininst_type                    VARCHAR(256),
+    fininst_other                   VARCHAR(256),
+    securities_type                 VARCHAR(256),
+    securitiestype_other            VARCHAR(256),
+    identification_type             VARCHAR(256),
+    identification_number           VARCHAR(256),
+    address_id                      NUMERIC(32, 16),
+    alternate_name                  VARCHAR(256),
+    tcc                             VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

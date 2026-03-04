@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS {{ view_schema|default('private', true) }}.{{ historical_view_name }};
+
+CREATE VIEW {{ view_schema|default('private', true) }}.{{ historical_view_name }} AS
+SELECT
+    employee_id,
+    worker_type,
+    employee_type,
+    hire_date,
+    original_hire_date,
+    probation_end_date,
+    end_employment_date,
+    time_type,
+    pay_rate_type,
+    job_profile,
+    position,
+    position_id,
+    position_primary,
+    position_start_date,
+    location,
+    scheduled_weekly_hours,
+    fte,
+    company,
+    cost_center_name,
+    cost_center_id,
+    division,
+    manager_id,
+    remote_worker,
+    termination_date,
+    termination_reason,
+    termination_regrettable,
+    last_day_of_work,
+    supervisory_organization,
+    teleopti,
+    teams,
+    payroll_id,
+    greenhouse_id,
+    kurzarbeit_status,
+
+    batch_id,
+    etl_updated
+
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('private', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

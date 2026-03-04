@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.dwh_mktg_manual_costs CASCADE;
+CREATE VIEW public.dwh_mktg_manual_costs AS
+SELECT
+    channel,
+    sub_channel,
+    campaign,
+    country,
+    city,
+    start_date_dd,
+    end_date_dd,
+    cost_without_vat_nn,
+    currency,
+    estimate_flag,
+    vendor_name,
+    invoice_id,
+    acquisition_flag,
+    description,
+    created_dd,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.dwh_mktg_manual_costs
+WHERE etl_updated = (SELECT MAX(etl_updated) FROM etl_reporting.dwh_mktg_manual_costs )
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_mktg_manual_costs OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.dwh_mktg_manual_costs TO {{ reader }};
+{% endfor %}

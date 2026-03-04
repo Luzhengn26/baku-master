@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS etl_reporting.zno_transaction_info CASCADE;
+
+CREATE VIEW etl_reporting.zno_transaction_info  AS
+SELECT
+    zn.audit_rev_timestamp,
+    zn.audit_operation,
+
+    zn.id::VARCHAR(256),
+    zn.created,
+    zn.updated,
+    zn.display_timestamp,
+    zn.external_id::VARCHAR(256),
+    zn.initiator_user_id::VARCHAR(256),
+    zn.account_id,
+    zn.amount,
+    zn.currency::VARCHAR(256),
+    zn.category,
+    zn.is_user_category,
+    zn.associated_user_ids::VARCHAR(1024),
+    zn.link_id,
+    zn.merchant_id::VARCHAR(256),
+    zn.is_visible,
+    zn.status,
+    zn.type,
+    zn.payment_scheme,
+    zn.is_migration,
+
+    zn.etl_updated
+FROM etl_reporting.zincum_transaction_info AS zn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.zno_transaction_info OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.zno_transaction_info TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,27 @@
+name: copernicium_account_closure
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the account closure event
+- name: account_id
+  description: Account to be closed
+- name: status
+  description: Indicates the process status of a specific event
+- name: created
+  description: Timestamp when this event was created.
+- name: updated
+  description: Timestamp when this event was updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

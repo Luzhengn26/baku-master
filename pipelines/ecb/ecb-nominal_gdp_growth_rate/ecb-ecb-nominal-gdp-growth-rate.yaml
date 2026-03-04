@@ -1,0 +1,260 @@
+name: Import_ECB_Nominal_Gdp_Growth_Rate
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - ECB
+description: Import CSV files that contain historical ECB nominal gdp growth rate.
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 150m
+  memory: 296Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_ecb_nominal_gdp_growth_rate_table.sql.jinja2
+        - ../create_ecb_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ecb_nominal_gdp_growth_rate
+        view_schema: etl_reporting
+        view_name: ecb_nominal_gdp_growth_rate
+        sortkeys: ['key']
+        diststyle: AUTO
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdw-wsrest.ecb.europa.eu/service/data/MNA/Q.S+Y.AT+BE+CY+DE+EE+ES+FI+FR+GR+IE+IT+LT+LU+LV+MT+NL+PT+SI+SK.W2.S1.S1.B.B1GQ._Z._Z._Z.EUR+XDC.LR.GY?startPeriod=2000&format=csvdata"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_ECB_Nominal_Gdp_Growth_Rate
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - key
+          - freq
+          - adjustment
+          - ref_area
+          - counterpart_area
+          - ref_sector
+          - counterpart_sector
+          - accounting_entry
+          - sto
+          - instr_asset
+          - activity
+          - expenditure
+          - unit_measure
+          - prices
+          - transformation
+          - time_period
+          - obs_value
+          - obs_status
+          - conf_status
+          - pre_break_value
+          - comment_obs
+          - embargo_date
+          - time_format
+          - comment_ts
+          - compiling_org
+          - currency
+          - data_comp
+          - decimals
+          - diss_org
+          - last_update
+          - ref_period_detail
+          - ref_year_price
+          - repyearend
+          - repyearstart
+          - table_identifier
+          - time_per_collect
+          - title
+          - title_compl
+          - unit_mult
+          - comment_dset
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - key
+          - freq
+          - adjustment
+          - ref_area
+          - counterpart_area
+          - ref_sector
+          - counterpart_sector
+          - accounting_entry
+          - sto
+          - instr_asset
+          - activity
+          - expenditure
+          - unit_measure
+          - prices
+          - transformation
+          - time_period
+          - obs_value
+          - obs_status
+          - conf_status
+          - pre_break_value
+          - comment_obs
+          - embargo_date
+          - time_format
+          - comment_ts
+          - compiling_org
+          - currency
+          - data_comp
+          - decimals
+          - diss_org
+          - last_update
+          - ref_period_detail
+          - ref_year_price
+          - repyearend
+          - repyearstart
+          - table_identifier
+          - time_per_collect
+          - title
+          - title_compl
+          - unit_mult
+          - comment_dset
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ecb_nominal_gdp_growth_rate
+      manifest_path: import_ecb_nominal_gdp_growth_rate/import_ecb_nominal_gdp_growth_rate/import-to-redshift/manifest
+      source_pipeline_name: Import_ECB_Nominal_Gdp_Growth_Rate
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - key
+          - freq
+          - adjustment
+          - ref_area
+          - counterpart_area
+          - ref_sector
+          - counterpart_sector
+          - accounting_entry
+          - sto
+          - instr_asset
+          - activity
+          - expenditure
+          - unit_measure
+          - prices
+          - transformation
+          - time_period
+          - obs_value
+          - obs_status
+          - conf_status
+          - pre_break_value
+          - comment_obs
+          - embargo_date
+          - time_format
+          - comment_ts
+          - compiling_org
+          - currency
+          - data_comp
+          - decimals
+          - diss_org
+          - last_update
+          - ref_period_detail
+          - ref_year_price
+          - repyearend
+          - repyearstart
+          - table_identifier
+          - time_per_collect
+          - title
+          - title_compl
+          - unit_mult
+          - comment_dset
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ecb_nominal_gdp_growth_rate_view.sql.jinja2

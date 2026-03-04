@@ -1,0 +1,58 @@
+name: beryl_mandate
+description: A mandate is an authorisation provided to a third party to debit a user
+  in the future.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Unique identifier of the mandate
+- name: user_id
+  description: Unique identifier of the user
+- name: account_id
+  description: Unique identifier of the N26 account
+- name: bizum_transaction_id
+  description: Transaction Id in Bizum
+- name: bizum_parent_id
+  description: Parent Id in Bizum
+- name: bizum_operation_ref
+  description: Operation reference in Bizum
+- name: amount
+  description: Amount of the mandate
+- name: currency
+  description: Currency of the mandate
+- name: status
+  description: Status of the mandate (CREATED/CERTIFIED/ACCEPTED/REJECTED/CANCELLED)
+- name: initiator_name
+  description: Name of the initiator of the mandate
+- name: reference_text
+  description: Reference text of the mandate
+- name: created_at
+  description: Business timestamp from when the mandate is created in Bizum
+- name: expired_at
+  description: Business timestamp from when the mandate is expired in Bizum
+- name: created
+  description: Timestamp when the record was created
+- name: updated
+  description: Timestamp when the record was updated
+- name: pagination_key
+  description: Pagination key of the mandate
+- name: rejected_at
+  description: Business timestamp from when the mandate is rejected
+- name: bizum_mandate_id
+  description: Mandate Id in Bizum
+- name: accepted_at
+  description: Business timestamp from when the mandate is accepted
+- name: revoked_at
+  description: Business timestamp from when the mandate is revoked
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

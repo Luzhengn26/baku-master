@@ -1,0 +1,17 @@
+name: PG_Test_Vacuum_Query
+tags:
+  - Test
+description: Test if we can run a non-transcational command (like VACUUM) in a RunSqlJob in PG.
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  run-vacuum-redshift-query:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+        - templates/vacuum_query.sql.jinja2

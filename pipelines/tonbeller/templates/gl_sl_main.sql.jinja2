@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    sl_listname                     VARCHAR(256),
+    sl_id                           VARCHAR(256),
+    sl_institutsnr                  VARCHAR(256),
+    sl_type                         VARCHAR(256),
+    sl_legalbasis                   VARCHAR(256),
+    sl_regdate                      VARCHAR(256),
+    sl_pdflink                      VARCHAR(256),
+    sl_erfasser                     VARCHAR(256),
+    sl_erfdattime                   VARCHAR(256),
+    sl_remark                       VARCHAR(256),
+    histvon                         VARCHAR(256),
+    histbis                         VARCHAR(256),
+    loescher                        VARCHAR(256),
+    hist_kz                         VARCHAR(256),
+    sl_hashvalue                    NUMERIC(32, 16),
+    sl_hashupd                      NUMERIC(32, 16),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    sl_firstload                    VARCHAR(17),
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (HISTBIS);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

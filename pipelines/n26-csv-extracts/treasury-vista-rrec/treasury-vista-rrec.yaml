@@ -1,0 +1,209 @@
+name: Import_Treasury_Vista_Rrec_Data
+schedule: "0 */12 * * *"
+owner: caspar.gross@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table treasury_vista_rrec from s3:/n26-etl/@data_uploads/treasury_team/vista/rrec/*.csv
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_treasury_vista_rrec_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: treasury_vista_rrec_raw
+        view_schema: etl_reporting
+        view_name: treasury_vista_rrec
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/treasury_team/vista/rrec/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Treasury_Vista_Rrec_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - rrec2_underlying_exposure_identifier
+          - rrec3_original_collateral_identifier
+          - rrec4_new_collateral_identifier
+          - rrec5_collateral_type
+          - rrec6_geographic_region___collateral
+          - rrec7_occupancy_type
+          - rrec8_lien
+          - rrec9_property_type
+          - rrec10_energy_performance_certificate_value
+          - rrec11_energy_performance_certificate_provider_name
+          - rrec12_current_loan_to_value
+          - rrec13_current_valuation_amount
+          - rrec13_currency
+          - rrec14_current_valuation_method
+          - rrec15_current_valuation_date
+          - rrec16_original_loan_to_value
+          - rrec17_original_valuation_amount
+          - rrec17_currency
+          - rrec18_original_valuation_method
+          - rrec19_original_valuation_date
+          - rrec20_date_of_sale
+          - rrec21_sale_price
+          - rrec21_currency
+          - rrec23_guarantor_type
+      output:
+        compression: gzip
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - rrec2_underlying_exposure_identifier
+          - rrec3_original_collateral_identifier
+          - rrec4_new_collateral_identifier
+          - rrec5_collateral_type
+          - rrec6_geographic_region___collateral
+          - rrec7_occupancy_type
+          - rrec8_lien
+          - rrec9_property_type
+          - rrec10_energy_performance_certificate_value
+          - rrec11_energy_performance_certificate_provider_name
+          - rrec12_current_loan_to_value
+          - rrec13_current_valuation_amount
+          - rrec13_currency
+          - rrec14_current_valuation_method
+          - rrec15_current_valuation_date
+          - rrec16_original_loan_to_value
+          - rrec17_original_valuation_amount
+          - rrec17_currency
+          - rrec18_original_valuation_method
+          - rrec19_original_valuation_date
+          - rrec20_date_of_sale
+          - rrec21_sale_price
+          - rrec21_currency
+          - rrec23_guarantor_type
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: treasury_vista_rrec_raw
+      manifest_path: Import_Treasury_Vista_Rrec_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Treasury_Vista_Rrec_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - rrec2_underlying_exposure_identifier
+        - rrec3_original_collateral_identifier
+        - rrec4_new_collateral_identifier
+        - rrec5_collateral_type
+        - rrec6_geographic_region___collateral
+        - rrec7_occupancy_type
+        - rrec8_lien
+        - rrec9_property_type
+        - rrec10_energy_performance_certificate_value
+        - rrec11_energy_performance_certificate_provider_name
+        - rrec12_current_loan_to_value
+        - rrec13_current_valuation_amount
+        - rrec13_currency
+        - rrec14_current_valuation_method
+        - rrec15_current_valuation_date
+        - rrec16_original_loan_to_value
+        - rrec17_original_valuation_amount
+        - rrec17_currency
+        - rrec18_original_valuation_method
+        - rrec19_original_valuation_date
+        - rrec20_date_of_sale
+        - rrec21_sale_price
+        - rrec21_currency
+        - rrec23_guarantor_type
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_treasury_vista_rrec_view.sql.jinja2

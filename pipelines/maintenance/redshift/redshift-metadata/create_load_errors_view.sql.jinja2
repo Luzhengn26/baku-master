@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS baku_metadata.load_errors;
+CREATE VIEW baku_metadata.load_errors AS
+  SELECT
+    split_part(e.filename, '/', 5) AS pipeline_name,
+    e.starttime,
+    t.schema AS table_schema,
+    t.table AS table_name,
+    split_part(e.filename, '/', regexp_count(e.filename, '/') + 1) AS filename,
+    e.line_number,
+    e.colname,
+    e.position,
+    e.type,
+    e.col_length,
+    e.err_code,
+    CASE
+      WHEN err_code = 1205 THEN err_reason -- Invalid date format
+      WHEN err_code = 1206 THEN err_reason -- Invalid timestamp format
+      WHEN err_code = 1214 THEN err_reason -- Delimiter not found
+      WHEN err_code = 1204 THEN err_reason -- String length exceeds DDL length
+      WHEN err_code = 1207 THEN 'Invalid digit'
+      ELSE 'Unmapped error, please report to #data-baku'
+    END AS err_reason
+  FROM stl_load_errors e
+  JOIN svv_table_info t ON t.table_id = e.tbl
+  JOIN pg_user u ON e.userid = u.usesysid
+  WHERE u.usename = 'baku_service';
+
+ALTER TABLE baku_metadata.load_errors OWNER TO {{ default_owner }};
+GRANT SELECT ON baku_metadata.load_errors TO GROUP baku_developers;

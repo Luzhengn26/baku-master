@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.litmus_risk_assessment CASCADE;
+
+CREATE VIEW public.litmus_risk_assessment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    started_at,
+    banned_list_anti_financial_crime_list_completed_at,
+    banned_list_anti_financial_crime_list_outcome,
+    outcome,
+    completed_at,
+    banned_list_anti_financial_crime_list_started_at,
+    sanctions_and_pep_started_at,
+    sanctions_and_pep_completed_at,
+    sanctions_and_pep_outcome,
+    reason,
+    iis_started_at,
+    iis_completed_at,
+    --iis_score,
+    --iis_threshold,
+    iis_outcome,
+    legal_entity,
+    crr_started_at,
+    crr_completed_at,
+    --crr_risk_category,
+    crr_outcome,
+    --sanctions_and_pep_is_pep,
+    --poa_threshold,
+    poa_required,
+    edd_required,
+    etl_updated
+FROM etl_reporting.litmus_risk_assessment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.litmus_risk_assessment OWNER TO {{ default_owner }};

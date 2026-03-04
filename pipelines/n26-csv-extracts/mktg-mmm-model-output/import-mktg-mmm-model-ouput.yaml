@@ -1,0 +1,184 @@
+name: Import_Mktg_MMM_Model_Output
+schedule: "0 */6 * * *"
+owner: yu-huai.lin@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_mmm_model_output
+description: Import delimiter separated files for mktg_mmm_model_output table from objective platform s3 bucket
+regions:
+  - fra
+resources:
+  cpu: 340m
+  memory: 184Mi
+jobs:
+  create-mktg-mmm-model-output-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_etl_reporting_mktg_mmm_model_output_view.sql.jinja2
+        - create_mktg_mmm_model_output_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_mmm_model_output_raw
+        view_schema: etl_reporting
+        view_name: mktg_mmm_model_output
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-mktg-mmm-model-output-table:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: objective_platform_mmm_live_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/model_output/HMM_feed_\\d{4}\\d{2}\\d{2}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-mmm-model-output-table:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-mmm-model-output-table
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_MMM_Model_Output
+      source_job_name:
+        - extract-mktg-mmm-model-output-table
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - date
+          - model_version
+          - channel
+          - product_category_media
+          - campaign_type
+          - campaign
+          - category
+          - non_media_breakdown
+          - kpi_customer_type
+          - kpi_sales_channel
+          - kpi_product_category
+          - kpi_brand
+          - kpi
+          - attribution
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - date
+          - model_version
+          - channel
+          - product_category_media
+          - campaign_type
+          - campaign
+          - category
+          - non_media_breakdown
+          - kpi_customer_type
+          - kpi_sales_channel
+          - kpi_product_category
+          - kpi_brand
+          - kpi
+          - attribution
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-mmm-model-output-table
+      - transform-mktg-mmm-model-output-table
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_mmm_model_output_raw
+      manifest_path: mktg_mmm_model_output/Import_Mktg_MMM_Model_Output/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_MMM_Model_Output
+      source_job_name: transform-mktg-mmm-model-output-table
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - date
+        - model_version
+        - channel
+        - product_category_media
+        - campaign_type
+        - campaign
+        - category
+        - non_media_breakdown
+        - kpi_customer_type
+        - kpi_sales_channel
+        - kpi_product_category
+        - kpi_brand
+        - kpi
+        - attribution
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mktg-mmm-model-output-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_mmm_model_output_view.sql.jinja2

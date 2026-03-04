@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.metabase_pulse CASCADE;
+
+CREATE VIEW public.metabase_pulse AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    entity_id,
+    parameters,
+    dashboard_id,
+    alert_above_goal,
+    archived,
+    alert_condition,
+    updated_at,
+    created_at,
+    skip_if_empty,
+    collection_position,
+    name,
+    creator_id,
+    alert_first_only,
+    collection_id
+FROM etl_reporting.metabase_pulse
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_pulse OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_pulse TO {{ reader }};
+{%- endfor %}

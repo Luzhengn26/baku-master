@@ -1,0 +1,32 @@
+name: magneton_document_renewal_process
+description: This table contains all users who requested to go through the Customer
+  Document Renewal flow. With this info we are able to track which customers got their
+  crypto account and renewed their documents to be compliant with the legal requirements.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: user_id
+  description: The N26 user id who requested to initiate the sign-up flow
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: status
+  description: The status of the process in the state machine (NOT_INITIATED, YELLOW,
+    COMPLETED, etc)
+- name: cdr_process_id
+  description: The reference of the process handled by the Kalium team
+- name: required
+  description: Boolean field to tell if it is a mandatory process or not
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

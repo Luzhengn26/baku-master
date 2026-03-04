@@ -1,0 +1,64 @@
+name: madrid_categorization
+description: Table that stores transaction categorization inference output
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: transaction_id
+  description: Unique identifier of transactions
+- name: account_id
+  description: Unique identifier of user account
+- name: initiator_user_id
+  description: Identifier of the user who initiated the transaction
+- name: external_id
+  description: UUID v1 type identifier for transaction. This UUID is generated from
+    the `display_timestamp` value
+- name: transaction_type
+  description: 'The type of transaction. Example value: TRANSACTION_TYPE_CT'
+- name: transaction_amount
+  description: Signed transaction amount
+- name: source_tx_id
+  description: Identifier linking the payment with it's source transaction. Only relevant
+    for payback from spaces, linking payback to the initial payment made from main
+    account
+- name: payment_scheme
+  description: 'Represents payment scheme of the transaction. Example value: PAYMENT_SCHEME_SEPA'
+- name: mcc
+  description: MCC code
+- name: merchant_name
+  description: Merchant name as provided by the merchant
+- name: partner_name
+  description: The partner name for the transaction if available
+- name: reference_text
+  description: Reference text the user has added to the transaction
+- name: reference_to_original_operation
+  description: Reference to the actual operation that is performing this transaction
+    for internal N26 transfers like account closures, fees etc
+- name: display_timestamp
+  description: Timestamp shown to user for the transaction
+- name: model_id
+  description: Unique identifier of Madrid model used to assign category to transaction
+- name: category
+  description: 'Assigned category for the transactions. The value is enum ordinal
+    for Category enum defined here: https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/transactions/v1/transaction_category.proto'
+- name: detailed_category
+  description: Category assigned to given transaction
+- name: category_probability
+  description: Model probability for assigned category
+- name: created
+  description: 'when the entry is created in the database (note: not when the transaction
+    happened)'
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

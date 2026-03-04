@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.celestine_investments_rewards CASCADE;
+
+CREATE VIEW public.celestine_investments_rewards AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    reward_id,
+    user_id,
+    amount_in_cents,
+    issued_at,
+    reward_type_id,
+    stock_index,
+    --created,
+    --updated,
+    referral_id,
+    etl_updated
+FROM etl_reporting.celestine_investments_rewards
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.celestine_investments_rewards OWNER TO {{ default_owner }};

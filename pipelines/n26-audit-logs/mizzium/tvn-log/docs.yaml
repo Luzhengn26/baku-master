@@ -1,0 +1,48 @@
+name: mizzium_tvn_log
+description: Audit table from mizzium that stores TVNs (Tokenization Event Notification)
+  information received from MPTS tokenization notifications. A TVN is a notification
+  we receive every time a card token has it's status changed, a tokenization attempt
+  fails or a transaction is attempted with a terminated card token. TVN contains information
+  such as the status that the token transitioned to, the reason code in case of a
+  failed tokenization, the id of the card involved in the tokenization, etc.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The id of the tokenization message.
+- name: received
+  description: The date-time when we received the tokenization message from MPTS.
+- name: wallet
+  description: GOOGLE, APPLE, or M4M.
+- name: card_id
+  description: The id of the card involved in the tokenization.
+- name: decision_code
+  description: APPROVE, DECLINE or APPROVE_ADDITIONAL_AUTHENTICATION.
+- name: tokenization_event_indicator
+  description: Status to which the token transitioned to or exception event in case
+    of failed tokenization
+- name: tokenization_event_reason_code
+  description: in case of failed tokenizations, shows the reason for the failure.
+- name: token_id
+  description: The card token id in mizzium's database.
+- name: created
+  description: The date time of when the record was inserted into the database.
+- name: updated
+  description: The date time of the last update made on the record.
+- name: correlation_id
+  description: Id assigned by MDES to correlate all tokenization notifications that
+    belong to a same tokenization process.
+- name: device_type
+  description: numeric value for the type of the device used on the card tokenization.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

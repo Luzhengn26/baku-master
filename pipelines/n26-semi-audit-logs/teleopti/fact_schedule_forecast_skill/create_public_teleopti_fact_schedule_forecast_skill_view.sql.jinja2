@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.teleopti_fact_schedule_forecast_skill CASCADE;
+
+CREATE VIEW public.teleopti_fact_schedule_forecast_skill AS
+SELECT
+    etl_updated,
+    date_id,
+    interval_id,
+    skill_id,
+    scenario_id,
+    forecasted_resources_m,
+    forecasted_resources,
+    forecasted_resources_incl_shrinkage_m,
+    forecasted_resources_incl_shrinkage,
+    scheduled_resources_m,
+    scheduled_resources,
+    scheduled_resources_incl_shrinkage_m,
+    scheduled_resources_incl_shrinkage,
+    intraday_deviation_m,
+    relative_difference,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    forecasted_tasks,
+    estimated_tasks_answered_within_sl,
+    forecasted_tasks_incl_shrinkage,
+    estimated_tasks_answered_within_sl_incl_shrinkage
+FROM etl_reporting.teleopti_fact_schedule_forecast_skill
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_fact_schedule_forecast_skill OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_fact_schedule_forecast_skill TO {{ reader }};
+{%- endfor %}

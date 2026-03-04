@@ -1,0 +1,382 @@
+name: Live_Transferwise_Transfer
+schedule: "*/30 2-22 * * 1-6"
+tags:
+  - Import
+  - DynamoDB
+  - Kinesis
+description:
+  Extract data from n26-live-TransferWiseTransfer DynamoDB table changes pushed to Kinesis Stream
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 530m
+  memory: 246Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_n26_live_transferwise_transfer_table.sql.jinja2
+        - templates/dynamodb_current_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: n26_live_transferwise_transfer
+        view_schema: etl_reporting
+        view_name: n26_live_transferwise_transfer
+        source_primary_keys:
+          - id
+          - user_id
+        ordering_column: eventTimestamp
+
+  extract-from-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: n26_live_transferwise_transfer
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      shard_batch_size: 100000
+      folder_name: n26_live_transferwise_transfer
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip
+
+  transform-raw-remove-events:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-from-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Live_Transferwise_Transfer
+      source_job_name:
+        - extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      parallel_files: 4
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: json
+        compression: gzip
+        fields:
+          # Baku1 columns
+          - removed
+          - id
+          - user_id
+          - user_created
+          - account_hash
+          - certified_ts
+          - country
+          - currency
+          - estimated_delivery_date
+          - fee_cents
+          - name
+          - quote_id
+          - quote_type
+          - rate
+          - source_amount_cents
+          - subtitle
+          - target_account
+          - target_account_details
+          - target_amount_cents
+          - tw_reference
+          - type
+          - tw_response
+          - reference
+          - email
+          - cancelled_ts
+      output:
+        format: csv
+        fields:
+          - eventName
+          - dynamodb.ApproximateCreationDateTime
+          - dynamodb.Keys.id.S
+          - dynamodb.Keys.user_id.S
+          # Removed row items are present in OldImage part
+          - dynamodb.OldImage.user_id.S
+          - dynamodb.OldImage.id.S
+          - dynamodb.OldImage.version.N
+          - dynamodb.OldImage.currency.S
+          - dynamodb.OldImage.rate.N
+          - dynamodb.OldImage.reference.S
+          - dynamodb.OldImage.fee.N
+          - dynamodb.OldImage.target_amount.N
+          - dynamodb.OldImage.quote_type.S
+          - dynamodb.OldImage.quote_id.S
+          - dynamodb.OldImage.source_amount.N
+          - dynamodb.OldImage.subtitle.S
+          - dynamodb.OldImage.country.S
+          - dynamodb.OldImage.name.S
+          - dynamodb.OldImage.accountHash.S
+          - dynamodb.OldImage.deliver_estimate.N
+          - dynamodb.OldImage.email.S
+          - dynamodb.OldImage.certified_ts.N
+          - dynamodb.OldImage.tw_response.M
+          - dynamodb.OldImage.type.S
+          - dynamodb.OldImage.created_ts.N
+          - dynamodb.OldImage.cancelled_ts.N
+          - dynamodb.OldImage.tw_reference.S
+          # next two fields contains json as a string
+          - dynamodb.OldImage.target_account_details.S
+          - dynamodb.OldImage.target_account.S
+          - batch_id
+        filters:
+          - # operation == 'REMOVE'
+            field: eventName
+            operator: eq
+            value: REMOVE
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  transform-raw-update-events:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-from-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Live_Transferwise_Transfer
+      source_job_name:
+        - extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      parallel_files: 4
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: json
+        compression: gzip
+        fields:
+          # Baku1 columns
+          - removed
+          - id
+          - user_id
+          - user_created
+          - account_hash
+          - certified_ts
+          - country
+          - currency
+          - estimated_delivery_date
+          - fee_cents
+          - name
+          - quote_id
+          - quote_type
+          - rate
+          - source_amount_cents
+          - subtitle
+          - target_account
+          - target_account_details
+          - target_amount_cents
+          - tw_reference
+          - type
+          - tw_response
+          - reference
+          - email
+          - cancelled_ts
+      output:
+        format: csv
+        fields:
+          - eventName
+          - dynamodb.ApproximateCreationDateTime
+          - dynamodb.Keys.id.S
+          - dynamodb.Keys.user_id.S
+          - dynamodb.NewImage.user_id.S
+          - dynamodb.NewImage.id.S
+          - dynamodb.NewImage.version.N
+          - dynamodb.NewImage.currency.S
+          - dynamodb.NewImage.rate.N
+          - dynamodb.NewImage.reference.S
+          - dynamodb.NewImage.fee.N
+          - dynamodb.NewImage.target_amount.N
+          - dynamodb.NewImage.quote_type.S
+          - dynamodb.NewImage.quote_id.S
+          - dynamodb.NewImage.source_amount.N
+          - dynamodb.NewImage.subtitle.S
+          - dynamodb.NewImage.country.S
+          - dynamodb.NewImage.name.S
+          - dynamodb.NewImage.accountHash.S
+          - dynamodb.NewImage.deliver_estimate.N
+          - dynamodb.NewImage.email.S
+          - dynamodb.NewImage.certified_ts.N
+          - dynamodb.NewImage.tw_response.M
+          - dynamodb.NewImage.type.S
+          - dynamodb.NewImage.created_ts.N
+          - dynamodb.NewImage.cancelled_ts.N
+          - dynamodb.NewImage.tw_reference.S
+          # next two fields contain json as a string
+          - dynamodb.NewImage.target_account_details.S
+          - dynamodb.NewImage.target_account.S
+          - batch_id
+        filters:
+          - # operation != 'REMOVE'
+            field: eventName
+            operator: ne
+            value: REMOVE
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  import-to-redshift-part1:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-remove-events
+      - create-table
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: n26_live_transferwise_transfer
+      manifest_path: n26_live_transferwise_transfer/level_3/manifest
+      source_pipeline_name: Live_Transferwise_Transfer
+      source_job_name: transform-raw-remove-events
+      max_files_per_batch: 1000
+      max_records_per_batch: 100000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - eventName
+        - eventTimestamp
+        # DynamoDB Partition key and Sort key
+        - id
+        - user_id
+        # items
+        - event_user_id
+        - event_id
+        - version
+        - currency
+        - rate
+        - reference
+        - fee
+        - target_amount
+        - quote_type
+        - quote_id
+        - source_amount
+        - subtitle
+        - country
+        - name
+        - accountHash
+        - deliver_estimate
+        - email
+        - certified_ts
+        - tw_response
+        - type
+        - created_ts
+        - cancelled_ts
+        - tw_reference
+        # next two fields contain json as a string
+        - target_account_details
+        - target_account
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  import-to-redshift-part2:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - import-to-redshift-part1
+      - transform-raw-update-events
+      - create-table
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: n26_live_transferwise_transfer
+      manifest_path: n26_live_transferwise_transfer/level_3/manifest
+      source_pipeline_name: Live_Transferwise_Transfer
+      source_job_name: transform-raw-update-events
+      max_files_per_batch: 1000
+      max_records_per_batch: 100000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - eventName
+        - eventTimestamp
+        # DynamoDB Partition key and Sort key
+        - id
+        - user_id
+        # items
+        - event_user_id
+        - event_id
+        - version
+        - currency
+        - rate
+        - reference
+        - fee
+        - target_amount
+        - quote_type
+        - quote_id
+        - source_amount
+        - subtitle
+        - country
+        - name
+        - accountHash
+        - deliver_estimate
+        - email
+        - certified_ts
+        - tw_response
+        - type
+        - created_ts
+        - cancelled_ts
+        - tw_reference
+        # next two fields contain json as a string
+        - target_account_details
+        - target_account
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF8
+        compression: GZIP

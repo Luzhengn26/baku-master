@@ -1,0 +1,33 @@
+name: Test_Query_Execution_Logs_Export
+schedule: "9-59/10 * * * *"
+tags:
+  - Export
+  - Magellan
+  - Exclude_Optimisation
+description: Export dummy data from redshift to s3
+regions:
+  - fra
+resources:
+  cpu: 400m
+jobs:
+
+  export-audit-log:
+    job_type: RedshiftToFileExportJob
+    depends_on: []
+    source:
+      type: service
+      service_name: redshift_dwh
+    destination:
+      type: service
+      service_name: baku_s3_other
+    archive:
+      type: service
+      service_name: baku_s3
+
+    params:
+      query:
+        template: data_extraction_query.sql.jinja2
+      data_level: level_3
+      upload_path: audit/baku/baku_redshift_dummy_query_execution_audit/%Y/%m/%d/dummy_query_execution_audit_logs_%f.json
+      format:
+        type: JSON

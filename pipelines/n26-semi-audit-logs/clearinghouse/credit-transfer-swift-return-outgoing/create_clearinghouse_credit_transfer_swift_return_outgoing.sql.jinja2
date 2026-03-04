@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                       VARCHAR(255),
+    operation_id                             VARCHAR(255),
+    transaction_reference_number             VARCHAR(255),
+    rejection_reason                         VARCHAR(255),
+    ordering_institution                     VARCHAR(255),
+    beneficiary_institution                  VARCHAR(255),
+    settlement_date                          DATE,
+    original_settlement_date                 DATE,
+    original_amount                          DECIMAL(19,2),
+    original_currency                        VARCHAR(255),
+    original_reference                       VARCHAR(255),
+    created                                  BIGINT,
+    updated                                  BIGINT,
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

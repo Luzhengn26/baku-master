@@ -1,0 +1,44 @@
+DROP VIEW IF EXISTS sys.svl_query_queue_info_all;
+
+CREATE VIEW sys.svl_query_queue_info_all AS
+SELECT
+    h.database,
+    h.query,
+    h.xid,
+    h.userid,
+    h.querytxt,
+    h.queue_start_time,
+    h.exec_start_time,
+    h.service_class,
+    h.slots,
+    h.queue_elapsed,
+    h.exec_elapsed,
+    h.wlm_total_elapsed,
+    h.commit_queue_elapsed,
+    h.commit_exec_time
+FROM sys.svl_query_queue_info_hist AS h
+
+UNION ALL
+
+SELECT
+    sqqi.database::varchar(256),
+    sqqi.query,
+    sqqi.xid,
+    sqqi.userid,
+    sqqi.querytxt::varchar(256),
+    sqqi.queue_start_time,
+    sqqi.exec_start_time,
+    sqqi.service_class,
+    sqqi.slots,
+    sqqi.queue_elapsed,
+    sqqi.exec_elapsed,
+    sqqi.wlm_total_elapsed,
+    sqqi.commit_queue_elapsed,
+    sqqi.commit_exec_time
+FROM svl_query_queue_info AS sqqi
+LEFT JOIN sys.svl_query_queue_info_hist AS h
+    USING(query)
+WHERE h.userid IS NULL;
+
+ALTER TABLE sys.svl_query_queue_info_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.svl_query_queue_info_all TO GROUP admins;

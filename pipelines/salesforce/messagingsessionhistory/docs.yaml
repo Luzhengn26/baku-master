@@ -1,0 +1,25 @@
+name: salesforce_messagingsessionhistory
+description: 'History object associated with Messaging session object'
+columns:
+- name: Id
+  description: ''
+- name: IsDeleted
+  description: ''
+- name: MessagingSessionId
+  description: 'ID of the standard object.'
+- name: CreatedById
+  description: 'ID of the user that created the record.'
+- name: CreatedDate
+  description: 'Timestamp of when the record was created.'
+- name: Field
+  description: 'Name of the field that was changed.'
+- name: DataType
+  description: 'Data type of the field that was changed.'
+- name: OldValue
+  description: 'Old value of the field that was changed.'
+- name: NewValue
+  description: 'New value of the field that was changed.'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.cr_member_action CASCADE;
+
+CREATE OR REPLACE VIEW public.cr_member_action AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    account_id,
+    user_id,
+    action,
+    updated
+FROM etl_reporting.cr_member_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cr_member_action OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cr_member_action TO {{ reader }};
+{%- endfor %}

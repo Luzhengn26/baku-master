@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.simendan_plan_discount CASCADE;
+
+CREATE VIEW public.simendan_plan_discount AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    plan_id,
+    plan_offering_discount_id,
+    valid_from,
+    valid_to,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_plan_discount
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_plan_discount OWNER TO {{ default_owner }};

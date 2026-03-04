@@ -1,0 +1,170 @@
+name: Porto_Score
+schedule: 0-59/15 2-10 * * *
+owner: ds-credit@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Porto
+description: Extract audit logs from Porto and filter data from the "score" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 7450m
+  memory: 551Mi
+jobs:
+  create-table-20251016093705:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_porto_score_20251016093705_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: porto_score_20251016093705_audit_log
+        source_primary_keys:
+        - id
+        view_name: porto_score
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20251016093705:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Porto_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)score(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 5000
+      max_records_per_batch: 12500000
+      parallel_files: 4
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.user_id
+        - row_data.model_id
+        - row_data.rating_class
+        - row_data.pd
+        - row_data.tnc_country
+        - row_data.score_type
+        - row_data.is_valid
+        - row_data.features
+        - row_data.meta
+        - row_data.created
+        - row_data.updated
+        - row_data.is_beta
+        - row_data.is_batch
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ''
+  import-to-redshift-20251016093705:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251016093705
+    - transform-raw-to-csv-20251016093705
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: porto_score_20251016093705_audit_log
+      manifest_path: rdbms/Porto_Score/import-to-redshift-20251016093705/manifest
+      source_pipeline_name: Porto_Score
+      source_job_name: transform-raw-to-csv-20251016093705
+      max_files_per_batch: 40000
+      max_records_per_batch: 100000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - EMPTYASNULL
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - user_id
+      - model_id
+      - rating_class
+      - pd
+      - tnc_country
+      - score_type
+      - is_valid
+      - features
+      - meta
+      - created
+      - updated
+      - is_beta
+      - is_batch
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: ''
+  create-public-view-20251016093705:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251016093705
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_porto_score_view.sql.jinja2

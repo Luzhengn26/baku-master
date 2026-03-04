@@ -1,0 +1,14 @@
+/*
+Script to create the admin schema
+*/
+
+CREATE SCHEMA IF NOT EXISTS etl_admin;
+
+ALTER SCHEMA etl_admin OWNER TO {{ default_owner }};
+
+--  Revoke default permissions
+REVOKE ALL ON SCHEMA etl_admin FROM PUBLIC;
+
+--  Prevent functions from being executable by default
+ALTER DEFAULT PRIVILEGES IN SCHEMA etl_admin
+REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;

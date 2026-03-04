@@ -1,0 +1,33 @@
+-- Select updates in the reference table and send them to the queue.
+-- It only fetches rows that are present in cmd_users and cmd_address because the next steps
+-- will apply the same filters.
+INSERT INTO salesforce_exports.{{ queue_name }} (
+    etl_updated,
+    user_id,
+    update_timestamp,
+    table_name
+)
+WITH log AS (
+    SELECT
+        user_id,
+        MAX(source_etl_updated) AS etl_updated
+    FROM salesforce_exports.{{ export_log_table }}
+    GROUP BY user_id
+)
+
+SELECT DISTINCT
+    ms.updated,
+    mr.user_id,
+    CURRENT_TIMESTAMP AS update_timestamp,
+    '{{ table_name }}' AS table_name
+FROM etl_reporting.cinnabar_migration_state AS ms
+INNER JOIN etl_reporting.cinnabar_customer_migration AS cm ON cm.id = ms.customer_migration_id
+INNER JOIN etl_reporting.cinnabar_migration_request AS mr ON mr.id = cm.migration_request_id
+INNER JOIN etl_reporting.customer_users AS cmd_users ON cmd_users.id = mr.user_id
+INNER JOIN etl_reporting.customer_address AS cmd_address ON cmd_address.user_id = mr.user_id AND cmd_address.type = 'SHIPPING'
+LEFT JOIN log ON log.user_id = mr.user_id
+WHERE
+    (ms.updated > log.etl_updated OR log.user_id IS NULL)
+    AND ms.updated < '2500-01-01'
+    AND mr.user_id IS NOT NULL -- noqa: PRS
+LIMIT {{ batch_limit }};

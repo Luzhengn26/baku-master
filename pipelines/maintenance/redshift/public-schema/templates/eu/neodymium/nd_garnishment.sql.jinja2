@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.nd_garnishment CASCADE;
+
+CREATE VIEW public.nd_garnishment AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    external_id,
+    transfer_file_number,
+    language,
+    status,
+    currency,
+    original_amount,
+    rules,
+    internal_file_number,
+    type,
+    origin_date,
+    delivery_date,
+    notify_customer,
+    legacy_id,
+    legacy_garnishment_details,
+    is_yellow_envelope
+FROM etl_reporting.neodymium_garnishment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.nd_garnishment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.nd_garnishment TO {{ reader }};
+{%- endfor %}

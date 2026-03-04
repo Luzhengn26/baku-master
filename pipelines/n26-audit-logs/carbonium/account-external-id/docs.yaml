@@ -1,0 +1,31 @@
+name: carbonium_account_external_id
+description: Information on the external IDs (IBANS) for all accounts including spaces.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: account_id
+  description: maps to the account_id in various other tables. Especially carbonium_user_account
+- name: external_id
+  description: An external identifier of the account, e.g. IBAN.
+- name: external_id_type
+  description: type of the external id (for example IBAN)
+- name: created
+  description: record created timestamp
+- name: updated
+  description: record updated timestamp
+- name: active
+  description: true if it is the active iban, false otherwise
+- name: assigned_at
+  description: ''
+- name: batch_id
+  description: ID for the ETL pipeline batch
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

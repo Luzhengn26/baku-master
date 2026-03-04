@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS etl_reporting.ddb_transferwise_transfer CASCADE;
+
+CREATE VIEW etl_reporting.ddb_transferwise_transfer AS (
+    SELECT
+        ddb.etl_updated,
+        CASE
+            WHEN (ddb.eventname = 'REMOVE') THEN 1
+            ELSE 0
+        END AS removed,
+        ddb.id,
+        ddb.user_id,
+        cmd_user.user_created::TIMESTAMP AS user_created,
+        ddb.accounthash AS account_hash,
+        TIMESTAMP 'epoch' + ddb.certified_ts / 1000.0 * INTERVAL '1 second' AS certified_ts,
+        ddb.country,
+        ddb.currency,
+        TRUNC(TIMESTAMP 'epoch' + ddb.deliver_estimate / 1000.0 * INTERVAL '1 second') AS estimated_delivery_date,
+        ddb.fee::BIGINT * 100 AS fee_cents,
+        ddb.name,
+        ddb.quote_id,
+        ddb.quote_type,
+        ddb.rate,
+        ddb.source_amount::BIGINT * 100 AS source_amount_cents,
+        ddb.subtitle,
+        ddb.target_account,
+        ddb.target_account_details,
+        ddb.target_amount::BIGINT * 100 AS target_amount_cents,
+        REPLACE(ddb.tw_response, '''', '"') AS tw_response,
+        ddb.type,
+        ddb.reference,
+        ddb.email,
+        TIMESTAMP 'epoch' + ddb.cancelled_ts / 1000.0 * INTERVAL '1 second' AS cancelled_ts
+    FROM etl_reporting.n26_live_transferwise_transfer AS ddb
+    LEFT JOIN etl_reporting.cmd_users AS cmd_user
+        ON ddb.user_id = cmd_user.id
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ddb_transferwise_transfer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ddb_transferwise_transfer TO {{ reader }};
+{%- endfor %}

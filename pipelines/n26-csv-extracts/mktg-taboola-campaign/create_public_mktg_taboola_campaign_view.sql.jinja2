@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.mktg_taboola_campaign;
+
+CREATE VIEW public.mktg_taboola_campaign AS
+SELECT
+    account,
+    item_id,
+    item,
+    campaign_id,
+    campaign,
+    spent,
+    clicks,
+    impressions,
+    date,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.mktg_taboola_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_taboola_campaign OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_taboola_campaign TO {{ reader }};
+{%- endfor %}

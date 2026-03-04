@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.penicillin_account_type CASCADE;
+
+CREATE VIEW public.penicillin_account_type AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    name,
+    etl_updated
+FROM etl_reporting.penicillin_account_type
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.penicillin_account_type OWNER TO {{ default_owner }};

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cerium_recovery_repairing CASCADE;
+
+CREATE VIEW public.cerium_recovery_repairing AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    n26_user_id,
+    key_type,
+    status,
+    created,
+    updated,
+    public_id
+FROM etl_reporting.cerium_recovery_repairing
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cerium_recovery_repairing OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cerium_recovery_repairing TO {{ reader }};
+{%- endfor %}

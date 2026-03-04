@@ -1,0 +1,165 @@
+name: Import_Base_Upload_Data
+owner:
+tags:
+- Reschedule
+- Import
+- S3
+- Google_Sheets
+description: Extract google sheet data from sheet_id - 15Ago8FRegwiUtbyjA22BAcz7SJMp_bzCCVhusibQBHk
+  and tab_name -> BASE_UPLOAD.
+regions:
+- fra
+resources:
+  cpu: 200m
+  memory: 128Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 15Ago8FRegwiUtbyjA22BAcz7SJMp_bzCCVhusibQBHk
+        tab_name: BASE_UPLOAD
+        tab_columns:
+        - accounting_date
+        - created
+        - created_by
+        - ledger_account
+        - worktags
+        - debit_amount
+        - credit_amount
+        - activity
+        - currency
+        - spend_category
+        - supplier
+        - expense_item
+        - region
+        - customer_tier
+        - product
+        - company
+        - cost_center
+        - intercompany_affiliate
+        - journal
+        - journal_source
+        - location
+        - period
+        - project
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_base_upload_table.sql.jinja2
+      - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_base_upload_raw
+        view_schema: etl_reporting
+        view_name: gsheets_base_upload
+        sortkeys: none
+        diststyle: ALL
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_base_upload_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Base_Upload_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - snapshot_time
+      - accounting_date
+      - created
+      - created_by
+      - ledger_account
+      - worktags
+      - debit_amount
+      - credit_amount
+      - activity
+      - currency
+      - spend_category
+      - supplier
+      - expense_item
+      - region
+      - customer_tier
+      - product
+      - company
+      - cost_center
+      - intercompany_affiliate
+      - journal
+      - journal_source
+      - location
+      - period
+      - project
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_gsheets_base_upload_view.sql.jinja2
+      run_mode: on-change
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_base_upload_raw
+        snapshot_limit: 5

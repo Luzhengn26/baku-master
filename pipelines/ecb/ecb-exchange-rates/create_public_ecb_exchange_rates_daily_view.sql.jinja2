@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.ecb_exchange_rates_daily CASCADE;
+
+CREATE VIEW public.ecb_exchange_rates_daily AS
+WITH a AS(
+    SELECT
+        ecb.day + '1 day'::interval AS period_start,
+        date_add('microsecond'::text, -1::bigint, (lead(ecb.day) OVER (PARTITION BY ecb.currency ORDER BY ecb.day))::timestamp without time zone) + '1 day'::interval AS period_end,
+        ecb.day,
+        ecb.currency,
+        ecb.rate
+    FROM public.ecb_exchange_rates AS ecb
+)
+SELECT
+    d.date,
+    a.currency,
+    a.rate
+FROM a
+INNER JOIN public.dwh_cohort_dates AS d
+    ON a.period_start <= d.date AND a.period_end >= d.date
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ecb_exchange_rates_daily OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ecb_exchange_rates_daily TO {{ reader }};
+{% endfor %}

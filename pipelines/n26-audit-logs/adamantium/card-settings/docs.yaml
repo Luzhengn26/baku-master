@@ -1,0 +1,52 @@
+name: adamantium_card_settings
+description: Table that keeps the settings for each card.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: card_id
+  description: N26 unique identifier for the card settings, single id for each row
+- name: created
+  description: timestamp where the record was created in the database
+- name: updated
+  description: timestamp where the record was last updated in the database
+- name: account_id
+  description: id of the account related to this card
+- name: card_user_id
+  description: id of the card used for the transaction of this payment story
+- name: payments_abroad_enabled
+  description: true if the user has the payments abroad enabled
+- name: online_payments_enabled
+  description: true if the user has the online payments enabled
+- name: atm_withdrawals_enabled
+  description: true if the ATM witdrawals are enabled
+- name: daily_payments_limit
+  description: the achieved limit for daily payments
+- name: daily_atm_withdrawals_limit
+  description: the achieved limit for daily ATM withdrawals
+- name: gambling_block_enabled
+  description: true if the gambling block is enabled
+- name: instant_issuing_status
+  description: the instant issuing status that can be DISABLED, ENABLED_WITH_RESTRICTIONS
+    or ENABLED_WITHOUT_RESTRICTIONS
+- name: card_status
+  description: the status of the card that can be BROKEN, STOLEN, LOST or UPGRADE
+- name: contactless_enabled
+  description: ''
+- name: magstripe_enabled
+  description: ''
+- name: category
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: magstripe_block_enabled
+  description: true if the magstripe block is enabled
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

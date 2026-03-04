@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_manual_costs_2020 CASCADE;
+
+CREATE VIEW public.gsheets_mktg_manual_costs_2020 AS
+SELECT
+    country,
+    expense_type,
+    channel_category,
+    channel,
+    platform,
+    service,
+    campaign,
+    city,
+    start_date,
+    end_date,
+    cost_without_vat,
+    description,
+    currency,
+    vendor_name,
+    invoice_id,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_manual_costs_2020
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_manual_costs_2020 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_mktg_manual_costs_2020 TO {{ reader }};
+{%- endfor %}

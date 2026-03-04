@@ -1,0 +1,31 @@
+name: mercury_edd_case_request_for_information
+description: Contains all the data regarding RFI for EDD
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the table
+- name: edd_request_id
+  description: Unique identifier of the EDD process
+- name: rfi_id
+  description: Unique identifier of the RFI EDD process
+- name: date_submitted
+  description: Timestamp of the RFI submission
+- name: first_replied_on
+  description: Timestamp of the first reply
+- name: created
+  description: Timestamp when it was created
+- name: updated
+  description: Timestamp of the update
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

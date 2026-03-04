@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.kalium_kid_verification_process CASCADE;
+
+CREATE VIEW public.kalium_kid_verification_process AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    person_id,
+    status,
+    status_detail,
+    document_type,
+    document_url,
+    etl_updated
+FROM etl_reporting.kalium_kid_verification_process
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_kid_verification_process OWNER TO {{ default_owner }};

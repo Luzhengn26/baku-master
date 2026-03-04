@@ -1,0 +1,112 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }};
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_file AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY 1
+),
+latest_state AS (
+    SELECT
+        TO_DATE(SUBSTRING(t.etl_source_file, 15, 10), 'YYYY-MM-DD') AS reporting_date,
+        MAX(t.etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+    INNER JOIN latest_file
+        USING (etl_source_file, etl_updated)
+    GROUP BY 1
+)
+SELECT
+    t.position_id,
+    t.market_risk_index,
+    t.secondary_id,
+    t.issue_description,
+    t.counterparty_name,
+    t.counterparty_id,
+    t.instrument_type,
+    t.direction,
+    t.seniority,
+    t.currency,
+    t.country,
+    t.coupon_type,
+    t.coupon_frequency,
+    t.coupon_benchmark,
+    t.coupon_margin_in_bps,
+    t.coupon_reset_frequency,
+    t.maturity,
+    t.issue_amount,
+    t.issue_date,
+    t.initial_rating_moody,
+    t.initial_rating_sandp,
+    t.initial_rating_fitch,
+    t.initial_internal_rating,
+    t.initial_internal_rating_date,
+    t.business_day_calendar,
+    t.business_day_count,
+    t.business_day_convention,
+    t.coupon_floor,
+    t.principal_paydown_at_each_payment_date,
+    t.amortisation_date,
+    t.instrument,
+    t.notional_amount,
+    t.trade_date,
+    t.settlement_date,
+    t.purchase_price,
+    t.yield_at_purchase,
+    t.asw_spread_at_purchase,
+    t.ecb_eligible,
+    t.book_quote,
+    t.posted_received_collateral,
+    t.risk_weight_overwrite,
+    t.business_model,
+    t.sppi_pass,
+    t.current_coupon,
+    t.previous_coupon_date,
+    t.next_coupon_date,
+    t.next_coupon_reset_date,
+    t.next_coupon,
+    t.market_price,
+    t.principal_payment_start_date,
+    t.moody_rating,
+    t.moody_rating_date,
+    t.fitch_rating,
+    t.fitch_rating_date,
+    t.sandp_rating,
+    t.sandp_rating_date,
+    t.rating_type,
+    t.internal_rating,
+    t.internal_rating_date,
+    t.pd,
+    t.lgd,
+    t.current_asw_bps,
+    t.current_outstanding_value,
+    t.counterparty_group,
+    t.traded_outside_office_premises,
+    t.late_trade,
+    t.esg,
+    t.call_date,
+    t.scra_cluster,
+    t.senior_non_preferred_flag,
+    t.siena_common_ref,
+    t.name_firm,
+    t.name_centre,
+    t.trader,
+    TO_DATE(SUBSTRING(t.etl_source_file, 15, 10), 'YYYY-MM-DD') AS reporting_date,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state AS ls
+    ON
+        ls.reporting_date = TO_DATE(SUBSTRING(t.etl_source_file, 15, 10), 'YYYY-MM-DD')
+        AND ls.etl_updated = t.etl_updated
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} TO {{ reader }};
+{% endfor %}
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}
+ORDER BY 1 LIMIT 0;

@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.silver_alerts CASCADE;
+
+CREATE VIEW public.silver_alerts AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    scoring_id,
+    user_id,
+    hit_date,
+    scenario_name,
+    panama_score,
+    type,
+    is_user_in_control_group,
+    scenario_threshold,
+    disqualified_reason,
+    cooldown,
+    cooldown_siron,
+    cooldown_suc2,
+    etl_updated
+FROM etl_reporting.silver_alerts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silver_alerts OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.silver_alerts TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.silver_alerts
+ORDER BY 1 LIMIT 0;

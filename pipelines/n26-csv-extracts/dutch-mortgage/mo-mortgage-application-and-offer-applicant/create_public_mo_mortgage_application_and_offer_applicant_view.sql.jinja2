@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.mo_mortgage_application_and_offer_applicant CASCADE;
+
+CREATE VIEW public.mo_mortgage_application_and_offer_applicant AS
+SELECT
+    loannumber,
+    applicationindexnumber,
+    identifier,
+    consumergroup_identifier,
+    accordingadvice,
+    divorced,
+    existedinoriginalloan,
+    identifierexternal,
+    maritalstatedisbanded,
+    numberofchildrenunder21years,
+    origin,
+    pensiondate,
+    educationallevel,
+    datelastpersonalcheck,
+    divorceddate,
+    maincodebtor,
+    maincustomer,
+    maritalstate,
+    -- socialsecuritynumber,
+    -- birthplace,
+    hasothermortgagewithincommerciallabel,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.mo_mortgage_application_and_offer_applicant
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_mortgage_application_and_offer_applicant OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_mortgage_application_and_offer_applicant TO {{ reader }};
+{%- endfor %}

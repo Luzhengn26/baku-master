@@ -1,0 +1,98 @@
+name: mmbr_savings_transaction
+description: Keeps track of all transactions which occur with savings accounts
+columns:
+- name: encoded_key
+  description: Primary key for the table used across Mambu tables.
+- name: amount
+  description: Amount of transaction in euro
+- name: balance
+  description: Account balance in euro
+- name: branch_key
+  description: ''
+- name: centre_key
+  description: ''
+- name: comment
+  description: ''
+- name: details_encoded_key_oid
+  description: Details about the current savings transaction
+- name: parent_account_key
+  description: Foreign key to the savings account this transaction refers to.
+- name: creation_date
+  description: When the transaction occurred
+- name: transaction_id
+  description: Auto-increment unique ID of the savings transaction.
+- name: transaction_performer_key
+  description: ''
+- name: type
+  description: Mambu type the transaction.
+- name: user_key
+  description: ''
+- name: reversal_transaction_key
+  description: "Foreign key to another savings transaction (to self - SavingsTransaction.encodedKey)\
+    \ where the reversal of the current transaction was made. It\u2019s null if the\
+    \ transaction wasn\u2019t reversed."
+- name: linked_loan_transaction_key
+  description: Foreign key to the LoanTransaction which is associated with this transaction
+    (for example a transfer which causes a repayment)
+- name: linked_savings_transaction_key
+  description: Foreign key to the SavingsTransaction which is associated with this
+    transaction (for example a transfer which causes a deposit)
+- name: overdraft_interest_amount
+  description: Interest amount involved in a transaction that affects an overdraft
+- name: overdraft_fees_amount
+  description: Fees amount involved in a transaction that affects an overdraft
+- name: overdraft_amount
+  description: Balance change amount involved in a transaction that affects an overdraft
+- name: entry_date
+  description: Date of the entry (eg date of repayment or disbursal, etc.).
+- name: funds_amount
+  description: Balance change amount involved in a transaction that affects an accountwith
+    positive balance
+- name: fees_amount
+  description: Amount of fees involved in a transaction that affects an account with
+    positive balance
+- name: interest_amount
+  description: Amount of interest involved in a transaction that affects an account
+    with positive balance
+- name: migration_event_key
+  description: ''
+- name: product_type_key
+  description: Link to the product to which the account owning this transaction belongs
+    to.
+- name: tax_rate_encoded_key
+  description: Foreign key to the indexRate table with the tax rate that was set or
+    changed in this transaction (this table doesn't exist in the DWH at the time of
+    this documentation).
+- name: overdraft_index_rate_key
+  description: The overdraft interest rate that was set or changed in this transaction.
+    Used on product interest rate changes or interest tier switches.
+- name: till_key
+  description: ''
+- name: currency_code
+  description: Currency code for current transaction.
+- name: interest_rate
+  description: ''
+- name: overdraf_tinterest_rate
+  description: ''
+- name: overdraft_limit
+  description: ''
+- name: fraction_amount
+  description: ''
+- name: precise_interest_amount
+  description: ''
+- name: technical_overdraft_amount
+  description: ''
+- name: technical_overdraft_interest_amount
+  description: ''
+- name: external_id
+  description: ''
+- name: payment_order_id
+  description: ''
+- name: created_etl
+  description: ''
+- name: updated_etl
+  description: the timestamp the mambu replica updated this row
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

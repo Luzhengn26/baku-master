@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.zurich_dbt_log_errors CASCADE;
+
+CREATE VIEW public.zurich_dbt_log_errors AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    code,
+    node_name,
+    invocation_id,
+    log_level,
+    log_version,
+    msg,
+    pid,
+    thread_name,
+    log_ts,
+    log_type,
+    log_id,
+    updated,
+    created,
+    etl_updated
+FROM etl_reporting.zurich_dbt_log_errors
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.zurich_dbt_log_errors OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.zurich_dbt_log_errors TO {{ reader }};
+{%- endfor %}

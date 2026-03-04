@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_application_stages CASCADE;
+
+CREATE VIEW etl_reporting.ghr_application_stages AS
+SELECT
+    application_id,
+    stage_id,
+    entered_on,
+    exited_on,
+    stage_name,
+    etl_updated,
+    ROW_NUMBER() OVER () AS row_id
+FROM etl_reporting.greenhouse_application_stages
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_application_stages OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_application_stages TO {{ reader }};
+{%- endfor %}

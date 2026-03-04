@@ -1,0 +1,160 @@
+name: Maturecluster_Labels_Twelvemonths_V2
+tags:
+  - Import
+  - S3
+  - Product
+  - Deprecated
+description: Import Mature User Cluster Labels output by K-means clustering model - 12 months version
+regions:
+  - fra
+
+jobs:
+  create-maturecluster-twelvemonths-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_matureclusters_12months.sql.jinja2
+      template_variables:
+        table_name: dwh_maturecluster_labels_12months
+
+  extract-maturecluster-twelvemonths-labels:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/austin/mature_cluster_12m_results/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  extract-maturecluster-twelvemonths-labels-manual:
+    job_type: ExtractFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/austin/mature_cluster_12m_results/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-maturecluster-twelvemonths-labels:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-maturecluster-twelvemonths-labels
+      - extract-maturecluster-twelvemonths-labels-manual
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Maturecluster_Labels_Twelvemonths_V2
+      source_job_name:
+        - extract-maturecluster-twelvemonths-labels
+        - extract-maturecluster-twelvemonths-labels-manual
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - user_id
+          - mature_cluster
+          - names
+          - silo_score
+          - inference_date
+          - etl_source_file
+          - batch_id
+
+  import-maturecluster-twelvemonths-labels-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-maturecluster-twelvemonths-table
+      - transform-maturecluster-twelvemonths-labels
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: dwh_maturecluster_labels_12months
+      manifest_path: dwh_maturecluster_labels_12months/Maturecluster_Labels_Twelvemonths_V2/import-to-redshift/manifest
+      source_pipeline_name: Maturecluster_Labels_Twelvemonths_V2
+      source_job_name: transform-maturecluster-twelvemonths-labels
+      max_files_per_batch: 100
+      max_records_per_batch: 20000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - user_id
+        - mature_cluster
+        - names
+        - silo_score
+        - inference_date
+        - etl_source_file
+        - batch_id
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        quotechar: '"'
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-maturecluster-twelvemonths-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_dwh_maturecluster_labels_12months_view.sql.jinja2

@@ -1,0 +1,44 @@
+DROP VIEW IF EXISTS public.mktg_khoros_care_incoming_post CASCADE;
+
+CREATE VIEW public.mktg_khoros_care_incoming_post AS
+SELECT
+    conversation_id,
+    conversation_work_queue,
+    conversation_priority,
+    post_provider,
+    --external_post_id,
+    date_post_published,
+    date_post_received,
+    --author_handle,
+    --external_author_handle_id,
+    author_uuid,
+    all_author_tags,
+    author_auto_tag_tags,
+    author_manual_tag_tags,
+    post_type,
+    --post_content,
+    post_order,
+    post_language,
+    --post_location,
+    post_sentiment,
+    all_post_tags,
+    lsw_conversation_link,
+    received_during_business_hours,
+    post_source_tag,
+    --post_permalink,
+    auto_tag_num_tags,
+    auto_tag_tags,
+    manual_tag_num_tags,
+    manual_tag_tags,
+    unique_id,
+    work_queue_at_time_of_event,
+    khoros_report_from_dt,
+    khoros_report_to_dt,
+    etl_updated
+FROM etl_reporting.mktg_khoros_care_incoming_post
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_khoros_care_incoming_post OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_khoros_care_incoming_post TO {{ reader }};
+{%- endfor %}

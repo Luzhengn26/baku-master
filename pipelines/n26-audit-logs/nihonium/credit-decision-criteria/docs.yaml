@@ -1,0 +1,34 @@
+name: nihonium_credit_decision_criteria
+description: Result of a credit decision for a given user (gran or reject loan).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID of the criteria (not relevant)
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Row updated timestamp
+- name: decision_id
+  description: Link to the credit decision in plutonium_credit_decision table
+- name: criteria
+  description: Name of the criteria analyzed
+- name: check_passed
+  description: Whether the criteria requirements where met or not
+- name: raw_value
+  description: JSON containing the values used to analyze the criteria at that point
+    in time
+- name: user_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

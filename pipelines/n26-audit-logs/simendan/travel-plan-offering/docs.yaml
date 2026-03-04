@@ -1,0 +1,53 @@
+name: simendan_travel_plan_offering
+description: This table stores information about travel plans offered to our customers
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID
+- name: external_id
+  description: ''
+- name: name
+  description: Name of the plan offering
+- name: status
+  description: Status of the plan (ACTIVE, INACTIVE)
+- name: price
+  description: Price for the plan offering
+- name: currency
+  description: Currency of the price
+- name: duration
+  description: Duration of the allowance
+- name: data_allowance_value
+  description: How many units of data is included in the plan
+- name: data_allowance_unit
+  description: Unit for the allowance (GB, MB, Bytes)
+- name: coverage_area_external_id
+  description: Identifier for the coverage area the plan is valid for
+- name: coverage_area_name
+  description: Name of the coverage area the plan is valid for
+- name: coverage_area_type
+  description: Type of coverage area (e.g. GLOBAL)
+- name: coverage_area_countries
+  description: List of countries included in the coverage area
+- name: created
+  description: Timestamp for when a travel_plan_offering was created (db technical
+    field)
+- name: updated
+  description: Timestamp for when a travel_plan_offering was updated (db technical
+    field)
+- name: type
+  description: If it's a plan or an addon (on top of the plan)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: external_plan_id
+  description: Unique ID to identify a travel plan offering from the external provider
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

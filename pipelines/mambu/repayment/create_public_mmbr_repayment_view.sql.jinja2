@@ -1,0 +1,51 @@
+DROP VIEW IF EXISTS public.mmbr_repayment CASCADE;
+CREATE VIEW public.mmbr_repayment AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_repayment_raw
+    GROUP BY encoded_key
+)
+SELECT
+    a.etl_updated,
+    a.encoded_key,
+    a.assigned_branch_key,
+    a.assigned_user_key,
+    a.due_date,
+    a.interest_due,
+    a.interest_paid,
+    a.last_paid_date,
+    a.last_penalty_applied_date,
+    a.notes,
+    a.parent_account_key,
+    a.principal_due,
+    a.principal_paid,
+    a.repaid_date,
+    a.state,
+    a.assigned_centre_key,
+    a.fees_due,
+    a.fees_paid,
+    a.penalty_due,
+    a.penalty_paid,
+    a.tax_interest_due,
+    a.tax_interest_paid,
+    a.tax_fees_due,
+    a.tax_fees_paid,
+    a.tax_penalty_due,
+    a.tax_penalty_paid,
+    a.organization_commission_due,
+    a.funders_interest_due,
+    a.created_etl,
+    a.updated_etl,
+    a.batch_id
+FROM etl_reporting.mmbr_repayment_raw AS a
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_repayment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_repayment TO {{ reader }};
+{%- endfor %}

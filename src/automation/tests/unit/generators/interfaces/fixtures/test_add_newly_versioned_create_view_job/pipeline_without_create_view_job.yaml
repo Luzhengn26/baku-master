@@ -1,0 +1,17 @@
+name: Unit_Test_Pipeline
+jobs:
+  create-table-20230829230710:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      do_not_matter: true
+
+  create-table-20231231235900:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      do_not_matter: true

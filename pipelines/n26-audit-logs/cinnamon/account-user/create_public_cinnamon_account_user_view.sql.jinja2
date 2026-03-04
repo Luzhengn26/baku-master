@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.cinnamon_account_user CASCADE;
+
+CREATE VIEW public.cinnamon_account_user AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    account_id,
+    purpose,
+    created,
+    updated,
+    account_type,
+    product_purpose,
+    product_group,
+    product_type,
+    product_ownership,
+    etl_updated
+FROM etl_reporting.cinnamon_account_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_account_user OWNER TO {{ default_owner }};

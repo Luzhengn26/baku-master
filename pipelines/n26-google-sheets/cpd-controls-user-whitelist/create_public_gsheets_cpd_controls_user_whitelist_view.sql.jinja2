@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.gsheets_cpd_controls_user_whitelist CASCADE;
+
+CREATE VIEW public.gsheets_cpd_controls_user_whitelist AS
+SELECT
+    user_id,
+    cpd_type,
+    remarks,
+    etl_updated
+FROM etl_reporting.gsheets_cpd_controls_user_whitelist
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_cpd_controls_user_whitelist OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_cpd_controls_user_whitelist TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_cpd_controls_user_whitelist
+ORDER BY user_id LIMIT 0;

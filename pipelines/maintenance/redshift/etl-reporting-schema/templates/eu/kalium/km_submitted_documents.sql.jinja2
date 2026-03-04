@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS etl_reporting.km_submitted_documents CASCADE;
+
+CREATE VIEW etl_reporting.km_submitted_documents  AS
+SELECT
+    km.audit_rev_timestamp,
+    km.audit_operation,
+
+    km.id,
+    km.created,
+    km.updated,
+    km.process_id,
+    km.document_type,
+    km.document_number,
+    km.issue_date,
+    km.expiration_date,
+    km.scan_complete,
+    km.kyc_name,
+
+    km.etl_updated
+FROM etl_reporting.kalium_submitted_documents AS km
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.km_submitted_documents OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.km_submitted_documents TO {{ reader }};
+{%- endfor %}

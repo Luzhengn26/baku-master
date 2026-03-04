@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.nd_file_status CASCADE;
+
+CREATE VIEW public.nd_file_status AS
+SELECT
+    etl_updated,
+    id,
+    status,
+    source,
+    storage_key,
+    fail_reason,
+    created,
+    updated
+FROM etl_reporting.neodymium_file_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.nd_file_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.nd_file_status TO {{ reader }};
+{%- endfor %}

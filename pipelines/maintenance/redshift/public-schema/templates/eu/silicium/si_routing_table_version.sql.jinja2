@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.si_routing_table_version CASCADE;
+
+CREATE VIEW public.si_routing_table_version  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id,
+    si.participant_report_id::VARCHAR(256),
+    si.psp_report_id::VARCHAR(256),
+    si.created,
+    si.updated,
+    si.version,
+    si.active,
+    si.published,
+    si.archived,
+
+    si.etl_updated
+FROM etl_reporting.silicium_routing_table_version AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.si_routing_table_version OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.si_routing_table_version TO {{ reader }};
+{%- endfor %}

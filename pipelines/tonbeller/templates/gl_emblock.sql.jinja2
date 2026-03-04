@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    lodname                         VARCHAR(256),
+    keyvalue                        VARCHAR(256),
+    ctimestamp                      VARCHAR(256),
+    username                        VARCHAR(256),
+    allowread                       VARCHAR(256),
+    id                              NUMERIC(32, 16),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

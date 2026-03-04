@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.bo_loan_arrears CASCADE;
+
+CREATE VIEW public.bo_loan_arrears AS
+SELECT
+    nr_lnng,
+    per_bkng_ing_achtrstnd,
+    per_bkng_eind_achtrstnd,
+    kd_catgor_debtr,
+    kd_catgor_debtr_oms,
+    etl_updated
+FROM etl_reporting.bo_loan_arrears
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_loan_arrears OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_loan_arrears TO {{ reader }};
+{%- endfor %}

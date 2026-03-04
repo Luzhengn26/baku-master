@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS etl_reporting.te_cards_aud CASCADE;
+
+CREATE VIEW etl_reporting.te_cards_aud  AS
+SELECT
+    te.audit_action_tstamp_stm AS rev_timestamp,
+    te.audit_action AS audit_operation,
+    te.etl_updated,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(te.audit_action_tstamp_stm) OVER(PARTITION BY te.user_id ORDER BY te.audit_action_tstamp_stm)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    te.id,
+    te.created,
+    te.user_id,
+    cmd_user.user_created,
+    te.account_id,
+    te.card_type,
+    te.card_design,
+    te.card_country,
+    te.bin_range,
+    te.replaced_card_id,
+    te.replacement_reason,
+    te.order_id,
+    te.delivery_method,
+    te.embossed_name,
+    te.updated,
+    te.pin_set,
+    te.status,
+    te.card_activated
+FROM etl_reporting.tellurium_cards_audit_log AS te
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON te.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.te_cards_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.te_cards_aud TO {{ reader }};
+{%- endfor %}

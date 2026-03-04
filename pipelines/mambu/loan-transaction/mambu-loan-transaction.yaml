@@ -1,0 +1,190 @@
+name: Mambu_Loan_Transaction_Import
+schedule: 5 */4 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu loantransaction table from Mambu DMS Replica and copy
+  it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 244Mi
+jobs:
+  create-loan-transaction-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - loan_transaction.sql.jinja2
+      template_variables:
+        table_name: mmbr_loan_transaction_raw
+        view_name: mmbr_loan_transaction
+        sortkeys: ['encoded_key', 'updated_etl']
+        distkey: encoded_key
+  extract-loan-transaction:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-loan-transaction-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: loantransaction
+        source_columns:
+        - ENCODEDKEY
+        - AMOUNT
+        - BALANCE
+        - BRANCHKEY
+        - CENTREKEY
+        - COMMENT
+        - DETAILS_ENCODEDKEY_OID
+        - PARENTACCOUNTKEY
+        - CREATIONDATE
+        - TRANSACTIONID
+        - TYPE
+        - USERKEY
+        - REVERSALTRANSACTIONKEY
+        - ENTRYDATE
+        - PRINCIPALAMOUNT
+        - INTERESTAMOUNT
+        - FEESAMOUNT
+        - PENALTYAMOUNT
+        - INDEXINTERESTRATE_ENCODEDKEY_OID
+        - TAXRATE_ENCODEDKEY_OID
+        - TAXONINTERESTAMOUNT
+        - DEFERREDINTERESTAMOUNT
+        - DEFERREDTAXONINTERESTAMOUNT
+        - MIGRATIONEVENTKEY
+        - TAXONFEESAMOUNT
+        - TAXONPENALTYAMOUNT
+        - PRODUCTTYPEKEY
+        - PARENTLOANTRANSACTIONKEY
+        - ORIGINALCURRENCYCODE
+        - ORIGINALAMOUNT
+        - TILLKEY
+        - INTERESTRATE
+        - LOANTRANSACTIONTERMSKEY
+        - REDRAWBALANCE
+        - PRINCIPALBALANCE
+        - ADVANCEPOSITION
+        - ARREARSPOSITION
+        - EXPECTEDPRINCIPALREDRAW
+        - INTERESTFROMARREARSAMOUNT
+        - TAXONINTERESTFROMARREARSAMOUNT
+        - EXTERNALID
+        - FUNDERSINTERESTAMOUNT
+        - ORGANIZATIONCOMMISSIONAMOUNT
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 20000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-loan-transaction-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-loan-transaction
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_loan_transaction_raw
+      manifest_path: rdbms/Mambu_Loan_Transaction_Import/manifest
+      source_pipeline_name: Mambu_Loan_Transaction_Import
+      source_job_name: extract-loan-transaction
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - amount
+      - balance
+      - branch_key
+      - centre_key
+      - comment
+      - details_encoded_key_oid
+      - parent_account_key
+      - creation_date
+      - transaction_id
+      - type
+      - user_key
+      - reversal_transaction_key
+      - entry_date
+      - principal_amount
+      - interest_amount
+      - fees_amount
+      - penalty_amount
+      - index_interest_rate_encoded_key_oid
+      - tax_rate_encoded_key_oid
+      - tax_on_interest_amount
+      - deferred_interest_amount
+      - deferred_tax_on_interest_amount
+      - migration_event_key
+      - tax_on_fees_amount
+      - tax_on_penalty_amount
+      - product_type_key
+      - parent_loan_transaction_key
+      - original_currency_code
+      - original_amount
+      - till_key
+      - interest_rate
+      - loan_transaction_terms_key
+      - redraw_balance
+      - principal_balance
+      - advance_position
+      - arrears_position
+      - expected_principal_redraw
+      - interest_from_arrears_amount
+      - tax_on_interest_from_arrears_amount
+      - external_id
+      - funders_interes_tamount
+      - organization_commission_amount
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-loan-transaction-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_loan_transaction_view.sql.jinja2
+      run_mode: on-change

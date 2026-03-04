@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.nd_file_satus CASCADE;
+
+CREATE VIEW etl_reporting.nd_file_satus AS
+SELECT
+    etl_updated,
+    id,
+    status,
+    source,
+    storage_key,
+    fail_reason,
+    created,
+    updated,
+    created_by,
+    updated_by
+FROM etl_reporting.neodymium_file_satus
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_file_satus OWNER TO {{ default_owner }};

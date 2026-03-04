@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.fe_amount_override CASCADE;
+
+CREATE VIEW etl_reporting.fe_amount_override  AS
+SELECT
+    fe.audit_rev_timestamp,
+    fe.audit_operation,
+
+    fe.id,
+    fe.created,
+    fe.updated,
+    fe.fee_id,
+    fe.from_date,
+    fe.to_date,
+    fe.amount_cents,
+
+    fe.etl_updated
+FROM etl_reporting.ferrum_amount_override AS fe
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fe_amount_override OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.fe_amount_override TO {{ reader }};
+{%- endfor %}

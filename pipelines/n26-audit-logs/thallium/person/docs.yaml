@@ -1,0 +1,62 @@
+name: thallium_person
+description: Contains all users processed by thallium.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the person. Not the same as N26 user_id.
+- name: created
+  description: Timestamp when the record was created.
+- name: updated
+  description: Timestamp when the record was updated.
+- name: user_id
+  description: Unique identifier of the user.
+- name: request_id
+  description: Unique identifier of the request.
+- name: status
+  description: Status of the fetch of the person's data (PENDING, INVALID_DATA, REQUESTED,
+    REQUEST_ERROR, PERSON_ERROR, CHURCH_TAX_ERROR, SUCCESSFUL, CANCELLED).
+- name: first_name
+  description: ''
+- name: last_name
+  description: ''
+- name: birth_date
+  description: ''
+- name: street
+  description: ''
+- name: house_number
+  description: ''
+- name: additional_house_number
+  description: ''
+- name: city
+  description: ''
+- name: zip_code
+  description: ''
+- name: address_supplement
+  description: ''
+- name: country
+  description: ''
+- name: invalid_data_message
+  description: ''
+- name: tax_id
+  description: ''
+- name: response_error_code
+  description: Response error code from KiStA.
+- name: response_error_reason
+  description: Response error reason from KiStA.
+- name: church_tax_id
+  description: ''
+- name: church_tax_percentage
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

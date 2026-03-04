@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS etl_reporting.mcv_infocard_template CASCADE;
+
+CREATE VIEW etl_reporting.mcv_infocard_template  AS
+SELECT
+    mc.audit_rev_timestamp,
+    mc.audit_operation,
+
+    mc.id,
+    mc.name,
+    mc.provider,
+    mc.location,
+    NULL AS priority,
+    mc.content,
+    mc.created,
+    mc.updated,
+    mc.min_version,
+    mc.max_version,
+
+    mc.etl_updated
+FROM etl_reporting.moscovium_infocard_template AS mc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mcv_infocard_template OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mcv_infocard_template TO {{ reader }};
+{%- endfor %}

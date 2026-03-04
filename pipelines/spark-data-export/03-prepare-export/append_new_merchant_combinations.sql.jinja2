@@ -1,0 +1,74 @@
+CREATE TEMP TABLE tmp_relevant_merchant_combination_days (
+    day DATE PRIMARY KEY
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (day);
+
+INSERT INTO tmp_relevant_merchant_combination_days
+-- Only export days that haven't been exported yet.
+SELECT t.day
+FROM spark_data.batch_days AS t
+LEFT JOIN (
+    SELECT DISTINCT day
+    FROM spark_data.merchant_combinations
+) AS c USING (day)
+WHERE c.day IS NULL;
+
+ANALYZE tmp_relevant_merchant_combination_days;
+
+
+CREATE TEMP TABLE tmp_transaction_merchants (
+    transaction_date  DATE,
+    merchant          TEXT,
+    user_id           TEXT,
+    PRIMARY KEY (transaction_date, merchant, user_id)
+)
+DISTKEY (user_id)
+COMPOUND SORTKEY (user_id, transaction_date);
+
+INSERT INTO tmp_transaction_merchants
+SELECT DISTINCT
+    transaction_date,
+    CASE
+        WHEN transaction_type = 'CARD' THEN merchant_name_sanitized
+        WHEN transaction_type = 'BANK_TRANSFER' THEN partner_name_sanitized
+    END AS merchant,
+    user_id
+FROM spark_data.transformed_transactions
+WHERE
+    transaction_date >= (SELECT (MIN(day) - INTERVAL '35 days')::DATE FROM tmp_relevant_merchant_combination_days)
+    AND merchant IS NOT NULL;
+
+ANALYZE tmp_transaction_merchants;
+
+
+INSERT INTO spark_data.merchant_combinations
+WITH export_batch_id AS (
+    SELECT spark_data.generate_uuid() AS batch_id
+),
+combinations AS (
+    SELECT
+        t.day,
+        a.merchant AS merchant_a,
+        b.merchant AS merchant_b,
+        COUNT(DISTINCT a.user_id) AS num_users
+    FROM tmp_relevant_merchant_combination_days AS t
+    INNER JOIN tmp_transaction_merchants AS a ON DATEDIFF('day', a.transaction_date, t.day) BETWEEN 0 AND 35
+    INNER JOIN tmp_transaction_merchants AS b ON DATEDIFF('day', b.transaction_date, t.day) BETWEEN 0 AND 35
+    WHERE
+        a.user_id = b.user_id
+        AND a.merchant < b.merchant
+    GROUP BY t.day, a.merchant, b.merchant
+    HAVING COUNT(DISTINCT a.user_id) >= 20
+)
+SELECT
+    CURRENT_TIMESTAMP AS etl_updated,
+    b.batch_id,
+    c.day,
+    c.merchant_a,
+    c.merchant_b,
+    c.num_users
+FROM combinations AS c
+CROSS JOIN export_batch_id AS b;
+
+ANALYZE spark_data.merchant_combinations;

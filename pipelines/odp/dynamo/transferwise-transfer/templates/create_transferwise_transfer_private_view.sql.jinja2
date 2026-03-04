@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }};
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    removed,
+    id,
+    user_id,
+    user_created,
+    account_hash,
+    certified_ts,
+    country,
+    currency,
+    estimated_delivery_date,
+    fee_cents,
+    name,
+    quote_id,
+    quote_type,
+    rate,
+    source_amount_cents,
+    subtitle,
+    target_account,
+    target_account_details,
+    target_amount_cents,
+    tw_reference,
+    type,
+    tw_response,
+    reference,
+    email,
+    cancelled_ts,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

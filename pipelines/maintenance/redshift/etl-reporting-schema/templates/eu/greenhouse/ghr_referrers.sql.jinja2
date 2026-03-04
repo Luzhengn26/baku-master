@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_referrers CASCADE;
+
+CREATE VIEW etl_reporting.ghr_referrers AS
+SELECT
+    id,
+    organization_id,
+    name,
+    user_id,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_referrers
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_referrers OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_referrers TO {{ reader }};
+{%- endfor %}

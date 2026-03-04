@@ -1,0 +1,48 @@
+DROP VIEW IF EXISTS public.metabase_report_card CASCADE;
+
+CREATE VIEW public.metabase_report_card AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    created_at,
+    updated_at,
+    name,
+    description,
+    display,
+    dataset_query,
+    visualization_settings,
+    creator_id,
+    database_id,
+    table_id,
+    query_type,
+    archived,
+    collection_id,
+    public_uuid,
+    made_public_by_id,
+    enable_embedding,
+    embedding_params,
+    cache_ttl,
+    result_metadata,
+    collection_position,
+    entity_id,
+    parameters,
+    parameter_mappings,
+    collection_preview,
+    metabase_version,
+    type,
+    initially_published_at,
+    cache_invalidated_at,
+    last_used_at,
+    view_count,
+    archived_directly,
+    dataset_query_metrics_v2_migration_backup,
+    source_card_id,
+    dashboard_id
+FROM etl_reporting.metabase_report_card
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_report_card OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_report_card TO {{ reader }};
+{%- endfor %}

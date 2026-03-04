@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS public.{{ table_name }} (
+    status       TEXT,
+    status_group TEXT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (status, status_group);
+ALTER TABLE public.{{ table_name }} OWNER TO data_admin;
+GRANT SELECT ON public.{{ table_name }} TO GROUP n26_users;
+GRANT SELECT ON public.{{ table_name }} TO GROUP metabase;
+GRANT SELECT ON public.{{ table_name }} TO GROUP metabase_slow;
+
+TRUNCATE TABLE public.{{ table_name }};
+
+INSERT INTO public.{{ table_name }} VALUES
+('Backlog', 'Created'),
+('In Discovery', 'Created'),
+('New', 'Created'),
+('Discovery Done', 'Created'),
+('To Do', 'Waiting'),
+('Open', 'Waiting'),
+('Blocked', 'Work In Progress'),
+('In Progress', 'Work In Progress'),
+('In progress', 'Work In Progress'),
+('In Delivery', 'Work In Progress'),
+('In Peer Review', 'Work in Progress'),
+('In Review', 'Work In Progress'),
+('External Review', 'Work In Progress'),
+('In Testing', 'Work In Progress'),
+('Done', 'Closed'),
+('Won''t Do', 'Closed'),
+('Won''t Fix', 'Closed');

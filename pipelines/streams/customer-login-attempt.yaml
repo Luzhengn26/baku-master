@@ -1,0 +1,137 @@
+name: Customer_Login_Attempt_Import
+schedule: "4-59/5 * * * *"
+tags:
+  - Import
+  - Kinesis
+description:
+  Customer_Login_Attempt_Extract protobufs are transformed and loaded to Redshift.
+  Data definition here https://github.com/n26/argon/blob/master/v2/src/main/proto/n26/proto/app/oxygenium/v1/customer_login_attempt.proto
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+environments:
+- dev
+- live
+resources:
+  cpu: 460m
+  memory: 267Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Customer_Login_Attempt_Extract
+      source_job_name: extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 10
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.oxygenium.v1.customer_login_attempt_pb2.CustomerLoginAttempt
+        fields:
+          - process
+          - hashed_mfa_token.value
+          - time.seconds
+          - time.nanos
+          - user_agent
+          - client_id
+          - user_ip
+          - device_token
+          - user_id.value
+          - plain_email.value
+          - tpp_name.value
+          - result
+          - result_failure_cause.value
+      output:
+        format: csv
+        fields:
+          - shard_id
+          - sequence_number
+          - process
+          - hashed_mfa_token.value
+          - time.seconds
+          - time.nanos
+          - user_agent
+          - client_id
+          - user_ip
+          - device_token
+          - user_id.value
+          - plain_email.value
+          - tpp_name.value
+          - result
+          - result_failure_cause.value
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  create-login-table:
+    job_type: RunSqlJob
+    depends_on:
+      - transform-raw-to-csv
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/customer_login_attempt.sql.jinja2
+      template_variables:
+        table_name: o_customer_login_attempt
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-login-table
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: o_customer_login_attempt
+      manifest_path: customer_login_attempt/level_3/manifest
+      source_pipeline_name: Customer_Login_Attempt_Import
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 1000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - shard_id
+        - sequence_number
+        - process
+        - hashed_mfa_token
+        - seconds
+        - nanos
+        - user_agent
+        - client_id
+        - user_ip
+        - device_token
+        - user_id
+        - plain_email
+        - tpp_name
+        - result
+        - result_failure_cause
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_scorecards CASCADE;
+
+CREATE VIEW etl_reporting.ghr_scorecards AS
+SELECT
+    id,
+    application_id,
+    stage_id,
+    interview_id,
+    interviewer_id,
+    submitter_id,
+    overall_recommendation,
+    submitted_at,
+    scheduled_interview_ended_at,
+    total_focus_attributes,
+    completed_focus_attributes,
+    interviewer,
+    submitter,
+    stage_name,
+    created_at,
+    updated_at,
+    interview_name
+FROM etl_reporting.greenhouse_scorecards
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_scorecards OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_scorecards TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,31 @@
+name: plumbum_embargo_check_shadow_events
+description: 'Hit events for embargo checks in shadow mode'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: event_id
+  description: 'Id of the shadow event'
+- name: created
+  description: 'When shadow hit event was created'
+- name: event_name
+  description: 'Name of the embargo check'
+- name: transaction_id
+  description: 'Id of the transaction that triggered the embargo hit'
+- name: user_id
+  description: 'Id of the user that triggered the embargo hit'
+- name: account_id
+  description: 'Id of the account that triggered the embargo hit'
+- name: payment_message
+  description: 'Serialized information of the payment that triggered the embargo hit'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

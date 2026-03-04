@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS {{ schema }}.{{ table_name }} CASCADE;
+CREATE TABLE {{ schema }}.{{ table_name }} (
+    id   BIGINT,
+    data TEXT
+);

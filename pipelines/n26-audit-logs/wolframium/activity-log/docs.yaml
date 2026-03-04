@@ -1,0 +1,34 @@
+name: wolframium_activity_log
+description: This table stores activities of the users on space, this table is partionend.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: when the entry was created.
+- name: activity_type
+  description: Type of the activity user performed (see wolframium_activity_type).
+- name: space_id
+  description: ID of the concerned space.
+- name: initiator_user_id
+  description: ID of the space user performing the logged action.
+- name: initiator_role
+  description: Role of the user in space (OWNER | MEMBER).
+- name: metadata
+  description: JSON object representing metadata for this activity log (eg. userId
+    and userRole).
+- name: updated
+  description: when the entry was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

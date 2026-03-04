@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.mc_fraud_score CASCADE;
+
+CREATE VIEW etl_reporting.mc_fraud_score  AS
+SELECT
+    mc.etl_updated,
+
+    mc.id,
+    mc.created,
+    mc.user_id,
+    mc.type,
+    mc.status,
+    mc.version,
+    mc.value,
+    mc.se,
+    cmd_user.user_created,
+    mc.further_info
+FROM etl_reporting.macau_fraud_score AS mc
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON mc.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mc_fraud_score OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mc_fraud_score TO {{ reader }};
+{%- endfor %}

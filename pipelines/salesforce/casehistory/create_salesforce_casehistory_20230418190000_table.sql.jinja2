@@ -1,0 +1,36 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    CaseId                                             VARCHAR(72),
+    CreatedById                                        VARCHAR(72),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    Field                                              VARCHAR(1020),
+    DataType                                           VARCHAR(160),
+    OldValue                                           VARCHAR(1024),
+    NewValue                                           VARCHAR(1024),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

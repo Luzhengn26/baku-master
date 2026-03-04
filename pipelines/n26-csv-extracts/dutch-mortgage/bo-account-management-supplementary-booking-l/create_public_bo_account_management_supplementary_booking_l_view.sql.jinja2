@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.bo_account_management_supplementary_booking_l CASCADE;
+
+CREATE VIEW public.bo_account_management_supplementary_booking_l AS
+SELECT
+    nr_rel_bkng,
+    kd_srt_rek,
+    kd_srt_bkng,
+    --nr_bnk_gro_begnstgde,
+    nr_lnng_bestm,
+    nr_lnngdl_bestm,
+    nr_pls_bestm,
+    toel_bestm_bkng,
+    etl_updated
+FROM etl_reporting.bo_account_management_supplementary_booking_l
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_account_management_supplementary_booking_l OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_account_management_supplementary_booking_l TO {{ reader }};
+{%- endfor %}

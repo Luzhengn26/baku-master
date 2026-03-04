@@ -1,0 +1,158 @@
+name: ODP_Oxygenium_Device_Token_History
+schedule: 5-59/15 * * * *
+tags:
+  - Import
+  - RDBMS
+  - ODP
+  - N26_Audit_Log
+  - Oxygenium
+description: Extract audit logs from Oxygenium and filter data from the "device_token_history"
+  table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 500m
+  memory: 191Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Oxygenium_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+        - extract-postgresql-table-restored-2022-03-09
+      source_file_filter: (\_\_|public/)device_token_history(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - row_data.device_token
+          - row_data.user_id
+          - row_data.created
+          - row_data.updated
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_oxygenium_device_token_history_table.sql.jinja2
+      template_variables:
+        table_schema: oxygenium
+        table_name: device_token_history
+        source_pkeys:
+          - created
+        source_event_ts_column: created
+
+  create-table-partitions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: oxygenium
+        table_name: device_token_history
+        partition_column: created
+        partition_premake: 12
+        partition_start: '2021-06-01'
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_device_token_history_private_view.sql.jinja2
+        - templates/create_device_token_history_public_view.sql.jinja2
+      template_variables:
+        table_schema: oxygenium
+        table_name: device_token_history
+        private_schema: oxygenium_private
+        public_schema: oxygenium_public
+        view_name: device_token_history
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - create-table-partitions
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_oxygenium
+    params:
+      schema_name: oxygenium
+      table_name: device_token_history
+      source_pipeline_name: ODP_Oxygenium_Device_Token_History
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: audit_rev_timestamp
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - device_token
+        - user_id
+        - created
+        - updated
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

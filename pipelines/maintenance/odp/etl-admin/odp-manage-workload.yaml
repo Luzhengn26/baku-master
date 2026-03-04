@@ -1,0 +1,74 @@
+name: ODP_Manage_Workload
+schedule: "*/5 * * * *"
+tags:
+  - ODP
+  - Maintenance
+description: Maintenance Pipeline to Manage Idle Transactions
+regions:
+  - fra
+resources:
+  cpu: 500m
+  memory: 197Mi
+jobs:
+  create-dba-system-tables:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/add_dba_logs_table.sql.jinja2
+        - templates/add_dba_query_cost_table.sql.jinja2
+
+  terminate-idle-connections:
+    job_type: RunSqlJob
+    depends_on:
+      - create-dba-system-tables
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/terminate_idle_connections.sql.jinja2
+      template_variables:
+        database: odp
+        timeout: "10 minutes"
+
+  terminate-long-running-queries:
+    job_type: RunSqlJob
+    depends_on:
+      - create-dba-system-tables
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/terminate_long_running_queries.sql.jinja2
+      template_variables:
+        database: odp
+        timeout: 2 hours
+        roles:
+          - mb_fincrime_afc_ops
+          - mba_fcp__pseudonymized
+          - mb_fincrime__trust_and_safety
+          - odp_models_writer
+
+  terminate-complex-queries:
+    job_type: RunSqlJob
+    depends_on:
+      - create-dba-system-tables
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/terminate_complex_queries.sql.jinja2
+      template_variables:
+        database: odp
+        max_cost: 10000
+        roles:
+          - mb_fincrime_afc_ops
+          - mba_fcp__pseudonymized
+          - mb_fincrime__trust_and_safety
+          - odp_models_writer

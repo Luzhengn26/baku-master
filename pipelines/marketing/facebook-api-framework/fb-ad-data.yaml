@@ -1,0 +1,177 @@
+name: Facebook_Ad_Data
+schedule: "0 8,13,14,15 * * *"
+tags:
+  - Import
+  - S3
+  - Facebook_API_Framework
+  - CSV
+  - Marketing
+description: "Import data for our Facebook-accounts on an ad-level"
+regions:
+  - fra
+resources:
+  cpu: 1110m
+  memory: 264Mi
+jobs:
+  create-target-table-20250826:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - fb_ad_data_table.sql.jinja2
+      template_variables:
+        table_name: mktg_fb_ad_data
+        sortkeys: none
+        diststyle: ALL
+
+  extract-source-files-20250826:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/fargo/facebook/ads_to_dwh/performance_reports/dwh_mktg_fb_ad_report\\d{4}\\d{2}\\d{2}.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files-20250826:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files-20250826
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Facebook_Ad_Data
+      source_job_name:
+        - extract-source-files-20250826
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - ad_id
+          - country
+          - date
+          - cost
+          - reach
+          - impressions
+          - frequency
+          - clicks
+          - unique_clicks
+          - quality_ranking
+          - canvas_avg_view_time
+          - video_p25_watched_actions
+          - video_p50_watched_actions
+          - video_p100_watched_actions
+          - campaign_id
+          - campaign_name
+          - adset_id
+          - adset_name
+          - ad_name
+          - account_id
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift-20250826:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table-20250826
+      - transform-source-files-20250826
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mktg_fb_ad_data
+      manifest_path: import/Facebook_Ad_Data/import-files-to-redshift-20250826/manifest
+      source_pipeline_name: Facebook_Ad_Data
+      source_job_name: transform-source-files-20250826
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - ad_id
+        - country
+        - date
+        - cost
+        - reach
+        - impressions
+        - frequency
+        - clicks
+        - unique_clicks
+        - quality_ranking
+        - canvas_avg_view_time
+        - video_p25_watched_actions
+        - video_p50_watched_actions
+        - video_p100_watched_actions
+        - campaign_id
+        - campaign_name
+        - adset_id
+        - adset_name
+        - ad_name
+        - account_id
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view-20250826:
+    job_type: RunSqlJob
+    depends_on:
+      - create-target-table-20250826
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_oublic_fb_ad_data_view.sql.jinja2

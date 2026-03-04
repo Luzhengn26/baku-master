@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public_depr.tokyo_tokyo_predictions CASCADE;
+
+CREATE VIEW public_depr.tokyo_tokyo_predictions AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    -- created,
+    -- updated,
+    -- user_id,
+    -- score,
+    -- fraud_label,
+    -- model_version,
+    -- threshold,
+    -- published,
+    -- calibration_model,
+    -- calibrated_score,
+    etl_updated
+FROM etl_reporting_depr.tokyo_tokyo_predictions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.tokyo_tokyo_predictions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.tokyo_tokyo_predictions TO {{ reader }};
+{%- endfor %}

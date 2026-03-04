@@ -1,0 +1,29 @@
+name: peppermint_customer_answer
+description: Table that keeps information about the answer provided by a customer
+  to a specific question
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, UUID of the customer answer
+- name: customer_answers_id
+  description: UUID of customer answers aggregate id (see customer_answer_aggregate
+    table)
+- name: answer_option_id
+  description: UUID of the selected answer option id (see answer_option table)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when was the row updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.bo_arrear_notification_bkr CASCADE;
+
+CREATE VIEW public.bo_arrear_notification_bkr AS
+SELECT
+    row_id,
+    nr_lnng,
+    dtm_mldng_bkr,
+    kd_mut_bkr,
+    sldo_achtrstnd_bkr,
+    kd_krdt_bkr,
+    per_1e_afls_achtrstnd,
+    per_afls_plan_achtrstnd,
+    per_afls_theor_achtrstnd,
+    kd_byz_aantknng,
+    rdn_intrk_mldng,
+    row_id_oorspr,
+    kd_verwdrng_bkr,
+    kd_verwdrng_bkr_oms,
+    kdn_mut_bkr_oms,
+    kd_krdt_bkr_oms,
+    etl_updated
+FROM etl_reporting.bo_arrear_notification_bkr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_arrear_notification_bkr OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_arrear_notification_bkr TO {{ reader }};
+{%- endfor %}

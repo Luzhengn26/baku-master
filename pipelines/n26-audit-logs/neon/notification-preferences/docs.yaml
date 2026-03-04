@@ -1,0 +1,31 @@
+name: neon_notification_preferences
+description: 'Stores user-configurable transaction-related push notification preferences per card. 
+Users can enable or disable specific notification types (e.g., successful payments, declined payments, ATM withdrawals, refunds) 
+for each card they own. This table allows users to configure which transaction-related push notifications they receive.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: card_id
+  description: 'Unique identifier (UUID) of the card for which the notification preference is set. 
+  Part of the composite primary key along with preference_type.'
+- name: preference_type
+  description: 'Type of notification preference (eg. PAYMENT_SUCCESSFUL, PAYMENT_FAILED, ATM_WITHDRAWAL). 
+  Part of the composite primary key along with card_id.'
+- name: is_enabled
+  description: 'Boolean flag indicating whether push notifications for this preference type are enabled (true) or disabled (false) for the associated card.'
+- name: created
+  description: 'Timestamp (with timezone) indicating when the notification preference record was first created.'
+- name: updated
+  description: 'Timestamp (with timezone) indicating when the notification preference record was last modified.'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,47 @@
+DROP VIEW IF EXISTS public.mktg_gads_gclid_report CASCADE;
+CREATE OR REPLACE VIEW public.mktg_gads_gclid_report AS
+WITH last_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_gads_gclid_report
+    GROUP BY etl_source_file
+),
+
+last_google_click_id AS (
+    SELECT
+        sub_t.google_click_id,
+        MAX(sub_t.etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_gads_gclid_report AS sub_t
+    INNER JOIN last_state
+        USING (etl_source_file, etl_updated)
+    GROUP BY sub_t.google_click_id
+)
+
+SELECT
+    TO_DATE(t.day, 'YYYY-MM-DD') AS date,
+    t.google_click_id,
+    t.customer_id,
+    t.ad_group_id,
+    t.device,
+    t.most_specific_location_id,
+    t.keyword_id,
+    t.ad_id,
+    t.match_type,
+    t.search_network,
+    t.top_vs_other,
+    t.click_type,
+    t.user_list_id,
+    t.clicks,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.mktg_gads_gclid_report AS t
+INNER JOIN last_google_click_id USING (google_click_id, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_gads_gclid_report OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_gads_gclid_report TO {{ reader }};
+{%- endfor %}

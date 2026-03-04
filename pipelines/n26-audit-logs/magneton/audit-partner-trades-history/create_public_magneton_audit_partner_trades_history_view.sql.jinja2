@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.magneton_audit_partner_trades_history CASCADE;
+
+CREATE VIEW public.magneton_audit_partner_trades_history AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    offer_id,
+    created_at,
+    created,
+    updated,
+    partner_user_id,
+    transaction_type,
+    fiat_amount,
+    asset_amount,
+    asset_price,
+    gross_fee,
+    fiat_id,
+    asset_id,
+    fiat_symbol,
+    final_revenue_share,
+    transaction_id,
+    fees_after_cost,
+    initiated_by,
+    etl_updated
+FROM etl_reporting.magneton_audit_partner_trades_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_audit_partner_trades_history OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_audit_partner_trades_history TO {{ reader }};
+{%- endfor %}

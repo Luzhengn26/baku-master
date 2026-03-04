@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS {% raw %}{{ table_schema|default('ods', true) }}.{{ table_name }}{% endraw %} (
+  {%- for col in column_defs  %}
+    {{ col }}{% if not loop.last %},{% endif %}
+  {%- endfor %}
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {% raw %}{{ table_schema|default('ods', true) }}.{{ table_name }}{% endraw %} OWNER TO {% raw %}{{ default_owner }}{% endraw %};

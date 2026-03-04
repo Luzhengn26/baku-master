@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.u_user_coupon CASCADE;
+
+CREATE VIEW etl_reporting.u_user_coupon  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.uranium_user_coupon.' AS _WARNING,
+    uuc.id,
+    TIMESTAMP 'epoch' + uuc.created_at / 1000 * INTERVAL '1 second' AS created,
+    uuc.updated_at AS updated,
+    uuc.user_id,
+    cmd_user.user_created,
+    uuc.coupon_id
+FROM etl_reporting.uranium_user_coupon AS uuc
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON uuc.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_user_coupon OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_user_coupon TO {{ reader }};
+{%- endfor %}

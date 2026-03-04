@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.oecd_inflation_rate CASCADE;
+
+CREATE VIEW public.oecd_inflation_rate AS
+SELECT
+    dataflow,
+    ref_area,
+    freq,
+    methodology,
+    measure,
+    unit_measure,
+    expenditure,
+    adjustment,
+    transformation,
+    time_period,
+    obs_value,
+    obs_status,
+    unit_mult,
+    base_per,
+    durability,
+    decimals,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.oecd_inflation_rate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oecd_inflation_rate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.oecd_inflation_rate TO {{ reader }};
+{%- endfor %}

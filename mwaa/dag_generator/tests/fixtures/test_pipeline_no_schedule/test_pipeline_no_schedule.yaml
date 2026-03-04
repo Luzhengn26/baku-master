@@ -1,0 +1,12 @@
+name: Test_Pipeline_No_Schedule
+tags:
+- Test
+- airflow
+description: Test pipeline without schedule
+owner: test_team
+regions:
+- fra
+jobs:
+  test-job:
+    job_type: TestJob
+    depends_on: []

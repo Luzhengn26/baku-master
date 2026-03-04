@@ -1,0 +1,167 @@
+name: Luminol_Customer_Risk_Rating_Override
+schedule: 0 */8 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Luminol
+description: Extract audit logs from Luminol and filter data from the "customer_risk_rating_override"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 3050m
+  memory: 478Mi
+jobs:
+  create-table-20251021091010:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_luminol_customer_risk_rating_override_audit_log.sql.jinja2
+      - create_luminol_customer_risk_rating_override_20251021091010_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: luminol_customer_risk_rating_override_20251021091010_audit_log
+        view_schema: etl_reporting
+        view_name: luminol_customer_risk_rating_override
+        historical_view_schema: etl_reporting
+        historical_view_name: luminol_customer_risk_rating_override_audit_log
+        source_primary_keys:
+        - user_id
+        - scoring_time
+        sortkeys: none
+        diststyle: ALL
+  transform-raw-to-csv-20251021091010:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Luminol_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)customer_risk_rating_override(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.scoring_time
+        - row_data.risk_category
+        - row_data.risk_rating
+        - row_data.created
+        - row_data.updated
+        - row_data.weighting_model_version
+        - row_data.edd_request_id
+        - row_data.id
+        - row_data.crr_override_trigger
+        - row_data.salesforce_link
+        - row_data.notes
+        - row_data.skip_edd_if_eligible
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251021091010:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251021091010
+    - transform-raw-to-csv-20251021091010
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: luminol_customer_risk_rating_override_20251021091010_audit_log
+      manifest_path: rdbms/Luminol_Customer_Risk_Rating_Override/import-to-redshift-20251021091010/manifest
+      source_pipeline_name: Luminol_Customer_Risk_Rating_Override
+      source_job_name: transform-raw-to-csv-20251021091010
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - scoring_time
+      - risk_category
+      - risk_rating
+      - created
+      - updated
+      - weighting_model_version
+      - edd_request_id
+      - id
+      - crr_override_trigger
+      - salesforce_link
+      - notes
+      - skip_edd_if_eligible
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20251021091010:
+    depends_on:
+    - create-table-20251021091010
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_luminol_customer_risk_rating_override_view.sql.jinja2
+      run_mode: on-change

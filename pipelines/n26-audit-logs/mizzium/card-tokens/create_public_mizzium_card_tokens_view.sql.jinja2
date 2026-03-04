@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.mizzium_card_tokens CASCADE;
+
+CREATE VIEW public.mizzium_card_tokens AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    card_id,
+    unique_reference,
+    expiration_date,
+    wallet,
+    status,
+    created,
+    updated,
+    --digital_pan,
+    correlation_id,
+    --device_id,
+    is_click_to_pay,
+    --device_name,
+    --device_type,
+    --payment_app_instance_id,
+    pan_source,
+    sca_info,
+    activated,
+    cloud_token_type,
+    etl_updated
+FROM etl_reporting.mizzium_card_tokens
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mizzium_card_tokens OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.mizzium_card_tokens TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,64 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    user_id                              VARCHAR(64),
+    onboarding_status                    VARCHAR(128),
+    created                              TIMESTAMPTZ,
+    updated                              TIMESTAMPTZ,
+    version                              INTEGER DEFAULT 1,
+    phone_pairing_state                  VARCHAR(128),
+    phone_pairing_completed              TIMESTAMPTZ,
+    aml_questionnaire_completed          TIMESTAMPTZ,
+    tnc_country                          VARCHAR(256),
+    signup_completed                     TIMESTAMPTZ,
+    email_confirmation_completed         TIMESTAMPTZ,
+    product_selection_completed          TIMESTAMPTZ,
+    kyc_status                           VARCHAR(128),
+    kyc_initiated                        TIMESTAMPTZ,
+    kyc_completed                        TIMESTAMPTZ,
+    proof_of_address_status              VARCHAR(128),
+    proof_of_address_required            BOOLEAN,
+    proof_of_address_completed           TIMESTAMPTZ,
+    pin_definition_completed             TIMESTAMPTZ,
+    product_selection_confirmed          TIMESTAMPTZ,
+    onboarding_tour_completed            TIMESTAMPTZ,
+    kyc_provider                         VARCHAR(256),
+    legal_address_completed              TIMESTAMPTZ,
+    tax_information_completed            TIMESTAMPTZ,
+    account_type_selection_completed     TIMESTAMPTZ,
+    is_flex_customer                     BOOLEAN,
+    user_closed                          TIMESTAMPTZ,
+    shadow_user_id                       VARCHAR(64),
+    freelancer_tax_information_completed TIMESTAMPTZ,
+    freelancer_tax_information_required  BOOLEAN,
+    last_onboarding_activity             TIMESTAMPTZ,
+    biometric_consent_completed          TIMESTAMPTZ,
+    biometric_consent_status             VARCHAR(1024),
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

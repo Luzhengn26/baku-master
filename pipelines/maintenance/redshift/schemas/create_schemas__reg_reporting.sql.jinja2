@@ -1,0 +1,37 @@
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_de_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_de_pii;
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_de_trans_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_de_trans_pii;
+
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_it_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_it_pii;
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_es_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_es_pii;
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_fr_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_fr_pii;
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_it_trans_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_it_trans_pii;
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_es_trans_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_es_trans_pii;
+CREATE SCHEMA IF NOT EXISTS dbt_regrep_fr_trans_pii;
+CREATE SCHEMA IF NOT EXISTS dev_dbt_regrep_fr_trans_pii;
+
+
+-- Grant permissions to Geneva Service
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_de_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_de_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_de_trans_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_de_trans_pii TO geneva_service_writer;
+
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_it_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_it_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_es_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_es_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_fr_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_fr_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_it_trans_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_it_trans_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_es_trans_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_es_trans_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dbt_regrep_fr_trans_pii TO geneva_service_writer;
+GRANT ALL PRIVILEGES ON SCHEMA dev_dbt_regrep_fr_trans_pii TO geneva_service_writer;

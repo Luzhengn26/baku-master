@@ -1,0 +1,8 @@
+INSERT INTO sys.sys_users
+SELECT
+    usesysid AS user_id,
+    usename AS user_name
+FROM pg_user
+WHERE usesysid > COALESCE(
+    (SELECT MAX(user_id) FROM sys.sys_users), 0
+);

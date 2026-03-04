@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.barium_fee_statement_process CASCADE;
+
+CREATE VIEW public.barium_fee_statement_process AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    period_start_date,
+    period_end_date,
+    --hashed_password,
+    password_failed_count,
+    status,
+    created,
+    updated,
+    --notification_required,
+    downloaded_timestamp
+FROM etl_reporting.barium_fee_statement_process
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.barium_fee_statement_process OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.barium_fee_statement_process TO {{ reader }};
+{%- endfor %}

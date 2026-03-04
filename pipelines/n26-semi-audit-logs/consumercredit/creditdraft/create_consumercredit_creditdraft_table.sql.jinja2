@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                     VARCHAR(64),
+    created                BIGINT ENCODE ZSTD,
+    updated                BIGINT ENCODE ZSTD,
+    user_id                VARCHAR(64),
+    loan_asked             NUMERIC(32, 16) ENCODE ZSTD,
+    purpose_id             INTEGER ENCODE ZSTD,
+    offer_id               VARCHAR(64) ENCODE ZSTD,
+    contract_id            VARCHAR(64) ENCODE ZSTD,
+    disbursed              BIGINT ENCODE ZSTD,
+    cancelled              BIGINT ENCODE ZSTD,
+    rejected               BIGINT ENCODE ZSTD,
+    completed              BIGINT ENCODE ZSTD,
+    repayment_day_of_month INTEGER ENCODE ZSTD,
+    starting_payment_date  BIGINT ENCODE ZSTD,
+    status                 VARCHAR(64) ENCODE ZSTD,
+    pdf_contract_url       VARCHAR(1024) ENCODE ZSTD,
+    pdf_contract_key       VARCHAR(256) ENCODE ZSTD,
+    loan_granted           NUMERIC(32, 16) ENCODE ZSTD,
+    contract_approved      BIGINT ENCODE ZSTD,
+    rejected_reason        VARCHAR(1024) ENCODE ZSTD,
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (id, updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,26 @@
+name: celestine_user_campaign_override
+description: Holds the information about the campaign that is going to be available
+  for a certain user.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Identifier of an user targeted by a campaign (UUID format)
+- name: campaign_id
+  description: Identifier of a campaign (UUID format)
+- name: created
+  description: Date the record was created in the table
+- name: updated
+  description: Date the record was last modified
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

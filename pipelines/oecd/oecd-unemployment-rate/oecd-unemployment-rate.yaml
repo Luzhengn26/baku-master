@@ -1,0 +1,228 @@
+name: Import_Oecd_Unemployment_Rate
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - OECD
+description: Import Unemployment rate from the  OECD dataset.
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 278Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_oecd_unemployment_rate_table.sql.jinja2
+        - ../create_oecd_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oecd_unemployment_rate
+        view_schema: etl_reporting
+        view_name: oecd_unemployment_rate
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-source-files-monthly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_INDIC,1.0/.UNE+UNE_LF_M...Y._T.Y_GE15..M?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-quarterly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_INDIC,1.0/.UNE+UNE_LF_M...Y._T.Y_GE15..Q?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-anually:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_INDIC,1.0/.UNE+UNE_LF_M...Y._T.Y_GE15..A?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files-monthly
+      - extract-source-files-quarterly
+      - extract-source-files-anually
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Oecd_Unemployment_Rate
+      source_job_name:
+        - extract-source-files-monthly
+        - extract-source-files-quarterly
+        - extract-source-files-anually
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - dataflow
+          - ref_area
+          - measure
+          - unit_measure
+          - transformation
+          - adjustment
+          - sex
+          - age
+          - activity
+          - freq
+          - time_period
+          - obs_value
+          - base_per
+          - obs_status
+          - unit_mult
+          - decimals
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - dataflow
+          - ref_area
+          - measure
+          - unit_measure
+          - transformation
+          - adjustment
+          - sex
+          - age
+          - activity
+          - freq
+          - time_period
+          - obs_value
+          - base_per
+          - obs_status
+          - unit_mult
+          - decimals
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: oecd_unemployment_rate
+      manifest_path: import_oecd_unemployment_rate/import_oecd_unemployment_rate/import-to-redshift/manifest
+      source_pipeline_name: Import_Oecd_Unemployment_Rate
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - dataflow
+        - ref_area
+        - measure
+        - unit_measure
+        - transformation
+        - adjustment
+        - sex
+        - age
+        - activity
+        - freq
+        - time_period
+        - obs_value
+        - base_per
+        - obs_status
+        - unit_mult
+        - decimals
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_oecd_unemployment_rate_view.sql.jinja2

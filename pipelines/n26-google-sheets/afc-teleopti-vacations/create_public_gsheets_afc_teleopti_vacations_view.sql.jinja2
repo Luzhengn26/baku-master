@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.gsheets_afc_teleopti_vacations CASCADE;
+
+CREATE VIEW public.gsheets_afc_teleopti_vacations AS
+SELECT
+    team,
+    vacation_permitted,
+    etl_updated
+FROM etl_reporting.gsheets_afc_teleopti_vacations
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_afc_teleopti_vacations OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_afc_teleopti_vacations TO {{ reader }};
+{%- endfor %}

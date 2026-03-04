@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    incident_start          DATE,
+    incident_end            DATE,
+    incident_id             VARCHAR(6),
+    incident_type           INTEGER,
+    user_id                 VARCHAR(36),
+    source                  VARCHAR(1024),
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (user_id)
+COMPOUND SORTKEY (incident_id, user_id);
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO {{ default_owner }};

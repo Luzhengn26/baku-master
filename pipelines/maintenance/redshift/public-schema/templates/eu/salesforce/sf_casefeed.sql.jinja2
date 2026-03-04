@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.sf_case_feed CASCADE;
+
+CREATE VIEW public.sf_case_feed AS
+
+SELECT
+    id,
+    parent_id,
+    type,
+    created_by_id,
+    created_date::timestamp,
+    is_deleted,
+    last_modified_date::timestamp,
+    comment_count,
+    related_record_id,
+    inserted_by_id
+FROM etl_reporting.salesforce_casefeed
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE public.sf_case_feed OWNER TO {{ default_owner }};

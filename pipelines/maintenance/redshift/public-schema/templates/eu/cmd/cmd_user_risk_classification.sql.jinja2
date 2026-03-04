@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.cmd_user_risk_classification CASCADE;
+
+CREATE OR REPLACE VIEW public.cmd_user_risk_classification AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.customer_user_risk_classification.' AS _WARNING,
+    customer_risk.id,
+    customer_risk.created,
+    customer_risk.updated,
+    customer_risk.user_id,
+    cmd_user.user_created,
+    customer_risk.eligible
+FROM etl_reporting.customer_user_risk_classification AS customer_risk
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON customer_risk.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_risk_classification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_risk_classification TO {{ reader }};
+{%- endfor %}

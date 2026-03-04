@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+
+    node_id,
+    resource_type,
+    node_schema,
+    node_name,
+    node_owner,
+    materialized,
+    dbt_version,
+    dbt_schema_version,
+    manifest_generated_at,
+    row_valid_from,
+    row_valid_until,
+    current_row,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

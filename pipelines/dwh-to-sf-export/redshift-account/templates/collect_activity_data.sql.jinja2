@@ -1,0 +1,102 @@
+/*
+Contains aggregations of balances and activity data
+*/
+INSERT INTO salesforce_exports.tmp_{{ table_name }} (
+    user_id,
+    LastTransaction__pc,
+    no_transactions_30days__pc,
+    amount_transactions_30days__pc,
+    avg_balance_30days__pc,
+    Activity_Status__pc,
+    First_Load__pc
+)
+
+WITH transactions_by_user AS (
+    SELECT
+        user_accounts.user_id,
+        count(*) AS transactions_num,
+        sum(zirconium_transaction.original_amount)::NUMERIC AS transactions_vol
+    FROM etl_reporting.zirconium_transaction
+    INNER JOIN etl_reporting.carbonium_user_account AS user_accounts USING(account_id)
+    WHERE
+        zirconium_transaction.created >= (current_timestamp - INTERVAL '30 day')
+        AND zirconium_transaction.type NOT IN ('AR', 'CARD_TO_CARD_AUTHORIZATION_REVERSAL')
+    GROUP BY user_accounts.user_id
+), user_activity AS (
+    SELECT
+        row_number() OVER (PARTITION BY activity.user_id ORDER BY activity.activity_end DESC) AS row_number,
+        activity.*
+    FROM dbt.zrh_user_activity_txn AS activity
+), last_user_activity AS (
+    SELECT *
+    FROM user_activity
+    WHERE row_number = 1
+), mmbr_savings_audit AS (
+    SELECT
+        client.id AS user_id,
+        savings.balance,
+        savings.rev_timestamp,
+        coalesce(
+            lead(savings.rev_timestamp) OVER (PARTITION BY savings.encoded_key ORDER BY savings.rev_timestamp),
+            '2100-01-01'::TIMESTAMP
+        ) AS end_timestamp,
+        min(savings.rev_timestamp) OVER (PARTITION BY client.id) AS min_rev_timestamp
+    FROM etl_reporting.mmbr_n26_savings_account_aud AS savings
+    INNER JOIN etl_reporting.mmbr_client_raw AS client ON savings.account_holder_key = client.encoded_key
+    WHERE savings.rev_timestamp >= (current_timestamp - INTERVAL '30 day')
+), mmbr_savings_audit_with_elapsed_time AS (
+    SELECT
+        *,
+        extract(
+            EPOCH FROM
+            CASE end_timestamp
+                WHEN '2100-01-01 00:00:00+00' THEN current_timestamp
+                ELSE end_timestamp
+            END - rev_timestamp
+        ) AS elapsed_time_next_transaction
+    FROM mmbr_savings_audit
+), avg_balance_by_user_id AS (
+    SELECT
+        sasa.user_id,
+        (
+            sum(sasa.balance * sasa.elapsed_time_next_transaction)
+            / extract(EPOCH FROM current_timestamp - sasa.min_rev_timestamp)
+        )::NUMERIC(20, 2) AS avg_balance_30_days
+    FROM mmbr_savings_audit_with_elapsed_time AS sasa
+    GROUP BY sasa.user_id, sasa.min_rev_timestamp
+), mmbr_deposits_by_user AS (
+    SELECT
+        client.id AS user_id,
+        t.creation_date,
+        row_number() OVER (PARTITION BY client.id ORDER BY t.creation_date ASC) AS row_number
+    FROM etl_reporting.mmbr_savings_transaction AS t
+    INNER JOIN etl_reporting.mmbr_savings_account AS account ON t.parent_account_key = account.encoded_key
+    INNER JOIN etl_reporting.mmbr_client_raw AS client ON account.account_holder_key = client.encoded_key
+    WHERE t.type = 'DEPOSIT' AND t.amount >= t.balance
+)
+
+SELECT
+    sf_batch.user_id                                                                                                            AS user_id,
+
+    coalesce(replace(date_trunc('second', last_user_activity.activity_end - INTERVAL '8 week')::TIMESTAMP::TEXT, ' ', 'T') || 'Z', '#N/A')     AS LastTransaction__pc,
+    coalesce(t.transactions_num, 0)::INTEGER                                                                                      AS no_transactions_30days__pc,
+    coalesce(t.transactions_vol, 0.0)::NUMERIC(20, 2)                                                                              AS amount_transactions_30days__pc,
+    coalesce(balance.avg_balance_30_days, 0.0)                                                                                  AS avg_balance_30days__pc,
+
+    CASE
+        WHEN last_user_activity.activity_end  > current_timestamp THEN 'MAU'
+        WHEN last_user_activity.activity_end <= current_timestamp THEN 'Inactive'
+        WHEN last_user_activity.activity_end IS NULL THEN 'Never Active'
+    END                                                                                                                         AS Activity_Status__pc,
+
+    coalesce(
+        (replace(date_trunc('second', deposits.creation_date)::TIMESTAMP::TEXT, ' ', 'T') || 'Z'),
+        '#N/A'
+    )                                                                                                                           AS First_Load__pc
+FROM salesforce_exports.tmp_{{ batch_table }} AS sf_batch
+LEFT JOIN transactions_by_user AS t USING (user_id)
+LEFT JOIN last_user_activity USING (user_id)
+LEFT JOIN avg_balance_by_user_id AS balance ON balance.user_id = replace(sf_batch.user_id, '-', '')
+LEFT JOIN mmbr_deposits_by_user AS deposits ON deposits.user_id = replace(sf_batch.user_id, '-', '') AND deposits.row_number = 1;
+
+ANALYZE salesforce_exports.tmp_{{ table_name }};

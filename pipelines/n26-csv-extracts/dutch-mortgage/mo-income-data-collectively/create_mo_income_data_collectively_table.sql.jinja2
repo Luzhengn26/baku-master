@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    loannumber                                            BIGINT,
+    applicationindexnumber                                BIGINT,
+    sys_uniqueid                                          VARCHAR(64),
+    consumergroup_identifier                              BIGINT,
+    compensationamountforheirs                            DECIMAL(18, 9),
+    currentlivingobligations                              DECIMAL(18, 9),
+    currentmortgageobligations                            DECIMAL(18, 9),
+    equitytobeused                                        DECIMAL(18, 9),
+    existingcollateralowner                               TEXT,
+    externalcurrentmortgagesinformation                   VARCHAR(2),
+    externalloanobligationsamountmonthly                  DECIMAL(18, 9),
+    externalloansubscribtionamount                        DECIMAL(18, 9),
+    groundleaseamountmonthly                              DECIMAL(18, 9),
+    hascurrentmortages                                    TEXT,
+    livingsituation                                       TEXT,
+    obligationsamountmonthly                              DECIMAL(18, 9),
+    remainingdebtamountexternal                           DECIMAL(18, 9),
+    remainingdebtamountexternal_standardvalue             DECIMAL(18, 9),
+    remainingsubscramntplusinterestext_standardvalue      DECIMAL(18, 9),
+    remainingsubscriptionamountexternal                   DECIMAL(18, 9),
+    remainingsubscriptionamountexternal_standardvalue     DECIMAL(18, 9),
+    remainingsubscriptionamountplusinterestexternal       DECIMAL(18, 9),
+    rentalrevenuesgross                                   DECIMAL(18, 9),
+    rentalrevenuesnet                                     DECIMAL(18, 9),
+    servicechargeamountmonthly                            DECIMAL(18, 9),
+    totalcapitalconsumer                                  DECIMAL(18, 9),
+    batch_id                                              VARCHAR(36) NOT NULL,
+    etl_updated                                           TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                                       VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

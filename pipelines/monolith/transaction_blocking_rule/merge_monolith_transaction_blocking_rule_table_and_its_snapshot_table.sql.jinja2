@@ -1,0 +1,132 @@
+/*
+    Inspired by merge pattern, solely for loading monolith_transaction_blocking_rule and monolith_transaction_blocking_rule_snapshot tables.
+    Differences:
+        Using record's extraction timestamp for monolith_transaction_blocking_rule as no timestamp column is available
+        Added daily snapshot capability for monolith_transaction_blocking_rule_snapshot, using ID + DATE part of record's
+        extraction timestamp as matching key
+
+    No jinja2 templating is used in favor for readibility since this is a legacy table and any table name or schema evolution is not expected.
+*/
+
+
+/********************************* monolith_transaction_blocking_rule *********************************/
+/*
+    Delete records from the current table which's more recent counterpart is present in the landing table.
+    Since we're full loading, recency is determined by record_extraction_timestamp column capturing record's extraction timestamp
+ */
+DELETE FROM ods.monolith_transaction_blocking_rule_current
+WHERE EXISTS (
+    SELECT 1
+    FROM ods.monolith_transaction_blocking_rule_landing AS landing
+    WHERE
+        (1 = 1)
+        AND landing.id = monolith_transaction_blocking_rule_current.id
+        AND landing.record_extraction_timestamp > monolith_transaction_blocking_rule_current.record_extraction_timestamp
+);
+
+
+/*
+    Insert records from the landing to current table:
+        - If there're duplicate records (most likely reloading from CSVs), pick only the recent one by record_extraction_timestamp
+        - only insert records by their id which either are not yet present in the current table or
+          were eliminated by the previous DELETE statement (newer version is in the landing table)
+*/
+INSERT INTO ods.monolith_transaction_blocking_rule_current (
+    id,
+    accountId,
+    transactionType,
+    matcher,
+    record_extraction_timestamp,
+    batch_id,
+    etl_updated
+)
+SELECT
+    id,
+    accountId,
+    transactionType,
+    matcher,
+    record_extraction_timestamp,
+    batch_id,
+    etl_updated
+FROM (
+    SELECT
+        *,
+        row_number() OVER (PARTITION BY id ORDER BY record_extraction_timestamp DESC) AS row_number
+    FROM ods.monolith_transaction_blocking_rule_landing
+) AS recent_records
+WHERE
+    row_number = 1
+    AND NOT EXISTS (
+        SELECT 1
+        FROM ods.monolith_transaction_blocking_rule_current AS current
+        WHERE recent_records.id = current.id
+    );
+
+
+/********************************* monolith_transaction_blocking_rule_snapshot *********************************/
+/* Delete records from the current table by:
+    - id
+    - DATE part of record_extraction_timestamp which together with id forms a matching key of the snapshot table
+    - landed record is more recent than the snapshot one
+ */
+DELETE FROM ods.monolith_transaction_blocking_rule_snapshot
+WHERE
+    EXISTS (
+        SELECT 1
+        FROM ods.monolith_transaction_blocking_rule_landing AS landing
+        WHERE
+            (1 = 1)
+            AND landing.id = monolith_transaction_blocking_rule_snapshot.id
+            AND cast(landing.record_extraction_timestamp AS DATE) = monolith_transaction_blocking_rule_snapshot.snapshot_date
+            AND landing.record_extraction_timestamp > monolith_transaction_blocking_rule_snapshot.record_extraction_timestamp
+    );
+
+/*
+    Insert records from the landing to snapshot table using id and the date part of record_extraction_timestamp as matching keys:
+        - If there're duplicate records, pick only one of them for insertion into the snapshot table
+        - only insert records by their matching key combination which either are not yet present in the snapshot table or
+          were eliminated by the previous DELETE statement
+*/
+INSERT INTO ods.monolith_transaction_blocking_rule_snapshot (
+    id,
+    accountId,
+    transactionType,
+    matcher,
+    record_extraction_timestamp,
+    snapshot_date,
+    batch_id,
+    etl_updated
+)
+SELECT
+    id,
+    accountId,
+    transactionType,
+    matcher,
+    record_extraction_timestamp,
+    cast(record_extraction_timestamp AS DATE) AS snapshot_date,
+    batch_id,
+    etl_updated
+FROM (
+    SELECT
+        *,
+        row_number() OVER (PARTITION BY id, cast(record_extraction_timestamp AS DATE) ORDER BY record_extraction_timestamp DESC) AS row_number
+    FROM ods.monolith_transaction_blocking_rule_landing
+) AS recent_records
+WHERE
+    row_number = 1
+    AND NOT EXISTS (
+        SELECT 1
+        FROM ods.monolith_transaction_blocking_rule_snapshot AS snapshot_table
+        WHERE
+            (1 = 1)
+            AND recent_records.id = snapshot_table.id
+            AND cast(recent_records.record_extraction_timestamp AS DATE) = snapshot_table.snapshot_date
+    );
+
+
+/********************************* cleanup *********************************/
+/* Truncate landing table */
+TRUNCATE TABLE ods.monolith_transaction_blocking_rule_landing;
+
+ANALYZE ods.monolith_transaction_blocking_rule_current;
+ANALYZE ods.monolith_transaction_blocking_rule_snapshot;

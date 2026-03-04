@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    country          VARCHAR(16),
+    model_version    VARCHAR(16),
+    inference_date   VARCHAR(8),
+    date             DATE,
+    category         VARCHAR(32),
+    sub_category     VARCHAR(64),
+    channel          VARCHAR(32),
+    placement        VARCHAR(32),
+    funnel_step      VARCHAR(32),
+    campaign_cluster VARCHAR(192),
+    inventory_type   VARCHAR(32),
+    cluster_type     VARCHAR(32),
+    mmm_suc          NUMERIC(10,4),
+    mmm_sessions     NUMERIC(10,4),
+    mmm_kycc         NUMERIC(10,4),
+    cost             NUMERIC(10,4),
+    batch_id         VARCHAR(36) NOT NULL,
+    etl_updated      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file  VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

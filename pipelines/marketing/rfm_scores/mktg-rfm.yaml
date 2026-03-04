@@ -1,0 +1,157 @@
+name: Marketing_RFM_User_Predictions
+tags:
+  - Import
+  - S3
+  - CSV
+description: "Import RFM user predictions output by the Sagemaker notebook"
+regions:
+  - fra
+
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_rfm_table.sql.jinja2
+      template_variables:
+        table_name: dwh_mktg_rfm
+        sortkeys: none
+        diststyle: ALL
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: sagemaker_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/data_analyst/marketing/lifecycle/rfm_scores/results/rfm_scores_.*_cohort_\\d{8}_obs_period_end_\\d{8}_inference_\\d{8}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Marketing_RFM_User_Predictions
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - user_id
+          - frequency
+          - recency
+          - t
+          - p_alive
+          - ftmau_month
+          - observation_end
+          - inference_date
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: false
+        fields:
+          - user_id
+          - frequency
+          - recency
+          - t
+          - p_alive
+          - ftmau_month
+          - observation_end
+          - inference_date
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: dwh_mktg_rfm
+      manifest_path: import/Marketing_RFM_User_Predictions/import-files-to-redshift/manifest
+      source_pipeline_name: Marketing_RFM_User_Predictions
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - user_id
+        - frequency
+        - recency
+        - t
+        - p_alive
+        - ftmau_month
+        - observation_end
+        - inference_date
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_dwh_mktg_rfm_view.sql.jinja2

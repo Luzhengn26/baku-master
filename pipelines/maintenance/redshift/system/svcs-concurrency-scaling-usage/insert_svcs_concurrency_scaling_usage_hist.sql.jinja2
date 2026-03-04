@@ -1,0 +1,10 @@
+INSERT INTO sys.svcs_concurrency_scaling_usage_hist
+SELECT
+    scsu.start_time,
+    scsu.end_time,
+    scsu.queries,
+    scsu.usage_in_seconds
+FROM svcs_concurrency_scaling_usage AS scsu
+LEFT JOIN sys.svcs_concurrency_scaling_usage_hist AS h
+    USING (start_time)
+WHERE h.start_time IS NULL;

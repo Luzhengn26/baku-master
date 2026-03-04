@@ -1,0 +1,358 @@
+name: Redshift_Serverless_Sys_Query_Detail
+schedule: 0 */12 * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Maintenance
+description: Pipeline persist system tables of Serverless clusters
+regions:
+- fra
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 7200
+environments:
+- live
+resources:
+  cpu: 350m
+  memory: 214Mi
+jobs:
+  create-sys-table-on-bizops:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_bizops
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_detail.sql.jinja2
+      template_variables:
+        default_cluster_name: bizops
+
+  upsert-to-sys-table-on-bizops:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-bizops
+    database:
+      service_name: redshift_bizops
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_detail
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - child_query_sequence
+        - stream_id
+        - segment_id
+        - step_id
+        - step_name
+        - table_id
+        - table_name
+        - is_rrscan
+        - start_time
+        - end_time
+        - duration
+        - alert
+        - input_bytes
+        - input_rows
+        - output_bytes
+        - output_rows
+        - blocks_read
+        - blocks_write
+        - local_read_io
+        - remote_read_io
+        - source
+        - data_skewness
+        - time_skewness
+        - is_active
+        - spilled_block_local_disk
+        - spilled_block_remote_disk
+        - step_attribute
+        - metrics_level
+
+  create-sys-table-on-fincrime:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_fincrime
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_detail.sql.jinja2
+      template_variables:
+        default_cluster_name: fincrime
+
+  upsert-to-sys-table-on-fincrime:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-fincrime
+    database:
+      service_name: redshift_fincrime
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_detail
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - child_query_sequence
+        - stream_id
+        - segment_id
+        - step_id
+        - step_name
+        - table_id
+        - table_name
+        - is_rrscan
+        - start_time
+        - end_time
+        - duration
+        - alert
+        - input_bytes
+        - input_rows
+        - output_bytes
+        - output_rows
+        - blocks_read
+        - blocks_write
+        - local_read_io
+        - remote_read_io
+        - source
+        - data_skewness
+        - time_skewness
+        - is_active
+        - spilled_block_local_disk
+        - spilled_block_remote_disk
+        - step_attribute
+        - metrics_level
+
+  create-sys-table-on-generic:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_detail.sql.jinja2
+      template_variables:
+        default_cluster_name: generic
+
+  upsert-to-sys-table-on-generic:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-generic
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_detail
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - child_query_sequence
+        - stream_id
+        - segment_id
+        - step_id
+        - step_name
+        - table_id
+        - table_name
+        - is_rrscan
+        - start_time
+        - end_time
+        - duration
+        - alert
+        - input_bytes
+        - input_rows
+        - output_bytes
+        - output_rows
+        - blocks_read
+        - blocks_write
+        - local_read_io
+        - remote_read_io
+        - source
+        - data_skewness
+        - time_skewness
+        - is_active
+        - spilled_block_local_disk
+        - spilled_block_remote_disk
+        - step_attribute
+        - metrics_level
+
+  create-sys-table-on-marketing:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_marketing
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_detail.sql.jinja2
+      template_variables:
+        default_cluster_name: marketing
+
+  upsert-to-sys-table-on-marketing:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-marketing
+    database:
+      service_name: redshift_marketing
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_detail
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - child_query_sequence
+        - stream_id
+        - segment_id
+        - step_id
+        - step_name
+        - table_id
+        - table_name
+        - is_rrscan
+        - start_time
+        - end_time
+        - duration
+        - alert
+        - input_bytes
+        - input_rows
+        - output_bytes
+        - output_rows
+        - blocks_read
+        - blocks_write
+        - local_read_io
+        - remote_read_io
+        - source
+        - data_skewness
+        - time_skewness
+        - is_active
+        - spilled_block_local_disk
+        - spilled_block_remote_disk
+        - step_attribute
+        - metrics_level
+
+  create-sys-table-on-product:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_product
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_detail.sql.jinja2
+      template_variables:
+        default_cluster_name: product
+
+  upsert-to-sys-table-on-product:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-product
+    database:
+      service_name: redshift_product
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_detail
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - child_query_sequence
+        - stream_id
+        - segment_id
+        - step_id
+        - step_name
+        - table_id
+        - table_name
+        - is_rrscan
+        - start_time
+        - end_time
+        - duration
+        - alert
+        - input_bytes
+        - input_rows
+        - output_bytes
+        - output_rows
+        - blocks_read
+        - blocks_write
+        - local_read_io
+        - remote_read_io
+        - source
+        - data_skewness
+        - time_skewness
+        - is_active
+        - spilled_block_local_disk
+        - spilled_block_remote_disk
+        - step_attribute
+        - metrics_level
+
+  create-sys-table-on-statsig:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_statsig
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_detail.sql.jinja2
+      template_variables:
+        default_cluster_name: statsig
+
+  upsert-to-sys-table-on-statsig:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-statsig
+    database:
+      service_name: redshift_statsig
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_detail
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - child_query_sequence
+        - stream_id
+        - segment_id
+        - step_id
+        - step_name
+        - table_id
+        - table_name
+        - is_rrscan
+        - start_time
+        - end_time
+        - duration
+        - alert
+        - input_bytes
+        - input_rows
+        - output_bytes
+        - output_rows
+        - blocks_read
+        - blocks_write
+        - local_read_io
+        - remote_read_io
+        - source
+        - data_skewness
+        - time_skewness
+        - is_active
+        - spilled_block_local_disk
+        - spilled_block_remote_disk
+        - step_attribute
+        - metrics_level

@@ -1,0 +1,22 @@
+-- Create user
+CREATE USER odp_models_writer WITH PASSWORD '{{ env_var__schema_writer_password }}';
+
+-- Allow user to connect
+GRANT CONNECT ON DATABASE {{ database_name }} TO odp_models_writer;
+
+-- Allow master user to create objects owned by the new user
+GRANT odp_models_writer TO {{ env_var__master_user }};
+
+-- Grant access to the admin schema
+GRANT USAGE ON SCHEMA {{ admin_schema_name }}
+TO odp_models_writer;
+
+GRANT EXECUTE ON FUNCTION {{ admin_schema_name }}.create_etl_updated_trigger_on_table(text)
+TO odp_models_writer;
+
+-- Grant access to schema used by pg_partman
+GRANT ALL ON SCHEMA partman TO odp_models_writer;
+
+-- Grant access to select, insert on config tables in schema partman to create partitions
+GRANT SELECT, INSERT ON TABLE partman.part_config TO odp_models_writer;
+GRANT SELECT, INSERT ON TABLE partman.part_config_sub TO odp_models_writer;

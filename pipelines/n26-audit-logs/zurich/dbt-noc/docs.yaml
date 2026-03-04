@@ -1,0 +1,35 @@
+name: zurich_dbt_noc
+description: View containing NOC = number of children per model. We use this as a
+  weight for weighted Test Pass Rate and Weighted Test Coverage. (See AE KR24 1.1
+  & 1.2)
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: unique row id.
+- name: node_id
+  description: unique model identifier
+- name: node_id_hashed
+  description: hashed unique model identifier, join to dbt.stg_zurich_dbt_models_distributed
+- name: node_name
+  description: name of the model.
+- name: noc
+  description: number of children or direct descendants.
+- name: source_batch_id
+  description: uniquely identifies batch
+- name: updated
+  description: updated timestamp.
+- name: created
+  description: timestamp when row is inserted on zurich DB.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

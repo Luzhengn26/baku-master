@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.cmd_user_financial_information CASCADE;
+
+CREATE VIEW public.cmd_user_financial_information AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    -- t.asset_size,
+    -- t.monthly_revenue,
+    -- t.income_source,
+    -- t.employment_status,
+    -- t.income_range,
+    is_tax_resident,
+    batch_id,
+    etl_updated
+FROM etl_reporting.cmd_user_financial_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_financial_information OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_financial_information TO {{ reader }};
+{%- endfor %}

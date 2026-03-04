@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public_depr.zirconium_balance_non_impacting_transaction CASCADE;
+
+CREATE VIEW public_depr.zirconium_balance_non_impacting_transaction AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    account_id,
+    user_certified,
+    type,
+    partner_bic,
+    partner_bank,
+    merchant_country,
+    amount,
+    currency,
+    link_id
+FROM etl_reporting_depr.zirconium_balance_non_impacting_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.zirconium_balance_non_impacting_transaction OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public_depr.zirconium_balance_non_impacting_transaction TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.luminol_customer_risk_rating_override CASCADE;
+
+CREATE VIEW public.luminol_customer_risk_rating_override AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+
+    user_id,
+    scoring_time,
+    risk_category,
+    risk_rating,
+    created,
+    updated,
+    weighting_model_version,
+    edd_request_id,
+
+    batch_id,
+    id,
+    crr_override_trigger,
+    salesforce_link,
+    notes,
+    skip_edd_if_eligible,
+    etl_updated
+FROM etl_reporting.luminol_customer_risk_rating_override
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.luminol_customer_risk_rating_override OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.luminol_customer_risk_rating_override TO {{ reader }};
+{%- endfor %}

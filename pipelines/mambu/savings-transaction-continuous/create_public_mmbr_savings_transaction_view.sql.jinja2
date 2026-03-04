@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.mmbr_savings_transaction CASCADE;
+CREATE VIEW public.mmbr_savings_transaction AS
+SELECT
+    etl_updated,
+    encoded_key,
+    amount,
+    balance,
+    details_encoded_key_oid,
+    parent_account_key,
+    creation_date,
+    transaction_id,
+    type,
+    reversal_transaction_key,
+    linked_loan_transaction_key,
+    linked_savings_transaction_key,
+    overdraft_interest_amount,
+    overdraft_fees_amount,
+    overdraft_amount,
+    entry_date,
+    funds_amount,
+    fees_amount,
+    interest_amount,
+    product_type_key,
+    tax_rate_encoded_key,
+    overdraft_index_rate_key,
+    currency_code,
+    external_id,
+    updated_etl
+FROM etl_reporting.mmbr_savings_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_savings_transaction OWNER TO {{ default_owner }};
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mmbr_savings_transaction
+ORDER BY 1 LIMIT 0;

@@ -1,0 +1,70 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id                                          TEXT,
+    audit_rev_timestamp                                     TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema                                        TEXT ENCODE RUNLENGTH,
+    audit_tbl_name                                          TEXT ENCODE RUNLENGTH,
+    audit_operation                                         VARCHAR(4) ENCODE BYTEDICT,
+    a01a_intermediate_type                                  TEXT,
+    a01b_intermediary_code                                  TEXT,
+    a02_information_type                                    TEXT,
+    a03_identification_registration                         TEXT,
+    a11_internal_code_branch                                TEXT,
+    a12a_municipal_cab_code                                 TEXT,
+    a12b_municipal_description                              TEXT,
+    a12c_municipal_initial                                  TEXT,
+    a21_account_date                                        TEXT,
+    a22_fractional                                          TEXT,
+    a23_cash_flags                                          TEXT,
+    a24_analytical_causal_code                              TEXT,
+    a25_item_code                                           TEXT,
+    a31a_intemediate_type                                   TEXT,
+    a31b_codice                                             TEXT,
+    a32_intermediary_foreign_country                        TEXT,
+    a33a_cab_code                                           TEXT,
+    a33b_description_in_light                               TEXT,
+    a33c_province_initial                                   TEXT,
+    a34_description_counterpart                             TEXT,
+    a41_account_number                                      TEXT,
+    a42_account_type                                        TEXT,
+    a43_link_type                                           TEXT,
+    a51_registration_date                                   TEXT,
+    a52_registration_type                                   TEXT,
+    a53_connection_registrations                            TEXT,
+    a54a_state_code                                         TEXT,
+    a54b_adjustment_date                                    TEXT,
+    a54c_identification_registration_modificata             TEXT,
+    b11_euro                                                TEXT,
+    b12_currency_code                                       TEXT,
+    b13_monetary_sign                                       TEXT,
+    b14_total_amount                                        TEXT,
+    b15_cash_amount                                         TEXT,
+    created                                                 TIMESTAMP WITH TIME ZONE,
+    user_id                                                 TEXT,
+    tx_id                                                   TEXT,
+    is_deleted                                              TEXT,
+    updated                                                 TIMESTAMP WITH TIME ZONE,
+
+    batch_id                                                TEXT,
+    etl_updated                                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+{% endfor %}

@@ -1,0 +1,47 @@
+name: bristol_question_features
+description: Question features captured during Bristol standards assessment. Contains the raw feature data used to evaluate question quality against standards thresholds. Each row represents a snapshot of a question's characteristics at assessment time.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) for this feature record
+- name: created
+  description: Timestamp when this feature record was created in Bristol's database
+- name: updated
+  description: Timestamp when this feature record was last updated in Bristol's database
+- name: assessment_id
+  description: Foreign key (UUID) linking to the corresponding question_assessment_results record. Used to join features with assessment outcomes.
+- name: instance
+  description: Metabase instance name (e.g., 'main', 'product', 'marketing'). Identifies which Metabase environment the question belongs to.
+- name: question_id
+  description: Metabase question ID. The unique identifier for the question within its Metabase instance.
+- name: question_name
+  description: Name of the question as it appears in Metabase at assessment time
+- name: average_runtime
+  description: Average runtime in seconds for the question since last update. Used to evaluate runtime_pass standard. NULL if no execution data available or query not parsable.
+- name: join_count
+  description: Number of JOIN operations in the SQL query. Used to evaluate join_count_pass standard. NULL if query is not parsable or not an SQL query.
+- name: average_failure_rate
+  description: Average error rate (0.0 to 1.0) for the question since last update. Calculated as (count of errors / total runs). Used to evaluate failure_rate_pass standard. NULL if no execution data available.
+- name: last_updated
+  description: Timestamp when the question was last updated in Metabase (excludes Bristol's automated updates and non-query changes). Used to evaluate last_updated_pass standard.
+- name: deprecated_sources
+  description: JSON array of deprecated table/view names used by the question's query. Used to evaluate deprecated_sources_pass standard (must be empty array to pass). NULL if query not parsable.
+- name: owners
+  description: JSON array of owner email addresses or usernames from the question's collection ownership. Used to evaluate ownership_pass standard (must have at least 1 owner). NULL if no owners assigned.
+- name: parsable_query
+  description: Boolean flag indicating whether Bristol could successfully parse the SQL query. Used to evaluate parsable_query_pass standard. False if query uses unsupported syntax or is malformed. GUI-built queries are considered parsable.
+- name: assessed_at
+  description: Timestamp when this assessment was performed. Can differ from 'created' for backdated assessments (e.g., testing scenarios with shadow_mode=true).
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

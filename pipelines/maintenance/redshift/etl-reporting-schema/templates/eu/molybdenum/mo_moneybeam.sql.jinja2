@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS etl_reporting.mo_moneybeam CASCADE;
+
+CREATE VIEW etl_reporting.mo_moneybeam  AS
+SELECT
+    mo.audit_rev_timestamp,
+    mo.audit_operation,
+
+    mo.id::VARCHAR(64),
+    mo.created::TIMESTAMP WITHOUT TIME ZONE,
+    mo.updated::TIMESTAMP WITHOUT TIME ZONE,
+    mo.amount,
+    mo.currency,
+    mo.initiator_user_id,
+    mo.initiator_account_id::VARCHAR(64),
+    mo.status::VARCHAR(256),
+    mo.deduplication_id::VARCHAR(64),
+    mo.target_user_id::VARCHAR(64),
+    mo.target_account_id::VARCHAR(64),
+    mo.relationship_id::VARCHAR(64),
+    mo.initiator_name,
+    mo.target_name,
+    mo.type::VARCHAR(256),
+
+    mo.etl_updated
+FROM etl_reporting.molybdenum_moneybeam AS mo
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mo_moneybeam OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mo_moneybeam TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.metabase_view_log CASCADE;
+
+CREATE VIEW public.metabase_view_log AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    user_id,
+    model,
+    model_id,
+    "timestamp",
+    metadata,
+    has_access,
+    context,
+    embedding_client,
+    embedding_version
+FROM etl_reporting.metabase_view_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_view_log OWNER TO {{ default_owner }};

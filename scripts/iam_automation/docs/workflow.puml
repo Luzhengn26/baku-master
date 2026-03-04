@@ -1,0 +1,63 @@
+@startuml iam-automation-workflow
+!theme plain
+
+title IAM Automation — Redshift DWH Access Provisioning
+
+start
+
+:Fetch open "Grant" tickets from Jira;
+note right: acli JQL query
+
+if (Tickets found?) then (no)
+  :Print "No matching tickets found";
+  stop
+else (yes)
+endif
+
+:Group tickets by email;
+
+while (Next user?) is (yes)
+
+  :Parse email & derive Redshift username;
+  :Detect new vs existing user;
+
+  :Assign tickets & transition to **In Progress**;
+
+  :Add user to groups in YAML;
+  note right
+    Validates:
+    - Group exists
+    - n26_users for new users
+    - Not already a member
+  end note
+
+  if (Groups modified?) then (yes)
+    :Create GitHub PR;
+    note right
+      git worktree + gh CLI
+      Branch from origin/master
+    end note
+  else (no)
+    :Skip PR (already in all groups);
+  endif
+
+  :Reset YAML to origin/master;
+
+  if (New user?) then (yes)
+    :Store & share credentials via 1Password;
+    :Send Google Chat DM;
+    note right: Credentials + PR link
+  else (no)
+    :Skip 1Password & GChat;
+    note right: Existing user
+  endif
+
+  :Transition tickets to **Done**;
+
+endwhile (no)
+
+:Print summary report;
+
+stop
+
+@enduml

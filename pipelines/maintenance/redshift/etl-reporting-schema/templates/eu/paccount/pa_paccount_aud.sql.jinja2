@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.pa_paccount_aud CASCADE;
+
+CREATE VIEW etl_reporting.pa_paccount_aud AS
+SELECT
+    created::TIMESTAMP AS rev_timestamp,
+    EXTRACT(EPOCH FROM created)::BIGINT*1000 + EXTRACT(MS FROM created) AS created_raw,
+    account_id::VARCHAR(36) AS account_id,
+    active::SMALLINT AS active,
+    (allowance*100)::BIGINT AS allowance_cents,
+    REPLACE(notes, '\n', ' ')::VARCHAR(319) AS notes,
+    COALESCE(
+        LEAD(created) OVER (PARTITION BY account_id ORDER BY created) - INTERVAL '0.000001 second',
+        TIMESTAMP'2100-01-01 00:00:00.000000'
+    ) AS end_timestamp,
+    updated::TIMESTAMP AS updated
+FROM etl_reporting.paccounts_paccount
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pa_paccount_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pa_paccount_aud TO {{ reader }};
+{%- endfor %}

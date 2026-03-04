@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public_depr.lisbon_score CASCADE;
+
+CREATE VIEW public_depr.lisbon_score AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    score_id,
+    created,
+    updated,
+    purpose
+FROM etl_reporting_depr.lisbon_score
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.lisbon_score OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public_depr.lisbon_score TO {{ reader }};
+{%- endfor %}

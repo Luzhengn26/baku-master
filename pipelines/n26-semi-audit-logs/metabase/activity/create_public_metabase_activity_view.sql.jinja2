@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public_depr.metabase_activity CASCADE;
+
+CREATE VIEW public_depr.metabase_activity AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    topic,
+    "timestamp",
+    user_id,
+    model,
+    model_id,
+    database_id,
+    table_id,
+    custom_id,
+    details
+FROM etl_reporting_depr.metabase_activity
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.metabase_activity OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public_depr.metabase_activity TO {{ reader }};
+{%- endfor %}

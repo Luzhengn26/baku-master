@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.draculin_legal_person CASCADE;
+
+CREATE VIEW public.draculin_legal_person AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    created_at,
+    --first_name,
+    --last_name,
+    etl_updated
+FROM etl_reporting.draculin_legal_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.draculin_legal_person OWNER TO {{ default_owner }};

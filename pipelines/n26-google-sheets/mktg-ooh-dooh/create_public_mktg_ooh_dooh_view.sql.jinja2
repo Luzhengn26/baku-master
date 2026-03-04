@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.mktg_ooh_dooh CASCADE;
+
+CREATE VIEW public.mktg_ooh_dooh AS
+SELECT
+    country,
+    region,
+    channel,
+    expense_type,
+    campaign_date,
+    cost_with_vat,
+    total_cost_with_vat,
+    campaign_name,
+    impression,
+    total_impression,
+    reach,
+    total_reach,
+    grp,
+    total_grp,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_ooh_dooh
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_ooh_dooh OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_ooh_dooh TO {{ reader }};
+{% endfor %}

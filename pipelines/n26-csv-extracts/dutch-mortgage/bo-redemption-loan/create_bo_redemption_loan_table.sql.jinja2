@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    aangepst_wrde_sldo_achtrstnd    DECIMAL(19, 4),
+    bedr_dg_rnte                    DECIMAL(19, 4),
+    bedr_kstn_ntrs                  DECIMAL(19, 4),
+    bedr_vf_rb                      DECIMAL(19, 4),
+    dtm_aanmk_aflsnta               TIMESTAMP WITHOUT TIME ZONE,
+    dtm_afls_plan                   TIMESTAMP WITHOUT TIME ZONE,
+    dtm_eind_gldghd_aflsnta         TIMESTAMP WITHOUT TIME ZONE,
+    ind_afdrk_aflsnta               VARCHAR(1),
+    ind_afdrk_aflsnta_defntf        VARCHAR(1),
+    ind_afls_lnng                   VARCHAR(1),
+    ind_afls_ovrnkmst               VARCHAR(1),
+    ind_aflsnta                     VARCHAR(1),
+    ind_bte_berek                   VARCHAR(1),
+    ind_kpsm_hgr_verstr             VARCHAR(1),
+    ind_roy_vlmcht                  VARCHAR(1),
+    ind_sldo_bk                     VARCHAR(1),
+    ind_vrlpg_aflsnta_verzndn       VARCHAR(1),
+    kd_aard_ntrs                    BIGINT,
+    kd_rdn_afls                     BIGINT,
+    nr_lnng                         BIGINT,
+    nr_pers_bnk                     BIGINT,
+    nr_pers_ntrs                    BIGINT,
+    sldo_achtrstnd                  DECIMAL(19, 4),
+    sldo_aflsnta                    DECIMAL(19, 4),
+    sldo_bwdept                     DECIMAL(19, 4),
+    tkst_ref_brf_aflsnta            VARCHAR(15),
+    batch_id                        VARCHAR(256) NOT NULL,
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                 VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

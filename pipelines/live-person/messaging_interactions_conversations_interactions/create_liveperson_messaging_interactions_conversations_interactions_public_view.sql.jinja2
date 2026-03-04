@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.liveperson_messaging_interactions_conversations_interactions CASCADE;
+
+CREATE VIEW public.liveperson_messaging_interactions_conversations_interactions AS
+SELECT
+    conversation_id,
+    brand_id,
+
+    assigned_agent_id,
+    --assigned_agent_full_name,
+    --assigned_agent_login_name,
+    --assigned_agent_nickname,
+    interaction_time_l,
+    interaction_time,
+    interactive_sequence,
+    dialog_id,
+
+    etl_source_file,
+    batch_id,
+    etl_updated
+FROM etl_reporting.liveperson_messaging_interactions_conversations_interactions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.liveperson_messaging_interactions_conversations_interactions OWNER TO {{ default_owner }};
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.liveperson_messaging_interactions_conversations_interactions LIMIT 1;

@@ -1,0 +1,225 @@
+name: Salesforce_Messagingsessionhistory
+schedule: 30 * * * *
+owner: sinisa.markovic@n26.com
+tags:
+- Import
+- Salesforce
+description: Extract data from Salesforce "messagingsessionhistory" object.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1
+  memory: 1Gb
+jobs:
+  extract-salesforce-table:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: messagingsessionhistory
+        batch_size: 100000
+        fetch_column: CreatedDate
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Salesforce_Messagingsessionhistory
+      source_job_name:
+      - extract-salesforce-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 10
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - row_data.Id
+        - row_data.IsDeleted
+        - row_data.MessagingSessionId
+        - row_data.CreatedById
+        - row_data.CreatedDate
+        - row_data.Field
+        - row_data.DataType
+        - row_data.OldValue
+        - row_data.NewValue
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_messagingsessionhistory_table.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_messagingsessionhistory
+        table_name_suffixes:
+        - landing
+        - current
+        - history
+        view_schema: etl_reporting
+        view_name: salesforce_messagingsessionhistory
+        view_aliases:
+        - name: Id
+          alias: id
+          description: 'Messaging Session History ID'
+        - name: IsDeleted
+          alias: is_deleted
+          description: 'Deleted'
+        - name: MessagingSessionId
+          alias: messaging_session_id
+          description: 'Messaging Session ID'
+        - name: CreatedById
+          alias: created_by_id
+          description: 'Created By ID'
+        - name: CreatedDate
+          alias: created_date
+          description: 'Created Date'
+        - name: Field
+          alias: field
+          description: 'Changed Field'
+        - name: DataType
+          alias: data_type
+          description: 'Datatype'
+        - name: OldValue
+          alias: old_value
+          description: 'Old Value'
+        - name: NewValue
+          alias: new_value
+          description: 'New Value'
+        - name: batch_id
+          alias: batch_id
+          description: Baku Batch ID
+        - name: etl_updated
+          alias: etl_updated
+          description: Baku Updated Timestamp
+        sortkeys:
+        - Id
+        distkey: Id
+        source_primary_keys:
+        - Id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_messagingsessionhistory_landing
+      manifest_path: salesforce/Salesforce_Messagingsessionhistory/import-to-redshift/manifest
+      source_pipeline_name: Salesforce_Messagingsessionhistory
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - IsDeleted
+      - MessagingSessionId
+      - CreatedById
+      - CreatedDate
+      - Field
+      - DataType
+      - OldValue
+      - NewValue
+      - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_messagingsessionhistory
+        primary_keys:
+        - Id
+        fetch_column: CreatedDate
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_salesforce_messagingsessionhistory_view.sql.jinja2

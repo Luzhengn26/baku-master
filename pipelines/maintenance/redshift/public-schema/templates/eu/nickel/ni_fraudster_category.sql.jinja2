@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS public.ni_fraudster_category CASCADE;
+
+CREATE VIEW public.ni_fraudster_category AS
+WITH min_kyc AS (
+    SELECT
+        user_id,
+        MIN(completed) AS completed
+    FROM etl_reporting.customer_kycprocess
+    WHERE completed IS NOT NULL
+    GROUP BY user_id
+)
+SELECT
+    f.user_id,
+    u.user_created,
+    k.completed,
+    tnc.country,
+    c.description AS fraud_category,
+    cg.description AS fraud_group,
+    f.reported_at,
+    u.closed_at
+FROM etl_reporting.nickel_fraudster AS f
+INNER JOIN etl_reporting.cmd_users AS u
+    ON f.user_id = u.id
+LEFT JOIN etl_reporting.customer_userterms AS tnc
+    ON f.user_id = tnc.user_id
+LEFT JOIN min_kyc AS k
+    ON u.id = k.user_id
+LEFT JOIN etl_reporting.nickel_fraud_category AS c
+    ON f.category_id = c.id
+LEFT JOIN etl_reporting.nickel_fraud_category AS cg
+    ON c.group_id = cg.id
+LEFT JOIN etl_reporting.ni_deleted_fraudsters_log AS df
+    ON f.id = df.fraudster_id
+WHERE
+    df.deleted_at IS NULL
+    AND f.user_id IS NOT NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ni_fraudster_category OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ni_fraudster_category TO {{ reader }};
+{%- endfor %}

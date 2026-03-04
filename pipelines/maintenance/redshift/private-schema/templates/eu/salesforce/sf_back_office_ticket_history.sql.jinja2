@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS private.sf_back_office_ticket_history CASCADE;
+
+CREATE VIEW private.sf_back_office_ticket_history AS
+SELECT
+    'This object is deprecated and will be removed on 2022-12-31. Please change your scripts to point to private.salesforce_back_office_ticket__history. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    is_deleted,
+    parent_id,
+    created_by_id,
+    created_date,
+    field,
+    data_type,
+    old_value,
+    new_value,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_back_office_ticket__history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.sf_back_office_ticket_history OWNER TO {{ default_owner }};

@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS public.mktg_sensor_tower_downloads_by_source;
+
+CREATE VIEW public.mktg_sensor_tower_downloads_by_source AS
+SELECT
+    app_id,
+    date,
+    ios_organic_abs,
+    ios_browser_abs,
+    ios_paid_abs,
+    ios_paid_search_abs,
+    ios_organic_frac,
+    ios_browser_frac,
+    ios_paid_frac,
+    ios_paid_search_frac,
+    android_organic_abs,
+    android_browser_abs,
+    android_paid_abs,
+    android_paid_search_abs,
+    android_organic_frac,
+    android_browser_frac,
+    android_paid_frac,
+    android_paid_search_frac,
+    unified_organic_abs,
+    unified_browser_abs,
+    unified_paid_abs,
+    unified_paid_search_abs,
+    unified_organic_frac,
+    unified_browser_frac,
+    unified_paid_frac,
+    unified_paid_search_frac,
+    country,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_sensor_tower_downloads_by_source
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_sensor_tower_downloads_by_source OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_sensor_tower_downloads_by_source TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_sensor_tower_downloads_by_source
+ORDER BY 1 LIMIT 0;

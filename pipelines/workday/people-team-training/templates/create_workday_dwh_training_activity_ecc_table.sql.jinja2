@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    enrolled_content                                              VARCHAR(256),
+    ecc_learner                                                   VARCHAR(128),
+    extended_enterprise_affiliation                               VARCHAR(128),
+    extended_enterprise_learners_extended_enterprise_affiliation  VARCHAR(128),
+    initiating_person                                             VARCHAR(64),
+    assignment_date                                               TIMESTAMP WITH TIME ZONE,
+    required_learning                                             VARCHAR(36),
+    completion_date                                               TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    completion_status                                             VARCHAR(16),
+    attendance                                                    VARCHAR(64),
+    course_grade                                                  VARCHAR(32),
+    course_score                                                  FLOAT,
+    drop_date                                                     TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    drop_reason                                                   VARCHAR(64),
+    start_date                                                    TIMESTAMP WITH TIME ZONE,
+    duration_in_minutes                                           FLOAT,
+    batch_id                                                      VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                               VARCHAR(256),
+    etl_updated                                                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

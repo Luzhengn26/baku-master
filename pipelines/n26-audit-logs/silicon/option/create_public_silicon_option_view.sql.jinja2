@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.silicon_option CASCADE;
+
+CREATE VIEW public.silicon_option AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    step_id,
+    label_translation_key,
+    description_translation_key,
+    created,
+    updated,
+    sequence,
+    etl_updated
+FROM etl_reporting.silicon_option
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_option OWNER TO {{ default_owner }};

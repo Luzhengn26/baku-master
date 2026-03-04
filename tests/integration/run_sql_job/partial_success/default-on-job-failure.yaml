@@ -1,0 +1,31 @@
+name: Manage_Local_Public_Schema_EU
+tags:
+  - Maintenance
+description: Ensures that public views are created with the correct owners and permissions in local env.
+regions:
+  - local
+jobs:
+
+  create-table-one-views:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+        - templates/create_table_one_view.sql.jinja2
+      template_variables:
+        view_readers:
+          - GROUP n26_users
+
+  create-table-two-views:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+        - templates/create_table_two_view.sql.jinja2
+      template_variables:
+        view_readers:
+          - GROUP n26_users

@@ -1,0 +1,40 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_rev_timestamp      TIMESTAMPTZ NOT NULL,
+    audit_operation          VARCHAR(4) NOT NULL,
+
+    user_id             VARCHAR(64),
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    account_id          VARCHAR(64),
+    user_amount         NUMERIC(16, 2),
+    potential_amount    NUMERIC(16, 2),
+    amount              NUMERIC(16, 2),
+    generated_at        TIMESTAMPTZ,
+    type                VARCHAR(50),
+    status              VARCHAR(50),
+    changed_by          VARCHAR(128),
+    currency            VARCHAR(3),
+    frozen              BOOLEAN,
+    in_use              BOOLEAN,
+    in_use_since        TIMESTAMPTZ,
+
+    etl_batch_id        TEXT,
+    etl_updated         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }}, {{ source_event_ts_column }})
+) PARTITION BY RANGE ({{ source_event_ts_column }});
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_audit_operation_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(audit_operation);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_user_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(user_id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+-- noqa: enable=all

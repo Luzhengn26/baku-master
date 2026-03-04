@@ -1,0 +1,288 @@
+name: Import_Oecd_International_Merchandise_Trade_Statistics
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - OECD
+description: Import International merchandise trade statistics OECD dataset.
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 640m
+  memory: 356Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_oecd_international_merchandise_trade_statistics_table.sql.jinja2
+        - ../create_oecd_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oecd_international_merchandise_trade_statistics
+        view_schema: etl_reporting
+        view_name: oecd_international_merchandise_trade_statistics
+        sortkeys: ['ref_area']
+        diststyle: AUTO
+
+  extract-source-files-monthly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS%40DF_IMTS,1.0/..M+X..M.PC.Y.G1?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-quarterly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS%40DF_IMTS,1.0/..M+X..Q.PC.Y.G1?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-anually:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS%40DF_IMTS,1.0/..M+X..A.PC.Y.G1?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-trade-balance-monthly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS%40DF_IMTS,1.0/..TB..M.XDC..?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-trade-balance-quarterly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS%40DF_IMTS,1.0/..TB..Q.XDC..?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-trade-balance-anually:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_IMTS%40DF_IMTS,1.0/..TB..A.XDC..?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files-monthly
+      - extract-source-files-quarterly
+      - extract-source-files-anually
+      - extract-source-files-trade-balance-monthly
+      - extract-source-files-trade-balance-quarterly
+      - extract-source-files-trade-balance-anually
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Oecd_International_Merchandise_Trade_Statistics
+      source_job_name:
+        - extract-source-files-monthly
+        - extract-source-files-quarterly
+        - extract-source-files-anually
+        - extract-source-files-trade-balance-monthly
+        - extract-source-files-trade-balance-quarterly
+        - extract-source-files-trade-balance-anually
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - dataflow
+          - ref_area
+          - counterpart_area
+          - trade_flow
+          - product_type
+          - freq
+          - unit_measure
+          - adjustment
+          - transformation
+          - time_period
+          - obs_value
+          - obs_status
+          - unit_mult
+          - currency
+          - prices
+          - decimals
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - dataflow
+          - ref_area
+          - counterpart_area
+          - trade_flow
+          - product_type
+          - freq
+          - unit_measure
+          - adjustment
+          - transformation
+          - time_period
+          - obs_value
+          - obs_status
+          - unit_mult
+          - currency
+          - prices
+          - decimals
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: oecd_international_merchandise_trade_statistics
+      manifest_path: import_oecd_international_merchandise_trade_statistics/import_oecd_international_merchandise_trade_statistics/import-to-redshift/manifest
+      source_pipeline_name: Import_Oecd_International_Merchandise_Trade_Statistics
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - dataflow
+        - ref_area
+        - counterpart_area
+        - trade_flow
+        - product_type
+        - freq
+        - unit_measure
+        - adjustment
+        - transformation
+        - time_period
+        - obs_value
+        - obs_status
+        - unit_mult
+        - currency
+        - prices
+        - decimals
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_oecd_international_merchandise_trade_statistics_view.sql.jinja2

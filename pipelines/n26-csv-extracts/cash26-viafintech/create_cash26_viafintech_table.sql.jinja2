@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    pay_date        DATE,
+    pay_time        VARCHAR(64),
+    transaction_id  VARCHAR(64),
+    reference_id    VARCHAR(64),
+    customer_id     VARCHAR(64),
+    amount          NUMERIC(16, 8),
+    currency        VARCHAR(8),
+    type            VARCHAR(32),
+    invoiced_amount NUMERIC(16, 8),
+    invoiced_state  VARCHAR(32),
+    fee             NUMERIC(16, 8),
+    created_at      TIMESTAMPTZ,
+    batch_id        VARCHAR(256) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

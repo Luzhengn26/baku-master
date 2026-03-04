@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.taurine_incoming_payment_cancellation CASCADE;
+
+CREATE VIEW public.taurine_incoming_payment_cancellation AS
+SELECT
+    created,
+    updated,
+    id,
+    return_id,
+    payment_id,
+    product,
+    ach,
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation
+FROM etl_reporting.taurine_incoming_payment_cancellation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.taurine_incoming_payment_cancellation OWNER TO {{ default_owner }};

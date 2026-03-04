@@ -1,0 +1,45 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    id                           VARCHAR(36),
+    created                      TIMESTAMPTZ,
+    updated                      TIMESTAMPTZ,
+    original_transaction_id      VARCHAR(36),
+    status                       VARCHAR(1024),
+    investigation_result         VARCHAR(1024),
+    processed_date               DATE,
+    user_id                      VARCHAR(36),
+    inquery_created              TIMESTAMPTZ,
+    charge_fee                   BOOLEAN,
+    resolution_fee_creditor_iban VARCHAR(256),
+    resolution_fee_creditor_bic  VARCHAR(256),
+    resolution_fee_amount        NUMERIC(30, 2),
+    transaction_id               VARCHAR(36),
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

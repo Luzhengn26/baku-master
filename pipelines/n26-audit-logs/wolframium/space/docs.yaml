@@ -1,0 +1,76 @@
+name: wolframium_space
+description: This table contains information about spaces
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: When the entry was created.
+- name: updated
+  description: When the entry was last updated.
+- name: user_id
+  description: ID of the space user.
+- name: account_id
+  description: General N26 account ID.
+- name: space_name
+  description: The name of this space.
+- name: image_id
+  description: ID of the image assigned to this space.
+- name: is_primary
+  description: Whether this space is primary or not.
+- name: status
+  description: The current status of this space (see https://github.com/n26/wolframium/blob/master/src/main/java/de/tech26/wolframium/spaces/model/SpaceStatus.java).
+- name: time_bucket
+  description: The second from the epoch the space was created. The unique constraint
+    prevents creating more spaces at the same time.
+- name: is_locked
+  description: Whether this space is locked or not. When a space is locked one cannot
+    make space transfers from it.
+- name: external_id
+  description: Assigned external identifier (e.g. IBAN) to the space. It is optional
+    as only primary accounts in EU have IBANs.
+- name: external_id_type
+  description: Type of external identifier of the space (IBAN | USBAN).
+- name: is_card_attached
+  description: ''
+- name: is_event_published
+  description: ''
+- name: account_type
+  description: ''
+- name: legal_entity
+  description: ''
+- name: closure_time
+  description: ''
+- name: closure_reason
+  description: ''
+- name: account_purpose
+  description: ''
+- name: preferred_account
+  description: ''
+- name: technical_overdraft_account_id
+  description: ''
+- name: ownership_type
+  description: ''
+- name: product_id
+  description: ''
+- name: parent_account_id
+  description: ''
+- name: external_id_state
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: is_hidden_from_balance
+  description: Whether space amount hidden from account balance or not. When a space
+    is hidden from balance its balance won't be included in the total balance on the
+    spaces overview.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,236 @@
+name: Import_Oecd_Goverment_Consumption
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - OECD
+description: Import Goverment Consumption metric from the NAAG Chapter 6 Government OECD dataset.
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 150m
+  memory: 250Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_oecd_goverment_consumption_table.sql.jinja2
+        - ../create_oecd_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oecd_goverment_consumption
+        view_schema: etl_reporting
+        view_name: oecd_goverment_consumption
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-source-files-anually:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAAG_VI%40DF_NAAG_EXP,1.0/A..OTES13...?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files-anually
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Oecd_Goverment_Consumption
+      source_job_name:
+        - extract-source-files-anually
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - dataflow
+          - freq
+          - ref_area
+          - measure
+          - expenditure
+          - unit_measure
+          - chapter
+          - time_period
+          - obs_value
+          - adjustment
+          - counterpart_area
+          - sector
+          - counterpart_sector
+          - consolidation
+          - accounting_entry
+          - transaction
+          - instr_asset
+          - maturity
+          - product
+          - pension_fundtype
+          - currency_denom
+          - valuation
+          - price_base
+          - transformation
+          - table_identifier
+          - ref_year_price
+          - base_per
+          - conf_status
+          - decimals
+          - obs_status
+          - unit_mult
+          - currency
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - dataflow
+          - freq
+          - ref_area
+          - measure
+          - expenditure
+          - unit_measure
+          - chapter
+          - time_period
+          - obs_value
+          - adjustment
+          - counterpart_area
+          - sector
+          - counterpart_sector
+          - consolidation
+          - accounting_entry
+          - transaction
+          - instr_asset
+          - maturity
+          - product
+          - pension_fundtype
+          - currency_denom
+          - valuation
+          - price_base
+          - transformation
+          - table_identifier
+          - ref_year_price
+          - base_per
+          - conf_status
+          - decimals
+          - obs_status
+          - unit_mult
+          - currency
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: oecd_goverment_consumption
+      manifest_path: import_oecd_goverment_consumption/import_oecd_goverment_consumption/import-to-redshift/manifest
+      source_pipeline_name: Import_Oecd_Goverment_Consumption
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - dataflow
+          - freq
+          - ref_area
+          - measure
+          - expenditure
+          - unit_measure
+          - chapter
+          - time_period
+          - obs_value
+          - adjustment
+          - counterpart_area
+          - sector
+          - counterpart_sector
+          - consolidation
+          - accounting_entry
+          - transaction
+          - instr_asset
+          - maturity
+          - product
+          - pension_fundtype
+          - currency_denom
+          - valuation
+          - price_base
+          - transformation
+          - table_identifier
+          - ref_year_price
+          - base_per
+          - conf_status
+          - decimals
+          - obs_status
+          - unit_mult
+          - currency
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_oecd_goverment_consumption_view.sql.jinja2

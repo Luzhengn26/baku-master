@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.cmd_kyc_document CASCADE;
+
+CREATE VIEW public.cmd_kyc_document AS
+SELECT
+    cmd_kyc_document.etl_updated,
+    cmd_kyc_document.id,
+    cmd_user.user_created,
+    cmd_kyc_document.kyc_process_id,
+    sha2(cmd_kyc_document.document_number || salt.hash_salt, 256) AS document_number_sha2,
+    cmd_kyc_document.document_type,
+    cmd_kyc_document.document_country,
+    cmd_kyc_document.created,
+    cmd_kyc_document.updated,
+    cmd_kyc_document.user_id
+FROM etl_reporting.customer_kycdocument AS cmd_kyc_document
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cmd_kyc_document.user_id = cmd_user.id
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_kyc_document OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_kyc_document TO {{ reader }};
+{%- endfor %}

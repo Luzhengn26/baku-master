@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.lr_card_token CASCADE;
+
+CREATE VIEW public.lr_card_token  AS
+SELECT
+    id,
+    status,
+    card_id,
+    wallet_id,
+    device_id,
+    activation_method,
+    token_unique_reference,
+    token_activated,
+    token_deleted,
+    token_status_toggled,
+    token_created,
+    created,
+    updated,
+    decision_code,
+    wallet_identifier,
+    tokenization_decision,
+    tokenization_decision_indicator,
+    tokenization_event_reason_code
+FROM public_depr.lr_card_token
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE public.lr_card_token OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lr_card_token TO {{ reader }};
+{%- endfor %}

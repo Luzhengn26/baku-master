@@ -1,0 +1,77 @@
+-- data for 'db.session.start' events, should match table name
+INSERT INTO ods.teleport_db_session_start (
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+
+    access_requests,
+    cluster_name,
+    code,
+    db_name,
+    db_origin,
+    db_protocol,
+    db_roles,
+    db_service,
+    db_type,
+    db_uri,
+    db_user,
+    ei,
+    event,
+    namespace,
+    postgres_pid,
+    private_key_policy,
+    server_id,
+    server_version,
+    sid,
+    success,
+    time,
+    uid,
+    "user",
+    user_agent,
+    user_kind,
+    event_type,
+    created_at
+)
+SELECT
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    TRIM(json_message.sid::VARCHAR) AS session_id,
+    json_message.time::DATE AS created_at_date,
+    REPLACE(REPLACE(TRIM(JSON_SERIALIZE(json_message.access_requests)::VARCHAR), '[', ''), ']', '') AS access_requests,
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    TRIM(json_message.code::VARCHAR) AS code,
+    TRIM(json_message.db_name::VARCHAR) AS db_name,
+    TRIM(json_message.db_origin::VARCHAR) AS db_origin,
+    TRIM(json_message.db_protocol::VARCHAR) AS db_protocol,
+    REPLACE(REPLACE(TRIM(JSON_SERIALIZE(json_message.db_roles)::VARCHAR), '[', ''), ']', '') AS db_roles,
+    TRIM(json_message.db_service::VARCHAR) AS db_service,
+    TRIM(json_message.db_type::VARCHAR) AS db_type,
+    TRIM(json_message.db_uri::VARCHAR) AS db_uri,
+    TRIM(json_message.db_user::VARCHAR) AS db_user,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.namespace::VARCHAR) AS namespace,
+    json_message.postgres_pid::BIGINT AS postgres_pid,
+    TRIM(json_message.private_key_policy::VARCHAR) AS private_key_policy,
+    TRIM(json_message.server_id::VARCHAR) AS server_id,
+    TRIM(json_message.server_version::VARCHAR) AS server_version,
+    TRIM(json_message.sid::VARCHAR) AS sid,
+    json_message.success::BOOLEAN AS success,
+    json_message.time::TIMESTAMP AS time,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    TRIM(json_message.user::VARCHAR) AS "user",
+    TRIM(json_message.user_agent::VARCHAR) AS user_agent,
+    json_message.user_kind::BIGINT AS user_kind,
+    TRIM(json_message.event::VARCHAR) AS event_type,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm -- array unnesting
+) AS sq
+WHERE json_message.event = 'db.session.start';

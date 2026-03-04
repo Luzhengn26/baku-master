@@ -1,0 +1,137 @@
+name: ODP_Uranium_Referral_Code
+schedule: 9-59/15 * * * *
+tags:
+  - Import
+  - RDBMS
+  - Uranium
+  - ODP
+description: Load Uranium's referral_code table into ODP
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 500m
+  memory: 215Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Uranium_Referral_Code
+      source_job_name:
+        - extract-postgresql-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - id
+          - user_id
+          - code
+          - created
+          - updated
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - id
+          - user_id
+          - code
+          - created
+          - updated
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_uranium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_uranium_referral_code_table.sql.jinja2
+      template_variables:
+        table_schema: uranium
+        table_name: referral_code
+        source_pkeys:
+          - id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_uranium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_referral_code_private_view.sql.jinja2
+        - templates/create_referral_code_public_view.sql.jinja2
+      template_variables:
+        table_schema: uranium
+        table_name: referral_code
+        private_schema: uranium_private
+        public_schema: uranium_public
+        view_name: referral_code
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_uranium
+    params:
+      schema_name: uranium
+      table_name: referral_code
+      source_pipeline_name: ODP_Uranium_Referral_Code
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - id
+        - user_id
+        - code
+        - created
+        - updated
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

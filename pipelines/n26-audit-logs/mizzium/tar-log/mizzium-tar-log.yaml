@@ -1,0 +1,209 @@
+name: Mizzium_Tar_Log
+schedule: 25 11 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Mizzium
+description: Extract audit logs from Mizzium and filter data from the "tar_log" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 2240m
+  memory: 461Mi
+jobs:
+  create-table-20240304102812:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_mizzium_tar_log_20240304102812_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mizzium_tar_log_20240304102812_audit_log
+        source_primary_keys:
+        - id
+        view_name: mizzium_tar_log
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20240304102812:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Mizzium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)tar_log(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.received
+        - row_data.wallet
+        - row_data.card_id
+        - row_data.decision_code
+        - row_data.decision_recommendation
+        - row_data.recommendation_reason_codes
+        - row_data.cvc2_present
+        - row_data.pan_source
+        - row_data.created
+        - row_data.updated
+        - row_data.correlation_id
+        - row_data.device_type
+        - row_data.token_requestor_id
+        - row_data.notification_type
+        - row_data.client_number
+        - row_data.technical_card_id
+        - row_data.card_contract_cbs_number
+        - row_data.wallet_service_provider_payment_app_instance_id
+        - row_data.device_ip
+        - row_data.account_id_hash
+        - row_data.cardholder_name
+        - row_data.tokenization_recommendation_standard_version
+        - row_data.device_score
+        - row_data.account_score
+        - row_data.tokenization_recommendation_reason_codes_list
+        - row_data.device_location
+        - row_data.mobile_number_last_4_digit
+        - row_data.token_type
+        - row_data.consumer_identifier
+        - row_data.consumer_facing_entity_name
+        - row_data.account_number_indicator
+        - row_data.storage_technology
+        - row_data.number_of_active_tokens
+        - row_data.product_code
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20240304102812:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240304102812
+    - transform-raw-to-csv-20240304102812
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mizzium_tar_log_20240304102812_audit_log
+      manifest_path: rdbms/Mizzium_Tar_Log/import-to-redshift-20240304102812/manifest
+      source_pipeline_name: Mizzium_Tar_Log
+      source_job_name: transform-raw-to-csv-20240304102812
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - received
+      - wallet
+      - card_id
+      - decision_code
+      - decision_recommendation
+      - recommendation_reason_codes
+      - cvc2_present
+      - pan_source
+      - created
+      - updated
+      - correlation_id
+      - device_type
+      - token_requestor_id
+      - notification_type
+      - client_number
+      - technical_card_id
+      - card_contract_cbs_number
+      - wallet_service_provider_payment_app_instance_id
+      - device_ip
+      - account_id_hash
+      - cardholder_name
+      - tokenization_recommendation_standard_version
+      - device_score
+      - account_score
+      - tokenization_recommendation_reason_codes_list
+      - device_location
+      - mobile_number_last_4_digit
+      - token_type
+      - consumer_identifier
+      - consumer_facing_entity_name
+      - account_number_indicator
+      - storage_technology
+      - number_of_active_tokens
+      - product_code
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240304102812:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20240304102812
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mizzium_tar_log_view.sql.jinja2

@@ -1,0 +1,145 @@
+name: Open_Banking_PSD2_Metrics_Import
+schedule: "30 * * * *"
+tags:
+  - Import
+  - Kinesis
+description:
+  Extract open banking psd2 metrics from Kinesis. Data definition here https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/technetium/v1/open_banking_request.proto
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 470m
+  memory: 313Mi
+jobs:
+  extract-from-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: open_banking_psd2_metrics_stream
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      shard_batch_size: 500000
+      folder_name: open_banking_psd2_metrics
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip
+
+  transform-raw-to-csv-20230301113000:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-from-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Open_Banking_PSD2_Metrics_Import
+      source_job_name: extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 1000
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.technetium.v1.open_banking_request_pb2.OpenBankingRequest
+        fields:
+          - type
+          - interface
+          - user_id
+          - tpp_name
+          - tpp_role
+          - time.seconds
+          - time.nanos
+          - status_code
+          - error_message
+          - request_id
+      output:
+        format: csv
+        fields:
+          - shard_id
+          - sequence_number
+          - type
+          - interface
+          - user_id
+          - tpp_name
+          - tpp_role
+          - time.seconds
+          - time.nanos
+          - status_code
+          - error_message
+          - request_id
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  create-open-banking-table-20230301113000:
+    job_type: RunSqlJob
+    depends_on:
+      - transform-raw-to-csv-20230301113000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/tc_open_banking_request-20230301113000.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: tc_open_banking_request_20230301113000
+        view_schema: etl_reporting
+        view_name: tc_open_banking_request
+
+  import-to-redshift-20230301113000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-open-banking-table-20230301113000
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tc_open_banking_request_20230301113000
+      manifest_path: open_banking_psd2_metrics/level_3/manifest
+      source_pipeline_name: Open_Banking_PSD2_Metrics_Import
+      source_job_name: transform-raw-to-csv-20230301113000
+      max_files_per_batch: 10000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - shard_id
+        - sequence_number
+        - type
+        - interface
+        - user_id
+        - tpp_name
+        - tpp_role
+        - seconds
+        - nanos
+        - status_code
+        - error_message
+        - request_id
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

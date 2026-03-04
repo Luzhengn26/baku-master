@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.sm_message CASCADE;
+
+CREATE VIEW etl_reporting.sm_message  AS
+SELECT
+    sm.audit_rev_timestamp,
+    sm.audit_operation,
+
+    sm.id,
+    sm.created,
+    sm.thread_id::VARCHAR(256),
+    JSON_SERIALIZE(headers) AS headers,
+    sm.content::VARCHAR(65535),
+
+    sm.etl_updated
+FROM etl_reporting.samarium_message AS sm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sm_message OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sm_message TO {{ reader }};
+{%- endfor %}

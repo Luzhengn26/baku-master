@@ -1,0 +1,48 @@
+name: mizzium_acn_log
+description: Audit table from mizzium that stores ACNs (Activation Code Notification)
+  information received from MPTS tokenization notifications. An ACN is a notification
+  we receive every time we are instructed to send an activation code to a customer
+  whenever they attempt to add their card to a wallet and an additional customer verification
+  is needed. ACN contains information such as the activation method chosen for the
+  tokenization, wallet information, the masked phone number to which the SMS with
+  the activation code was sent to, the id of the card involved in the tokenization,
+  etc.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The id of the tokenization message.
+- name: received
+  description: The date-time when we received the tokenization message from MPTS.
+- name: wallet
+  description: GOOGLE, APPLE, or M4M.
+- name: card_id
+  description: The id of the card involved in the tokenization.
+- name: decision_code
+  description: APPROVE, DECLINE or APPROVE_ADDITIONAL_AUTHENTICATION.
+- name: phone_number
+  description: phone number provided during the tokenization request
+- name: preferred_activation_method
+  description: Contains the activation method selected by the consumer. usually contains
+    1 + the masked mobile phone number informed by the customer to receive the sms.
+- name: created
+  description: The date time of when the record was inserted into the database.
+- name: updated
+  description: The date time of the last update made on the record.
+- name: correlation_id
+  description: Id assigned by MDES to correlate all tokenization notifications that
+    belong to a same tokenization process.
+- name: device_type
+  description: numeric value for the type of the device used on the card tokenization.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

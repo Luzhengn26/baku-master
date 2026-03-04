@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.protectedaccounts_monthly_calculation_result CASCADE;
+
+CREATE VIEW public.protectedaccounts_monthly_calculation_result AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    calculation_month,
+    account_id,
+    year_month,
+    created,
+    updated,
+    triggered_at,
+    incoming,
+    spending,
+    raw_allowance,
+    income_allowance,
+    activated_allowance,
+    income_payout,
+    carryover,
+    carryover_payout,
+    balance,
+    carryover_bundle,
+    overlap_spending,
+    limit_adjustment,
+    creditor_payout,
+    dd_dr_adjustment,
+    etl_updated
+FROM etl_reporting.protectedaccounts_monthly_calculation_result
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.protectedaccounts_monthly_calculation_result OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.protectedaccounts_monthly_calculation_result TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.protectedaccounts_monthly_calculation_result
+ORDER BY 1 LIMIT 0;

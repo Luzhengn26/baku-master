@@ -1,0 +1,44 @@
+DROP VIEW IF EXISTS public.neptunium_outgoing_credit_return CASCADE;
+
+CREATE VIEW public.neptunium_outgoing_credit_return AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    payment_created,
+    created,
+    updated,
+    operation_id,
+    sepa_return_id,
+    settlement_date,
+    batch_ref,
+    original_transaction_id,
+    original_settlement_date,
+    amount,
+    -- creditor_name,
+    -- creditor_iban,
+    creditor_bic,
+    -- debtor_iban,
+    debtor_bic,
+    -- debtor_name,
+    -- reference_text,
+    reason,
+    status,
+    original_credit_id,
+    rejection_reason,
+    compliance_validated_date_time,
+    returned_amount,
+    clearer_created_datetime,
+    redirected_account_id,
+    --redirected_debtor_iban,
+    member_ids,
+    etl_updated
+FROM etl_reporting.neptunium_outgoing_credit_return
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neptunium_outgoing_credit_return OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.neptunium_outgoing_credit_return TO {{ reader }};
+{%- endfor %}

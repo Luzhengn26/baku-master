@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.mktg_mmm_internal_output;
+
+CREATE VIEW public.mktg_mmm_internal_output AS
+SELECT
+    date,
+    country,
+    channel,
+    category,
+    platform,
+    campaign_cluster,
+    campaign_type,
+    inference_date,
+    model_version,
+    mmm_suc,
+    mmm_sessions,
+    mmm_kycc,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_mmm_internal_output
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_mmm_internal_output OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_mmm_internal_output TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,62 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    date            DATE NOT NULL,
+    usd             NUMERIC(16, 8),
+    jpy             NUMERIC(16, 8),
+    bgn             NUMERIC(16, 8),
+    cyp             NUMERIC(16, 8),
+    czk             NUMERIC(16, 8),
+    dkk             NUMERIC(16, 8),
+    eek             NUMERIC(16, 8),
+    gbp             NUMERIC(16, 8),
+    huf             NUMERIC(16, 8),
+    ltl             NUMERIC(16, 8),
+    lvl             NUMERIC(16, 8),
+    mtl             NUMERIC(16, 8),
+    pln             NUMERIC(16, 8),
+    rol             NUMERIC(16, 8),
+    ron             NUMERIC(16, 8),
+    sek             NUMERIC(16, 8),
+    sit             NUMERIC(16, 8),
+    skk             NUMERIC(16, 8),
+    chf             NUMERIC(16, 8),
+    isk             NUMERIC(16, 8),
+    nok             NUMERIC(16, 8),
+    hrk             NUMERIC(16, 8),
+    rub             NUMERIC(16, 8),
+    trl             NUMERIC(16, 8),
+    try             NUMERIC(16, 8),
+    aud             NUMERIC(16, 8),
+    brl             NUMERIC(16, 8),
+    cad             NUMERIC(16, 8),
+    cny             NUMERIC(16, 8),
+    hkd             NUMERIC(16, 8),
+    idr             NUMERIC(16, 8),
+    ils             NUMERIC(16, 8),
+    inr             NUMERIC(16, 8),
+    krw             NUMERIC(16, 8),
+    mxn             NUMERIC(16, 8),
+    myr             NUMERIC(16, 8),
+    nzd             NUMERIC(16, 8),
+    php             NUMERIC(16, 8),
+    sgd             NUMERIC(16, 8),
+    thb             NUMERIC(16, 8),
+    zar             NUMERIC(16, 8),
+    batch_id        VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file VARCHAR(256),
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

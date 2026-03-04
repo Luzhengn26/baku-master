@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.collagen_direct_debit_prediction_metadata CASCADE;
+
+CREATE VIEW public.collagen_direct_debit_prediction_metadata AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    year_month,
+    created,
+    updated,
+    predicted_execution_date,
+    predicted_amount,
+    currency,
+    creditor_id,
+    --creditor_name,
+    --creditor_iban,
+    --creditor_bic,
+    debtor_account_id,
+    --debtor_name,
+    --debtor_iban,
+    --debtor_bic,
+    mandate_id,
+    is_blocked,
+    predicted_frequency,
+    etl_updated
+FROM etl_reporting.collagen_direct_debit_prediction_metadata
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.collagen_direct_debit_prediction_metadata OWNER TO {{ default_owner }};

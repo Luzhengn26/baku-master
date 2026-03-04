@@ -1,0 +1,396 @@
+name: Tonbeller_CL_TEMP_CKUNDE_Import
+schedule: "55 19 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller TEMP_CKUNDE table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 330m
+  memory: 237Mi
+jobs:
+  create-cl-temp-ckunde-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_temp_ckunde.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_temp_ckunde_raw
+        view_name: tonbeller_cl_temp_ckunde
+
+  extract-cl-temp-ckunde:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-temp-ckunde-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: TEMP_CKUNDE
+        source_columns:
+        - INSTITUTSNR
+        - KUNDNR
+        - VORNAME
+        - NACHNAME
+        - STRASSE
+        - PLZ
+        - WOHNORT
+        - KUSY
+        - BERUF
+        - BRANCHE
+        - GEBDAT
+        - KDOEFF
+        - FREISTJN
+        - FREISTBETR
+        - ASYLBJN
+        - GEHMO
+        - DATGEH
+        - H_LAND
+        - V_LAND
+        - NAT_LAND
+        - FK_BETRNR
+        - GES_VERM
+        - ANT_VERM
+        - BANKORG
+        - KU_ART
+        - KU_KZE_01
+        - KU_KZE_02
+        - KU_KZE_03
+        - KU_KZE_04
+        - KU_KZE_05
+        - KU_KZE_06
+        - KU_KZE_07
+        - KU_KZE_08
+        - KU_KZE_09
+        - KU_KZE_10
+        - KU_KZE_11
+        - KU_KZE_12
+        - KU_KZE_13
+        - KU_KZE_14
+        - KU_KZE_15
+        - KU_KZE_16
+        - KU_KZE_17
+        - KU_KZE_18
+        - KU_KZE_19
+        - KU_KZE_20
+        - KU_KZE_21
+        - KU_KZE_22
+        - KU_KZE_23
+        - KU_KZE_24
+        - ANZKTO
+        - ANZKTO_EIGENE
+        - ANZKTO_VFB
+        - HISTVON
+        - HISTBIS
+        - EMPLNO
+        - PASSNR
+        - GEB_LAND
+        - GEB_ORT
+        - KD_ERFASSER
+        - KD_ERFDATTIME
+        - LOESCHER
+        - HIST_KZ
+        - MANUELL
+        - EINSTUFUNG
+        - SCHUFA
+        - JURISTPERS
+        - HANDELSREG
+        - GESCHLECHT
+        - KOMMEXT
+        - KOMMINT
+        - VORSYSTEM
+        - GEBNAME
+        - KDA_KUERZEL
+        - PKL_KUERZEL
+        - VFA_LFD_NR
+        - ZAV_KUERZEL
+        - KUNDKUEND
+        - SL_ALIAS
+        - SL_FUNDSTELLE
+        - SL_TREFFERPROZ
+        - SL_PRUEFSTATUS
+        - SL_PRUEFDATTIME
+        - VERSCHLJN
+        - SL_PRUEFER
+        - ABG_REFNR
+        - ABG_PRUEFER
+        - ABG_PRUEFDATTIME
+        - DARLNEHMJN
+        - EINZERMJN
+        - LOEDATTIME
+        - KD_SPH_01
+        - KD_SPH_02
+        - KD_SPH_03
+        - KD_SPH_04
+        - KD_SPH_05
+        - KD_SPH_06
+        - KD_SPH_07
+        - KD_SPH_08
+        - KD_SPH_09
+        - KD_SPH_10
+        - KD_SPH_11
+        - KD_SPH_12
+        - KD_SPH_13
+        - KD_SPH_14
+        - KD_SPH_15
+        - KD_SPH_16
+        - KD_SPH_17
+        - KD_SPH_18
+        - KD_SPH_19
+        - KD_SPH_20
+        - KD_SPH_21
+        - KD_SPH_22
+        - KD_SPH_23
+        - KD_SPH_24
+        - KD_SPH_25
+        - KD_SPH_26
+        - KD_SPH_27
+        - KD_SPH_28
+        - KD_SPH_29
+        - KD_SPH_30
+        - KD_SPH_31
+        - KD_SPH_32
+        - KD_SPH_33
+        - KD_SPH_34
+        - KD_SPH_35
+        - KD_SPH_36
+        - KD_SPH_37
+        - KD_SPH_38
+        - KD_SPH_39
+        - KD_SPH_40
+        - KD_SPH_41
+        - KD_SPH_42
+        - KD_SPH_43
+        - KD_SPH_44
+        - KD_SPH_45
+        - KD_SPH_46
+        - KD_SPH_47
+        - KD_SPH_48
+        - KD_NPH_01
+        - KD_NPH_02
+        - KD_NPH_03
+        - KD_NPH_04
+        - KD_NPH_05
+        - KD_NPH_06
+        - KD_NPH_07
+        - KD_NPH_08
+        - KD_NPH_09
+        - KD_NPH_10
+        - RIK_GEPRUEFT_JN
+        - ADT_KUERZEL
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-temp-ckunde-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-temp-ckunde
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_temp_ckunde_raw
+      manifest_path: rdbms/Tonbeller_CL_TEMP_CKUNDE_Import/manifest
+      source_pipeline_name: Tonbeller_CL_TEMP_CKUNDE_Import
+      source_job_name: extract-cl-temp-ckunde
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - institutsnr
+        - kundnr
+        - vorname
+        - nachname
+        - strasse
+        - plz
+        - wohnort
+        - kusy
+        - beruf
+        - branche
+        - gebdat
+        - kdoeff
+        - freistjn
+        - freistbetr
+        - asylbjn
+        - gehmo
+        - datgeh
+        - h_land
+        - v_land
+        - nat_land
+        - fk_betrnr
+        - ges_verm
+        - ant_verm
+        - bankorg
+        - ku_art
+        - ku_kze_01
+        - ku_kze_02
+        - ku_kze_03
+        - ku_kze_04
+        - ku_kze_05
+        - ku_kze_06
+        - ku_kze_07
+        - ku_kze_08
+        - ku_kze_09
+        - ku_kze_10
+        - ku_kze_11
+        - ku_kze_12
+        - ku_kze_13
+        - ku_kze_14
+        - ku_kze_15
+        - ku_kze_16
+        - ku_kze_17
+        - ku_kze_18
+        - ku_kze_19
+        - ku_kze_20
+        - ku_kze_21
+        - ku_kze_22
+        - ku_kze_23
+        - ku_kze_24
+        - anzkto
+        - anzkto_eigene
+        - anzkto_vfb
+        - histvon
+        - histbis
+        - emplno
+        - passnr
+        - geb_land
+        - geb_ort
+        - kd_erfasser
+        - kd_erfdattime
+        - loescher
+        - hist_kz
+        - manuell
+        - einstufung
+        - schufa
+        - juristpers
+        - handelsreg
+        - geschlecht
+        - kommext
+        - kommint
+        - vorsystem
+        - gebname
+        - kda_kuerzel
+        - pkl_kuerzel
+        - vfa_lfd_nr
+        - zav_kuerzel
+        - kundkuend
+        - sl_alias
+        - sl_fundstelle
+        - sl_trefferproz
+        - sl_pruefstatus
+        - sl_pruefdattime
+        - verschljn
+        - sl_pruefer
+        - abg_refnr
+        - abg_pruefer
+        - abg_pruefdattime
+        - darlnehmjn
+        - einzermjn
+        - loedattime
+        - kd_sph_01
+        - kd_sph_02
+        - kd_sph_03
+        - kd_sph_04
+        - kd_sph_05
+        - kd_sph_06
+        - kd_sph_07
+        - kd_sph_08
+        - kd_sph_09
+        - kd_sph_10
+        - kd_sph_11
+        - kd_sph_12
+        - kd_sph_13
+        - kd_sph_14
+        - kd_sph_15
+        - kd_sph_16
+        - kd_sph_17
+        - kd_sph_18
+        - kd_sph_19
+        - kd_sph_20
+        - kd_sph_21
+        - kd_sph_22
+        - kd_sph_23
+        - kd_sph_24
+        - kd_sph_25
+        - kd_sph_26
+        - kd_sph_27
+        - kd_sph_28
+        - kd_sph_29
+        - kd_sph_30
+        - kd_sph_31
+        - kd_sph_32
+        - kd_sph_33
+        - kd_sph_34
+        - kd_sph_35
+        - kd_sph_36
+        - kd_sph_37
+        - kd_sph_38
+        - kd_sph_39
+        - kd_sph_40
+        - kd_sph_41
+        - kd_sph_42
+        - kd_sph_43
+        - kd_sph_44
+        - kd_sph_45
+        - kd_sph_46
+        - kd_sph_47
+        - kd_sph_48
+        - kd_nph_01
+        - kd_nph_02
+        - kd_nph_03
+        - kd_nph_04
+        - kd_nph_05
+        - kd_nph_06
+        - kd_nph_07
+        - kd_nph_08
+        - kd_nph_09
+        - kd_nph_10
+        - rik_geprueft_jn
+        - adt_kuerzel
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

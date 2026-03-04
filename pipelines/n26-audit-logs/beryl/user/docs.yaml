@@ -1,0 +1,47 @@
+name: beryl_user
+description: Contains all bizum users information.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Unique identifier of the user
+- name: account_id
+  description: Id of N26 account
+- name: iban
+  description: ''
+- name: phone_number
+  description: ''
+- name: first_name
+  description: ''
+- name: last_name
+  description: ''
+- name: alias
+  description: ''
+- name: document_id
+  description: ''
+- name: document_type
+  description: ''
+- name: language
+  description: ''
+- name: status
+  description: Users status (SIGNED_UP/NOT_SIGNED_UP/DEACTIVATED/VERIFICATION_PENDING/PORTABILITY_PENDING)
+- name: created
+  description: Timestamp when the record was created
+- name: updated
+  description: Timestamp when the record was updated
+- name: external_id
+  description: External unique identifier in Bizum
+- name: accepted_tnc_contracts
+  description: TnC contract UUIDs accepted
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

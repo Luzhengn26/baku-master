@@ -1,0 +1,32 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1426';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH np_users AS (
+  SELECT np.user_id AS user_id
+  FROM ch_credit_transfer_request_outgoing ch JOIN np_outgoing_credit np ON ch.operation_id = np.operation_id
+  WHERE ch.settlement_date = 'April 13, 2021, 12:00 AM' AND
+        ch.submission_date_time > (timestamp 'epoch' + ch.expected_submission_date_time/1000 * interval '1 second')::datetime
+   ),
+  tps_users AS (
+  SELECT cr.user_id AS user_id
+  FROM ch_credit_transfer_request_outgoing ch JOIN dwh_sneaky_transaction tps ON ch.transaction_id = tps.transaction_id
+       JOIN cr_user_account cr ON tps.account_id = cr.account_id
+  WHERE ch.settlement_date = 'April 13, 2021, 12:00 AM' AND
+        ch.submission_date_time > (timestamp 'epoch' + ch.expected_submission_date_time/1000 * interval '1 second')::datetime
+   ), affected_users AS (
+  SELECT * FROM np_users UNION SELECT * FROM tps_users)
+  SELECT '2021-04-12' :: DATE AS incident_start,
+         '2021-04-13' :: DATE AS incident_end,
+         '1426' AS incident_id,
+         2 AS incident_type,
+         u.user_id,
+         'query' AS source,
+         CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+       LEFT JOIN etl_reporting.{{ table_name }} i
+            ON i.user_id = u.user_id
+            AND i.incident_id = '1426'
+       WHERE i.user_id IS NULL;

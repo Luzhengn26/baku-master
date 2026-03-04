@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.gsheets_arrears_presentments_closed CASCADE;
+
+CREATE VIEW public.gsheets_arrears_presentments_closed AS
+SELECT
+    arrears_type,
+    user_id,
+    transaction_id,
+    pt_visible_date,
+    disputed_amount,
+    ticket,
+    status,
+    review_date,
+    etl_updated
+FROM etl_reporting.gsheets_arrears_presentments_closed
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_arrears_presentments_closed OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_arrears_presentments_closed TO {{ reader }};
+{% endfor %}

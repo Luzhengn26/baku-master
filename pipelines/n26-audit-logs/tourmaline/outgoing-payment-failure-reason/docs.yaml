@@ -1,0 +1,28 @@
+name: tourmaline_outgoing_payment_failure_reason
+description: 'Serves as an enumeration table that records reasons for payment failures
+  in the outgoing payment process. It provides failure reason descriptions with foreign
+  key references to the related outgoing payment records. Key Columns: id, failure_reason_name
+  For further details, please refer to the [documentation](https://docs.google.com/document/d/1NomLXJfkDXC3w6bvI2iu7JeiK6h9eC4LwXXa4EYmF5s/edit#heading=h.bwhcx0io1r3g).'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the failure reason enumeration record.
+- name: created
+  description: The date and time when the failure reason record was created.
+- name: updated
+  description: The date and time when the failure reason record was last updated.
+- name: failure_reason_name
+  description: The name or description of the payment failure reason.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

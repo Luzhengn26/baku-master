@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.au_outgoing_primary_stream_log CASCADE;
+
+CREATE VIEW public.au_outgoing_primary_stream_log  AS
+SELECT
+    au.audit_rev_timestamp,
+    au.audit_operation,
+
+    au.send_timestamp,
+    au.created,
+    au.original_created,
+    au.original_sequence,
+    au.message_type,
+    au.id,
+    au.operation_sent_timestamp,
+    au.sequence,
+    au.trace_id,
+    au.account_id,
+    au.external_id,
+    au.available_balance,
+    au.operation_received_by_aurum_timestamp,
+    au.updated,
+
+    au.etl_updated
+FROM etl_reporting.aurum_outgoing_primary_stream_log AS au
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.au_outgoing_primary_stream_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.au_outgoing_primary_stream_log TO {{ reader }};
+{%- endfor %}

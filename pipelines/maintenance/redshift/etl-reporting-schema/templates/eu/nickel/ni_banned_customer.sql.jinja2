@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.ni_banned_customer CASCADE;
+
+CREATE VIEW etl_reporting.ni_banned_customer  AS
+SELECT
+    ni.audit_rev_timestamp,
+    ni.audit_operation,
+
+    ni.id,
+    ni.created,
+    ni.updated,
+    ni.first_name,
+    ni.last_name,
+    ni.birth_date,
+    ni.user_id::VARCHAR(256),
+    ni.category,
+    ni.comments,
+    ni.reporter,
+    ni.reported_at,
+
+    ni.etl_updated
+FROM etl_reporting.nickel_banned_customer AS ni
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ni_banned_customer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ni_banned_customer TO {{ reader }};
+{%- endfor %}

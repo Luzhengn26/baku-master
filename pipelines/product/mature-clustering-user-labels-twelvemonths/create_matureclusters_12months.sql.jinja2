@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS etl_reporting_depr.{{ table_name }} (
+    user_id                VARCHAR(36),
+    mature_cluster         VARCHAR(64),
+    names                  VARCHAR(64),
+    silo_score             NUMERIC(38, 19),
+    inference_date         VARCHAR(64),
+    etl_source_file        VARCHAR(256),
+    batch_id               VARCHAR(64),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (user_id)
+SORTKEY (etl_updated);
+
+ALTER TABLE etl_reporting_depr.{{ table_name }} OWNER TO data_admin;

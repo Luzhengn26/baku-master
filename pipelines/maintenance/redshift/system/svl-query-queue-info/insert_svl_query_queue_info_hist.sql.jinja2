@@ -1,0 +1,20 @@
+INSERT INTO sys.svl_query_queue_info_hist
+SELECT
+    sqqi.database,
+    sqqi.query,
+    sqqi.xid,
+    sqqi.userid,
+    sqqi.querytxt,
+    sqqi.queue_start_time,
+    sqqi.exec_start_time,
+    sqqi.service_class,
+    sqqi.slots,
+    sqqi.queue_elapsed,
+    sqqi.exec_elapsed,
+    sqqi.wlm_total_elapsed,
+    sqqi.commit_queue_elapsed,
+    sqqi.commit_exec_time
+FROM svl_query_queue_info AS sqqi
+LEFT JOIN sys.svl_query_queue_info_hist AS h
+    USING(query)
+WHERE h.userid IS NULL;

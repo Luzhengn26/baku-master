@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.bo_account_management_amount_due_detail CASCADE;
+
+CREATE VIEW public.bo_account_management_amount_due_detail AS
+SELECT
+    bedr_bkng_detl,
+    bedr_bkng_detl_oorspr,
+    bedr_bkng_oorspr,
+    dtm_val_bkng,
+    kd_srt_bkng,
+    kd_srt_bkng_detl,
+    kd_srt_bkng_detl_oms,
+    kd_srt_rek,
+    nr_gldgvr,
+    nr_lnng,
+    nr_lnngdl,
+    nr_rel_bkng,
+    per_bkng,
+    etl_updated
+FROM etl_reporting.bo_account_management_amount_due_detail
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_account_management_amount_due_detail OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_account_management_amount_due_detail TO {{ reader }};
+{%- endfor %}

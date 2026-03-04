@@ -1,0 +1,160 @@
+name: Create_Jira_Tables
+schedule: "0 20 * * *"
+tags:
+  - S3
+  - Jira
+  - K8S
+description: Create tables for Jira Reports
+regions:
+  - fra
+
+resources:
+  cpu: 460m
+  memory: 211Mi
+jobs:
+  create-jira-projects-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-projects.sql.jinja2
+      template_variables:
+        table_name: jira_projects_raw
+        view_name: jira_projects
+
+  create-jira-issues-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-issues.sql.jinja2
+      template_variables:
+        table_name: jira_issues_raw
+        view_name: jira_issues
+
+  create-jira-project-versions-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-project-versions.sql.jinja2
+      template_variables:
+        table_name: jira_project_versions_raw
+        view_name: jira_project_versions
+
+  create-jira-project-components-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-project-components.sql.jinja2
+      template_variables:
+        table_name: jira_project_components_raw
+        view_name: jira_project_components
+
+  create-jira-issue-links-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-issue-links.sql.jinja2
+      template_variables:
+        table_name: jira_issue_links_raw
+        view_name: jira_issue_links
+
+  create-jira-issue-change-logs-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-issue-change-logs.sql.jinja2
+      template_variables:
+        table_name: jira_issue_change_logs_raw
+        view_name: jira_issue_change_logs
+
+  create-jira-issue-version-mappings-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-issue-version-mappings.sql.jinja2
+      template_variables:
+        table_name: jira_issue_version_mappings_raw
+        view_name: jira_issue_version_mappings
+
+  create-jira-issue-label-mappings-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-issue-label-mappings.sql.jinja2
+      template_variables:
+        table_name: jira_issue_label_mappings_raw
+        view_name: jira_issue_label_mappings
+
+  create-jira-issue-component-mappings-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-issue-component-mappings.sql.jinja2
+      template_variables:
+        table_name: jira_issue_component_mappings_raw
+        view_name: jira_issue_component_mappings
+
+  create-jira-issue-status-mappings-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/jira-issue-status-mappings.sql.jinja2
+      template_variables:
+        table_name: jira_issue_status_mappings
+
+  create-public-views:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_public_jira_issue_change_logs_view.sql.jinja2
+        - templates/create_public_jira_issue_component_mappings_view.sql.jinja2
+        - templates/create_public_jira_issue_label_mappings_view.sql.jinja2
+        - templates/create_public_jira_issue_links_view.sql.jinja2
+        - templates/create_public_jira_issue_version_mappings_view.sql.jinja2
+        - templates/create_public_jira_issues_view.sql.jinja2
+        - templates/create_public_jira_project_components_view.sql.jinja2
+        - templates/create_public_jira_project_versions_view.sql.jinja2
+        - templates/create_public_jira_projects_view.sql.jinja2

@@ -1,0 +1,49 @@
+name: customer_kycdocument
+description: The document type used in the KYC process by each user who goes through
+  KYC is stored here. Be warned, document type has only recently been standardised
+  and is quite messy. dbt.stg_document_type might be able to help with this. Joins
+  to customer_kycprocess on customer_kycdocument.process_id = customer_kycprocess.id
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: ''
+- name: kyc_process_id
+  description: The unique identifier for the KYC process. Joins to customer_kyc_process
+    via ID.
+- name: document_number
+  description: The document number of the KYC document. This is usually the passport
+    number, ID card number, or similar.
+- name: document_type
+  description: The type of document. Naming is quite messy and contains numerous typos.
+    stg_document_type has a cleanup that might help.
+- name: document_issuing_authority
+  description: ''
+- name: document_issuing_date
+  description: ''
+- name: document_expiry_date
+  description: ''
+- name: created_old
+  description: ''
+- name: updated_old
+  description: ''
+- name: document_country
+  description: The document's origin country
+- name: created
+  description: When the KYC document record was generated
+- name: updated
+  description: When the row was updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,48 @@
+name: borax_non_assessment_certificate
+description: Non-assessment certificates submitted by users to be processed and shared
+  with third-party WHT solution
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: user_id
+  description: Unique identifier of the user
+- name: certificate_type
+  description: Type of the certificate
+- name: issuing_tax_office
+  description: Identifier of the issuing tax office
+- name: list_number
+  description: List number
+- name: valid_from
+  description: Timestamp of the start of the validity period
+- name: valid_until
+  description: Timestamp of the end of the validity period
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: reported
+  description: Timestamp of when the non assessment certificate was reported
+- name: file_key
+  description: Key of the S3 storage
+- name: status
+  description: Status of the non assessment certificate
+- name: validation_message
+  description: Message added on validation
+- name: revoked_at
+  description: Timestamp of when the non assessment certificate was revoked
+- name: issuing_date
+  description: Timestamp of when the non assessment certificate was issued
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

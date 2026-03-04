@@ -1,0 +1,178 @@
+CREATE TABLE IF NOT EXISTS salesforce_exports.{{ export_table }} (
+    user_id                                 text NOT NULL,
+    etl_uploaded                            timestamptz,
+    etl_updated                             timestamptz NOT NULL,
+    source_etl_updated                      timestamptz NOT NULL,
+    source_table_name                       text NOT NULL,
+
+    UserID__c                             text NOT NULL,
+    UserID__pc                            text NOT NULL,
+    FirstName                             text NOT NULL,
+    Lastname                              text NOT NULL,
+    Gender__pc                            text NOT NULL,
+    Salutation                            text NOT NULL,
+    PersonBirthdate                       text NOT NULL,
+    birthPlace__pc                        text NOT NULL,
+    PersonMobilephone                     text NOT NULL,
+    Phone                                 text NOT NULL,
+    nationality__pc                       text NOT NULL,
+    PersonEmail                           text NOT NULL,
+    accountCreatedDateTime__pc            text NOT NULL,
+    cardActivatedDateTime__pc             text NOT NULL,
+    Account_Closed__pc                    text NOT NULL,
+    language__pc                          text NOT NULL,
+    Newsletter_OptIn__pc                  text NOT NULL,
+    PersonMailingPostalCode               text NOT NULL,
+    PersonMailingCity                     text NOT NULL,
+    PersonMailingStreet                   text NOT NULL,
+    country__pc                           text NOT NULL,
+    PersonMailingCountry                  text NOT NULL,
+    TC_country__pc                        text NOT NULL,
+    Device__pc                            text NOT NULL,
+    OS__pc                                text NOT NULL,
+    App_Version__pc                       text NOT NULL,
+    Shadow_id__pc                         text NOT NULL,
+    Landing_Page__pc                      text NOT NULL,
+    hashed_email__pc                      text NOT NULL,
+    monetary_incentive_activated__pc      text NOT NULL,
+    emailVerifiedDateTime__pc             text NOT NULL,
+
+    -- cerium_data
+    mobilePairedDateTime__pc              text NOT NULL,
+    pinDefinedDateTime__pc                text NOT NULL,
+
+    -- account_type
+    Account_Type__pc                      text NOT NULL,
+
+    -- activity data
+    LastTransaction__pc                   text NOT NULL,
+    no_transactions_30days__pc            integer NOT NULL,
+    amount_transactions_30days__pc        numeric NOT NULL,
+    avg_balance_30days__pc                numeric NOT NULL,
+    Activity_Status__pc                   text NOT NULL,
+    First_Load__pc                        text NOT NULL,
+
+    --  kyc_data
+    kycType__pc                           text NOT NULL,
+    kyc_initiated__pc                     text NOT NULL,
+    kycCompletedDateTime__pc              text NOT NULL,
+    KYC_ID_Type__pc                       text NOT NULL,
+    KYC_fail_reason__pc                   text NOT NULL,
+    kyc_status__pc                        text NOT NULL,
+
+    -- misc data
+    MC_Token__pc                          text NOT NULL,
+    MC_Token_2__pc                        text NOT NULL,
+    MAE_Token__pc                         text NOT NULL,
+    Legal_Entity__pc                      text NOT NULL,
+    Account_Id__pc                        text NOT NULL,
+    IBAN__pc                              text NOT NULL,
+    Promocode__pc                         text NOT NULL,
+    Is_Crypto_User__c                     text NOT NULL,
+    IBAN_Migration_Timestamp__c           text NOT NULL,
+    Avg_90_days_Euro_balance__pc          text NOT NULL,
+    Balance_valid_from__pc                text NOT NULL,
+    Balance_valid_Until__pc               text NOT NULL,
+    Card_Amount_Euro_30_days__pc          text NOT NULL,
+    Card_Valid_from__pc                   text NOT NULL,
+    Card_Valid_Until__pc                  text NOT NULL,
+    HVC_Start_Date__pc                    text NOT NULL,
+    HVC_End_Date__pc                      text NOT NULL,
+    IS_HVC__pc                            boolean,
+    Recently_Dropped__pc                  boolean,
+    IsPAU__pc                             boolean
+)
+DISTKEY (user_id)
+SORTKEY (user_id, source_etl_updated);
+
+ALTER TABLE salesforce_exports.{{ export_table }} OWNER TO {{ default_owner }};
+
+-- The archive table contains a history of exported rows.
+CREATE TABLE IF NOT EXISTS salesforce_exports.{{ export_log_table }} (
+    user_id                                 text NOT NULL,
+    etl_uploaded                            timestamptz,
+    etl_updated                             timestamptz NOT NULL,
+    source_etl_updated                      timestamptz NOT NULL,
+    source_table_name                       text NOT NULL,
+
+    UserID__c                             text NOT NULL,
+    UserID__pc                            text NOT NULL,
+    FirstName                             text NOT NULL,
+    Lastname                              text NOT NULL,
+    Gender__pc                            text NOT NULL,
+    Salutation                            text NOT NULL,
+    PersonBirthdate                       text NOT NULL,
+    birthPlace__pc                        text NOT NULL,
+    PersonMobilephone                     text NOT NULL,
+    Phone                                 text NOT NULL,
+    nationality__pc                       text NOT NULL,
+    PersonEmail                           text NOT NULL,
+    accountCreatedDateTime__pc            text NOT NULL,
+    cardActivatedDateTime__pc             text NOT NULL,
+    Account_Closed__pc                    text NOT NULL,
+    language__pc                          text NOT NULL,
+    Newsletter_OptIn__pc                  text NOT NULL,
+    PersonMailingPostalCode               text NOT NULL,
+    PersonMailingCity                     text NOT NULL,
+    PersonMailingStreet                   text NOT NULL,
+    country__pc                           text NOT NULL,
+    PersonMailingCountry                  text NOT NULL,
+    TC_country__pc                        text NOT NULL,
+    Device__pc                            text NOT NULL,
+    OS__pc                                text NOT NULL,
+    App_Version__pc                       text NOT NULL,
+    Shadow_id__pc                         text NOT NULL,
+    Landing_Page__pc                      text NOT NULL,
+    hashed_email__pc                      text NOT NULL,
+    monetary_incentive_activated__pc      text NOT NULL,
+    emailVerifiedDateTime__pc             text NOT NULL,
+
+    -- cerium_data
+    mobilePairedDateTime__pc              text NOT NULL,
+    pinDefinedDateTime__pc                text NOT NULL,
+
+    -- account_type
+    Account_Type__pc                      text NOT NULL,
+
+    -- activity data
+    LastTransaction__pc                   text NOT NULL,
+    no_transactions_30days__pc            integer NOT NULL,
+    amount_transactions_30days__pc        numeric NOT NULL,
+    avg_balance_30days__pc                numeric NOT NULL,
+    Activity_Status__pc                   text NOT NULL,
+    First_Load__pc                        text NOT NULL,
+
+    --  kyc_data
+    kycType__pc                           text NOT NULL,
+    kyc_initiated__pc                     text NOT NULL,
+    kycCompletedDateTime__pc              text NOT NULL,
+    KYC_ID_Type__pc                       text NOT NULL,
+    KYC_fail_reason__pc                   text NOT NULL,
+    kyc_status__pc                        text NOT NULL,
+
+    -- misc data
+    MC_Token__pc                          text NOT NULL,
+    MC_Token_2__pc                        text NOT NULL,
+    MAE_Token__pc                         text NOT NULL,
+    Legal_Entity__pc                      text NOT NULL,
+    Account_Id__pc                        text NOT NULL,
+    IBAN__pc                              text NOT NULL,
+    Promocode__pc                         text NOT NULL,
+    Is_Crypto_User__c                     text NOT NULL,
+    IBAN_Migration_Timestamp__c           text NOT NULL,
+    Avg_90_days_Euro_balance__pc          text NOT NULL,
+    Balance_valid_from__pc                text NOT NULL,
+    Balance_valid_Until__pc               text NOT NULL,
+    Card_Amount_Euro_30_days__pc          text NOT NULL,
+    Card_Valid_from__pc                   text NOT NULL,
+    Card_Valid_Until__pc                  text NOT NULL,
+    HVC_Start_Date__pc                    text NOT NULL,
+    HVC_End_Date__pc                      text NOT NULL,
+    IS_HVC__pc                            boolean,
+    Recently_Dropped__pc                  boolean,
+    IsPAU__pc                             boolean
+)
+DISTKEY (user_id)
+SORTKEY (user_id, source_etl_updated);
+
+ALTER TABLE salesforce_exports.{{ export_log_table }} OWNER TO {{ default_owner }};

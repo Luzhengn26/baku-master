@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.gsheets_support_center_articles_segmentation CASCADE;
+
+CREATE VIEW public.gsheets_support_center_articles_segmentation AS
+SELECT
+    language_code,
+    url_article,
+    article_name,
+    segment,
+    etl_updated
+FROM etl_reporting.gsheets_support_center_articles_segmentation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_support_center_articles_segmentation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_support_center_articles_segmentation TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_support_center_articles_segmentation
+WHERE 1 = 0;

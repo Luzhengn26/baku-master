@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.u_campaign CASCADE;
+
+CREATE VIEW etl_reporting.u_campaign  AS
+SELECT
+    etl_updated,
+    id,
+    TIMESTAMP 'epoch' + created_at/1000.0 * INTERVAL '1 second' AS created,
+    updated_at AS updated,
+    name,
+    TIMESTAMP 'epoch' + valid_from/1000.0 * INTERVAL '1 second' AS valid_from,
+    TIMESTAMP 'epoch' + valid_until/1000.0 * INTERVAL '1 second' AS valid_until,
+    description,
+    valid_all_countries::SMALLINT AS valid_all_countries,
+    external::SMALLINT AS external,
+    campaign_group,
+    cost_sign_up,
+    cost_kyc_completed,
+    cost_financially_active_user,
+    cost_active_user
+FROM etl_reporting.uranium_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_campaign OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_campaign TO {{ reader }};
+{%- endfor %}

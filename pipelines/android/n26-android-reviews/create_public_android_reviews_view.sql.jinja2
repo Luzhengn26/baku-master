@@ -1,0 +1,44 @@
+DROP VIEW IF EXISTS public.andr_reviews CASCADE;
+
+CREATE VIEW public.andr_reviews AS
+WITH ranked AS (
+    SELECT
+        *,
+        DENSE_RANK() OVER (
+            PARTITION BY source_filename
+            ORDER BY
+                etl_updated DESC
+        ) AS rank
+    FROM
+        etl_reporting.andr_reviews_history
+)
+SELECT
+    package_name,
+    app_version_code,
+    app_version_name,
+    reviewer_language,
+    device,
+    created_timestamp,
+    created,
+    updated_timestamp,
+    updated,
+    star_rating,
+    review_title,
+    review_text,
+    developer_reply_timestamp,
+    developer_reply,
+    developer_reply_text,
+    review_link,
+    source_filename AS etl_source_file,
+    etl_updated
+FROM
+    ranked
+WHERE
+    rank = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.andr_reviews OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.andr_reviews TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.amh_categories CASCADE;
+
+CREATE VIEW public.amh_categories AS
+SELECT
+    id,
+    created,
+    updated,
+    system_smart_category,
+    model_version,
+    created_ts,
+    category,
+    transactor_uploaded,
+    etl_updated
+FROM etl_reporting_depr.amherst_amherst_categories
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.amh_categories OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.amh_categories TO {{ reader }};
+{%- endfor %}

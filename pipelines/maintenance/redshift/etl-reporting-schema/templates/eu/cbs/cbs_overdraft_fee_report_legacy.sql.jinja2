@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS etl_reporting.cbs_overdraft_fee_report_legacy CASCADE;
+
+CREATE VIEW etl_reporting.cbs_overdraft_fee_report_legacy
+AS
+SELECT
+    c.etl_updated,
+    c.id,
+    SHA2(
+        REGEXP_REPLACE(
+            REGEXP_REPLACE(
+                c.account_number,
+                '[[:blank:],[:space:],[:cntrl:],+]+',
+                ''
+            ),
+            '^[0]',
+            '49'
+        )
+        || (SELECT hash_salt FROM etl_reporting.sha256_hash_salt LIMIT 1),
+        256
+    )::VARCHAR(256) AS account_number_sha2,
+    c.quarter,
+    c.user_id,
+    u.user_created,
+    ROUND(c.mambu_fee * 100.0)::BIGINT AS mambu_fee_cents,
+    ROUND(c.refund * 100.0)::BIGINT AS refund_cents,
+    ROUND(c.total_fee * 100.0)::BIGINT AS total_fee_cents,
+    c.status,
+    c.partial_refunds_count,
+    c.created,
+    c.updated,
+    c.legal_entity
+FROM etl_reporting.cbs_overdraft_fee_report AS c
+LEFT JOIN etl_reporting.cmd_users AS u
+    ON c.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cbs_overdraft_fee_report_legacy OWNER TO {{ default_owner }};
+
+{% for reader in etl_reporting_view_readers %}
+GRANT SELECT ON etl_reporting.cbs_overdraft_fee_report_legacy TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    rrec2_underlying_exposure_identifier                VARCHAR(4000),
+    rrec3_original_collateral_identifier                VARCHAR(4000),
+    rrec4_new_collateral_identifier                     VARCHAR(4000),
+    rrec5_collateral_type                               VARCHAR(4000),
+    rrec6_geographic_region___collateral                VARCHAR(4000),
+    rrec7_occupancy_type                                VARCHAR(4000),
+    rrec8_lien                                          VARCHAR(4000),
+    rrec9_property_type                                 VARCHAR(4000),
+    rrec10_energy_performance_certificate_value         VARCHAR(4000),
+    rrec11_energy_performance_certificate_provider_name VARCHAR(4000),
+    rrec12_current_loan_to_value                        VARCHAR(4000),
+    rrec13_current_valuation_amount                     VARCHAR(4000),
+    rrec13_currency                                     VARCHAR(4000),
+    rrec14_current_valuation_method                     VARCHAR(4000),
+    rrec15_current_valuation_date                       VARCHAR(4000),
+    rrec16_original_loan_to_value                       VARCHAR(4000),
+    rrec17_original_valuation_amount                    VARCHAR(4000),
+    rrec17_currency                                     VARCHAR(4000),
+    rrec18_original_valuation_method                    VARCHAR(4000),
+    rrec19_original_valuation_date                      VARCHAR(4000),
+    rrec20_date_of_sale                                 VARCHAR(4000),
+    rrec21_sale_price                                   VARCHAR(4000),
+    rrec21_currency                                     VARCHAR(4000),
+    rrec23_guarantor_type                               VARCHAR(4000),
+    batch_id                                            VARCHAR(36) NOT NULL,
+    etl_updated                                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                                     VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

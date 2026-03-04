@@ -1,0 +1,62 @@
+name: hexane_interest_intent_archive
+description: A row in this table represents an archived interest transaction (with
+  an optional tax transaction) that has been processed and propagated to the N26 internal
+  services
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row. Generated UUID
+- name: user_id
+  description: User ID associated with the interest
+- name: account_id
+  description: The Account ID with which the interest intent record is associated
+- name: interest_transaction_id
+  description: Interest transaction ID
+- name: interest_transaction_amount
+  description: Interest transaction amount
+- name: interest_transaction_currency
+  description: Interest transaction currency
+- name: interest_transaction_value_date
+  description: Interest transaction value date
+- name: interest_transaction_rate
+  description: Interest transaction rate
+- name: interest_transaction_period_start
+  description: Interest transaction period start
+- name: interest_transaction_period_end
+  description: Interest transaction period end
+- name: tax_transaction_id
+  description: Tax transaction ID
+- name: tax_transaction_amount
+  description: Tax transaction amount
+- name: tax_transaction_currency
+  description: Tax transaction currency
+- name: tax_transaction_value_date
+  description: Tax transaction value date
+- name: tax_transaction_rate
+  description: Tax transaction rate
+- name: status
+  description: Status of the interest intent (e.g. INITIATED, PROCESSED)
+- name: idempotency_key
+  description: Idempotency key of the record
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: interest_transaction_is_closure
+  description: Indicates if the interest transaction was created for account closure
+    purpose
+- name: tax_transaction_is_closure
+  description: Indicates if the tax transaction was created for account closure purpose
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

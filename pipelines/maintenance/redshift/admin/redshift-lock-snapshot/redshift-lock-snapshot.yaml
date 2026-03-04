@@ -1,0 +1,35 @@
+name: Redshift_Lock_Snapshot
+schedule: "*/10 * * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Takes a snapshot of queries holding or waiting for a lock
+environments:
+  - live
+regions:
+  - fra
+
+resources:
+  cpu: 470m
+  memory: 213Mi
+jobs:
+  create-redshift-lock-snapshot-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create-redshift-lock-snapshot-table.sql.jinja2
+
+  load-redshift-lock-snapshot-table:
+    job_type: RunSqlJob
+    depends_on:
+    - create-redshift-lock-snapshot-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - load-redshift-lock-snapshot-table.sql

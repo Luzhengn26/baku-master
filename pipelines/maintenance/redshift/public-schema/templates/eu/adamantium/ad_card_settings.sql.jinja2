@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.ad_card_settings CASCADE;
+
+CREATE VIEW public.ad_card_settings  AS
+SELECT
+    ad.audit_rev_timestamp,
+    ad.audit_operation,
+
+    ad.card_id,
+    ad.created,
+    ad.updated,
+    ad.account_id::VARCHAR(256),
+    ad.card_user_id::VARCHAR(256),
+    ad.payments_abroad_enabled,
+    ad.online_payments_enabled,
+    ad.atm_withdrawals_enabled,
+    ad.daily_payments_limit,
+    ad.daily_atm_withdrawals_limit,
+    ad.gambling_block_enabled,
+    ad.instant_issuing_status,
+    -- ad.magstripe_block_enabled,
+    ad.card_status,
+
+    ad.etl_updated
+FROM etl_reporting.adamantium_card_settings AS ad
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ad_card_settings OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ad_card_settings TO {{ reader }};
+{%- endfor %}

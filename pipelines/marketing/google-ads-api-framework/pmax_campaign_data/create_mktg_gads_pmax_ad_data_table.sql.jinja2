@@ -1,0 +1,57 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    customer_id     VARCHAR(4000) ENCODE ZSTD,
+    campaign_id     VARCHAR(4000) ENCODE ZSTD,
+    campaign_name   VARCHAR(4000) ENCODE ZSTD,
+    day             VARCHAR(4000) ENCODE ZSTD,
+    impressions     VARCHAR(4000) ENCODE ZSTD,
+    clicks          VARCHAR(4000) ENCODE ZSTD,
+    cost            VARCHAR(4000) ENCODE ZSTD,
+    conversions     VARCHAR(4000) ENCODE ZSTD,
+    batch_id        VARCHAR(256) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.customer_id,
+    t.campaign_id,
+    t.campaign_name,
+    t.day,
+    t.impressions,
+    t.clicks,
+    t.cost,
+    t.conversions,
+    t.batch_id,
+    t.etl_updated,
+    t.etl_source_file
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

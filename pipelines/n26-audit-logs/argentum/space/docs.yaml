@@ -1,0 +1,42 @@
+name: argentum_space
+description: Holds spaces related information.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: account_id
+  description: Primary key for the table, identifies the space uniquely.
+- name: id
+  description: ''
+- name: name
+  description: ''
+- name: image
+  description: ''
+- name: members
+  description: ''
+- name: is_locked
+  description: Flag identifying if space is locked
+- name: is_shared
+  description: Flag identifying if space is shared among several users
+- name: status
+  description: Space status (SPACE_STATUS_ACTIVE, SPACE_STATUS_INACTIVE, SPACE_STATUS_CLOSED,
+    SPACE_STATUS_READONLY, SPACE_STATUS_CONCURRENCY_LOCKED, SPACE_STATUS_FAILED, SPACE_STATUS_PENDING)
+- name: account_type
+  description: Type of the account (PRIMARY, SECONDARY, SAVINGS, INVALID)
+- name: created
+  description: Timestamp the row was created in the database.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: space_id
+  description: Unique identifier of the space
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

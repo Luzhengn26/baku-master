@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.na_closure_process CASCADE;
+
+CREATE VIEW etl_reporting.na_closure_process AS
+SELECT
+    id,
+    user_id,
+    type,
+    status,
+    legal_entity,
+    reason,
+    created,
+    updated,
+    completed,
+    closure_date,
+    iban,
+    batch_id,
+    etl_updated
+FROM etl_reporting.natrium_closure_process
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.na_closure_process OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.na_closure_process TO {{ reader }};
+{%- endfor %}

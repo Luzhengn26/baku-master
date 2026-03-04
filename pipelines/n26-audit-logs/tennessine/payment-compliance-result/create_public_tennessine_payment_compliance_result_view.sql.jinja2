@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.tennessine_payment_compliance_result CASCADE;
+
+CREATE VIEW public.tennessine_payment_compliance_result AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    payment_id,
+    year_month,
+    payment_flow,
+    compliance_status,
+    created,
+    etl_updated
+FROM etl_reporting.tennessine_payment_compliance_result
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tennessine_payment_compliance_result OWNER TO {{ default_owner }};

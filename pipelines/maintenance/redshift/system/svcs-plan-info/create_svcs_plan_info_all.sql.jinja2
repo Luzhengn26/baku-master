@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS sys.svcs_plan_info_all;
+
+CREATE VIEW sys.svcs_plan_info_all AS
+SELECT
+    h.userid,
+    h.query,
+    h.nodeid,
+    h.segment,
+    h.step,
+    h.locus,
+    h.plannode,
+    h.startupcost,
+    h.totalcost,
+    h.rows,
+    h.bytes
+FROM sys.svcs_plan_info_hist AS h
+
+UNION ALL
+
+SELECT
+    spi.userid,
+    spi.query,
+    spi.nodeid,
+    spi.segment,
+    spi.step,
+    spi.locus,
+    spi.plannode,
+    spi.startupcost,
+    spi.totalcost,
+    spi.rows,
+    spi.bytes
+FROM svcs_plan_info AS spi
+LEFT JOIN sys.svcs_plan_info_hist AS h
+    USING (query, segment, step)
+WHERE h.userid IS NULL;
+
+ALTER TABLE sys.svcs_plan_info_all OWNER TO {{ default_owner }};
+
+GRANT SELECT ON sys.svcs_plan_info_all TO GROUP admins;

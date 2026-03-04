@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.silicon_step CASCADE;
+
+CREATE VIEW public.silicon_step AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    survey_id,
+    step_name,
+    type,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.silicon_step
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_step OWNER TO {{ default_owner }};

@@ -1,0 +1,40 @@
+name: customer_user_closure
+description: In late 2019 we had a plethora of services that held information on closed
+  accounts. `customer_user_closure` is an effort between the data analytics team and
+  the growth team to unify all those different sources' information on what users
+  might be closed and decide on a single source of truth. The plan is to backfill
+  `customer_users.closed_at` with this information and also the new Natrium tables
+  (a.k.a. yet another service for account closure). - We recommend you use `zrh_users`
+  for most tasks as it has more information. - Date of birth is truncated to the first
+  of January of the year of birth - Data in this table is mostly(!) as entered by
+  the user during sign up. Therefore they are not verified through KYC. Data obtained
+  from the identification document during KYC is stored in tables `customer_kycuser`
+  and `customer_kycdocument`. For example the date of birth, nationality, names, etc.
+  entered during sign up might be different from the one on the KYC document.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: user_id
+  description: Unique user identifier.
+- name: closed_at
+  description: Our best guess of when the user was actually closed
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

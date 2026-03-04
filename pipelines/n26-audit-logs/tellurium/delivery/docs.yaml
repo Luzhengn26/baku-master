@@ -1,0 +1,39 @@
+name: tellurium_delivery
+description: baku 2 te_delivery
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: external_id
+  description: ''
+- name: card_id
+  description: Card id
+- name: tracking_link
+  description: ''
+- name: expected_delivery_date
+  description: This column still needs a description
+- name: production_requested_date
+  description: This column still needs a description
+- name: shipping_address
+  description: ''
+- name: perso_file_transmission_date
+  description: This column still needs a description
+- name: perso_response_file_reception_date
+  description: This column still needs a description
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

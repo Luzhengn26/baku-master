@@ -1,0 +1,64 @@
+DROP VIEW IF EXISTS public.mo_loan_application_in_process_loan_part CASCADE;
+
+CREATE VIEW public.mo_loan_application_in_process_loan_part AS
+SELECT
+    loannumber,
+    applicationindexnumber,
+    numberexternal,
+    offeredbaseinterestrate,
+    passingdeedbaseinterestrate,
+    offeredinterestrate,
+    passingdeedinterestrate,
+    sumadditionalinterestdeviations,
+    interestdeviationpercentagebyoffering,
+    interestdeviationpercentagebypassingdeed,
+    sumsurchargeinterestdeviations,
+    origin,
+    creditamount,
+    termofduration,
+    fixedinterestperiod,
+    startdateloanpart,
+    enddate,
+    technicalproductname,
+    redemptionmethod_long,
+    guaranteetype,
+    currency,
+    portfolio_technicalname,
+    isenddatefixed,
+    portfolio_name,
+    conditiondate,
+    conditionsnamefinal,
+    firsttermamount,
+    fiscalregimedate,
+    fullinstallmentstartdate,
+    installmentamount,
+    interestdeductionduration,
+    interestdeductionenddate,
+    interestrate,
+    interestrenewaldate,
+    interestrenewalmethod,
+    jkp,
+    moveinterest,
+    offeredinterestdeviationsurcharge,
+    purpose,
+    redemptionmethod,
+    remainingdebtamount_cal,
+    remainingduration,
+    remainingfixedinterestperiod,
+    technicalnameconditionsfinal,
+    taxbox,
+    technicalproductdescription,
+    startdateinterestcalculation,
+    originalloanpartnumber,
+    isinterestrateaveraging,
+    pm_hasvariableinterest,
+    repaymentmethod,
+    etl_updated
+FROM etl_reporting.mo_loan_application_in_process_loan_part
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_loan_application_in_process_loan_part OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_loan_application_in_process_loan_part TO {{ reader }};
+{%- endfor %}

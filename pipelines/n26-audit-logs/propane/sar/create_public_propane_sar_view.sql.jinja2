@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.propane_sar CASCADE;
+
+CREATE VIEW public.propane_sar AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    customer_id,
+    sar_model_class_version,
+    status,
+    --sar_model,
+    created,
+    updated,
+    case_number,
+    --fiu_id,
+    --dash_agent_email,
+    etl_updated
+FROM etl_reporting.propane_sar
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.propane_sar OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.propane_sar TO {{ reader }};
+{%- endfor %}

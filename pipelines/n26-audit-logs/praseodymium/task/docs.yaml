@@ -1,0 +1,50 @@
+name: praseodymium_task
+description: Contains all the task details created from documents
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a a table
+- name: type
+  description: Type of the task
+- name: status
+  description: Current status of the task
+- name: assign_to
+  description: Assignee of the task
+- name: scanned_at
+  description: When the document is sacnned to
+- name: postage_date
+  description: When the document is posted
+- name: authority_name
+  description: Which authority requested for the authority request
+- name: account_number
+  description: IBAN of the account in which the authority rquest requested for
+- name: request_id
+  description: Request id for the task (unique one) used to map for all the generated
+    document
+- name: response_id
+  description: id of the response document
+- name: payload
+  description: metadata received from the document.JSONB
+- name: issues
+  description: save issues findout with the document
+- name: invoice_number
+  description: Generated invoice number
+- name: external_id
+  description: unique id recieved from third party
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

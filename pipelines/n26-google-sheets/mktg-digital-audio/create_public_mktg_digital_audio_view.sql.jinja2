@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.mktg_digital_audio CASCADE;
+
+CREATE VIEW public.mktg_digital_audio AS
+SELECT
+    country,
+    region,
+    channel,
+    expense_type,
+    campaign_date,
+    cost_with_vat,
+    total_cost_with_vat,
+    campaign_name,
+    impression,
+    total_impression,
+    reach,
+    total_reach,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_digital_audio
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_digital_audio OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_digital_audio TO {{ reader }};
+{% endfor %}

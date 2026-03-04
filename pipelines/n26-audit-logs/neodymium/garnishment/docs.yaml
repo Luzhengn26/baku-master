@@ -1,0 +1,58 @@
+name: neodymium_garnishment
+description: Contains information regarding the garnishments
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a table
+- name: external_id
+  description: External file number
+- name: transfer_file_number
+  description: Transfer file number
+- name: language
+  description: Language information
+- name: status
+  description: Current status
+- name: currency
+  description: Currency information
+- name: original_amount
+  description: Initial amount of the claim
+- name: rules
+  description: All the rules to calculate the effective amount of the claim. JSONB
+    column
+- name: internal_file_number
+  description: Generated internal file number
+- name: type
+  description: Claim type
+- name: origin_date
+  description: Claim origin date specified in the document
+- name: delivery_date
+  description: Document delivery date
+- name: notify_customer
+  description: indicate whether the customer should be notified or not
+- name: district_court_file_number
+  description: ''
+- name: legacy_id
+  description: ''
+- name: legacy_garnishment_details
+  description: ''
+- name: is_yellow_envelope
+  description: ''
+- name: market
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

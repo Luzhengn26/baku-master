@@ -1,0 +1,44 @@
+name: wolframium_invitation
+description: This table holds information about the invitation flow for Shared Spaces.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: When was this invitation created.
+- name: updated
+  description: When was this invitation updated.
+- name: owner_certification_id
+  description: ID of the certification of the owner (see cerium).
+- name: invitee_certification_id
+  description: ID of the certification of the invitee (see cerium).
+- name: invitee_user_id
+  description: ID of invitee space user (see wolframium_space_user.id).
+- name: space_id
+  description: Which space is concerned? (see wolframium_space.id).
+- name: status
+  description: Which status is this invitation in? For reference, check the Shared
+    Spaces Invitation Flow chart.
+- name: alias
+  description: The value of the alias used to invite this user.
+- name: alias_type
+  description: Which method was used to invite this user?
+- name: inviter_provided_name
+  description: The name the inviter (owner) provided when inviting a customer.
+- name: invitee_infocard_id
+  description: ID of the info card of this invitation (see Moscovium).
+- name: owner_esign_flow_id
+  description: ID of owner esign flow (see Chronoton).
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

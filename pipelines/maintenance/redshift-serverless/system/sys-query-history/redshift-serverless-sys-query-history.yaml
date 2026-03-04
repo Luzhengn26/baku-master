@@ -1,0 +1,328 @@
+name: Redshift_Serverless_Sys_Query_History
+schedule: 0 */12 * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Maintenance
+description: Pipeline persist system tables of Serverless clusters
+regions:
+- fra
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 7200
+environments:
+- live
+resources:
+  cpu: 540m
+  memory: 214Mi
+jobs:
+  create-sys-table-on-bizops:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_bizops
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_history.sql.jinja2
+      template_variables:
+        default_cluster_name: bizops
+
+  upsert-to-sys-table-on-bizops:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-bizops
+    database:
+      service_name: redshift_bizops
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_history
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - query_label
+        - transaction_id
+        - session_id
+        - database_name
+        - query_type
+        - status
+        - result_cache_hit
+        - start_time
+        - end_time
+        - elapsed_time
+        - queue_time
+        - execution_time
+        - error_message
+        - returned_rows
+        - returned_bytes
+        - query_text
+        - redshift_version
+        - usage_limit
+        - compute_type
+        - compile_time
+        - planning_time
+        - lock_wait_time
+        - username
+
+  create-sys-table-on-fincrime:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_fincrime
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_history.sql.jinja2
+      template_variables:
+        default_cluster_name: fincrime
+
+  upsert-to-sys-table-on-fincrime:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-fincrime
+    database:
+      service_name: redshift_fincrime
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_history
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - query_label
+        - transaction_id
+        - session_id
+        - database_name
+        - query_type
+        - status
+        - result_cache_hit
+        - start_time
+        - end_time
+        - elapsed_time
+        - queue_time
+        - execution_time
+        - error_message
+        - returned_rows
+        - returned_bytes
+        - query_text
+        - redshift_version
+        - usage_limit
+        - compute_type
+        - compile_time
+        - planning_time
+        - lock_wait_time
+        - username
+
+  create-sys-table-on-generic:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_history.sql.jinja2
+      template_variables:
+        default_cluster_name: generic
+
+  upsert-to-sys-table-on-generic:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-generic
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_history
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - query_label
+        - transaction_id
+        - session_id
+        - database_name
+        - query_type
+        - status
+        - result_cache_hit
+        - start_time
+        - end_time
+        - elapsed_time
+        - queue_time
+        - execution_time
+        - error_message
+        - returned_rows
+        - returned_bytes
+        - query_text
+        - redshift_version
+        - usage_limit
+        - compute_type
+        - compile_time
+        - planning_time
+        - lock_wait_time
+        - username
+
+  create-sys-table-on-marketing:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_marketing
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_history.sql.jinja2
+      template_variables:
+        default_cluster_name: marketing
+
+  upsert-to-sys-table-on-marketing:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-marketing
+    database:
+      service_name: redshift_marketing
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_history
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - query_label
+        - transaction_id
+        - session_id
+        - database_name
+        - query_type
+        - status
+        - result_cache_hit
+        - start_time
+        - end_time
+        - elapsed_time
+        - queue_time
+        - execution_time
+        - error_message
+        - returned_rows
+        - returned_bytes
+        - query_text
+        - redshift_version
+        - usage_limit
+        - compute_type
+        - compile_time
+        - planning_time
+        - lock_wait_time
+        - username
+
+  create-sys-table-on-product:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_product
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_history.sql.jinja2
+      template_variables:
+        default_cluster_name: product
+
+  upsert-to-sys-table-on-product:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-product
+    database:
+      service_name: redshift_product
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_history
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - query_label
+        - transaction_id
+        - session_id
+        - database_name
+        - query_type
+        - status
+        - result_cache_hit
+        - start_time
+        - end_time
+        - elapsed_time
+        - queue_time
+        - execution_time
+        - error_message
+        - returned_rows
+        - returned_bytes
+        - query_text
+        - redshift_version
+        - usage_limit
+        - compute_type
+        - compile_time
+        - planning_time
+        - lock_wait_time
+        - username
+
+  create-sys-table-on-statsig:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_statsig
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_history.sql.jinja2
+      template_variables:
+        default_cluster_name: statsig
+
+  upsert-to-sys-table-on-statsig:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-statsig
+    database:
+      service_name: redshift_statsig
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_history
+        fetch_column: start_time
+        source_columns:
+        - user_id
+        - query_id
+        - query_label
+        - transaction_id
+        - session_id
+        - database_name
+        - query_type
+        - status
+        - result_cache_hit
+        - start_time
+        - end_time
+        - elapsed_time
+        - queue_time
+        - execution_time
+        - error_message
+        - returned_rows
+        - returned_bytes
+        - query_text
+        - redshift_version
+        - usage_limit
+        - compute_type
+        - compile_time
+        - planning_time
+        - lock_wait_time
+        - username

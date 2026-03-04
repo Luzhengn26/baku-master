@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    loan_asked,
+    loan_asked_cents,
+    purpose_id,
+    offer_id,
+    contract_id,
+    disbursed,
+    cancelled,
+    rejected,
+    completed,
+    repayment_day_of_month,
+    starting_payment_date,
+    status,
+    pdf_contract_url,
+    pdf_contract_key,
+    loan_granted,
+    loan_granted_cents,
+    contract_approved,
+    rejected_reason,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.bo_construction_deposit_provisionally_available_credit CASCADE;
+
+CREATE VIEW public.bo_construction_deposit_provisionally_available_credit AS
+SELECT
+    nr_lnng,
+    dtm_1e_uitbet_bk,
+    ind_nw_bw,
+    bedr_bk,
+    vlgnr_aanvrg,
+    etl_updated
+FROM etl_reporting.bo_construction_deposit_provisionally_available_credit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_construction_deposit_provisionally_available_credit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_construction_deposit_provisionally_available_credit TO {{ reader }};
+{%- endfor %}

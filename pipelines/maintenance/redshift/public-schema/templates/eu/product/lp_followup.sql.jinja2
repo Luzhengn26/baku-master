@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.lp_followup CASCADE;
+
+CREATE VIEW public.lp_followup  AS
+SELECT
+    lp.audit_rev_timestamp,
+    lp.audit_operation,
+
+    lp.deduplication_id,
+    lp.followup_type,
+    lp.status,
+    lp.execute_after,
+    lp.created,
+    lp.updated,
+    lp.retry_count,
+    lp.last_error,
+
+    lp.etl_updated
+FROM etl_reporting.product_followup AS lp
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lp_followup OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lp_followup TO {{ reader }};
+{%- endfor %}

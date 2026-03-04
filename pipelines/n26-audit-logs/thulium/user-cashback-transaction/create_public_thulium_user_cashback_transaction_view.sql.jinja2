@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.thulium_user_cashback_transaction CASCADE;
+
+CREATE VIEW public.thulium_user_cashback_transaction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    transaction_id,
+    user_id,
+    account_id,
+    transaction_date,
+    amount,
+    currency,
+    internal_transaction_id,
+    created,
+    updated,
+    user_cashback_type,
+
+    etl_updated
+FROM etl_reporting.thulium_user_cashback_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.thulium_user_cashback_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.thulium_user_cashback_transaction TO {{ reader }};
+{%- endfor %}

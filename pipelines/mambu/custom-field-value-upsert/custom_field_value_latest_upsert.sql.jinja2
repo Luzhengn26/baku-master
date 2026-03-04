@@ -1,0 +1,60 @@
+-- delete any keys from the final table that are older than data in the staging table
+-- sort keys of staging and final table are matched for this
+DELETE FROM etl_reporting.{{ latest_table }}
+USING etl_reporting.{{ staging_table }}
+WHERE
+    {{ staging_table }}.encoded_key = {{ latest_table }}.encoded_key
+    AND {{ staging_table }}.updated_etl > {{ latest_table }}.updated_etl;
+
+
+INSERT INTO etl_reporting.{{ latest_table }}
+(
+    encoded_key,
+    custom_field_key,
+    index_in_list,
+    parent_key,
+    value,
+    linked_entity_key_value,
+    amount,
+    custom_field_set_group_index,
+    created_etl,
+    updated_etl,
+    batch_id,
+    etl_updated
+)
+SELECT
+    staging.encoded_key,
+    staging.custom_field_key,
+    staging.index_in_list,
+    staging.parent_key,
+    staging.value,
+    staging.linked_entity_key_value,
+    staging.amount,
+    staging.custom_field_set_group_index,
+    staging.created_etl,
+    staging.updated_etl,
+    staging.batch_id,
+    staging.etl_updated
+FROM etl_reporting.{{ staging_table }} AS staging
+INNER JOIN (
+    -- staging table sort key is designed for this query
+    SELECT
+        encoded_key,
+        updated_etl,
+        ROW_NUMBER() OVER (PARTITION BY encoded_key ORDER BY updated_etl DESC, etl_updated DESC) AS rn
+    FROM etl_reporting.{{ staging_table }}
+) AS latest_rows
+    ON
+        staging.encoded_key = latest_rows.encoded_key
+        AND staging.updated_etl = latest_rows.updated_etl
+        AND latest_rows.rn = 1
+-- should not insert if data is older in the staging table
+-- any keys left over from the delete above are newer in
+-- latest_table than in staging and will be excluded via this anti join
+LEFT JOIN etl_reporting.{{ latest_table }} AS latest
+    ON latest.encoded_key = staging.encoded_key
+WHERE latest.encoded_key IS NULL;
+
+-- this will try to commit the transaction
+-- https://docs.aws.amazon.com/redshift/latest/dg/r_TRUNCATE.html
+TRUNCATE etl_reporting.{{ staging_table }};

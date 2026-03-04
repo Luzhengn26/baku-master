@@ -1,0 +1,37 @@
+name: borax_account_tax_context
+description: Storing account onboarding status to a third-party WHT solution
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: user_id
+  description: Unique identifier of the user
+- name: account_id
+  description: Unique identifier for the account
+- name: status
+  description: Status of the tax context
+- name: opened
+  description: Timestamp of the account opening
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: last_error_message_id
+  description: Last error message (if any)
+- name: legal_entity
+  description: Legal entity that customer belongs to
+- name: product_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,31 @@
+name: copernicium_date_time_trigger
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: rule_id
+  description: Unique identifier of a specific rule which was executed. This can be
+    used to join the table copernicium_automated_rule.
+- name: start_date_time
+  description: Indicates when the rule will start to execute
+- name: end_date_time
+  description: Indicates the the rule would stop to execute, could be null indicating
+    that there's no end
+- name: frequency
+  description: Indicates the frequency of execution of the rule, WEEKLY, MONTHLY,..
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,63 @@
+DROP VIEW IF EXISTS public.facebook_ads;
+
+CREATE VIEW public.facebook_ads AS
+SELECT
+    account_id,
+    ad_active_time,
+    ad_review_feedback,
+    ad_schedule_end_time,
+    ad_schedule_start_time,
+    adlabels,
+    adset,
+    adset_id,
+    bid_amount,
+    bid_info,
+    bid_type,
+    campaign,
+    campaign_id,
+    configured_status,
+    conversion_domain,
+    conversion_specs,
+    created_time,
+    creative,
+    creative_asset_groups_spec,
+    demolink_hash,
+    display_sequence,
+    effective_status,
+    engagement_audience,
+    failed_delivery_checks,
+    id,
+    issues_info,
+    last_updated_by_app_id,
+    name,
+    preview_shareable_link,
+    priority,
+    recommendations,
+    source_ad,
+    source_ad_id,
+    status,
+    targeting,
+    tracking_and_conversion_with_defaults,
+    tracking_specs,
+    updated_time,
+    adset_spec,
+    audience_id,
+    date_format,
+    draft_adgroup_id,
+    execution_options,
+    include_demolink_hashes,
+    filename,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.facebook_ads
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.facebook_ads OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.facebook_ads TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.facebook_ads
+ORDER BY 1 LIMIT 0;

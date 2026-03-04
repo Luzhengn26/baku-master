@@ -1,0 +1,80 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_kyc_journey_s3;
+
+CREATE VIEW public_depr.mktg_lifecycle_kyc_journey_s3 AS
+WITH abtest_campaigns AS (
+    SELECT
+        UserID__pc AS user_id,
+        JourneyName AS journey_name,
+        Message_Name,
+        Message_tst AS message_ts,
+        JourneyEntryDate AS journey_entry_date,
+        RTRIM(LEFT(Message_Name, CHARINDEX('[AB', Message_Name)), '[') AS campaign_id,
+        Message_tst::DATE AS date,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[C\;[a-zA-Z0-9_]*'), '[C;', 2), '') AS category,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[SC\;[a-zA-Z0-9_]*'), '[SC;', 2), '') AS subcategory,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[N\;[a-zA-Z0-9_]*'), '[N;', 2), '') AS name,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[AB\;[a-zA-Z0-9_]*'), '[AB;', 2), '') AS abtest,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[CH\;[a-zA-Z0-9_]*'), '[CH;', 2), '') AS channel,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[F\;[a-zA-Z0-9_]*'), '[F;', 2), '') AS feature,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[PA\;[a-zA-Z0-9_]*'), '[PA;', 2), '') AS partner,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[INC\;[a-zA-Z0-9_]*'), '[INC;', 2), '') AS incentive,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[KPI\;[a-zA-Z0-9_]*'), '[KPI;', 2), '') AS kpi,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(Message_Name, '\\[NBA\;[a-zA-Z0-9_]*'), '[NBA;', 2), '') AS next_action,
+        batch_id,
+        etl_source_file,
+        etl_updated
+    FROM etl_reporting_depr.mktg_lifecycle_kyc_journey_s3
+),
+pre_latest_state AS (
+    SELECT
+        UserID__pc,
+        Message_tst,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting_depr.mktg_lifecycle_kyc_journey_s3
+    GROUP BY UserID__pc, Message_tst
+),
+latest_state AS (
+    SELECT
+        t1.UserID__pc AS user_id,
+        t1.Message_tst AS message_ts,
+        t1.etl_updated,
+        MAX(t1.etl_source_file) AS etl_source_file
+    FROM etl_reporting_depr.mktg_lifecycle_kyc_journey_s3 AS t1
+    INNER JOIN pre_latest_state
+        USING (UserID__pc, Message_tst, etl_updated)
+    GROUP BY UserID__pc, Message_tst, etl_updated
+)
+SELECT
+    t.user_id,
+    t.journey_name,
+    t.journey_entry_date,
+    t.message_name,
+    t.message_ts,
+    t.campaign_id,
+    t.date,
+    t.category,
+    t.subcategory,
+    t.name,
+    t.abtest,
+    t.channel,
+    t.feature,
+    t.partner,
+    t.incentive,
+    t.kpi,
+    t.next_action,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM abtest_campaigns AS t
+INNER JOIN latest_state
+    USING (user_id, message_ts, etl_source_file, etl_updated)
+WHERE
+    t.date IS NOT NULL
+    AND t.category IS NOT NULL
+    AND t.subcategory IS NOT NULL
+    AND t.name IS NOT NULL
+    AND t.abtest IS NOT NULL
+    AND t.channel IS NOT NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_kyc_journey_s3 OWNER TO {{ default_owner }};

@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS public.tellurium_cards CASCADE;
+
+CREATE VIEW public.tellurium_cards AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    user_id,
+    account_id,
+    masked_pan,
+    card_type,
+    card_design,
+    card_country,
+    bin_range,
+    replaced_card_id,
+    replacement_reason,
+    order_id,
+    pan_id,
+    delivery_method,
+    updated,
+    pin_set,
+    status,
+    card_activated,
+    is_digital,
+    termination_reason,
+    mpts_product_code,
+    -- processor,
+    -- expiration_date,
+    -- embossed_name,
+    active_since,
+    issued_on,
+    --terminated_on,
+    locked_reason,
+    --custom_name,
+    etl_updated
+FROM etl_reporting.tellurium_cards
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_cards OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.tellurium_cards TO {{ reader }};
+{%- endfor %}

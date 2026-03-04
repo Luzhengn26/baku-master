@@ -1,0 +1,68 @@
+name: mizzium_card_tokens
+description: 'Audit table from mizzium that tracks the tokenization of cards. The
+  lifecycle of a token is as follows: it starts with PENDING_ACTIVATION, then goes
+  to ACTIVE once activated. The status can go back and forth between ACTIVE and SUSPENDED
+  for an unlimited number of times, if the user blocks the card that''s associated
+  to these tokens. The token status would be marked as TERMINATED when the token is
+  deleted or if the underlying card expired. Mizzium came into production late 2021.
+  Mizzium_card_tokens replaced lr_card_tokens but the data prior to the migration
+  is also available. It could be though that only the last status of each token was
+  imported and that many tokens have "TERMINATED" as their only status.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: This column still needs a description.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: This column still needs a description.
+- name: id
+  description: ID of the token.
+- name: card_id
+  description: ID of the card, can be used to join on zrh_cards.
+- name: unique_reference
+  description: This column still needs a description.
+- name: digital_pan
+  description: ''
+- name: expiration_date
+  description: ''
+- name: wallet
+  description: GOOGLE, APPLE, or M4M
+- name: status
+  description: Status of the token. Refer to the table description to understand the
+    paths between statuses.
+- name: created
+  description: The date time of when the record was inserted into the database.
+- name: updated
+  description: The date time of the last update made on the record.
+- name: payment_app_instance_id
+  description: ''
+- name: correlation_id
+  description: Id assigned by MDES to correlate all tokenization notifications that
+    belong to a same tokenization process.
+- name: device_id
+  description: ''
+- name: device_name
+  description: ''
+- name: device_type
+  description: ''
+- name: is_click_to_pay
+  description: Identifies if a token was provisioned using Mastercard Click to Pay
+    scheme.
+- name: pan_source
+  description: ''
+- name: sca_info
+  description: ''
+- name: activated
+  description: ''
+- name: cloud_token_type
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: experation_date
+  description: Expiration date of the token.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

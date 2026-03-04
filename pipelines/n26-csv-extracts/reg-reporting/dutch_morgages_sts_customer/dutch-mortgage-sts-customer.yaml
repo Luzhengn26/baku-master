@@ -1,0 +1,221 @@
+name: Dutch_Mortgage_STS_Customer_Template_Import
+schedule: "30 11 * * *"
+owner: reporting.de@n26.com
+tags:
+  - Reschedule
+  - Import
+  - SFTP
+  - CSV
+description: "Import Dutch mortgages files from SFTP to DWH."
+regions:
+  - fra
+
+resources:
+  cpu: 330m
+  memory: 182Mi
+jobs:
+  create-target-table-20241213140000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_residential_real_estate_customer_nl_20242711143000_table.sql.jinja2
+        - ../../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: residential_real_estate_customer_nl_20241213140000_raw
+        view_schema: etl_reporting
+        view_name: residential_real_estate_customer_nl
+        sortkeys: ['loan_identifier']
+        distkey: loan_identifier
+
+  create-public-view-20241213140000:
+    job_type: RunSqlJob
+    depends_on:
+      - create-target-table-20241213140000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_residential_real_estate_customer_nl_view.sql.jinja2
+
+  extract-source-files-20242711143000:
+    job_type: ExtractFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: dutch_mortgages_sftp
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 100000
+      source_url:
+        file_template: ".*Home/n26/IN/N26__N26_STS_Annex_2_RREC_datavelden_\\d{3}_\\d{4}_\\d{2}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files-20241213140000:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files-20242711143000
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgage_STS_Customer_Template_Import
+      source_job_name:
+        - extract-source-files-20242711143000
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        nullchar: ''
+        source_type: csv
+        include_source: true
+        fields:
+          - loan_identifier_number
+          - loan_identifier_part
+          - loan_identifier
+          - property_identifier_old
+          - property_identifier
+          - collateral_type
+          - geographic_region_list
+          - occupancy_type
+          - lien
+          - property_type
+          - energy_performance_certificate_value
+          - energy_performance_certificate_provider_name
+          - current_loan_to_value
+          - current_valuation_amount
+          - current_valuation_amount_currency
+          - current_valuation_type
+          - current_valuation_date
+          - original_loan_to_value
+          - valuation_amount
+          - valuation_amount_currency
+          - original_valuation_type
+          - valuation_date
+          - date_of_sale
+          - sale_price_lower_limit
+          - sale_price_lower_limit_currency
+          - type_of_guarantee_provider
+      output:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - loan_identifier_number
+          - loan_identifier_part
+          - loan_identifier
+          - property_identifier_old
+          - property_identifier
+          - collateral_type
+          - geographic_region_list
+          - occupancy_type
+          - lien
+          - property_type
+          - energy_performance_certificate_value
+          - energy_performance_certificate_provider_name
+          - current_loan_to_value
+          - current_valuation_amount
+          - current_valuation_amount_currency
+          - current_valuation_type
+          - current_valuation_date
+          - original_loan_to_value
+          - valuation_amount
+          - valuation_amount_currency
+          - original_valuation_type
+          - valuation_date
+          - date_of_sale
+          - sale_price_lower_limit
+          - sale_price_lower_limit_currency
+          - type_of_guarantee_provider
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift-20241213140000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table-20241213140000
+      - transform-source-files-20241213140000
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: residential_real_estate_customer_nl_20241213140000_raw
+      manifest_path: import/Dutch_Mortgage_STS_Customer_Template_Import/import-files-to-redshift-20241213140000/manifest
+      source_pipeline_name: Dutch_Mortgage_STS_Customer_Template_Import
+      source_job_name: transform-source-files-20241213140000
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - loan_identifier_number
+        - loan_identifier_part
+        - loan_identifier
+        - property_identifier_old
+        - property_identifier
+        - collateral_type
+        - geographic_region_list
+        - occupancy_type
+        - lien
+        - property_type
+        - energy_performance_certificate_value
+        - energy_performance_certificate_provider_name
+        - current_loan_to_value
+        - current_valuation_amount
+        - current_valuation_amount_currency
+        - current_valuation_type
+        - current_valuation_date
+        - original_loan_to_value
+        - valuation_amount
+        - valuation_amount_currency
+        - original_valuation_type
+        - valuation_date
+        - date_of_sale
+        - sale_price_lower_limit
+        - sale_price_lower_limit_currency
+        - type_of_guarantee_provider
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ";"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

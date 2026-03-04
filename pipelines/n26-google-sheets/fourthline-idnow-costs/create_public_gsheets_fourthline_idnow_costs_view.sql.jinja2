@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.gsheets_fourthline_idnow_costs CASCADE;
+
+CREATE VIEW public.gsheets_fourthline_idnow_costs AS
+SELECT
+    invoice_id,
+    month_year,
+    vendor_name,
+    total_invoice_amount_with_vat,
+    identity_verification_costs,
+    new_kyc_onboarded_costs_with_vat,
+    resubmissions_costs,
+    random_sample_check_costs,
+    social_engineering_costs,
+    fallback_authentication_costs,
+    watchlist_screening_costs,
+    other_costs,
+    total_kycc_volumes_invoice,
+    resubmission_volumes,
+    random_sample_check_volumes,
+    watchlist_screening_volumes,
+    fallback_authentication_volumes,
+    other_volumes,
+    average_cost_total_kycc,
+    cdr_costs,
+    cdr_resubmission_costs,
+    cdr_volumes,
+    cdr_resubmission_volumes,
+    etl_updated
+FROM etl_reporting.gsheets_fourthline_idnow_costs
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_fourthline_idnow_costs OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_fourthline_idnow_costs TO {{ reader }};
+{% endfor %}

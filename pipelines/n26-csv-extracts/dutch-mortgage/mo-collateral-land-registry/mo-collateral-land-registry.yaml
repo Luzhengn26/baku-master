@@ -1,0 +1,133 @@
+name: Dutch_Mortgages_Import_Mo_Onderpanden_Kadaster_Data
+schedule: "5 9 * * *"
+owner: mark.vandergeer@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Dutch_Mortgage
+description: Import delimiter separated files to mo_collateral_land_registry
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 237Mi
+jobs:
+  create-mo-collateral-land-registry-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mo_collateral_land_registry_table.sql.jinja2
+        - ../../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mo_collateral_land_registry_raw
+        view_schema: etl_reporting
+        view_name: mo_collateral_land_registry
+
+  transform-mo-collateral-land-registry-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+        - extract-dm-archive-files
+      source_file_filter: '.*/N26_MO_Onderpanden_kadaster_\d{8}.csv$'
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - applicationindexnumber
+          - loannumber
+          - realestate_ofkaid
+          - sys_uniqueid
+          - municipality
+          - number
+          - part
+          - section
+          - collectiveownership
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mo-collateral-land-registry-table
+      - transform-mo-collateral-land-registry-reports
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mo_collateral_land_registry_raw
+      manifest_path: mo_collateral_land_registry/Dutch_Mortgages_Import_Mo_Onderpanden_Kadaster_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Mo_Onderpanden_Kadaster_Data
+      source_job_name: transform-mo-collateral-land-registry-reports
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - applicationindexnumber
+        - loannumber
+        - realestate_ofkaid
+        - sys_uniqueid
+        - municipality
+        - number
+        - part
+        - section
+        - collectiveownership
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mo-collateral-land-registry-table
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_mo_collateral_land_registry_view.sql.jinja2
+      run_mode: on-change

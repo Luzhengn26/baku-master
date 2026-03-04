@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.gtrtts_response;
+
+CREATE VIEW public.gtrtts_response AS
+SELECT
+    record_type,
+    period,
+    -- person_code,
+    result,
+    version,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.gtrtts_response
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gtrtts_response OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gtrtts_response TO {{ reader }};
+{%- endfor %}

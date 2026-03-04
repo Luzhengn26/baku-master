@@ -1,0 +1,32 @@
+name: aspirin_dunning_process_definition
+description: Holds dunning process configurations for product types and accounts legal
+  entities.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key
+- name: product_type
+  description: Product type for which this configuration was created.
+- name: legal_entity
+  description: Account legal entity for which this configuration was created.
+- name: created_at
+  description: Timestamp of configuration creation. Set by application.
+- name: deactivated_at
+  description: Timestamp of configuration deactivation.
+- name: created
+  description: Creation timestamp set by database.
+- name: updated
+  description: Last update timestamp set by database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,70 @@
+name: Adamantium_Transaction_Requests_Test
+tags:
+  - test
+description: Test the extract audit logs from Adamantium and filter data from the "transaction_requests"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 2
+  memory: 512Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Adamantium_Audit_Log_Test
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2021-06-16
+      - extract-postgresql-table-restored-2022-11-28
+      source_file_filter: (\_\_|public/)transaction_requests(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 1000000
+      parallel_files: 1
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: adamantium_transaction_requests
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.updated
+        - row_data.original_message.mptsTransmissionDateTime
+        - row_data.original_message.tokenRequestor.id
+        - row_data.original_message.tokenRequestor.name
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N

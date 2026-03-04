@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.metabase_report_dashboard CASCADE;
+
+CREATE VIEW public.metabase_report_dashboard AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    created_at,
+    updated_at,
+    name,
+    description,
+    creator_id,
+    parameters,
+    points_of_interest,
+    caveats,
+    show_in_getting_started,
+    public_uuid,
+    made_public_by_id,
+    enable_embedding,
+    embedding_params,
+    archived,
+    position,
+    collection_id,
+    collection_position,
+    cache_ttl,
+    entity_id,
+    width,
+    initially_published_at,
+    view_count,
+    archived_directly,
+    last_viewed_at
+FROM etl_reporting.metabase_report_dashboard
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_report_dashboard OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_report_dashboard TO {{ reader }};
+{%- endfor %}

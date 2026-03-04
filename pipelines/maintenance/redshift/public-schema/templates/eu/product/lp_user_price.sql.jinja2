@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.lp_user_price CASCADE;
+
+CREATE VIEW public.lp_user_price  AS
+SELECT
+    lp.audit_rev_timestamp,
+    lp.audit_operation,
+
+    cmd_user.user_created,
+    lp.product_id::VARCHAR(256),
+    lp.fixed_rate,
+    lp.percentage_rate,
+    lp.created::TIMESTAMP WITHOUT TIME ZONE,
+    lp.updated::TIMESTAMP WITHOUT TIME ZONE,
+    lp.id::VARCHAR(256),
+    TIMESTAMPTZ 'epoch' + lp.valid_from::BIGINT / 1000.0 * INTERVAL '1 second' AS valid_from,
+    TIMESTAMPTZ 'epoch' + lp.valid_until::BIGINT / 1000.0 * INTERVAL '1 second' AS valid_until,
+    lp.price_status::VARCHAR(256),
+    lp.currency::VARCHAR(256),
+    lp.reason::VARCHAR(256),
+    lp.duration_amount,
+    lp.duration_time_unit::VARCHAR(256),
+    lp.user_id::VARCHAR(256),
+
+    lp.etl_updated
+FROM etl_reporting.product_userprice AS lp
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON lp.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lp_user_price OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lp_user_price TO {{ reader }};
+{%- endfor %}

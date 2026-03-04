@@ -1,0 +1,55 @@
+name: argentum_transaction_details
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: partition_timestamp
+  description: This column still needs a description
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account
+- name: transfer_id
+  description: This column still needs a description
+- name: account_id
+  description: Unique identifier of account. Used to join with cr_account.
+- name: account_role
+  description: This column still needs a description
+- name: amount
+  description: Amount of transaction in euro
+- name: currency
+  description: Original currency of transaction
+- name: reference_text
+  description: ''
+- name: type
+  description: This column still needs a description
+- name: partner_iban
+  description: This column still needs a description
+- name: partner_bic
+  description: This column still needs a description
+- name: state
+  description: This column still needs a description
+- name: transfer_details
+  description: ''
+- name: is_custom_reference_text
+  description: This column still needs a description
+- name: value_date
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

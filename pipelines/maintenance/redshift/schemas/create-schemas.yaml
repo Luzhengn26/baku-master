@@ -1,0 +1,27 @@
+name: Redshift_Schemas
+tags:
+  - Maintenance
+description: Create schemas in Redshift.
+regions:
+  - fra
+
+jobs:
+  create-schemas:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - create_schemas.sql.jinja2
+
+  create-reg-reporting-schemas:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - create_schemas__reg_reporting.sql.jinja2

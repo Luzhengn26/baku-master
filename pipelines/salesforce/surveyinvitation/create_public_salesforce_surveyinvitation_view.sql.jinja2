@@ -1,0 +1,51 @@
+-- Uncomment non-pii values here and remove this comment :)
+DROP VIEW IF EXISTS public.salesforce_surveyinvitation CASCADE;
+
+CREATE VIEW public.salesforce_surveyinvitation AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    --currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    survey_id,
+    participant_id,
+    --options_allow_participant_access_their_response,
+    --options_collect_anonymous_response,
+    --options_allow_guest_user_response,
+    --invitation_link,
+    --email_branding_id,
+    invite_expiry_date_time,
+    --community_id,
+    --is_default,
+    uuid,
+    response_status,
+    user_id,
+    lead_id,
+    contact_id,
+    related_case_c,
+    --email_c,
+    --first_name_c,
+    language_c,
+    case_owner_c,
+    case_close_date_c,
+    case_origin_c,
+    case_contact_date_c,
+    --case_owner_first_name_c,
+    case_tags_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_surveyinvitation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_surveyinvitation OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_surveyinvitation TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,68 @@
+-- Intermediate incremental materialized view to calculate latest audit_rev_timestamp per PKs combination
+DROP MATERIALIZED VIEW IF EXISTS ods.dubnium_secure_transaction_metadata_latest_update_mv CASCADE;
+CREATE MATERIALIZED VIEW ods.dubnium_secure_transaction_metadata_latest_update_mv -- noqa
+DISTKEY (transaction_id)
+/* originally: SORTKEY (partition_date, transaction_id, key) */
+/* removing sortkey all together as a test
+SORTKEY (partition_date)
+*/
+AUTO REFRESH NO
+AS
+SELECT
+    partition_date,
+    transaction_id,
+    key,
+    MAX(audit_rev_timestamp) AS latest_update
+FROM ods.dubnium_secure_transaction_metadata_audit_log
+GROUP BY partition_date, transaction_id, key;
+
+ALTER TABLE ods.dubnium_secure_transaction_metadata_latest_update_mv OWNER TO data_admin;
+
+-- Final incremental materialized view
+DROP MATERIALIZED VIEW IF EXISTS etl_reporting.dubnium_secure_transaction_metadata_mv;
+CREATE MATERIALIZED VIEW etl_reporting.dubnium_secure_transaction_metadata_mv    -- noqa
+DISTKEY (transaction_id)
+SORTKEY (partition_date)
+AS
+SELECT
+    t.audit_event_id,
+    t.audit_rev_timestamp,
+    t.audit_tbl_schema,
+    t.audit_tbl_name,
+    t.audit_operation,
+    t.partition_date,
+    t.transaction_id,
+    t.key,
+    t.value,
+    t.created,
+    t.updated,
+    t.batch_id,
+    t.etl_updated
+FROM ods.dubnium_secure_transaction_metadata_audit_log AS t
+INNER JOIN ods.dubnium_secure_transaction_metadata_latest_update_mv AS u
+    USING(partition_date, transaction_id, key)
+WHERE
+    t.audit_operation != 'D'
+    AND u.latest_update = t.audit_rev_timestamp;
+
+ALTER TABLE etl_reporting.dubnium_secure_transaction_metadata_mv OWNER TO data_admin;
+
+-- Additional level of isolation
+DROP VIEW IF EXISTS etl_reporting.dubnium_secure_transaction_metadata;
+CREATE VIEW etl_reporting.dubnium_secure_transaction_metadata AS
+SELECT
+    mv.audit_event_id,
+    mv.audit_rev_timestamp,
+    mv.audit_tbl_schema,
+    mv.audit_tbl_name,
+    mv.audit_operation,
+    mv.partition_date,
+    mv.transaction_id,
+    mv.key,
+    mv.value,
+    mv.created,
+    mv.updated,
+    mv.batch_id,
+    mv.etl_updated
+FROM etl_reporting.dubnium_secure_transaction_metadata_mv AS mv
+WITH NO SCHEMA BINDING;

@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.teleopti_dim_workload CASCADE;
+
+CREATE VIEW public.teleopti_dim_workload AS
+SELECT
+    workload_id,
+    workload_code,
+    workload_name,
+    skill_id,
+    skill_code,
+    skill_name,
+    time_zone_id,
+    forecast_method_code,
+    forecast_method_name,
+    percentage_offered,
+    percentage_overflow_in,
+    percentage_overflow_out,
+    percentage_abandoned,
+    percentage_abandoned_short,
+    percentage_abandoned_within_service_level,
+    percentage_abandoned_after_service_level,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    is_deleted,
+    etl_updated
+FROM etl_reporting.teleopti_dim_workload
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_dim_workload OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_dim_workload TO {{ reader }};
+{%- endfor %}

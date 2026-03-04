@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                            VARCHAR(64),
+    type                          VARCHAR(128),
+    legal_entity                  VARCHAR(128),
+    currency                      VARCHAR(128),
+    status                        VARCHAR(128),
+    created                       TIMESTAMPTZ,
+    updated                       TIMESTAMPTZ,
+    role                          VARCHAR(128),
+    closed_at                     TIMESTAMPTZ,
+    opened_at                     TIMESTAMPTZ,
+    profile_id                    VARCHAR(128),
+    product_id                    VARCHAR(256),
+    is_internal                   BOOLEAN DEFAULT false,
+
+    batch_id                      TEXT,
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (id, updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

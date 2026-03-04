@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.copernicium_user_eligibility CASCADE;
+
+CREATE VIEW public.copernicium_user_eligibility AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    round_up,
+    created,
+    updated,
+    income_sorter
+FROM etl_reporting.copernicium_user_eligibility
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.copernicium_user_eligibility OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.copernicium_user_eligibility TO {{ reader }};
+{%- endfor %}

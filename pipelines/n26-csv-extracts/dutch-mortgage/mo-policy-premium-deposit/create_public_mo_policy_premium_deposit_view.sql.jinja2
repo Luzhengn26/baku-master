@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.mo_policy_premium_deposit CASCADE;
+
+CREATE VIEW public.mo_policy_premium_deposit AS
+SELECT
+    endowment_security_identifier,
+    loannumber,
+    applicationindexnumber,
+    amount,
+    etl_updated
+FROM etl_reporting.mo_policy_premium_deposit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_policy_premium_deposit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_policy_premium_deposit TO {{ reader }};
+{%- endfor %}

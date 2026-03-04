@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.gsheets_fr_iban_migration_batch_log CASCADE;
+
+CREATE VIEW public.gsheets_fr_iban_migration_batch_log AS
+SELECT
+    batch_number,
+    csv_name,
+    -- query_file_name,
+    -- query_run_date,
+    last_model_refresh,
+    expected_job_run_date,
+    mau,
+    non_mau,
+    dormant,
+    notes,
+    etl_updated
+FROM etl_reporting.gsheets_fr_iban_migration_batch_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_fr_iban_migration_batch_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_fr_iban_migration_batch_log TO {{ reader }};
+{% endfor %}

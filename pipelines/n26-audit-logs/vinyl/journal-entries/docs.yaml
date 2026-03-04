@@ -1,0 +1,73 @@
+name: vinyl_journal_entries
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: entry_id
+  description: 'Unique identifier for every journal entry.'
+- name: entry_sequence
+  description: 'Bigint sequence number to maintain the order of journal entries.'
+- name: created
+  description: 'Timestamp when the record was created in DB'
+- name: updated
+  description: 'Timestamp when the record was last updated in DB'
+- name: ledger_transaction_id
+  description: 'Transaction identifier linking journal entries to a transactions.'
+- name: global_transaction_id
+  description: 'Transaction identifier shared across multiple systems.'
+- name: account_id
+  description: 'Customer account identifier associated with the journal entry.'
+- name: gl_account_id
+  description: 'GL account identifier associated with the journal entry.'
+- name: amount
+  description: 'Amount of the journal entry.'
+- name: entry_type
+  description: 'Type of the journal entry (e.g., DEBIT, CREDIT).'
+- name: status
+  description: 'Status of the journal entry (e.g., REVERSAL, POSTED).'
+- name: legal_entity
+  description: 'Legal entity associated with the journal entry.'
+- name: currency
+  description: 'Currency code of the journal entry amount (e.g., USD, EUR).'
+- name: external_id
+  description: 'External identifier associated with the journal entry.'
+- name: external_accepted_at
+  description: 'Timestamp when the transaction was accepted in Aurum.'
+- name: creation_date
+  description: 'Creation date of the journal entry.'
+- name: value_date
+  description: 'Value date of the journal entry.'
+- name: original_value_date
+  description: 'Original value date of the journal entry.'
+- name: reversed_entry_id
+  description: 'Entry ID of the journal entry that was reversed.'
+- name: user_info_data
+  description: 'Information of internal user in case of manual journal entries.'
+- name: booking_code_id
+  description: 'ID of the booking code'
+- name: booking_code_type
+  description: 'Type of booking code (e.g., JOURNAL_ENTRY, DEPOSIT_ACCOUNT)'
+- name: account_product_id
+  description: 'Product ID associated with the customer account.'
+- name: notes
+  description: 'Notes associated with the journal entry.'
+- name: account_transaction_order
+  description: 'Order of the transaction within the account.'
+- name: use_case
+  description: 'Use case associated with the journal entry (e.g., DEPOSIT_ACCOUNT_BOOKING, NORMAL_JOURNAL_ENTRY, MANUAL_JOURNAL_ENTRY).'
+- name: partition_key
+  description: 'Partition key for data partitioning.'
+- name: gl_account_role
+  description: 'Role of the GL account in the journal entry (e.g., CUSTOMER_LIABILITY, OVERDRAFT, COUNTER_GL_ACCOUNT).'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

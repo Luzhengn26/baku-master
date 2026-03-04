@@ -1,0 +1,125 @@
+-- noqa: disable=all
+INSERT INTO spark_data.raw_transactions
+WITH salt AS (
+    -- We generate a new random salt for each pipeline run. The salt itself
+    -- is never stored.
+    SELECT MD5(RANDOM() * POW(2, 64)) AS batch_salt
+),
+transaction_data AS (
+    SELECT
+        z.display_date::DATE AS transaction_date,
+        z.id AS transaction_id,
+        CASE
+            WHEN z."type" IN ('PT', 'PF', 'PRESENTMENT', 'PRESENTMENT_REFUND') THEN 'CARD' -- noqa: disable=RF06
+            ELSE 'BANK_TRANSFER'
+        END AS transaction_type,
+        z."type" AS original_transaction_type,
+        cua.user_id,
+        CASE
+            -- TODO: why only first 4 characters of merchant_name?
+            WHEN z."type" IN ('PT', 'PF', 'PRESENTMENT', 'PRESENTMENT_REFUND') THEN 'CARD_' || LEFT(z.merchant_name, 4)
+            ELSE 'BANK_' || z.partner_iban
+        END AS merchant_or_partner_identifier,
+        z.merchant_name,
+        -- we first normalize all free text fields by replacing all
+        -- blank/space/control/digit/punctuation characters with exactly one space.
+        -- then we can later split the text into "words" by using the space
+        -- character as boundary.
+        REGEXP_REPLACE(
+            REGEXP_REPLACE(
+                z.merchant_name,
+                '[[:digit:],[:punct:]]+',
+                ''
+            ),
+            '[[:blank:],[:space:],[:cntrl:]]+',
+            ' '
+        ) AS normalized_merchant_name,
+        z.partner_name,
+        REGEXP_REPLACE(
+            REGEXP_REPLACE(
+                z.partner_name,
+                '[[:digit:],[:punct:]]+',
+                ''
+            ),
+            '[[:blank:],[:space:],[:cntrl:]]+',
+            ' '
+        ) AS normalized_partner_name,
+        z.reference_text,
+        REGEXP_REPLACE(
+            REGEXP_REPLACE(
+                z.reference_text,
+                '[[:digit:],[:punct:]]+',
+                ''
+            ),
+            '[[:blank:],[:space:],[:cntrl:]]+',
+            ' '
+        ) AS normalized_reference_text,
+        z.partner_iban,
+        SHA2(z.partner_iban || salt.batch_salt, 512) AS hashed_partner_iban,
+        -- generate fixed +/- 3% noise to be applied for both amounts.
+        (RANDOM() * 6) - 3 AS noise_percentage,
+        COALESCE(z.original_currency, z.currency) :: TEXT AS original_currency,
+        COALESCE(
+            CASE
+                WHEN z."type" IN ('PT', 'PRESENTMENT') THEN -1 * z.original_amount
+                ELSE z.original_amount
+            END,
+            z.bank_balance_impact
+        ) AS original_amount,
+        z.bank_balance_impact AS amount,
+        LEFT(z.partner_iban::TEXT, 2) AS iban_country_code,
+        -- same country filter logic as for cohorts.
+        CASE
+            WHEN LEFT(z.partner_iban, 2) IN ('DE', 'AT', 'FR', 'IT', 'ES', 'GB') THEN LEFT(z.partner_iban, 2)
+            WHEN LEFT(z.partner_iban, 2) IN ('NL', 'IE', 'GR', 'PT', 'BE', 'LU', 'FI', 'EE', 'LV', 'LT', 'SK', 'SI') THEN 'GrE'
+            WHEN LEFT(z.partner_iban, 2) IN ('PL', 'NO', 'SE', 'DK', 'IS', 'LI', 'CH') THEN 'NEuro'
+            ELSE 'Other'
+        END AS normalized_iban_country_code
+    FROM etl_reporting.zr_transaction AS z
+    CROSS JOIN salt
+    INNER JOIN (
+        SELECT
+            account_id,
+            user_id,
+            ROW_NUMBER() OVER (PARTITION BY account_id ORDER BY created) AS rn
+        FROM cr_user_account
+        WHERE COALESCE(user_role, 'OWNER') = 'OWNER'
+    ) AS cua ON z.account_id = cua.account_id AND cua.rn = 1
+    WHERE
+        cua.user_id IS NOT NULL
+        AND z.currency = 'EUR'  -- restrict to specified transaction types
+        AND (
+            (z.payment_scheme = 'SEPA' AND z."type" IN ('DT', 'DD', 'DR'))      -- bank transfers
+            OR (z."type" IN ('PT', 'PF', 'PRESENTMENT', 'PRESENTMENT_REFUND'))  -- card payments
+        )
+        AND z.display_date >= '2016-12-01'
+        AND z.display_date IS NOT NULL -- TODO: not sure when/why this can happen?
+        -- limit each batch to at most four weeks of data, to have more manageable
+        -- pipeline runs for the initial export.
+        AND z.display_date < LEAST(CURRENT_DATE, (SELECT COALESCE(MAX(transaction_date), '2016-12-01') + 28  FROM spark_data.raw_transactions))
+)
+SELECT
+    CURRENT_TIMESTAMP AS etl_updated,
+    t.*
+FROM transaction_data AS t
+LEFT JOIN spark_data.raw_transactions AS z USING (user_id, transaction_date, transaction_id) -- TODO: can `display_date` change?
+WHERE z.transaction_date IS NULL; -- Only add new transactions.
+
+ANALYZE spark_data.raw_transactions;
+
+
+-- Compute days, for which we have new transactions. This determines
+-- which models we need to update.
+DELETE FROM spark_data.batch_days;
+
+INSERT INTO spark_data.batch_days
+SELECT DISTINCT n.transaction_date
+FROM spark_data.raw_transactions AS n
+LEFT JOIN spark_data.transformed_transactions AS o USING (user_id, transaction_date, transaction_id)
+WHERE
+    o.transaction_id IS NULL
+    -- Avoid updating models for transactions older than one month.
+    AND n.transaction_date > (SELECT (MAX(day) - INTERVAL '30 days')::DATE FROM spark_data.merchant_combinations);
+
+ANALYZE spark_data.batch_days;
+-- noqa: enable=all

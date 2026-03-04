@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.lr_card CASCADE;
+
+CREATE VIEW public.lr_card  AS
+SELECT
+    c.id,
+    timestamp 'epoch' + c.created / 1000.0 * INTERVAL '1 second' AS created,
+    c.status,
+    u.user_created,
+    timestamp 'epoch' + c.cardactivated / 1000.0 * INTERVAL '1 second' AS card_activated,
+    c.cardtype AS card_type,
+    timestamp 'epoch' + c.pindefined / 1000.0 * INTERVAL '1 second' AS pin_defined,
+    timestamp 'epoch' + c.exceetactualdeliverydate / 1000.0 * INTERVAL '1 second' AS exceet_actual_delivery_date,
+    c.exceetexpresscarddelivery::smallint AS exceet_express_card_delivery,
+    c.exceetcardstatus AS exceet_card_status,
+    timestamp 'epoch' + c.exceetexpecteddeliverydate / 1000.0 * INTERVAL '1 second' AS exceet_expected_delivery_date,
+    c.exceetexpresscarddeliveryemailsent::smallint AS exceet_express_card_delivery_email_sent,
+    c.cardproduct AS card_product,
+    c.replacedcard_id AS replaced_card_id,
+    c.carddesign AS card_design,
+    c.user_id
+FROM etl_reporting.monolith_card AS c
+INNER JOIN etl_reporting.cmd_users AS u
+    ON c.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lr_card OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lr_card TO {{ reader }};
+{%- endfor %}

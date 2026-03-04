@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.ad_open_payment_story CASCADE;
+
+CREATE VIEW public.ad_open_payment_story  AS
+SELECT
+    ad.audit_rev_timestamp,
+    ad.audit_operation,
+
+    ad.link_id,
+    ad.created,
+    ad.updated,
+    ad.aurum_hold_id::VARCHAR(256),
+    ad.aurum_hold_amount,
+    ad.card_id::VARCHAR(256),
+    ad.matching_key,
+    ad.source_system,
+    -- ad.matchable,
+
+    ad.etl_updated
+FROM etl_reporting.adamantium_open_payment_story AS ad
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ad_open_payment_story OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ad_open_payment_story TO {{ reader }};
+{%- endfor %}

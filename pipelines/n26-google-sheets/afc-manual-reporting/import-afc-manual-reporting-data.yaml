@@ -1,0 +1,137 @@
+name: Import_Afc_Manual_Reporting_Data
+tags:
+- Reschedule
+- Import
+- S3
+- Google_Sheets
+- AFC
+description: Extract google sheet data from sheet_id -> 1md-h6EwAlvoIOSqc0o-9fySWjJDqQgLdk7mUTwxECiQ
+  and tab_name -> afc_manual_reporting.
+regions:
+- fra
+resources:
+  cpu: 600m
+  memory: 128Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1md-h6EwAlvoIOSqc0o-9fySWjJDqQgLdk7mUTwxECiQ
+        tab_name: afc_manual_reporting
+        tab_columns:
+        - period
+        - market
+        - period_type
+        - workload
+        - backlog
+        - incoming
+        - handled
+        - oldest_ticket
+        - alert_type
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_afc_manual_reporting_table.sql.jinja2
+      - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_afc_manual_reporting_raw
+        view_schema: etl_reporting
+        view_name: gsheets_afc_manual_reporting
+        sortkeys: none
+        diststyle: ALL
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_afc_manual_reporting_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Afc_Manual_Reporting_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - snapshot_time
+      - period
+      - market
+      - period_type
+      - workload
+      - backlog
+      - incoming
+      - handled
+      - oldest_ticket
+      - alert_type
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_afc_manual_reporting_raw
+        snapshot_limit: 5
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_gsheets_afc_manual_reporting_view.sql.jinja2
+      run_mode: on-change

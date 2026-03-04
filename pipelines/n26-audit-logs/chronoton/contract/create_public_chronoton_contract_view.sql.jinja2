@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.chronoton_contract CASCADE;
+
+CREATE VIEW public.chronoton_contract AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    contract_flow_id,
+    status,
+    required_action,
+    offered_document_url,
+    offered_document_key,
+    offered_document_text_content_hash,
+    offered_document_signed_content_hash,
+    signed_document_key,
+    signed_document_url,
+    customer_signatures,
+    type,
+    discriminator,
+    completed,
+    offered_document_text_content_hashing_algorithm,
+    offered_document_signed_content_hashing_algorithm,
+    contract_definition_id,
+    submitted,
+    submission_mode,
+    etl_updated
+FROM etl_reporting.chronoton_contract
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chronoton_contract OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.chronoton_contract TO {{ reader }};
+{%- endfor %}

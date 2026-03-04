@@ -1,0 +1,33 @@
+name: nickel_fraud_category
+description: High Risk Customer (AFC) category
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: timestamp that marks the beginning of the valid period
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: type of audit operation of the row (e.g. I for Insert, D for Delete
+    and U for Update)
+- name: id
+  description: Nickel category ID. Joinable to nickel_fraudster via the category_id
+- name: created
+  description: when the entry was created
+- name: updated
+  description: when the entry was updated
+- name: description
+  description: description of the category
+- name: visible
+  description: boolean value indicating category group visibility
+- name: group_id
+  description: group ID. Used to join to nickel_fraud_category (via id column) to
+    build group-category structure.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_batch_id
+  description: identifier of each batch
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

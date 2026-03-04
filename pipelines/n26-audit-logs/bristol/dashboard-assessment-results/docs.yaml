@@ -1,0 +1,49 @@
+name: bristol_dashboard_assessment_results
+description: A record of the outcomes of each of the assessments for Metabase dashboards
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The assessment ID associated with the dashboard assessment result, serving as a unique identifier for each assessment record. Can be joined to the results and name_change_log tables via the assessment_id.
+- name: created
+  description: Timestamp when the dashboard assessment result was created
+- name: updated
+  description: Timestamp when the dashboard assessment result was last updated
+- name: instance
+  description: Which Metabase instance does the dashboard belong to
+- name: dashboard_id
+  description: The dashboard ID i.e. the number after /dashboard/ in the URL
+- name: description_pass
+  description: Boolean indicator of whether the dashboard has an adequate description i.e. not the stock OpenMetadata one
+- name: runtime_pass
+  description: Boolean indicator of whether the average runtime for each card in the dashboard meet the threshold
+- name: failure_rate_pass
+  description: Boolean indicator of whether the max error rate for all cards in the dashboard is below the threshold
+- name: card_count_pass
+  description: Boolean indicator of whether the number of cards in the dashboard tab meets the threshold
+- name: last_updated_pass
+  description: Boolean indicator of whether the dashboard's last updated timestamp meets the threshold
+- name: ownership_pass
+  description: Boolean indicator of whether the dashboard has an owner assigned
+- name: checks_passed
+  description: Boolean indicator of whether all checks for the dashboard have passed
+- name: dashboard_standards_version
+  description: The standards version indicating which thresholds and rules the dashboard was subject to
+- name: shadow_mode
+  description: Boolean indicator of whether the assessment was performed in shadow mode, wherein no changes are made to Metabase itself and runs are not counted towards archival dates
+- name: assessed_at
+  description: Timestamp of when the assessment was run
+- name: archived
+  description: Boolean indicator of whether the assessment ended in an archival action or not
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,46 @@
+DROP VIEW IF EXISTS public.ziphq_agreements CASCADE;
+
+CREATE VIEW public.ziphq_agreements AS
+SELECT
+    id                        ,
+    type                      ,
+    execution_date            ,
+    end_date                  ,
+    agreement_number          ,
+    start_date                ,
+    agreement_status          ,
+    -- name                      ,
+    -- amount                    ,
+    renewal_alert_date        ,
+    renewal_date              ,
+    -- currency                  ,
+    -- vendor                    ,
+    -- subcategories             ,
+    -- department                ,
+    -- categories                ,
+    -- subsidiaries              ,
+    -- attachments               ,
+    -- agreement_owner           ,
+    -- attributes                ,
+    -- requests                  ,
+    -- opt_out_date              ,
+    -- renewal_stakeholders      ,
+    -- original_request          ,
+    auto_renews               ,
+    -- renewal_stakeholder_queues,
+    display_renewal_status    ,
+    renewal_status            ,
+    -- child_requests            ,
+    -- purchase_orders           ,
+    -- renewal_workflow          ,
+    batch_id                  ,
+    etl_source_file           ,
+    etl_updated
+FROM etl_reporting.ziphq_agreements
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ziphq_agreements OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ziphq_agreements TO {{ reader }};
+{%- endfor %}

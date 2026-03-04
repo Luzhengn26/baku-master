@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.ce_status CASCADE;
+
+CREATE VIEW public.ce_status AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    certification_id,
+    status,
+    CASE
+        WHEN (signature::text != '') IS TRUE THEN 'non_empty'
+        WHEN (signature::text != '') IS FALSE THEN 'empty'
+        ELSE NULL::character varying
+    END AS signature
+FROM etl_reporting.ce_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ce_status TO {{ reader }};
+{%- endfor %}

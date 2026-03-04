@@ -1,0 +1,47 @@
+name: magneton_treasury_report_transaction
+description: This table will be used to hold all the transactions described in a treasury
+  report at the level of executions (one order can have 1 or N executions to be fulfilled).
+  Here we will be able to see information related to the ids of executions, order,
+  the date when the transaction happened and the different amounts (tax, settlement
+  and gross).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: execution_id
+  description: The unique id of what order execution this transaction belongs to
+- name: year_month
+  description: In what month the transaction was added (to control what partition
+    we should look into)
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: order_id
+  description: The id of the order which this order execution transaction belongs
+    to
+- name: transaction_date
+  description: Timestamp of when the transaction happened
+- name: tax_amount
+  description: The amount paid in taxes on this transaction
+- name: settlement_amount
+  description: The amount that was settled by this transaction
+- name: gross_amount
+  description: The sum of tax amount and settlement amount
+- name: isin
+  description: The universal identifier of an instrument in the stock market
+- name: currency
+  description: The fiat currency of the transaction
+- name: report_id
+  description: The link with the report id added on treasury_report table
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,32 @@
+name: cinnamon_recognized_event
+description: Holds the link between an event and a campaign step, in addition to the
+  date the event was "recognized" as a target event for the campaign step.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: event_id
+  description: Event id (UUID format). This is a link to the event table
+- name: campaign_step_id
+  description: Campaign step id (UUID format) linked to the event that was targeted
+    by it
+- name: recognized_at
+  description: Timestamp in which the event was recognized by the campaign step recognizer
+- name: event_date
+  description: Event date in date format. This is used as a partition key, therefore
+    we dropped the time part
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

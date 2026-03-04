@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.aldrin_inbox CASCADE;
+
+CREATE VIEW public.aldrin_inbox AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    event_key,
+    event_type,
+    --event_payload,
+    retry_count,
+    retry_next_execution_at,
+    inbox_id,
+    etl_updated
+FROM etl_reporting.aldrin_inbox
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aldrin_inbox OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.aldrin_inbox TO {{ reader }};
+{%- endfor %}

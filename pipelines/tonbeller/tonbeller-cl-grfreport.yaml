@@ -1,0 +1,137 @@
+name: Tonbeller_CL_GRFREPORT_Import
+schedule: "35 5 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GRFREPORT table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 330m
+  memory: 237Mi
+jobs:
+  create-cl-grfreport-table-20220930:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_grfreport.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_grfreport_raw_20220930
+        view_name: tonbeller_cl_grfreport
+
+  extract-cl-grfreport-20220930:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-grfreport-table-20220930
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GRFREPORT
+        source_columns:
+        - ID
+        - INSTITUTSNR
+        - NAME
+        - DESCRIPTION
+        - CREATION_DATE
+        - START_DATE
+        - END_DATE
+        - REPORTDEFINITION_ID
+        - OFFICER_LAST_NAME
+        - OFFICER_FIRST_NAME
+        - OFFICER_PHONE_NUMBER
+        - OFFICER_EMAIL_ADDRESS
+        - RECIPIENT_ID
+        - CASE_ID
+        - REPORT_ID
+        - REPORT_TYPE
+        - EXTERNALID
+        - BATCHNUMBER
+        - REPORTNUMBER
+        - CREATED_ETL
+        - UPDATED_ETL
+        - SAR_ID
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-grfreport-to-redshift-20220930:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-grfreport-20220930
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_grfreport_raw_20220930
+      manifest_path: rdbms/Tonbeller_CL_GRFREPORT_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GRFREPORT_Import
+      source_job_name: extract-cl-grfreport-20220930
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - id
+        - institutsnr
+        - name
+        - description
+        - creation_date
+        - start_date
+        - end_date
+        - reportdefinition_id
+        - officer_last_name
+        - officer_first_name
+        - officer_phone_number
+        - officer_email_address
+        - recipient_id
+        - case_id
+        - report_id
+        - report_type
+        - externalid
+        - batchnumber
+        - reportnumber
+        - created_etl
+        - updated_etl
+        - sar_id
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.u_userreferralcampaignoverride CASCADE;
+
+CREATE VIEW etl_reporting.u_userreferralcampaignoverride  AS
+SELECT
+    urco.etl_updated,
+    urco.user_id,
+    urco.referral_campaign_id,
+    urco.created_at AS created,
+    urco.updated_at AS updated
+FROM etl_reporting.uranium_referral_campaign_override AS urco
+INNER JOIN (
+    SELECT
+        user_id,
+        MAX(updated) AS updated
+    FROM etl_reporting.uranium_referral_campaign_override
+    GROUP BY user_id
+) AS last_state
+    USING (user_id, updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_userreferralcampaignoverride OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_userreferralcampaignoverride TO {{ reader }};
+{%- endfor %}

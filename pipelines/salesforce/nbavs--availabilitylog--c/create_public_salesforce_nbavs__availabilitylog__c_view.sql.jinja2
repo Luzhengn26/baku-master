@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.salesforce_nbavs__availabilitylog__c CASCADE;
+
+CREATE VIEW public.salesforce_nbavs__availabilitylog__c AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    --name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    --nbavs_avs_user_c,
+    --nbavs_availability_profile_c,
+    --nbavs_availability_state_c,
+    --nbavs_day_of_week_numeric_c,
+    --nbavs_day_of_week_short_c,
+    --nbavs_day_of_week_c,
+    --nbavs_day_c,
+    --nbavs_external_user_id_c,
+    --nbavs_group_c,
+    --nbavs_hour_c,
+    --nbavs_month_name_short_c,
+    --nbavs_month_name_c,
+    --nbavs_month_numeric_c,
+    --nbavs_sf_user_c,
+    --nbavs_seconds_in_state_c,
+    --nbavs_time_c,
+    --nbavs_year_c,
+    --nbavs_processed_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_nbavs__availabilitylog__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_nbavs__availabilitylog__c OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_nbavs__availabilitylog__c TO {{ reader }};
+{%- endfor %}

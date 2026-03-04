@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gt_charge CASCADE;
+
+CREATE VIEW public.gt_charge AS
+SELECT
+    id,
+    account_id,
+    amount,
+    currency,
+    charge_date,
+    fee_id,
+    created,
+    updated,
+    link_id,
+    charge_type,
+    original_amount,
+    batch_id,
+    etl_updated
+FROM etl_reporting.gravitonium_charge
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gt_charge OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.gt_charge TO {{ reader }};
+{%- endfor %}

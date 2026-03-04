@@ -1,0 +1,31 @@
+-- Select updates in the reference table and send them to the queue.
+-- It only fetch rows that are present in cmd_users and cmd_address because the next steps
+-- will apply the same filters.
+INSERT INTO salesforce_exports.{{ queue_name }} (
+    etl_updated,
+    user_id,
+    update_timestamp,
+    table_name
+)
+WITH log AS (
+    SELECT
+        user_id,
+        MAX(source_etl_updated) AS etl_updated
+    FROM salesforce_exports.{{ export_log_table }}
+    GROUP BY user_id
+)
+
+SELECT DISTINCT
+    MAX(origin.etl_updated) OVER (PARTITION BY origin.fee_id) AS etl_updated,
+    fee.user_id,
+    CURRENT_TIMESTAMP AS update_timestamp,
+    '{{ table_name }}' AS table_name
+FROM {{ schema_name }}.{{ table_name }} AS origin
+INNER JOIN etl_reporting.ferrum_fee AS fee USING (fee_id)
+INNER JOIN etl_reporting.customer_address AS cmd_address ON cmd_address.user_id = fee.user_id AND cmd_address.type = 'SHIPPING'
+LEFT JOIN log ON log.user_id = fee.user_id
+WHERE
+    (origin.etl_updated > log.etl_updated OR log.user_id IS NULL)
+    AND origin.etl_updated < '2500-01-01'
+    AND fee.user_id IS NOT NULL -- noqa: PRS
+LIMIT {{ batch_limit }};

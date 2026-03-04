@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.ch_credit_transfer_cancellation_rejection_incoming CASCADE;
+
+CREATE VIEW public.ch_credit_transfer_cancellation_rejection_incoming AS
+SELECT
+    etl_updated,
+    id,
+    amount,
+    clearer_bic,
+    created,
+    creditor_bic,
+    currency,
+    debitor_bic,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    settlement_date,
+    submission_date_time,
+    assignment_id,
+    cancellation_rejection_id,
+    charges_amount,
+    msg_name_id,
+    original_end_to_end_id,
+    original_instruction_id,
+    original_msg_id,
+    original_msg_name_id,
+    original_settlement_date,
+    original_transaction_id,
+    reason_code,
+    updated,
+    expected_submission_date_time,
+    bulk_id
+FROM etl_reporting.ch_credit_transfer_cancellation_rejection_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ch_credit_transfer_cancellation_rejection_incoming OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ch_credit_transfer_cancellation_rejection_incoming TO {{ reader }};
+{%- endfor %}

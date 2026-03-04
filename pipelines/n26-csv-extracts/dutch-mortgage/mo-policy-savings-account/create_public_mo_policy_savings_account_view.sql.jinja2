@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.mo_policy_savings_account CASCADE;
+
+CREATE VIEW public.mo_policy_savings_account AS
+SELECT
+    savingsaccount_security_identifier,
+    loannumber,
+    applicationindexnumber,
+    security_loanpart_numberexternal,
+    startdate,
+    targetamount,
+    totaladditionaldeposit,
+    duration,
+    bank_companyid,
+    savingsaccountnumber,
+    enddate,
+    interest,
+    surrendervalue,
+    company,
+    etl_updated
+FROM etl_reporting.mo_policy_savings_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_policy_savings_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_policy_savings_account TO {{ reader }};
+{%- endfor %}

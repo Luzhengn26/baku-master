@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_address CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_address AS
+SELECT
+    customer_address.id AS id,
+    customer_address.user_id AS user_id,
+    cmd_user.user_created,
+    customer_address.type::VARCHAR(256) AS type,
+    customer_address.country::VARCHAR(256) AS country,
+    customer_address.city::VARCHAR(256) AS city,
+    customer_address.zip_code::VARCHAR(256) AS zip_code,
+    customer_address.house_number_block::VARCHAR(256) AS house_number_block,
+    customer_address.street::VARCHAR(256) AS street,
+    customer_address.address_line1::VARCHAR(256) AS address_line1,
+    customer_address.address_line2::VARCHAR(256) AS address_line2,
+    customer_address.created,
+    (EXTRACT(EPOCH FROM customer_address.updated) * 1000.0)::BIGINT AS updated,
+    customer_address.etl_updated
+FROM etl_reporting.customer_address AS customer_address
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON customer_address.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_address OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cmd_address TO {{ reader }};
+{%- endfor %}

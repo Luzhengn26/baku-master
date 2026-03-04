@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.n26_live_transferwise_user CASCADE;
+
+CREATE VIEW public.n26_live_transferwise_user AS (
+    SELECT
+        t.eventName,
+        TIMESTAMP 'epoch' + t.eventTimestamp / 1000.0 * INTERVAL '1 second'         AS event_ts,
+        -- t.user_id,
+        t.version,
+        -- t.access_token,
+        -- t.account_purpose,
+        TIMESTAMP 'epoch' + t.account_purpose_set_ts / 1000.0 * INTERVAL '1 second' AS account_purpose_set_ts,
+        TIMESTAMP 'epoch' + t.account_ts / 1000.0 * INTERVAL '1 second'             AS account_ts,
+        -- t.account_type,
+        TIMESTAMP 'epoch' + t.created_ts / 1000.0 * INTERVAL '1 second'             AS created,
+        TIMESTAMP 'epoch' + t.expire_time / 1000.0 * INTERVAL '1 second'            AS expire_time,
+        -- t.refresh_token,
+        t.terms_accepted,
+        TIMESTAMP 'epoch' + t.updated_ts / 1000.0 * INTERVAL '1 second'             AS updated,
+        t.batch_id
+    FROM etl_reporting.n26_live_transferwise_user AS t
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.n26_live_transferwise_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.n26_live_transferwise_user TO {{ reader }};
+{%- endfor %}

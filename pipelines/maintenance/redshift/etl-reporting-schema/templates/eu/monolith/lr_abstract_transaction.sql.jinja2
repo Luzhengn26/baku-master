@@ -1,0 +1,86 @@
+DROP VIEW IF EXISTS etl_reporting.lr_abstract_transaction CASCADE;
+
+CREATE VIEW etl_reporting.lr_abstract_transaction  AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    NULLIF(JSON_EXTRACT_PATH_TEXT(originalauthmessage,'bookingDate', true), '') AS booking_date,
+    NULLIF(JSON_EXTRACT_PATH_TEXT(originalonlinemessage,'authorizationRecordId', true), '') AS authorization_record_id,
+    transactionid AS transaction_id,
+    visiblets AS visible_ts,
+    type,
+    linkid AS link_id,
+    amount,
+    currencycode AS currency_code,
+    originalamount AS original_amount,
+    originalcurrency AS original_currency,
+    issuerfee AS issuer_fee,
+    referencetooriginaloperation AS reference_to_original_operation,
+    terminalid AS terminal_id,
+    merchantname AS merchant_name,
+    merchantcity AS merchant_city,
+    merchantcountry AS merchant_country,
+    mcc,
+    card_id,
+    authorizationcode AS authorization_code,
+
+    COALESCE(
+        NULLIF(
+            SUBSTRING(
+                JSON_EXTRACT_PATH_TEXT(originalonlinemessage,'pointOfServiceEntryMode', true) :: TEXT,
+                1,
+                1
+            ),
+            ' '
+        ) :: SMALLINT,
+        NULLIF(
+            JSON_EXTRACT_PATH_TEXT(originalauthmessage, 'posEntryMode', true) :: TEXT,
+            ' '
+        ) :: SMALLINT
+    ) AS pos_entry_mode,
+
+    COALESCE(
+        NULLIF(
+            SUBSTRING(
+                JSON_EXTRACT_PATH_TEXT(originalonlinemessage,'pointOfServiceEntryMode', true) :: TEXT,
+                0,
+                1
+            ),
+            ' '
+        ) :: SMALLINT,
+        NULLIF(
+            JSON_EXTRACT_PATH_TEXT(originalauthmessage,'pinCapability', true)  :: TEXT,
+            ' '
+        ) :: SMALLINT
+    ) AS pin_capability,
+
+    COALESCE(
+        DECODE(
+            JSON_EXTRACT_PATH_TEXT(originalonlinemessage, 'pinInd', true),
+            ' ', null,
+            'false', '0',
+            'true', '1'
+        ),
+        DECODE(
+            JSON_EXTRACT_PATH_TEXT(originalauthmessage, 'pinInd', true),
+            ' ', null,
+            'false', '0',
+            'true', '1'
+        )
+    ) :: SMALLINT AS pin_ind,
+
+    NULLIF(JSON_EXTRACT_PATH_TEXT(originalauthmessage,'logId', true), '') AS log_id,
+    user_id,
+    NULLIF(JSON_EXTRACT_PATH_TEXT(originalauthmessage,'pointOfServiceEntryMode', true), '') AS point_of_service_entry_mode,
+    NULLIF(JSON_EXTRACT_PATH_TEXT(originalauthmessage,'ecommerceSecurityLevelIndicator', true), '') AS e_commerce_security_level_indicator
+
+FROM etl_reporting.monolith_abstract_transactions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lr_abstract_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lr_abstract_transaction TO {{ reader }};
+{%- endfor %}

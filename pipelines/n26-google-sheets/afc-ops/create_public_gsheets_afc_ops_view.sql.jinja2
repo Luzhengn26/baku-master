@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gsheets_afc_ops CASCADE;
+
+CREATE VIEW public.gsheets_afc_ops AS
+SELECT
+    ds,
+    business_line_alias,
+    country_iban,
+    channel,
+    forecast,
+    pre_kyc_forecast,
+    kycc_forecast,
+    etl_updated
+FROM etl_reporting.gsheets_afc_ops
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_afc_ops OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_afc_ops TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_afc_ops
+WHERE 1 = 0;

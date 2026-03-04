@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.bo_loan_management_loan_part CASCADE;
+
+CREATE VIEW public.bo_loan_management_loan_part AS
+SELECT
+    nr_lnng,
+    nr_lnngdl,
+    kd_prtflle,
+    kd_aflswze,
+    aantl_mnd_rntevst,
+    kd_lnngdl_stat_aktl,
+    bedr_hfdsm_lnngdl,
+    dtm_ing_lnngdl,
+    dtm_eind_lnngdl,
+    lptd_lnngdl,
+    kd_gar,
+    dtm_lnngdl_afgelst,
+    kd_bel_box,
+    dtm_rnteaftrk,
+    dtm_fscl_rgme,
+    ind_vst_einddtm_lnngdl,
+    nm_prtflle,
+    kd_aflswze_oms,
+    kd_gar_oms,
+    bedr_cnsmptf,
+    kd_tergbetl_wze_oms,
+    kd_trgbetl_wze,
+    etl_updated
+FROM etl_reporting.bo_loan_management_loan_part
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_loan_management_loan_part OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_loan_management_loan_part TO {{ reader }};
+{%- endfor %}

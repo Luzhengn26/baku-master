@@ -1,0 +1,28 @@
+INSERT INTO sys.stl_connection_log_hist
+
+SELECT DISTINCT
+    stl_connection_log.event,
+    stl_connection_log.recordtime,
+    stl_connection_log.remotehost,
+    stl_connection_log.remoteport,
+    stl_connection_log.pid,
+    stl_connection_log.dbname,
+    stl_connection_log.username,
+    stl_connection_log.authmethod,
+    stl_connection_log.duration,
+    stl_connection_log.sslversion,
+    stl_connection_log.sslcipher,
+    stl_connection_log.mtu,
+    stl_connection_log.sslcompression,
+    stl_connection_log.sslexpansion,
+    stl_connection_log.iamauthguid,
+    stl_connection_log.application_name,
+    stl_connection_log.os_version,
+    stl_connection_log.driver_version,
+    stl_connection_log.plugin_name,
+    stl_connection_log.protocol_version,
+    stl_connection_log.sessionid
+FROM stl_connection_log
+LEFT JOIN sys.stl_connection_log_hist AS h
+    USING(sessionid, event)
+WHERE h.sessionid IS NULL;

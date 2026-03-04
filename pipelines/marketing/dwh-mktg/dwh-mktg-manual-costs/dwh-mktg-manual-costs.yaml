@@ -1,0 +1,182 @@
+name: Dwh_Mktg_Manual_Costs_Import
+schedule: "45 7 * * *"
+tags:
+  - Import
+  - S3
+  - CSV
+  - Marketing
+description: Import dwh_mktg_manual_costs files from S3.
+regions:
+  - fra
+resources:
+  cpu: 960m
+  memory: 265Mi
+jobs:
+  create-dwh-mktg-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_dwh_mktg_manual_costs_table.sql.jinja2
+      template_variables:
+        table_name: dwh_mktg_manual_costs_raw
+        view_name: dwh_mktg_manual_costs
+        sortkeys: none
+        diststyle: ALL
+
+  extract-dwh-mktg-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/fargo/marketing_data_upload/dwh_manual_costs/\\d{4}/\\d{2}/\\d{2}/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-dwh-mktg-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-dwh-mktg-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dwh_Mktg_Manual_Costs_Import
+      source_job_name:
+        - extract-dwh-mktg-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: false
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - channel
+          - sub_channel
+          - campaign
+          - country
+          - city
+          - start_date_dd
+          - end_date_dd
+          - cost_without_vat_nn
+          - currency
+          - estimate_flag
+          - vendor_name
+          - invoice_id
+          - acquisition_flag
+          - description
+          - created_dd
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: false
+        fields:
+          - channel
+          - sub_channel
+          - campaign
+          - country
+          - city
+          - start_date_dd
+          - end_date_dd
+          - cost_without_vat_nn
+          - currency
+          - estimate_flag
+          - vendor_name
+          - invoice_id
+          - acquisition_flag
+          - description
+          - created_dd
+          - batch_id
+          - etl_source_file
+
+  import-dwh-mktg-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-dwh-mktg-table
+      - transform-dwh-mktg-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: dwh_mktg_manual_costs_raw
+      manifest_path: dwh-marketing/Dwh_Mktg_Manual_Costs_Import/import-dwh-mktg-files-to-redshift/manifest
+      source_pipeline_name: Dwh_Mktg_Manual_Costs_Import
+      source_job_name: transform-dwh-mktg-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - channel
+        - sub_channel
+        - campaign
+        - country
+        - city
+        - start_date_dd
+        - end_date_dd
+        - cost_without_vat_nn
+        - currency
+        - estimate_flag
+        - vendor_name
+        - invoice_id
+        - acquisition_flag
+        - description
+        - created_dd
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-dwh-mktg-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_dwh_mktg_manual_costs_view.sql.jinja2

@@ -1,0 +1,124 @@
+name: Dutch_Mortgages_Import_Bo_Achterstanden_Brievenstop_Data
+schedule: 23 9 * * *
+owner: mark.vandergeer@n26.com
+tags:
+- Import
+- S3
+- CSV
+- Dutch_Mortgage
+description: Import delimiter separated files to bo_arrears_letters_stop
+regions:
+- fra
+resources:
+  cpu: 470m
+  memory: 237Mi
+jobs:
+  create-bo-arrears-letters-stop-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../csv_extracts_current_status.sql.jinja2
+      - create_bo_arrears_letters_stop_table.sql.jinja2
+      template_variables:
+        table_name: bo_arrears_letters_stop_raw
+        view_name: bo_arrears_letters_stop
+  transform-bo-arrears-letters-stop-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+      - extract-dm-archive-files
+      source_file_filter: .*/N26_BO_Achterstanden_brievenstop_\d{8}.csv$
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ;
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        escapechar: "\\"
+        quoting: 0
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        fields:
+        - nr_lnng
+        - dtm_ing_brfstp
+        - dtm_eind_brfstp
+        - tkst_rdn_brfstp
+        - kd_rdn_brfstp
+        - oms_rdn_brfstp
+        - batch_id
+        - etl_source_file
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-bo-arrears-letters-stop-table
+    - transform-bo-arrears-letters-stop-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bo_arrears_letters_stop_raw
+      manifest_path: bo_arrears_letters_stop/Dutch_Mortgages_Import_Bo_Achterstanden_Brievenstop_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Bo_Achterstanden_Brievenstop_Data
+      source_job_name: transform-bo-arrears-letters-stop-reports
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - nr_lnng
+      - dtm_ing_brfstp
+      - dtm_eind_brfstp
+      - tkst_rdn_brfstp
+      - kd_rdn_brfstp
+      - oms_rdn_brfstp
+      - batch_id
+      - etl_source_file
+      input:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-bo-arrears-letters-stop-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_bo_arrears_letters_stop_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time               TIMESTAMP NOT NULL,
+    cashback_campaign_name      VARCHAR(512) ENCODE ZSTD NOT NULL,
+    market                      VARCHAR(64) ENCODE ZSTD NOT NULL,
+    eligibility_tier            VARCHAR(64) ENCODE ZSTD NOT NULL,
+    campaign_description        VARCHAR(512) ENCODE ZSTD,
+    campaign_start_date         DATE ENCODE RUNLENGTH NOT NULL,
+    campaign_end_date           DATE ENCODE RUNLENGTH NOT NULL,
+    marketing_source            VARCHAR(256) ENCODE ZSTD NOT NULL,
+    marketing_source_identifier VARCHAR(256) ENCODE ZSTD NOT NULL,
+    first_eligibility_action    VARCHAR(256) ENCODE ZSTD NOT NULL,
+    first_eligibility_symbol    VARCHAR(256) ENCODE ZSTD NOT NULL,
+    first_eligibility_value     VARCHAR(256) ENCODE ZSTD NOT NULL,
+    second_eligibility_action   VARCHAR(256) ENCODE ZSTD NOT NULL,
+    second_eligibility_symbol   VARCHAR(256) ENCODE ZSTD NOT NULL,
+    second_eligibility_value    VARCHAR(256) ENCODE ZSTD NOT NULL,
+    transaction_start_date      DATE ENCODE RUNLENGTH NOT NULL,
+    transaction_end_date        DATE ENCODE RUNLENGTH NOT NULL,
+    payout_start_date           DATE ENCODE RUNLENGTH NOT NULL,
+    payout_end_date             DATE ENCODE RUNLENGTH NOT NULL,
+    max_payouts                 NUMERIC(32, 16) ENCODE ZSTD NOT NULL,
+    cashback_percentage         NUMERIC(32, 16) ENCODE ZSTD NOT NULL,
+    max_cashback_value          NUMERIC(32, 16) ENCODE ZSTD NOT NULL,
+    transaction_type            VARCHAR(64) ENCODE ZSTD NOT NULL,
+    wallet                      VARCHAR(256) ENCODE ZSTD NOT NULL,
+    reference_text              VARCHAR(256) ENCODE ZSTD,
+    merchant_name               VARCHAR(512) ENCODE ZSTD NOT NULL,
+    batch_id                    VARCHAR(256) NOT NULL,
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT gs_cashback_input_sheet_pkey PRIMARY KEY (cashback_campaign_name, market)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

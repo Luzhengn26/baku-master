@@ -1,0 +1,27 @@
+name: nickel_fraud_category_group
+description: The group to which the High Risk Customer (AFC) category belongs
+columns:
+- name: audit_event_id
+  description: Audit event ID
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation (I for Insert, D for Delete and U for Update)
+- name: id
+  description: Nickel category group ID
+- name: created
+  description: When the row was created
+- name: updated
+  description: When the row was updated
+- name: description
+  description: Description of the category group
+- name: visible
+  description: Boolean value indicating category group visibility
+- name: batch_id
+  description: Identifier of each batch
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

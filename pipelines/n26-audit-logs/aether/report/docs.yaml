@@ -1,0 +1,41 @@
+name: aether_report
+description: Contains all the report generated for the customer. Refer also to service
+  documentation here https://backstage.tech26.de/docs/default/component/aether/service/#schema
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: report_type
+  description: Type of the report
+- name: report_status
+  description: Status of the report
+- name: customer_id
+  description: The n26 customer which the report generated for
+- name: created_by
+  description: Indicate who created the report
+- name: created_at
+  description: Created time with time zone
+- name: request
+  description: The parameters in the request to create the request. JSONB column
+- name: response
+  description: The result of the report creation. successfull report creation response
+    conatin aws key . failue contain error message.JSONB column
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a a table
+- name: created_type
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

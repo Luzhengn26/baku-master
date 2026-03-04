@@ -1,0 +1,255 @@
+-- noqa: disable=all
+
+-- Clear staging table
+TRUNCATE etl_reporting.lr_ugly_transaction_stg;
+
+-- Fetch batch from lr_ugly_transaction
+INSERT INTO etl_reporting.lr_ugly_transaction_stg (
+    etl_updated,
+    id,
+    user_created,
+    created,
+    updated,
+    discriminator,
+    approved,
+    confirmed,
+    description,
+    failed,
+    initiated,
+    title,
+    type,
+    visible_ts,
+    amount_cents,
+    currencycode,
+    link_id,
+    new_amount_cents,
+    old_amount_cents,
+    recurring,
+    acquirer_fee_cents_deprecated,
+    issuer_fee_cents,
+    mcc,
+    mcc_group,
+    merchant_city,
+    merchant_country,
+    merchant_id,
+    merchant_name,
+    response_code,
+    terminal_id,
+    transaction_source,
+    transaction_ts,
+    unique_transaction_id,
+    deduplication_id,
+    bank_transfer_type_text,
+    n26_iban,
+    n26_iban_sha2,
+    partner_account_ban,
+    partner_account_is_sepa,
+    partner_bank_name,
+    partner_bcn,
+    partner_bic,
+    partner_iban,
+    partner_iban_left2,
+    partner_iban_sha2,
+    partner_name,
+    partner_name_sha2,
+    reference_text,
+    transaction_id,
+    user_accepted,
+    user_cancelled,
+    user_certified,
+    reference_to_original_operation,
+    from_staus_code,
+    to_status_code,
+    account_id,
+    card_id,
+    tan_id,
+    user_id,
+    partner_email,
+    partner_email_sha2,
+    partner_phone,
+    partner_phone_sha2,
+    expired,
+    trans_terminal,
+    barcode,
+    process_id,
+    status,
+    redeemed,
+    exchange_rate,
+    original_amount_cents,
+    original_currency,
+    user_smart_category,
+    mandate_signature_date,
+    mandate_id,
+    creditor_identifier,
+    creditor_name,
+    bank_balance_impact_cents,
+    available_balance_impact_cents,
+    cleared_ts,
+    authorization_code,
+    sepa_purpose_code,
+    txn_condition,
+    pos_entry_mode,
+    pin_capability,
+    reversal_reason,
+    pin_ind,
+    reject_reason,
+    condition,
+    condition_details,
+    wallet_id,
+    banknet_reference,
+    risk_scoring,
+    di_score,
+    di_score_reason_code,
+    acquirer_reference_data
+)
+
+WITH cteBounds AS (
+    SELECT
+        COALESCE(MIN(etl_updated), current_timestamp) - INTERVAL '1 hour' AS lower_bound,
+        lower_bound + INTERVAL '3 hours' AS upper_bound
+    FROM etl_reporting.monolith_abstract_transactions
+    WHERE etl_updated > (
+        SELECT MAX(etl_updated)
+        FROM etl_reporting.lr_ugly_transaction
+    )
+)
+SELECT
+    t.etl_updated,
+    t.id,
+    cmd_users.user_created,
+    timestamptz 'epoch' + t.created/1000.0 * interval '1 second' AS created,
+    t.updated,
+    t.discriminator,
+    timestamptz 'epoch' + t.approved/1000.0 * interval '1 second' AS approved,
+    timestamptz 'epoch' + t.confirmed/1000.0 * interval '1 second' AS confirmed,
+    t.description,
+    timestamptz 'epoch' + t.failed/1000.0 * interval '1 second' AS failed,
+    timestamptz 'epoch' + t.initiated/1000.0 * interval '1 second' AS initiated,
+    t.title,
+    t.type,
+    timestamptz 'epoch' + t.visibleTS/1000.0 * interval '1 second' AS visible_ts,
+    ROUND(t.amount*100) AS amount_cents,
+    t.currencycode,
+    t.linkid AS link_id,
+    ROUND(t.newAmount*100) AS new_amount_cents,
+    ROUND(t.oldAmount*100) AS old_amount_cents,
+    CASE
+        WHEN t.recurring = 'b\'\\\\x00\'' THEN 0
+        WHEN t.recurring = 'b\'\\\\x01\'' THEN 1
+    ELSE t.recurring::DECIMAL(1)
+    END AS recurring,
+    ROUND(t.acquirerFee*100) AS acquirer_fee_cents_deprecated,
+    ROUND(t.issuerFee*100) AS issuer_fee_cents,
+    t.mcc,
+    t.mccgroup AS mcc_group,
+    t.merchantcity AS merchant_city,
+    t.merchantcountry AS merchant_country,
+    t.merchantid AS merchant_id,
+    t.merchantname AS merchant_name,
+    t.responsecode AS response_code,
+    regexp_replace(regexp_replace(t.terminalid, '^\\s+', ''), '\\s+$', '') AS terminal_id,
+    t.transactionsource AS transaction_source,
+    t.transactionts AS transaction_ts,
+    t.uniquetransactionid AS unique_transaction_id,
+    t.deduplicationid AS deduplication_id,
+    t.banktransfertypetext AS bank_transfer_type_text,
+    t.n26iban AS n26_iban,
+    LTRIM(SHA2(CONCAT(LOWER(REPLACE(REPLACE(t.n26Iban, '\t', ''), ' ', '')), salt.hash_salt), 256), '\x') AS n26_iban_sha2,
+    t.partneraccountban AS partner_account_ban,
+    CASE
+        WHEN t.partnerAccountIsSepa = 'b\'\\\\x00\'' THEN 0
+        WHEN t.partnerAccountIsSepa = 'b\'\\\\x01\'' THEN 1
+    ELSE t.partnerAccountIsSepa::DECIMAL(1)
+    END AS partner_account_is_sepa,
+    t.partnerbankname AS partner_bank_name,
+    t.partnerbcn AS partner_bcn,
+    t.partnerbic AS partner_bic,
+    t.partneriban AS partner_iban,
+    CASE WHEN LEFT(t.partnerIban, 2) ~ '^[A-Z]{2}' THEN LEFT(t.partnerIban, 2) ELSE NULL END AS partner_iban_left2,
+    LTRIM(SHA2(CONCAT(LOWER(REPLACE(REPLACE(t.partnerIban, '\t', ''), ' ', '')), salt.hash_salt), 256), '\x') AS partner_iban_sha2,
+    t.partnername AS partner_name,
+    LTRIM(SHA2(CONCAT(LOWER(REPLACE(REPLACE(t.partnerName, '\t', ''), ' ', '')), salt.hash_salt), 256), '\x') AS partner_name_sha2,
+    t.referencetext AS reference_text,
+    t.transactionid AS transaction_id,
+    timestamptz 'epoch' + t.userAccepted/1000.0 * interval '1 second' AS user_accepted,
+    timestamptz 'epoch' + t.userCancelled/1000.0 * interval '1 second' AS user_cancelled,
+    timestamptz 'epoch' + t.userCertified/1000.0 * interval '1 second' AS user_certified,
+    t.referencetooriginaloperation AS reference_to_original_operation,
+    t.fromstauscode AS from_staus_code,
+    t.tostatuscode AS to_status_code,
+    t.account_id,
+    t.card_id,
+    t.tan_id,
+    REGEXP_REPLACE(TRIM(t.user_id), '^[^\\w]', '') AS user_id,
+    t.partneremail AS partner_email,
+    LTRIM(SHA2(CONCAT(LOWER(REPLACE(REPLACE(t.partnerEmail, '\t', ''), ' ', '')), salt.hash_salt), 256), '\x') AS partner_email_sha2,
+    t.partnerphone AS partner_phone,
+    SHA2(CONCAT(LOWER(REPLACE(
+        CASE
+            WHEN LEFT(REPLACE(REPLACE(t.partnerPhone, '\t', ''), ' ', ''), 1) = '0'
+            THEN '49' || SUBSTRING(REPLACE(REPLACE(t.partnerPhone, '\t', ''), ' ', ''), 2, LEN(t.partnerPhone))
+            ELSE REPLACE(REPLACE(t.partnerPhone, '\t', ''), ' ', '')
+        END, '+', ''
+    )), salt.hash_salt), 256) AS partner_phone_sha2,
+    timestamptz 'epoch' + t.expired/1000.0 * interval '1 second' AS expired,
+    t.transterminal AS trans_terminal,
+    t.barcode,
+    t.processid AS process_id,
+    t.status,
+    timestamptz 'epoch' + t.redeemed/1000.0 * interval '1 second' AS redeemed,
+    t.exchangerate AS exchange_rate,
+    ROUND(t.originalAmount*100) AS original_amount_cents,
+    t.originalcurrency AS original_currency,
+    t.usersmartcategory AS user_smart_category,
+    timestamptz 'epoch' + t.mandateSignatureDate/1000.0 * interval '1 second' AS mandate_signature_date,
+    t.mandateid AS mandate_id,
+    t.creditoridentifier AS creditor_identifier,
+    t.creditorname AS creditor_name,
+    ROUND(t.bankBalanceImpact*100) AS bank_balance_impact_cents,
+    ROUND(t.availableBalanceImpact*100) AS available_balance_impact_cents,
+    timestamptz 'epoch' + t.clearedTS/1000.0 * interval '1 second' AS cleared_ts,
+    t.authorizationcode AS authorization_code,
+    t.sepapurposecode AS sepa_purpose_code,
+    NULL AS txn_condition,
+    NULL AS pos_entry_mode,
+    NULL AS pin_capability,
+    NULL AS reversal_reason,
+    NULL AS pin_ind,
+    NULL AS reject_reason,
+    NULL AS condition,
+    NULL AS condition_details,
+    NULL AS wallet_id,
+    NULL AS banknet_reference,
+    NULL AS risk_scoring,
+    NULL AS di_score,
+    NULL AS di_score_reason_code,
+    NULL AS acquirer_reference_data
+FROM etl_reporting.monolith_abstract_transactions AS t
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+LEFT JOIN etl_reporting.cmd_users
+    ON t.user_id = cmd_users.id
+WHERE
+    t.etl_updated >= (SELECT lower_bound FROM cteBounds)
+    AND t.etl_updated < (SELECT upper_bound FROM cteBounds);
+
+-- Remove stale rows from destination table
+DELETE
+FROM etl_reporting.lr_ugly_transaction
+USING etl_reporting.lr_ugly_transaction_stg AS tmp_table
+WHERE
+    tmp_table.id = lr_ugly_transaction.id
+    AND tmp_table.etl_updated > lr_ugly_transaction.etl_updated;
+
+-- Insert latest state into destination table
+INSERT INTO etl_reporting.lr_ugly_transaction
+SELECT *    -- noqa: AM04
+FROM etl_reporting.lr_ugly_transaction_stg AS src
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM etl_reporting.lr_ugly_transaction AS current
+        WHERE src.id = current.id
+    ) -- noqa: PRS
+QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY etl_updated DESC) = 1;
+
+-- noqa: enable=all

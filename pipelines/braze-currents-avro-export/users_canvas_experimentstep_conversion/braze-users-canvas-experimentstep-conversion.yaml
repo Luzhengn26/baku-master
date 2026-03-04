@@ -1,0 +1,195 @@
+name: Braze_Users_Canvas_Experimentstep_Conversion
+schedule: 25 * * * *
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - Avro
+  - Braze_Currents
+description: Import avro files from n26-live-fra-braze-data-platform-integration for users.canvas.experimentstep.Conversion events
+regions:
+  - fra
+resources:
+  cpu: 1630m
+  memory: 1243Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_users_canvas_experimentstep_conversion_table.sql.jinja2
+        - ../braze_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: braze_users_canvas_experimentstep_conversion_raw
+        view_schema: etl_reporting
+        view_name: braze_users_canvas_experimentstep_conversion
+        sortkeys: ['time']
+        diststyle: AUTO
+
+  extract-raw-avro-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: braze_currents_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 5000
+      source_url:
+        file_template: ".*/event_type=users.canvas.experimentstep.Conversion\/.*\/.*\/.*\/.*.avro$"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-avro-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-raw-avro-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Braze_Users_Canvas_Experimentstep_Conversion
+      source_job_name: extract-raw-avro-files
+      source_schema: avro/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 5000
+      max_records_per_batch: 500000
+      data_level: level_3
+      input:
+        source_type: avro
+        format: avro
+        include_source: true
+        fields:
+          # avro schema fields
+          - id
+          - user_id
+          - external_user_id
+          - app_id
+          - time
+          - canvas_id
+          - canvas_name
+          - canvas_variation_id
+          - canvas_variation_name
+          - canvas_step_id
+          - canvas_step_name
+          - experiment_step_id
+          - experiment_split_id
+          - experiment_split_name
+          - conversion_behavior_index
+          - conversion_behavior
+          # required fields
+          - batch_id
+          - etl_source_file
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        # rename column names if necessary
+        # must match column names in Redshift table and in CopyFileToRedshiftJob
+        fields:
+          # avro schema fields
+          - id
+          - user_id
+          - external_user_id
+          - app_id
+          - time
+          - canvas_id
+          - canvas_name
+          - canvas_variation_id
+          - canvas_variation_name
+          - canvas_step_id
+          - canvas_step_name
+          - experiment_step_id
+          - experiment_split_id
+          - experiment_split_name
+          - conversion_behavior_index
+          - conversion_behavior
+          # required fields
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-avro-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: braze_users_canvas_experimentstep_conversion_raw
+      manifest_path: braze_currents/Braze_Users_Canvas_Experimentstep_Conversion/import-to-redshift/manifest
+      source_pipeline_name: Braze_Users_Canvas_Experimentstep_Conversion
+      source_job_name: transform-avro-to-csv
+      max_files_per_batch: 10000
+      max_records_per_batch: 5000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - user_id
+        - external_user_id
+        - app_id
+        - time
+        - canvas_id
+        - canvas_name
+        - canvas_variation_id
+        - canvas_variation_name
+        - canvas_step_id
+        - canvas_step_name
+        - experiment_step_id
+        - experiment_split_id
+        - experiment_split_name
+        - conversion_behavior_index
+        - conversion_behavior
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - create_public_users_canvas_experimentstep_conversion_view.sql.jinja2
+      run_mode: on-change
+      template_variables:
+        table_schema: etl_reporting
+        table_name: braze_users_canvas_experimentstep_conversion
+        view_schema: public
+        view_name: braze_users_canvas_experimentstep_conversion

@@ -1,0 +1,13 @@
+SELECT
+  trim(actor) AS actor,
+  trim(event_name) AS event_name,
+  trim(event_type) AS event_type,
+  tstamp :: TEXT AS tstamp,
+  trim(source) AS source,
+  replace(description, '"', '''') as description,
+  trim(metabase_instance) AS metabase_instance,
+  trim(model) AS model,
+  model_id,
+  user_id
+FROM siem.{{ table_name }}
+WHERE to_export = 't';

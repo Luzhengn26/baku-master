@@ -1,0 +1,77 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    date_dd                     VARCHAR(10) NOT NULL ENCODE ZSTD,
+    advertiser_name             VARCHAR(6) NOT NULL ENCODE ZSTD,
+    advertiser_id               VARCHAR(6) NOT NULL ENCODE ZSTD,
+    campaign_name               VARCHAR(65) NOT NULL ENCODE ZSTD,
+    campaign_id                 VARCHAR(6) NOT NULL ENCODE ZSTD,
+    strategy_name               VARCHAR(78) NOT NULL ENCODE ZSTD,
+    strategy_id                 VARCHAR(7) NOT NULL ENCODE ZSTD,
+    impressions_nn              VARCHAR(8) ENCODE ZSTD,
+    clicks_nn                   VARCHAR(5) ENCODE ZSTD,
+    total_conversions_nn        VARCHAR(2) ENCODE ZSTD,
+    total_spend_nn              VARCHAR(14) ENCODE ZSTD,
+    total_spend_cpm_nn          VARCHAR(14) ENCODE ZSTD,
+    total_spend_cpa_nn          VARCHAR(14) ENCODE ZSTD,
+    total_spend_cpc_nn          VARCHAR(14) ENCODE ZSTD,
+    ctr_nn                      VARCHAR(14) ENCODE ZSTD,
+    post_view_conversions_nn    VARCHAR(2) ENCODE ZSTD,
+    created_dd                  TIMESTAMP,
+    batch_id                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file             VARCHAR(256),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    PRIMARY KEY (date_dd, advertiser_name, advertiser_id, campaign_name, campaign_id, strategy_name, strategy_id)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.date_dd,
+    t.advertiser_name,
+    t.advertiser_id,
+    t.campaign_name,
+    t.campaign_id,
+    t.strategy_name,
+    t.strategy_id,
+    t.impressions_nn,
+    t.clicks_nn,
+    t.total_conversions_nn,
+    t.total_spend_nn,
+    t.total_spend_cpm_nn,
+    t.total_spend_cpa_nn,
+    t.total_spend_cpc_nn,
+    t.ctr_nn,
+    t.post_view_conversions_nn,
+    t.created_dd,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

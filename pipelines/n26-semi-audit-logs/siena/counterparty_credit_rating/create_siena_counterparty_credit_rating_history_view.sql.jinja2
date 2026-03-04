@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }};
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    name_firm,
+    name_centre,
+    credit_rating_usage,
+    credit_rating_agency,
+    credit_rating_name,
+    internal_id,
+    internal_deleted,
+    updated_transaction_id,
+    updated_user_id,
+    updated_date_time,
+    deleted_transaction_id,
+    deleted_user_id,
+    change_type,
+
+    updated_date_time AS effective_from_dttm,
+    COALESCE(internal_deleted, '2100-01-01 00:00:00.000000') AS effective_to_dttm,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ current_table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

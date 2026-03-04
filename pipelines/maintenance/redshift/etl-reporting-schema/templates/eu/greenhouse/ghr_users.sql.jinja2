@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_users CASCADE;
+
+CREATE VIEW etl_reporting.ghr_users AS
+SELECT
+    id,
+    organization_id,
+    first_name,
+    last_name,
+    email,
+    status,
+    full_name,
+    employee_id,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_users
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_users TO {{ reader }};
+{%- endfor %}

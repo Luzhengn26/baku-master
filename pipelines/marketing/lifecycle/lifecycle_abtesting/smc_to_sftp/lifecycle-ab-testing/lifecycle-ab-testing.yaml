@@ -1,0 +1,155 @@
+name: Marketing_Lifecycle_AB_Testing
+tags:
+  - Import
+  - SFTP
+  - CSV
+  - Marketing
+  - Salesforce
+description: "Import user A/B test assignment mapping files from the Salesforce markting cloud SFTP. Data definition can be found at https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/1776812582/S3%2BMarketing%2BLifecycle%2BAB%2BTesting"
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_lifecycle_ab_testing_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting_depr
+        table_name: mktg_lifecycle_ab_testing
+        sortkeys: ['user_id', 'date_campaign']
+        distkey: user_id
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_marketing_sftp
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/Export/lifecycle_ab_testing_campaigns/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Marketing_Lifecycle_AB_Testing
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - campaign_name
+          - treatment
+          - user_id
+          - user_created
+          - date_campaign
+          - date_import
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - campaign_name
+          - treatment
+          - user_id
+          - user_created
+          - date_campaign
+          - date_import
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: mktg_lifecycle_ab_testing
+      manifest_path: import/Marketing_Lifecycle_AB_Testing/import-files-to-redshift/manifest
+      source_pipeline_name: Marketing_Lifecycle_AB_Testing
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - campaign_name
+        - treatment
+        - user_id
+        - user_created
+        - date_campaign
+        - date_import
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_lifecycle_ab_testing_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    shard_id,
+    sequence_number,
+    created,
+    process,
+    hashed_mfa_token,
+    user_agent,
+    client_id,
+    user_ip,
+    device_token,
+    user_id,
+    plain_email,
+    tpp_name,
+    result,
+    result_failure_cause,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_users CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_users AS
+SELECT
+    cmd_user_curr.id,
+    cmd_user_hist.user_created,
+    (TIMESTAMP 'epoch' + cmd_user_curr.birth_date/1000 * INTERVAL '1 second')::DATE AS birth_date,
+    cmd_user_curr.gender::VARCHAR(8) AS gender,
+    cmd_user_curr.nationality::VARCHAR(3) AS nationality,
+    (EXTRACT(EPOCH FROM cmd_user_curr.created) * 1000.0)::BIGINT AS created,
+    (EXTRACT(EPOCH FROM cmd_user_curr.updated) * 1000.0)::BIGINT AS updated,
+    cmd_user_curr.closed_at,
+    cmd_user_curr.phone_number::VARCHAR(256) AS phone_number,
+    cmd_user_curr.email::VARCHAR(256) AS email,
+    cmd_user_curr.first_name::VARCHAR(256) AS first_name,
+    cmd_user_curr.last_name::VARCHAR(256) AS last_name,
+    cmd_user_curr.birth_place::VARCHAR(256) AS birth_place,
+    cmd_user_curr.first_ip::VARCHAR(256) AS first_ip,
+    cmd_user_curr.national_identification_number,
+    cmd_user_curr.etl_updated
+FROM etl_reporting.customer_users AS cmd_user_curr
+LEFT JOIN etl_reporting_depr.cmd_users AS cmd_user_hist
+    ON cmd_user_curr.id = cmd_user_hist.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cmd_users TO {{ reader }};
+{%- endfor %}

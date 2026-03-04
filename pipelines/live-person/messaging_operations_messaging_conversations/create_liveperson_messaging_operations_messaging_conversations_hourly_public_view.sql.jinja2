@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.liveperson_messaging_operations_messaging_conversations_hourly CASCADE;
+
+CREATE VIEW public.liveperson_messaging_operations_messaging_conversations_hourly AS
+SELECT
+    extract_interval_minutes,
+    extract_timeframe_minutes,
+    extract_timestamp,
+    interval_timestamp,
+    resolved_conversations_by_ccp,
+    resolved_conversations_by_consumer,
+    resolved_conversations_by_system,
+    total_resolved_conversations,
+    total_handling_time_resolved_conversations_by_ccp,
+    total_handling_time_resolved_conversations_by_consumer,
+    total_handling_time_resolved_conversations_by_system,
+    total_handling_time_resolved_conversations,
+    avg_time_resolved_conversations_by_ccp,
+    avg_time_resolved_conversations_by_consumer,
+    avg_time_resolved_conversations_by_system,
+    avg_time_resolved_conversations,
+    etl_updated
+FROM etl_reporting.liveperson_messaging_operations_messaging_conversations_hourly
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.liveperson_messaging_operations_messaging_conversations_hourly OWNER TO {{ default_owner }};

@@ -1,0 +1,35 @@
+name: bristol_question_sources
+description: 'Tracks all database tables, schemas, and databases referenced in Metabase question queries. Used to identify query complexity, deprecated data sources, and data lineage. One question may have multiple rows (one per table referenced in its query and assessment ID). Only populated for SQL questions parsed with sqlglot.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for this table reference record (UUID)
+- name: created
+  description: Timestamp when this table reference record was first created
+- name: updated
+  description: Timestamp when this table reference record was last updated
+- name: assessment_id
+  description: Foreign key linking to question_assessment_results.id - the assessment that discovered this table reference
+- name: instance
+  description: Metabase instance name (e.g., 'product', 'bizops', 'fincrime')
+- name: question_id
+  description: Metabase question ID that uses this table in its query
+- name: table_name
+  description: Name of the table or view referenced in the question's SQL query
+- name: schema_name
+  description: Database schema containing the table (NULL if not specified in query or unqualified table name used)
+- name: database_name
+  description: Database/catalog name (NULL if not specified in query or unqualified table name used)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

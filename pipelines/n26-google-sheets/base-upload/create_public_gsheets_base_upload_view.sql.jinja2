@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.gsheets_base_upload CASCADE;
+
+CREATE VIEW public.gsheets_base_upload AS
+SELECT
+    accounting_date,
+    created,
+    created_by,
+    ledger_account,
+    worktags,
+    debit_amount,
+    credit_amount,
+    activity,
+    currency,
+    spend_category,
+    supplier,
+    expense_item,
+    region,
+    customer_tier,
+    product,
+    company,
+    cost_center,
+    intercompany_affiliate,
+    journal,
+    journal_source,
+    location,
+    period,
+    project,
+    etl_updated
+FROM etl_reporting.gsheets_base_upload
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_base_upload OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_base_upload TO {{ reader }};
+{%- endfor %}

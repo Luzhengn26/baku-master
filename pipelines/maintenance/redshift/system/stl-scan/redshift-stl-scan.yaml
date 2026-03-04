@@ -1,0 +1,32 @@
+name: Redshift_Stl_Scan
+schedule: 0 */12 * * *
+tags:
+- Maintenance
+- stl_scan
+description: Pipeline persist Redshift system tables.
+regions:
+- fra
+resources:
+  cpu: 350m
+  memory: 214Mi
+jobs:
+  create-stl-scan-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_stl_scan_hist.sql.jinja2
+      - create_stl_scan_all.sql.jinja2
+  insert-stl-scan-history:
+    job_type: RunSqlJob
+    depends_on:
+    - create-stl-scan-history
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - insert_stl_scan_hist.sql.jinja2

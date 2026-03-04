@@ -1,0 +1,43 @@
+name: kalium_post_provider_checks_execution_context
+description: "This table stores the execution context of post-provider checks for\
+  \ a given KYC process. It links Kalium processes with risk assessment executions\
+  \ in Litmus and preserves the provider\u2019s completion message together with the\
+  \ outcome of internal core data checks. - **process_id** is the primary key and\
+  \ ties the context to a specific process. - **correlation_id** correlates the Kalium\
+  \ process with the corresponding risk assessment in Litmus. - **provider_completion_message**\
+  \ contains the raw completion payload from the verification provider (includes PII).\
+  \ - **core_data_checks_result** records the result of Kalium\u2019s internal core\
+  \ data checks (e.g. PASSED/FAILED). - **core_data_checks_status_reason** provides\
+  \ an optional explanation when checks fail."
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: process_id
+  description: Unique Identifier of KYC process. Referred to as process_id in tables
+    linked to kalium_processes via the foreign key id.
+- name: correlation_id
+  description: Correlates Kalium process with Litmus risk assessment
+- name: provider_completion_message
+  description: "Provider\u2019s completion payload (may contain PII)"
+- name: core_data_checks_result
+  description: Outcome of core data checks
+- name: core_data_checks_status_reason
+  description: Optional explanation for failed checks
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp the row was updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,11 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    removed,
+    account_id,
+    date,
+    profit_cents,
+    value,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

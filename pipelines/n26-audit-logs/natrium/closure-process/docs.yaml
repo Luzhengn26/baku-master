@@ -1,0 +1,40 @@
+name: natrium_closure_process
+description: Contains all accounts undergoing closure. Identifies EU/UK users and
+  type of closure
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Can be joined with process_id in natrium_closure_transfer
+- name: user_id
+  description: Unique user id
+- name: type
+  description: 'Type of closure: AML or DUNNING'
+- name: status
+  description: 'Status of closure: IN_PROGRESS or COMPLETED'
+- name: legal_entity
+  description: ES, UK, EU
+- name: reason
+  description: Reason for closure
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: completed
+  description: Date when closure was booked
+- name: closure_date
+  description: The day this closure was scheduled to be executed.
+- name: iban
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

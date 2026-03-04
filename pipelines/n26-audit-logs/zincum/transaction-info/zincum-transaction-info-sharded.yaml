@@ -1,0 +1,464 @@
+name: Zincum_Transaction_Info_Sharded
+schedule: 14-59/15 * * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Zincum
+- Sharded
+description: Extract audit logs from Zincum and filter data from the "transaction_info"
+  table
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 2240m
+  memory: 655Mi
+jobs:
+  transform-raw-to-csv-0:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Zincum_Audit_Log_Dml_Shard_0
+      - Zincum_Audit_Log_Dml_Shard_1
+      - Zincum_Audit_Log_Dml_Shard_2
+      - Zincum_Audit_Log_Dml_Shard_3
+      - Zincum_Audit_Log_Dml_Shard_4
+      - Zincum_Audit_Log_Dml_Shard_5
+      - Zincum_Audit_Log_Dml_Shard_6
+      - Zincum_Audit_Log_Dml_Shard_7
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)transaction_info(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 8
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - shard_id
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - shard_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.display_timestamp
+        - row_data.external_id
+        - row_data.initiator_user_id
+        - row_data.account_id
+        - row_data.amount
+        - row_data.currency
+        - row_data.title
+        - row_data.reference_text
+        - row_data.category
+        - row_data.is_user_category
+        - row_data.associated_user_ids
+        - row_data.link_id
+        - row_data.merchant_id
+        - row_data.is_visible
+        - row_data.type
+        - row_data.payment_scheme
+        - row_data.is_migration
+        - row_data.status
+        - row_data.merchant_name
+        - row_data.logo_uri
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  transform-raw-to-csv-1:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Zincum_Audit_Log_Dml_Shard_8
+      - Zincum_Audit_Log_Dml_Shard_9
+      - Zincum_Audit_Log_Dml_Shard_10
+      - Zincum_Audit_Log_Dml_Shard_11
+      - Zincum_Audit_Log_Dml_Shard_12
+      - Zincum_Audit_Log_Dml_Shard_13
+      - Zincum_Audit_Log_Dml_Shard_14
+      - Zincum_Audit_Log_Dml_Shard_15
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)transaction_info(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 8
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - shard_id
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - shard_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.display_timestamp
+        - row_data.external_id
+        - row_data.initiator_user_id
+        - row_data.account_id
+        - row_data.amount
+        - row_data.currency
+        - row_data.title
+        - row_data.reference_text
+        - row_data.category
+        - row_data.is_user_category
+        - row_data.associated_user_ids
+        - row_data.link_id
+        - row_data.merchant_id
+        - row_data.is_visible
+        - row_data.type
+        - row_data.payment_scheme
+        - row_data.is_migration
+        - row_data.status
+        - row_data.merchant_name
+        - row_data.logo_uri
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  transform-raw-to-csv-2:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Zincum_Audit_Log_Dml_Shard_16
+      - Zincum_Audit_Log_Dml_Shard_17
+      - Zincum_Audit_Log_Dml_Shard_18
+      - Zincum_Audit_Log_Dml_Shard_19
+      - Zincum_Audit_Log_Dml_Shard_20
+      - Zincum_Audit_Log_Dml_Shard_21
+      - Zincum_Audit_Log_Dml_Shard_22
+      - Zincum_Audit_Log_Dml_Shard_23
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)transaction_info(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 8
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - shard_id
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - shard_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.display_timestamp
+        - row_data.external_id
+        - row_data.initiator_user_id
+        - row_data.account_id
+        - row_data.amount
+        - row_data.currency
+        - row_data.title
+        - row_data.reference_text
+        - row_data.category
+        - row_data.is_user_category
+        - row_data.associated_user_ids
+        - row_data.link_id
+        - row_data.merchant_id
+        - row_data.is_visible
+        - row_data.type
+        - row_data.payment_scheme
+        - row_data.is_migration
+        - row_data.status
+        - row_data.merchant_name
+        - row_data.logo_uri
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  transform-raw-to-csv-3:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Zincum_Audit_Log_Dml_Shard_24
+      - Zincum_Audit_Log_Dml_Shard_25
+      - Zincum_Audit_Log_Dml_Shard_26
+      - Zincum_Audit_Log_Dml_Shard_27
+      - Zincum_Audit_Log_Dml_Shard_28
+      - Zincum_Audit_Log_Dml_Shard_29
+      - Zincum_Audit_Log_Dml_Shard_30
+      - Zincum_Audit_Log_Dml_Shard_31
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)transaction_info(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 8
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - shard_id
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - shard_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.display_timestamp
+        - row_data.external_id
+        - row_data.initiator_user_id
+        - row_data.account_id
+        - row_data.amount
+        - row_data.currency
+        - row_data.title
+        - row_data.reference_text
+        - row_data.category
+        - row_data.is_user_category
+        - row_data.associated_user_ids
+        - row_data.link_id
+        - row_data.merchant_id
+        - row_data.is_visible
+        - row_data.type
+        - row_data.payment_scheme
+        - row_data.is_migration
+        - row_data.status
+        - row_data.merchant_name
+        - row_data.logo_uri
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_zincum_transaction_info_table.sql.jinja2
+      - create_zincum_transaction_info_materialized_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: zincum_transaction_info_audit_log
+        source_primary_keys:
+        - external_id
+        - display_timestamp
+        - shard_id
+        mv_diskey: external_id
+        mv_sortkey:
+        - shard_id
+        - display_timestamp
+        view_schema: etl_reporting
+        view_name: zincum_transaction_info
+        sortkeys:
+        - shard_id
+        - display_timestamp
+        distkey: external_id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv-0
+    - transform-raw-to-csv-1
+    - transform-raw-to-csv-2
+    - transform-raw-to-csv-3
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: zincum_transaction_info_audit_log
+      manifest_path: rdbms/Zincum_Transaction_Info_Sharded/import-to-redshift/manifest
+      source_pipeline_name: Zincum_Transaction_Info_Sharded
+      source_job_name:
+        - transform-raw-to-csv-0
+        - transform-raw-to-csv-1
+        - transform-raw-to-csv-2
+        - transform-raw-to-csv-3
+      max_files_per_batch: 1500
+      max_records_per_batch: 100000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - shard_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - display_timestamp
+      - external_id
+      - initiator_user_id
+      - account_id
+      - amount
+      - currency
+      - title
+      - reference_text
+      - category
+      - is_user_category
+      - associated_user_ids
+      - link_id
+      - merchant_id
+      - is_visible
+      - type
+      - payment_scheme
+      - is_migration
+      - status
+      - merchant_name
+      - logo_uri
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+        - ods.zincum_transaction_info_latest_update_mv
+        - etl_reporting.zincum_transaction_info_mv

@@ -1,0 +1,45 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_rev_timestamp TIMESTAMPTZ,
+    audit_operation     VARCHAR(32),
+
+    id                  VARCHAR(255),
+    user_id             VARCHAR(255),
+    type                VARCHAR(100),
+    country             VARCHAR(10),
+    city                VARCHAR(150),
+    zip_code            VARCHAR(150),
+    house_number_block  VARCHAR(150),
+    street              VARCHAR(255),
+    address_line1       VARCHAR(255),
+    address_line2       VARCHAR(255),
+    state               VARCHAR(256),
+    is_co_address       BOOLEAN,
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+
+    etl_batch_id        TEXT,
+    etl_updated         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_audit_operation_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(audit_operation);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_user_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(user_id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_street_house_number_block_city_zip_code_cuntry_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(LOWER(street), LOWER(house_number_block), LOWER(city), LOWER(REGEXP_REPLACE(zip_code, '[^a-zA-Z0-9]+', '')::TEXT), LOWER(country));
+
+-- noqa: enable=all

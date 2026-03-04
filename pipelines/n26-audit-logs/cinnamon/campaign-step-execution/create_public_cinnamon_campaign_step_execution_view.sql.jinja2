@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.cinnamon_campaign_step_execution CASCADE;
+
+CREATE VIEW public.cinnamon_campaign_step_execution AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    campaign_step_id,
+    last_execution_date,
+    execution_date,
+    execution_count,
+    status,
+    processed_at,
+    automatic_reward_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.cinnamon_campaign_step_execution
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_campaign_step_execution OWNER TO {{ default_owner }};

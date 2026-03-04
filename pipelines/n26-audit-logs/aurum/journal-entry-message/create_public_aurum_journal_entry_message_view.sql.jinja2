@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.aurum_journal_entry_message CASCADE;
+
+CREATE VIEW public.aurum_journal_entry_message AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    --updated,
+    booking_code,
+    amount,
+    booking_time,
+    accepted_at,
+    account_id,
+    legal_entity,
+    transaction_id,
+    --note,
+    partition_key,
+    etl_updated
+FROM etl_reporting.aurum_journal_entry_message
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aurum_journal_entry_message OWNER TO {{ default_owner }};

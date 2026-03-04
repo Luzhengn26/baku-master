@@ -1,0 +1,57 @@
+name: Astatium_Wide_Table_Iceberg
+schedule: 3-59/15 * * * *
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Astatium
+- Wide-table
+- Iceberg
+description: Extract entire dml audit log from Astatium service DB and store as Iceberg
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+  - live
+resources:
+  cpu: 550m
+  memory: 4497Mi
+jobs:
+    create-athena-table:
+      job_type: RunSqlJob
+      depends_on: []
+      database:
+          service_name: athena_source_db
+      params:
+        run_mode: on-change
+        sql_template_paths:
+          - create_astatium_wide_iceberg_table.sql.jinja2
+        template_variables:
+          table_schema: ods
+          table_name: astatium_audit_logs
+          bucket_name: n26-etl
+          path_name: iceberg/ods
+          partition_columns:
+            - tbl_name
+            - day(rev_timestamp)
+
+    import-to-iceberg:
+      job_type: CopyFileToIcebergJob
+      depends_on:
+      - create-athena-table
+      source:
+        type: service
+        service_name: baku_s3_streams
+      destination:
+        service_name: iceberg_catalog
+      params:
+        schema_name: ods
+        table_name: astatium_audit_logs
+        source_pipeline_name: Astatium_Audit_Log_Dml
+        source_job_name: extract-postgresql-table-lower-bound-2023-09-26
+        max_files_per_batch: 100
+        max_records_per_batch: 1000000
+        input:
+          format: csv
+          delimiter: "\t"

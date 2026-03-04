@@ -1,0 +1,40 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    id                              VARCHAR(36) NOT NULL,
+    mandate_id                      VARCHAR(36) NOT NULL,
+    entity                          VARCHAR(32) NOT NULL,
+    entity_id                       VARCHAR(36) NOT NULL,
+    actor                           VARCHAR(32) NOT NULL,
+    mandate_type                    VARCHAR(64) NOT NULL,
+    payload_categoriy_ident         VARCHAR(32),
+    payload_provider_ident          VARCHAR(16),
+    payload_id                      VARCHAR(36),
+    payload_clark_id                INTEGER,
+    payload_contract_started_at     VARCHAR(26),
+    payload_contract_ended_at       TIMESTAMP,
+    payload_amount                  DECIMAL,
+    payload_amount_unit             VARCHAR(24),
+    payload_renewal_period_in_month INTEGER,
+    payload_payment_interval        VARCHAR(16),
+    payload_plan_ident              VARCHAR(16),
+    created_at                      TIMESTAMP NOT NULL,
+    updated_at                      TIMESTAMP NOT NULL,
+    etl_batch_id    TEXT,
+    etl_updated     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_mandate_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(mandate_id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

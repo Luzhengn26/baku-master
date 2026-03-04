@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.wdf_ledger_account_summary CASCADE;
+CREATE VIEW public.wdf_ledger_account_summary AS
+SELECT
+    raw_.ledger_account_summary_reference_id,
+    raw_.ledger_account_summary_name,
+    raw_.level_code,
+    raw_.level_name,
+    raw_.account_set_code,
+    raw_.account_set_name,
+    raw_.ledger_account_summary_level_1_code,
+    raw_.ledger_account_summary_level_1_name,
+    raw_.ledger_account_summary_level_2_code,
+    raw_.ledger_account_summary_level_2_name,
+    raw_.ledger_account_summary_level_3_code,
+    raw_.ledger_account_summary_level_3_name,
+    raw_.ledger_account_summary_level_4_code,
+    raw_.ledger_account_summary_level_4_name,
+    raw_.ledger_account_summary_level_5_code,
+    raw_.ledger_account_summary_level_5_name,
+    raw_.ledger_account_summary_level_6_code,
+    raw_.ledger_account_summary_level_6_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_ledger_account_summary_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_ledger_account_summary_raw.ledger_account_summary_reference_id,
+        max(wdf_ledger_account_summary_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_ledger_account_summary_raw
+    GROUP BY wdf_ledger_account_summary_raw.ledger_account_summary_reference_id
+) AS b
+    ON
+        raw_.ledger_account_summary_reference_id = b.ledger_account_summary_reference_id
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_ledger_account_summary OWNER TO data_admin;

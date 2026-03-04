@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_abtest_campaigns_s3_wrongnames CASCADE;
+CREATE OR REPLACE VIEW public_depr.mktg_lifecycle_abtest_campaigns_s3_wrongnames AS
+WITH abtest_campaigns AS (
+    SELECT
+        UserID__pc AS user_id,
+        RTRIM(LEFT(etl_source_file, CHARINDEX('[AB', etl_source_file)), '[') AS campaign_id,
+        TO_DATE(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[D\;\\d{8}'), '[D;', 2), 'YYYYMMDD') AS date, --noqa: L010
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[C\;[a-zA-Z0-9_]*'), '[C;', 2), '') AS category,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[SC\;[a-zA-Z0-9_]*'), '[SC;', 2), '') AS subcategory,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[N\;[a-zA-Z0-9_]*'), '[N;', 2), '') AS name,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[AB\;[a-zA-Z0-9_]*'), '[AB;', 2), '') AS abtest,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[CH\;[a-zA-Z0-9_]*'), '[CH;', 2), '') AS channel,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[F\;[a-zA-Z0-9_]*'), '[F;', 2), '') AS feature,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[PA\;[a-zA-Z0-9_]*'), '[PA;', 2), '') AS partner,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(etl_source_file, '\\[INC\;[a-zA-Z0-9_]*'), '[INC;', 2), '') AS incentive,
+        batch_id,
+        etl_source_file,
+        etl_updated
+    FROM etl_reporting_depr.mktg_lifecycle_abtest_campaigns_s3
+)
+SELECT DISTINCT etl_source_file
+FROM abtest_campaigns
+WHERE
+    TRUE
+    AND date IS NULL
+    OR category IS NULL
+    OR subcategory IS NULL
+    OR name IS NULL
+    OR abtest IS NULL
+    OR channel IS NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_abtest_campaigns_s3_wrongnames OWNER TO data_admin;

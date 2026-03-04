@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.simendan_porting_in CASCADE;
+
+CREATE VIEW public.simendan_porting_in AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    external_id,
+    user_id,
+    esim_id,
+    service_provider_id,
+    preferred_schedule_type,
+    preferred_porting_at,
+    status,
+    created,
+    updated,
+    --phone_number_to_port,
+    --current_phone_number,
+    current_phone_number_id,
+    cancelation_deadline_at,
+    completed_at,
+    rejected_at,
+    rejected_reason,
+    canceled_at,
+    initiated_at,
+    scheduled_at,
+    etl_updated
+FROM etl_reporting.simendan_porting_in
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_porting_in OWNER TO {{ default_owner }};

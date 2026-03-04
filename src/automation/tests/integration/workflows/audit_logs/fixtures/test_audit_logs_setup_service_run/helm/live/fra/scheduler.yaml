@@ -1,0 +1,7 @@
+env:
+
+  TESTDB_1_DB_PASSWORD: "vault:databases/data/psql/testdb_1/baku/reader#db.password"
+  TESTDB_1_DB_USER: "vault:databases/data/psql/testdb_1/baku/reader#db.username"
+
+  TESTDB_2_DB_PASSWORD: "vault:databases/data/psql/testdb_2/baku/reader#db.password"
+  TESTDB_2_DB_USER: "vault:databases/data/psql/testdb_2/baku/reader#db.username"

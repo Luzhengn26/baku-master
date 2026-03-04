@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.gsheets_total_costs CASCADE;
+
+CREATE VIEW public.gsheets_total_costs AS
+SELECT
+    invoice_id,
+    month_year,
+    vendor_name,
+    total_fcp_amount_without_vat,
+    watchlist_screening_costs,
+    selfie_verification_costs,
+    client_document_renewal_costs,
+    autoident_costs,
+    info4c_costs,
+    imtf_fico_costs,
+    watchlist_screening_volumes,
+    selfie_verification_volumes,
+    client_document_renewal_volumes,
+    client_document_renewal_resubmission_volumes,
+    autoident_volumes,
+    etl_updated
+FROM etl_reporting.gsheets_total_costs
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_total_costs OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_total_costs TO {{ reader }};
+{% endfor %}

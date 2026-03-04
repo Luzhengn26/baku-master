@@ -1,0 +1,13 @@
+{% for suffix in table_name_suffixes|default([none], true) -%}
+{% if suffix is not none -%}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{%- endif %}
+
+{%- for col in view_aliases -%}
+{% if col['description'] -%}
+COMMENT ON COLUMN {{ table_schema | default('ods', true) }}.{{ table_name }}.{{ col['name'] }} IS '{{ col["description"] }}';
+{%- endif %}
+{% endfor -%}
+
+{# End of suffix loop -#}
+{% endfor %}

@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    domain_rating   VARCHAR(4000) ENCODE ZSTD,
+    referring_url   VARCHAR(4000) ENCODE ZSTD,
+    target_url      VARCHAR(4000) ENCODE ZSTD,
+    anchor          VARCHAR(4000) ENCODE ZSTD,
+    first_seen      VARCHAR(4000) ENCODE ZSTD,
+    domain_traffic  VARCHAR(4000) ENCODE ZSTD,
+    type            VARCHAR(4000) ENCODE ZSTD,
+    follow          VARCHAR(4000) ENCODE ZSTD,
+    category        VARCHAR(4000) ENCODE ZSTD,
+    batch_id        VARCHAR(256) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

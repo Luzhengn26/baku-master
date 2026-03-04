@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.nd_document CASCADE;
+
+CREATE VIEW etl_reporting.nd_document AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    storage_key,
+    type,
+    locale,
+    source,
+    metadata,
+    external_id
+FROM etl_reporting.neodymium_document
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_document OWNER TO {{ default_owner }};

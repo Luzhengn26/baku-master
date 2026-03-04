@@ -1,0 +1,33 @@
+version: 2
+
+registries:
+  artifactory-terraform:
+    type: terraform-registry
+    url: https://artifactory.cd-tech26.de
+    token: ${{ secrets.DEPENDABOT_TERRAFORM_MODULES_ARTIFACTORY }}
+
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  - package-ecosystem: "terraform"
+    directory: "monitoring/modules/service-monitors"
+    registries:
+    - artifactory-terraform
+    schedule:
+      interval: "weekly"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      updates:
+        patterns:
+          - "*"
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    exclude-paths:
+      - "requirements/airflow-constraints-*"

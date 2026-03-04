@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.curium_segmentation CASCADE;
+
+CREATE VIEW public.curium_segmentation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    created,
+    updated,
+    id,
+    user_id,
+    experiment,
+    segment,
+
+    etl_updated
+FROM etl_reporting.curium_segmentation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.curium_segmentation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.curium_segmentation TO {{ reader }};
+{%- endfor %}

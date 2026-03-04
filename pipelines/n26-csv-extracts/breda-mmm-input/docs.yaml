@@ -1,0 +1,46 @@
+name: breda_mmm_input
+description: This table stores the output of Bredas predictions for MMM.
+columns:
+- name: market
+  description: Market to which cost and inventory was targeted to
+- name: date
+  description: "Date to which the data pertains \u2013 calendar date"
+- name: channel
+  description: Channel to which the MMM inference is attributed to (according to our
+    Marketing Hierarchy Framework).
+- name: placement
+  description: "Platform the MMM inference is attributed to \u2013 e.g. Google Ads,\
+    \ Facebook, YouTube, etc."
+- name: funnel_step
+  description: "Funnel step to which the inventory can be associated with depending\
+    \ on the overall campaign cluster objective \u2013 e.g. Awareness, Consideration,\
+    \ or Conversion."
+- name: campaign_cluster
+  description: Overarching cluster of the inventory. Logic varies according to the
+    channel. For more details please refer to the MMM documentation linked in the
+    table description.
+- name: inventory_type
+  description: Category of the inventory displayed through the channels to which the
+    MMM inference is related to. For more details please refer to the MMM documentation
+    linked in the table description.
+- name: cluster_type
+  description: Category of the cluster according to the overarching campaign to which
+    the MMM inference is related to. For more details please refer to the MMM documentation
+    linked in the table description.
+- name: metric
+  description: Metric name for respective value.. e.g Impressions, Clicks, Reach,
+    Signup
+- name: value
+  description: Value of the respective metric for the lowest granularity
+- name: extraction_date
+  description: The date and time when the data was extracted from the service Breda
+    before running the inference
+- name: run_id
+  description: Unique ID for the job run in Breda. Can be used to join inputs with
+    outputs.
+- name: batch_id
+  description: Unique ID of the batch processed by Baku to update the table
+- name: etl_updated_at
+  description: Timestamp when the row was last updated in the DWH
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

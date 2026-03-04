@@ -1,0 +1,213 @@
+name: Mambu_Savings_Transaction
+schedule: 1-59/5 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract Mambu savings transaction table from Mambu DMS Replica and copy
+  to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 530m
+  memory: 254Mi
+jobs:
+  create-table-20250117123000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_savings_transaction_20250117123000_table.sql.jinja2
+      - create_etl_reporting_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mmbr_savings_transaction_20250117123000
+        view_schema: etl_reporting
+        view_name: mmbr_savings_transaction
+        sortkeys: ['updated_etl', 'encoded_key']
+        distkey: encoded_key
+        table_name_suffixes:
+        - landing
+        - current
+
+  extract-savings-transaction-data-20250117123000:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-table-20250117123000
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: savingstransaction
+        source_columns:
+        - ENCODEDKEY
+        - AMOUNT
+        - BALANCE
+        - BRANCHKEY
+        - CENTREKEY
+        - COMMENT
+        - DETAILS_ENCODEDKEY_OID
+        - PARENTACCOUNTKEY
+        - CREATIONDATE
+        - TRANSACTIONID
+        - TRANSACTIONPERFORMERKEY
+        - TYPE
+        - USERKEY
+        - REVERSALTRANSACTIONKEY
+        - LINKEDLOANTRANSACTIONKEY
+        - LINKEDSAVINGSTRANSACTIONKEY
+        - OVERDRAFTINTERESTAMOUNT
+        - OVERDRAFTFEESAMOUNT
+        - OVERDRAFTAMOUNT
+        - ENTRYDATE
+        - FUNDSAMOUNT
+        - FEESAMOUNT
+        - INTERESTAMOUNT
+        - MIGRATIONEVENTKEY
+        - PRODUCTTYPEKEY
+        - TAXRATE_ENCODEDKEY_OID
+        - OVERDRAFT_INDEXRATE_KEY
+        - TILLKEY
+        - CURRENCYCODE
+        - INTERESTRATE
+        - OVERDRAFTINTERESTRATE
+        - OVERDRAFTLIMIT
+        - FRACTIONAMOUNT
+        - PRECISEINTERESTAMOUNT
+        - TECHNICALOVERDRAFTAMOUNT
+        - TECHNICALOVERDRAFTINTERESTAMOUNT
+        - EXTERNALID
+        - PAYMENTORDERID
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 200000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-to-redshift-20250117123000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-savings-transaction-data-20250117123000
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mmbr_savings_transaction_20250117123000_landing
+      manifest_path: rdbms/Mambu_Savings_Transaction/manifest
+      source_pipeline_name: Mambu_Savings_Transaction
+      source_job_name:
+      - extract-savings-transaction-data-20250117123000
+      - extract-savings-transaction-data-missing-data-20250227123000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - amount
+      - balance
+      - branch_key
+      - centre_key
+      - comment
+      - details_encoded_key_oid
+      - parent_account_key
+      - creation_date
+      - transaction_id
+      - transaction_performer_key
+      - type
+      - user_key
+      - reversal_transaction_key
+      - linked_loan_transaction_key
+      - linked_savings_transaction_key
+      - overdraft_interest_amount
+      - overdraft_fees_amount
+      - overdraft_amount
+      - entry_date
+      - funds_amount
+      - fees_amount
+      - interest_amount
+      - migration_event_key
+      - product_type_key
+      - tax_rate_encoded_key
+      - overdraft_index_rate_key
+      - till_key
+      - currency_code
+      - interest_rate
+      - overdraf_tinterest_rate
+      - overdraft_limit
+      - fraction_amount
+      - precise_interest_amount
+      - technical_overdraft_amount
+      - technical_overdraft_interest_amount
+      - external_id
+      - payment_order_id
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view-20250117123000:
+    depends_on:
+    - create-table-20250117123000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mmbr_savings_transaction_view.sql.jinja2
+
+  merge-and-archive-20250117123000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20250117123000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: false
+        table_schema: ods
+        table_name: mmbr_savings_transaction_20250117123000
+        primary_keys:
+        - encoded_key
+        fetch_column: updated_etl

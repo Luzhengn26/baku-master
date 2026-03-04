@@ -1,0 +1,177 @@
+name: Import_Mktg_Tiktok_Data
+owner: marketing-analytics@n26.com
+tags:
+- Deprecated
+- Import
+- S3
+- Google_Sheets
+- mktg_tiktok
+description: Extract google sheet data from sheet_id -> 18AT6d-Myx0drLWT7Y8m-6Goos6mXcDAgbUY2pr-cf6c
+  and tab_name -> mktg_tiktok.
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 512Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 18AT6d-Myx0drLWT7Y8m-6Goos6mXcDAgbUY2pr-cf6c
+        tab_name: mktg_tiktok
+        tab_columns:
+        - campaign_name
+        - adgroup_name
+        - campaign_id
+        - adgroup_id
+        - ad_name
+        - ad_id
+        - bid
+        - bid_strategy
+        - adgroup_budget
+        - campaign_budget
+        - placement_type
+        - bid_objective
+        - adgroup_budget_type
+        - campaign_budget_type
+        - objective
+        - optimization_goal
+        - date
+        - cost
+        - impressions
+        - clicks
+        - reach
+        - frequency
+        - conversions
+        - video_views
+        - video_views_2s
+        - video_views_6s
+        - video_views_100p
+        - video_views_75p
+        - video_views_50p
+        - video_views_25p
+        - avg_watch_time_per_video_view
+        - currency
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_mktg_tiktok_table.sql.jinja2
+      - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: gsheets_mktg_tiktok_raw
+        view_schema: etl_reporting_depr
+        view_name: gsheets_mktg_tiktok
+        sortkeys:
+        - snapshot_time
+        distkey: snapshot_time
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: gsheets_mktg_tiktok_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Mktg_Tiktok_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - snapshot_time
+      - campaign_name
+      - adgroup_name
+      - campaign_id
+      - adgroup_id
+      - ad_name
+      - ad_id
+      - bid
+      - bid_strategy
+      - adgroup_budget
+      - campaign_budget
+      - placement_type
+      - bid_objective
+      - adgroup_budget_type
+      - campaign_budget_type
+      - objective
+      - optimization_goal
+      - date
+      - cost
+      - impressions
+      - clicks
+      - reach
+      - frequency
+      - conversions
+      - video_views
+      - video_views_2s
+      - video_views_6s
+      - video_views_100p
+      - video_views_75p
+      - video_views_50p
+      - video_views_25p
+      - avg_watch_time_per_video_view
+      - currency
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_mktg_tiktok_raw
+        snapshot_limit: 10

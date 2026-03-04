@@ -1,0 +1,40 @@
+DROP VIEW IF EXISTS public.clearinghouse_credit_transfer_claim_of_non_receipt_outgoing CASCADE;
+
+CREATE VIEW public.clearinghouse_credit_transfer_claim_of_non_receipt_outgoing AS
+SELECT
+    id,
+    bulk_id,
+    expected_submission_date_time,
+    submission_date_time,
+    operation_id,
+    attempt,
+    case_id,
+    original_message_id,
+    original_message_name_id,
+    original_creditor_bic,
+    --original_creditor_iban,
+    --original_creditor_name,
+    original_debtor_bic,
+    --original_debtor_iban,
+    --original_debtor_name,
+    --original_debtor_country,
+    --original_debtor_address_line1,
+    --original_debtor_address_line2,
+    original_instruction_id,
+    original_end_to_end_id,
+    --original_reference_text,
+    original_transaction_id,
+    original_settlement_amount,
+    original_settlement_currency,
+    original_settlement_date,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_claim_of_non_receipt_outgoing
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.clearinghouse_credit_transfer_claim_of_non_receipt_outgoing OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.clearinghouse_credit_transfer_claim_of_non_receipt_outgoing TO {{ reader }};
+{%- endfor %}

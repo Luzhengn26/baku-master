@@ -1,0 +1,25 @@
+name: methane_user_onboarding_account_type
+description: contains the selected account type of the user
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: The user id stored in Customer after signup complete
+- name: account_type
+  description: the selected account type by the user
+- name: created
+  description: Actual creation date of the row in this table
+- name: updated
+  description: Last update date of the row
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

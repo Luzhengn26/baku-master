@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.mo_income_data_person_financial CASCADE;
+
+CREATE VIEW public.mo_income_data_person_financial AS
+SELECT
+    personnumber,
+    loannumber,
+    applicationindexnumber,
+    alimonypaidamount,
+    alimonyreceivedamount,
+    testincome,
+    etl_updated
+FROM etl_reporting.mo_income_data_person_financial
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_income_data_person_financial OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_income_data_person_financial TO {{ reader }};
+{%- endfor %}

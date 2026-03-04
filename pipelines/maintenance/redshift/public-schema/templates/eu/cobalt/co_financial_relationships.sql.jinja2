@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.co_financial_relationships CASCADE;
+
+CREATE VIEW public.co_financial_relationships AS
+SELECT
+    updated_cobalt.relationship_id,
+    updated_cobalt.user_id,
+    updated_cobalt.friend_user_id,
+    updated_cobalt.created::timestamp without time zone,
+    updated_cobalt.updated::timestamp without time zone,
+    updated_cobalt.status,
+    u.user_created
+FROM etl_reporting.cobalt_financial_relationships AS updated_cobalt
+LEFT JOIN etl_reporting.cmd_users AS u
+    ON updated_cobalt.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.co_financial_relationships OWNER TO {{ default_owner }};
+
+{% for reader in public_view_readers %}
+GRANT SELECT ON public.co_financial_relationships TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.radonium_retention_period_passed_acknowledgment CASCADE;
+
+CREATE VIEW public.radonium_retention_period_passed_acknowledgment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --id,
+    --year_month,
+    created,
+    --updated,
+    user_id,
+    service_name,
+    event_json,
+    etl_updated
+FROM etl_reporting.radonium_retention_period_passed_acknowledgment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.radonium_retention_period_passed_acknowledgment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.radonium_retention_period_passed_acknowledgment TO {{ reader }};
+{%- endfor %}

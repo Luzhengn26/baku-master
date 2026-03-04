@@ -1,0 +1,22 @@
+### :gem: Redshift User Group Provisioning
+
+:bust_in_silhouette: **User**: {{ email }} (`{{ redshift_username }}`)
+
+#### :white_check_mark: Groups Added
+
+| Group | Ticket |
+|-------|--------|
+{% for role in roles -%}
+| `{{ role.role }}` | [{{ role.ticket_key }}]({{ jira_base_url }}/{{ role.ticket_key }}) |
+{% endfor %}
+
+#### :butterfly: Tasks
+
+- [ ] Review group membership is correct
+- [ ] Merge this PR
+- [ ] Verify user can connect to Redshift after deploy
+
+#### :page_with_curl: Notes
+
+- YAML modified: `{{ yaml_path }}`
+- This PR was created automatically by the IAM automation script.

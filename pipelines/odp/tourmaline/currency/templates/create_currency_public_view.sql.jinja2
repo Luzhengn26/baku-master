@@ -1,0 +1,12 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    country_code,
+    code,
+    name,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

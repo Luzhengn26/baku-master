@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.simendan_account_subscriber CASCADE;
+
+CREATE VIEW public.simendan_account_subscriber AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    account_id,
+    subscriber_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_account_subscriber
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_account_subscriber OWNER TO {{ default_owner }};

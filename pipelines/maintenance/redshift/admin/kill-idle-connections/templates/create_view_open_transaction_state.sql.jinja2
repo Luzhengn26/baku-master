@@ -1,0 +1,61 @@
+CREATE OR REPLACE VIEW admin.v_open_transaction_state AS
+SELECT
+    TRIM(a.txn_owner)                            AS txn_owner,
+    TRIM(a.txn_db)                               AS txn_db,
+    a.xid,
+    a.pid,
+    a.txn_start,
+    GETDATE()                                    AS currenttime,
+    DATEDIFF(S, a.txn_start, GETDATE()) / 86400 || ' days '
+    || DATEDIFF(S, a.txn_start, GETDATE()) % 86400 / 3600 || ' hrs '
+    || DATEDIFF(S, a.txn_start, GETDATE()) % 3600 / 60 || ' mins '
+    || CASE WHEN a.txn_start > GETDATE() THEN 0 ELSE DATEDIFF(S, a.txn_start, GETDATE()) % 60 END
+    || ' secs'  AS txn_duration,
+    c.prev_query_endtime,
+    c.type      AS prev_query_type,
+    c.prev_querytext,
+    b.starttime                                  AS current_query_starttime,
+    CASE
+        WHEN b.starttime IS NOT NULL AND GETDATE() > b.starttime
+            THEN DATEDIFF(S, b.starttime, GETDATE())
+        WHEN b.starttime IS NOT NULL THEN 0
+    END                                          AS secs_since_current_query,
+    COALESCE(TRIM(SUBSTRING(b.text, 1, 75)), d.query) AS current_querytext,
+    CASE
+        WHEN DATEDIFF(S, c.prev_query_endtime, GETDATE()) >= 60 AND b.starttime IS NULL
+            THEN DATEDIFF(S, c.prev_query_endtime, GETDATE())
+    END AS idle_secs,
+    CASE
+        WHEN c.prev_query_endtime IS NULL THEN 'WAITING'
+        WHEN DATEDIFF(S, c.prev_query_endtime, GETDATE()) < 60 OR DATEDIFF(S, a.txn_start, GETDATE()) < 60 OR b.starttime IS NOT NULL
+            THEN 'ACTIVE'
+        ELSE 'IDLE'
+    END AS transaction_state
+FROM svv_transactions AS a
+LEFT JOIN stv_inflight AS b
+    ON a.xid = b.xid
+LEFT JOIN (
+    SELECT
+        pid,
+        query
+    FROM   stv_recents
+    WHERE  status != 'Done'
+) AS d ON a.pid = d.pid
+LEFT JOIN (
+    SELECT x.*
+    FROM (
+        SELECT
+            xid,
+            endtime AS prev_query_endtime,
+            type,
+            Substring(text, 1, 75)     AS prev_querytext,
+            ROW_NUMBER() OVER (PARTITION BY xid ORDER BY endtime DESC) AS rownum
+        FROM svl_statementtext
+        WHERE sequence = 0
+    ) AS x
+    WHERE  x.rownum = 1
+) AS c ON a.xid = c.xid
+WHERE a.lockable_object_type = 'transactionid'
+    AND a.pid != PG_BACKEND_PID();
+
+ALTER TABLE admin.v_open_transaction_state OWNER TO {{ default_owner }};

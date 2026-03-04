@@ -1,0 +1,188 @@
+name: Zincum_Tag
+schedule: 4-59/5 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Zincum
+  - Sharded
+description: Extract audit logs from Zincum and filter data from the "tag" table
+allow_parallel_pipelines: False
+regions:
+  - fra
+environments:
+  - live
+resources:
+  cpu: 520m
+  memory: 192Mi
+jobs:
+  transform-raw-to-csv-20250411163000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+        - Zincum_Audit_Log_Dml_Shard_0
+        - Zincum_Audit_Log_Dml_Shard_1
+        - Zincum_Audit_Log_Dml_Shard_2
+        - Zincum_Audit_Log_Dml_Shard_3
+        - Zincum_Audit_Log_Dml_Shard_4
+        - Zincum_Audit_Log_Dml_Shard_5
+        - Zincum_Audit_Log_Dml_Shard_6
+        - Zincum_Audit_Log_Dml_Shard_7
+        - Zincum_Audit_Log_Dml_Shard_8
+        - Zincum_Audit_Log_Dml_Shard_9
+        - Zincum_Audit_Log_Dml_Shard_10
+        - Zincum_Audit_Log_Dml_Shard_11
+        - Zincum_Audit_Log_Dml_Shard_12
+        - Zincum_Audit_Log_Dml_Shard_13
+        - Zincum_Audit_Log_Dml_Shard_14
+        - Zincum_Audit_Log_Dml_Shard_15
+        - Zincum_Audit_Log_Dml_Shard_16
+        - Zincum_Audit_Log_Dml_Shard_17
+        - Zincum_Audit_Log_Dml_Shard_18
+        - Zincum_Audit_Log_Dml_Shard_19
+        - Zincum_Audit_Log_Dml_Shard_20
+        - Zincum_Audit_Log_Dml_Shard_21
+        - Zincum_Audit_Log_Dml_Shard_22
+        - Zincum_Audit_Log_Dml_Shard_23
+        - Zincum_Audit_Log_Dml_Shard_24
+        - Zincum_Audit_Log_Dml_Shard_25
+        - Zincum_Audit_Log_Dml_Shard_26
+        - Zincum_Audit_Log_Dml_Shard_27
+        - Zincum_Audit_Log_Dml_Shard_28
+        - Zincum_Audit_Log_Dml_Shard_29
+        - Zincum_Audit_Log_Dml_Shard_30
+        - Zincum_Audit_Log_Dml_Shard_31
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)tag(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 8
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - shard_id
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - shard_id
+          - row_data.id
+          - row_data.created
+          - row_data.updated
+          - row_data.transaction_id
+          - row_data.transaction_display_timestamp
+          - row_data.user_id
+          - row_data.tag
+          - row_data.search_tag
+          - row_data.type
+          - row_data.account_id
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  create-table-20250411163000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_zincum_tag_20250411163000_table.sql.jinja2
+        - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: zincum_tag_20250411163000_audit_log
+        view_schema: etl_reporting
+        view_name: zincum_tag
+        source_primary_keys:
+          - id
+          - transaction_display_timestamp
+          - audit_shard_id
+        sortkeys: none
+        diststyle: ALL
+
+  import-to-redshift20250411163000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-20250411163000
+      - transform-raw-to-csv-20250411163000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: zincum_tag_20250411163000_audit_log
+      manifest_path: rdbms/Zincum_Tag/import-to-redshift-20250411163000/manifest
+      source_pipeline_name: Zincum_Tag
+      source_job_name: transform-raw-to-csv-20250411163000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - audit_shard_id
+        - id
+        - created
+        - updated
+        - transaction_id
+        - transaction_display_timestamp
+        - user_id
+        - '"tag"'
+        - search_tag
+        - type
+        - account_id
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

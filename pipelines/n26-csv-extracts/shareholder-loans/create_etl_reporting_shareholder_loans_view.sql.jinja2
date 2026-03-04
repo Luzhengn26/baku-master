@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS etl_reporting.{{ view_name }};
+
+CREATE VIEW etl_reporting.{{ view_name }} AS
+SELECT
+    date,
+    entid,
+    custid,
+    first_name,
+    last_name,
+    birthdate,
+    country,
+    zip_code,
+    city,
+    address,
+    economic_sector,
+    loan_type,
+    loanid,
+    date_loan_approval,
+    date_loan_end,
+    account_balance,
+    accrued_interest,
+    npl_status,
+    npl_status_change_date,
+    pd,
+    gllp,
+    sllp,
+    etl_source_file,
+    etl_updated
+FROM (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY custid, date ORDER BY etl_updated DESC) AS latest_flag
+    FROM etl_reporting.{{ table_name }}
+) AS temp
+WHERE latest_flag = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ view_name }} OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.{{ view_name }} TO {{ reader }};
+{% endfor %}

@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.mktg_sensor_tower_maus;
+
+CREATE VIEW public.mktg_sensor_tower_maus AS
+SELECT
+    app_id,
+    country,
+    date,
+    maus_unified,
+    maus_iphone,
+    maus_android,
+    maus_ipad,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_sensor_tower_maus
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_sensor_tower_maus OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_sensor_tower_maus TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_sensor_tower_maus
+ORDER BY 1 LIMIT 0;

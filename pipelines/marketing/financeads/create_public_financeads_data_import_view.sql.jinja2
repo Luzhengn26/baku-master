@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.mktg_financeads_orderid CASCADE;
+CREATE OR REPLACE VIEW public.mktg_financeads_orderid AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_financeads_orderid
+    GROUP BY etl_source_file
+),
+
+current_state AS (
+    SELECT
+        t.*,
+        ROW_NUMBER() OVER (PARTITION BY t.order_id ORDER BY t.finance_ads_updated_at DESC) AS row_num
+    FROM etl_reporting.mktg_financeads_orderid AS t
+    INNER JOIN latest_state USING (etl_source_file, etl_updated)
+)
+SELECT
+    order_id,
+    description,
+    category,
+    value,
+    affiliate,
+    affiliate_id,
+    provision,
+    network_provision,
+    status,
+    provisionsart,
+    finance_ads_updated_at,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM current_state
+WHERE row_num = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_financeads_orderid OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_financeads_orderid TO {{ reader }};
+{%- endfor %}

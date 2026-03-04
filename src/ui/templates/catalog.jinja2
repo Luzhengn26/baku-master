@@ -1,0 +1,43 @@
+{% extends "base.jinja2" %}
+
+{% block title %}
+Pipeline catalog
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+{% for pipeline, msg_list in messages.items() %}
+{% if msg_list %}
+  {% for msg in msg_list %}
+    <blockquote><span class="{{ msg['type'] }}">{{ msg['type'] }}</span> in pipeline <b>{{ pipeline }}</b>: {{ msg['msg'] }}</blockquote>
+  {% endfor %}
+{% endif %}
+{% endfor %}
+</div>
+
+<div class="row">
+    <div class="column column-100">
+        <table>
+            <tr>
+                <th></th>
+                <th></th>
+                <th></th>
+                <th>Pipeline name</th>
+                <th>Description</th>
+                <th>Tags</th>
+            </tr>
+            {% for pipeline in pipelines.values() %}
+            <tr>
+                <td>{% include "pipeline_is_active.jinja2" %}</td>
+                <td>{% include "pipeline_is_locked.jinja2" %}</td>
+                <td>{% include "pipeline_status.jinja2" %}</td>
+                <td><a href="{{ url_for('pipeline_page', pipeline_name=pipeline.name) }}">{{ pipeline.name }}</a></td>
+                <td>{{ pipeline.description | default('No description available') | truncate(80) | urlize(1024, target='_blank') }}</td>
+                <td>{% include "pipeline_tags.jinja2" %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endblock %}

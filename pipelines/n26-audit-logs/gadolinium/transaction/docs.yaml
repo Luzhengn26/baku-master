@@ -1,0 +1,69 @@
+name: gadolinium_transaction
+description: Details of all card transactions that are performed by N26 users
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: link_id
+  description: The link id of a transaction
+- name: timestamp
+  description: Time at which transaction was performed
+- name: type
+  description: Type of transaction
+- name: card_id
+  description: Card id of the card which was used for transaction
+- name: user_id
+  description: User id of the user who performed the transaction
+- name: account_id
+  description: Account id of a user with which the card is linked
+- name: amount_value
+  description: Monetary value of the transaction
+- name: amount_currency
+  description: Currency in which the transaction was performed
+- name: merchant
+  description: Unique identifier of the merchant at where transaction was performed
+- name: arn
+  description: Acquirer Reference Number of the transaction
+- name: created
+  description: Time stamp for when the row was added
+- name: updated
+  description: Time stamp for when the row was updated (It never gets updated since
+    transaction record is a fact and non-updatable)
+- name: is_atm
+  description: Flag indicating whether the transaction was ATM confirmed or not
+- name: wallet
+  description: Enumeration representing whether the transaction was made with a digital
+    wallet
+- name: is_pin_confirmed
+  description: Flag indicating whether the transaction was pin confirmed or not
+- name: transaction_condition
+  description: The condition under which the transaction was made
+- name: sca_status
+  description: Strong Customer Authentication (SCA) status.
+- name: story_initiated_timestamp
+  description: Timestamp of first AA transaction
+- name: ecommerce_security_level_indicator
+  description: Ecommerce security level indicator
+- name: mcc
+  description: Merchant Category Code,
+- name: card_processor_transaction_id
+  description: Transaction identifier from the card processor system
+- name: original_amount_value
+  description: Original amount value
+- name: original_currency
+  description: Original amount currency
+- name: is_second_presentment
+  description: If true, indicates that this transaction is a second presentment
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

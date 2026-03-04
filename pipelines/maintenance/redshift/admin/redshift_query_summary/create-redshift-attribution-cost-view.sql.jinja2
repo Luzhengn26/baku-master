@@ -1,0 +1,151 @@
+DROP VIEW IF EXISTS admin.redshift_cost_attribution;
+
+CREATE OR REPLACE VIEW admin.redshift_cost_attribution AS
+WITH redshift_cluster_node AS (
+    SELECT
+        count(*) AS node_count,
+        /* Check the pricing based on the AWS region in which the Amazon Redshift cluster is located */
+        15.578 AS price_per_node_per_hour,                                                /* Modify this based on the price per hour of the compute node (Check https://aws.amazon.com/redshift/pricing/) */
+        24 AS daily_operation_hour,                                                       /* Modify this based on the number of hours the Amazon Redshift cluster is available (default is 24 hours if using a Reserved instance) */
+        5.0 AS spectrum_price_per_tb,                                                     /* Check https://aws.amazon.com/redshift/pricing/#Redshift_Spectrum_pricing */
+        cast(0.004327 AS decimal(26,6)) AS concurrency_price_per_second,                  /* Check https://aws.amazon.com/redshift/pricing/#Concurrency_Scaling_pricing */
+        /* Sum of rated score should be equivalent to 1 */
+        /* cpu_rated_score + disk_io_rated_score + execution_rated_score = 1 */
+        cast(0.25 AS decimal(26,6)) AS cpu_rated_score,                                   /* Modify this based on the percentage that should be allocated to the cost */
+        cast(0.25 AS decimal(26,6)) AS disk_io_rated_score,                               /* Modify this based on the percentage that should be allocated to the cost */
+        cast(0.5 AS decimal(26,6)) AS execution_rated_score,                              /* Modify this based on the percentage that should be allocated to the cost */
+        cast(
+            count(*)
+            * 15.578                                                                          /* Modify this based on the price per hour of the compute node (Check https://aws.amazon.com/redshift/pricing/) */
+            * 24 AS decimal(26,6)
+        ) AS daily_redshift_compute_cost,                             /* Modify this based on the number of hours the Amazon Redshift cluster is available (default is 24 hours if using a Reserved instance) */
+        sum(snsc.used) AS cluster_storage_used_mb,
+        sum(snsc.capacity) AS cluster_storage_capacity_mb,
+        sum(snsc.used * .000001) AS cluster_storage_used_tb,
+        sum(snsc.capacity * .000001) AS cluster_storage_capacity_tb,
+        sum(cast(snsc.used AS decimal(26,6))) / sum(cast(snsc.capacity AS decimal(26,6))) * 100 AS cluster_storage_utilization
+    FROM pg_catalog.stv_node_storage_capacity AS snsc
+),
+redshift_cluster_summary AS (
+    SELECT
+        count(*)                                                                                         AS total_query_count,
+        sum(rqs.query_cpu_time_secs)                                                                     AS total_main_cluster_cpu_time_secs,
+        sum(CASE WHEN rqs.used_concurrency_scaling = 0 THEN rqs.query_execution_time_secs ELSE 0 END) AS total_main_cluster_execution_time_secs,
+        sum(rqs.query_blocks_read_mb) + sum(rqs.query_temp_blocks_to_disk_mb)                            AS total_main_cluster_disk_io_mb,
+        sum(CASE WHEN rqs.used_concurrency_scaling = 1 THEN rqs.query_execution_time_secs ELSE 0 END) AS total_burst_cluster_execution_time_secs,
+        sum(rqs.rated_spectrum_scan_size_mb)                                                             AS total_rated_spectrum_scan_size_mb,
+        sum(rqs.actual_spectrum_scan_size_mb)                                                            AS total_actual_spectrum_scan_size_mb,
+        max(rcn.daily_redshift_compute_cost)                                                             AS daily_redshift_compute_cost,
+        max(rcn.spectrum_price_per_tb)                                                                   AS redshift_spectrum_price_per_tb,
+        max(rcn.concurrency_price_per_second)                                                            AS redshift_burst_price_per_second,
+        max(rcn.daily_operation_hour)                                                                    AS redshift_daily_operation_hour,
+        max(rcn.cluster_storage_utilization)                                                             AS redshift_storage_utilization,
+        max(rcn.cpu_rated_score)                                                                         AS cpu_rated_score,
+        max(rcn.disk_io_rated_score)                                                                     AS disk_io_rated_score,
+        max(rcn.execution_rated_score)                                                                   AS execution_rated_score
+    FROM admin.redshift_query_summary AS rqs
+    CROSS JOIN redshift_cluster_node AS rcn
+    WHERE rqs.start_time_utc > '2023-11-27'
+),
+redshift_cost_attribution AS (
+    SELECT
+        rqs.db_user_id,
+        rqs.db_user_name,
+        rqs.is_superuser,
+        rqs.label,
+        rqs.database_name,
+        rqs.query_type,
+        rqs.query_id,
+        rqs.queue_name,
+        rqs.query_cpu_time_secs,
+        rqs.query_cpu_time_secs / CASE WHEN rcs.total_main_cluster_cpu_time_secs > 0 THEN rcs.total_main_cluster_cpu_time_secs ELSE 1 END AS query_cpu_time_ratio,
+        cast((rqs.query_cpu_time_secs / CASE WHEN rcs.total_main_cluster_cpu_time_secs > 0 THEN rcs.total_main_cluster_cpu_time_secs ELSE 1 END) * rcs.daily_redshift_compute_cost AS decimal(26,6)) AS query_cpu_cost,
+        rqs.query_execution_time_secs,
+        rqs.query_execution_time_secs / CASE WHEN rcs.total_main_cluster_execution_time_secs > 0 THEN rcs.total_main_cluster_execution_time_secs ELSE 1 END AS query_execution_time_ratio,
+        cast((rqs.query_execution_time_secs / CASE WHEN rcs.total_main_cluster_execution_time_secs > 0 THEN rcs.total_main_cluster_execution_time_secs ELSE 1 END) * rcs.daily_redshift_compute_cost AS decimal(26,6)) AS query_execution_cost,
+        rqs.query_blocks_read_mb + rqs.query_temp_blocks_to_disk_mb AS query_disk_io_mb,
+        cast((rqs.query_blocks_read_mb + rqs.query_temp_blocks_to_disk_mb) AS decimal(26,6)) / CASE WHEN rcs.total_main_cluster_disk_io_mb > 0 THEN rcs.total_main_cluster_disk_io_mb ELSE 1 END AS query_disk_io_ratio,
+        cast((cast((rqs.query_blocks_read_mb + rqs.query_temp_blocks_to_disk_mb) AS decimal(26,6)) / CASE WHEN rcs.total_main_cluster_disk_io_mb > 0 THEN rcs.total_main_cluster_disk_io_mb ELSE 1 END) * rcs.daily_redshift_compute_cost AS decimal(26,6)) AS query_disk_io_cost,
+        rqs.actual_spectrum_scan_size_mb,
+        rqs.rated_spectrum_scan_size_mb,
+        cast((rqs.rated_spectrum_scan_size_mb / 1024.0 / 1024.0) * rcs.redshift_spectrum_price_per_tb AS decimal(26,6)) AS redshift_spectrum_cost,
+        rcs.redshift_spectrum_price_per_tb,
+        rcs.total_main_cluster_cpu_time_secs,
+        rcs.total_main_cluster_execution_time_secs,
+        rcs.total_main_cluster_disk_io_mb,
+        rcs.total_burst_cluster_execution_time_secs,
+        rcs.total_rated_spectrum_scan_size_mb,
+        (rcs.total_main_cluster_execution_time_secs / (3600.0 * rcs.redshift_daily_operation_hour)) * 100 AS redshift_compute_utilization,
+        rcs.redshift_storage_utilization,
+        rcs.cpu_rated_score,
+        rcs.disk_io_rated_score,
+        rcs.execution_rated_score,
+        rcs.daily_redshift_compute_cost,
+        rqs.used_concurrency_scaling,
+        rqs.used_result_caching,
+        rqs.event_timestamp_utc,
+        rqs.event_date_utc
+    FROM admin.redshift_query_summary AS rqs
+    CROSS JOIN redshift_cluster_summary AS rcs
+    WHERE rqs.start_time_utc > '2023-11-27'
+),
+adjusted_redshift_cost_attribution AS (
+    SELECT
+        rca.*,
+        rca.query_cpu_time_ratio * rca.cpu_rated_score AS adj_query_cpu_time_ratio,
+        (rca.query_cpu_time_ratio * rca.cpu_rated_score) * rca.daily_redshift_compute_cost AS adj_query_cpu_cost,
+        rca.query_execution_time_ratio * (rca.execution_rated_score + CASE WHEN rca.total_main_cluster_cpu_time_secs = 0 THEN rca.cpu_rated_score ELSE 0 END + CASE WHEN rca.total_main_cluster_disk_io_mb = 0 THEN rca.disk_io_rated_score ELSE 0 END) AS adj_query_execution_time_ratio,
+        (rca.query_execution_time_ratio * (rca.execution_rated_score + CASE WHEN rca.total_main_cluster_cpu_time_secs = 0 THEN rca.cpu_rated_score ELSE 0 END + CASE WHEN rca.total_main_cluster_disk_io_mb = 0 THEN rca.disk_io_rated_score ELSE 0 END)) * rca.daily_redshift_compute_cost AS adj_query_execution_cost,
+        rca.query_disk_io_ratio * rca.disk_io_rated_score AS adj_query_disk_io_ratio,
+        (rca.query_disk_io_ratio * rca.disk_io_rated_score) * rca.daily_redshift_compute_cost AS adj_query_disk_io_cost
+    FROM redshift_cost_attribution AS rca
+)
+SELECT
+    arca.db_user_id,
+    arca.db_user_name,
+    arca.is_superuser,
+    arca.label,
+    arca.database_name,
+    arca.query_type,
+    arca.query_id,
+    arca.queue_name,
+    cast(arca.query_cpu_time_secs AS decimal(12,4)) AS query_cpu_time_secs,
+    cast(arca.query_cpu_time_ratio AS decimal(12,6)) AS query_cpu_time_ratio,
+    cast(arca.adj_query_cpu_time_ratio AS decimal(12,6)) AS adj_query_cpu_time_ratio,
+    cast(arca.query_cpu_cost AS decimal(26,6)) AS query_cpu_cost,
+    cast(arca.adj_query_cpu_cost AS decimal(26,6)) AS adj_query_cpu_cost,
+    cast(arca.query_execution_time_secs AS decimal(12,4)) AS query_execution_time_secs,
+    cast(arca.query_execution_time_ratio AS decimal(12,6)) AS query_execution_time_ratio,
+    cast(arca.adj_query_execution_time_ratio AS decimal(12,6)) AS adj_query_execution_time_ratio,
+    cast(arca.daily_redshift_compute_cost AS decimal(12,6)) AS daily_redshift_compute_cost,
+    cast(arca.query_execution_cost AS decimal(26,6)) AS query_execution_cost,
+    cast(arca.adj_query_execution_cost AS decimal(26,6)) AS adj_query_execution_cost,
+    arca.query_disk_io_mb,
+    cast(arca.query_disk_io_ratio AS decimal(12,6)) AS query_disk_io_ratio,
+    cast(arca.adj_query_disk_io_ratio AS decimal(12,6)) AS adj_query_disk_io_ratio,
+    cast(arca.query_disk_io_cost AS decimal(26,6)) AS query_disk_io_cost,
+    cast(arca.adj_query_disk_io_cost AS decimal(26,6)) AS adj_query_disk_io_cost,
+    arca.actual_spectrum_scan_size_mb,
+    arca.rated_spectrum_scan_size_mb,
+    cast(arca.redshift_spectrum_cost AS decimal(26,6)) AS redshift_spectrum_cost,
+    cast(arca.redshift_spectrum_price_per_tb AS decimal(12,4)) AS redshift_spectrum_price_per_tb,
+    cast(
+        arca.adj_query_cpu_cost
+        + arca.adj_query_disk_io_cost
+        + arca.adj_query_execution_cost
+        + arca.redshift_spectrum_cost AS decimal(26,6)
+    ) AS redshift_query_cost,
+    cast(arca.total_main_cluster_cpu_time_secs AS decimal(26,6)) AS total_main_cluster_cpu_time_secs,
+    cast(arca.total_main_cluster_execution_time_secs AS decimal(26,6)) AS total_main_cluster_execution_time_secs,
+    arca.total_main_cluster_disk_io_mb,
+    cast(arca.total_burst_cluster_execution_time_secs AS decimal(26,6)) AS total_burst_cluster_execution_time_sec,
+    arca.total_rated_spectrum_scan_size_mb,
+    cast(arca.redshift_compute_utilization AS decimal(12,6)) AS redshift_compute_utilization,
+    cast(arca.redshift_storage_utilization AS decimal(12,6)) AS redshift_storage_utilization,
+    arca.used_concurrency_scaling,
+    arca.used_result_caching,
+    arca.event_timestamp_utc,
+    arca.event_date_utc
+FROM adjusted_redshift_cost_attribution AS arca;
+
+ALTER TABLE admin.redshift_cost_attribution OWNER TO {{ default_owner }};

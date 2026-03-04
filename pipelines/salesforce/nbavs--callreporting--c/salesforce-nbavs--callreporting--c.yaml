@@ -1,0 +1,956 @@
+name: Salesforce_Nbavs__Callreporting__C
+schedule: 26 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "nbavs__callreporting__c" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 252Mi
+jobs:
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: nbavs__callreporting__c
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table-20230621135229:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_nbavs__callreporting__c_20230621135229_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_nbavs__callreporting__c_20230621135229
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_name: salesforce_nbavs__callreporting__c
+        view_schema: etl_reporting
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: OwnerId
+          alias: owner_id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: Name
+          alias: name
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: nbavs__Account__c
+          alias: nbavs_account_c
+        - name: nbavs__Call_Bridge_Time__c
+          alias: nbavs_call_bridge_time_c
+        - name: nbavs__Call_Direction__c
+          alias: nbavs_call_direction_c
+        - name: nbavs__Case__c
+          alias: nbavs_case_c
+        - name: nbavs__Contact__c
+          alias: nbavs_contact_c
+        - name: nbavs__Day_Of_Week_Numeric__c
+          alias: nbavs_day_of_week_numeric_c
+        - name: nbavs__Day_Of_Week_Short__c
+          alias: nbavs_day_of_week_short_c
+        - name: nbavs__Day_Of_Week__c
+          alias: nbavs_day_of_week_c
+        - name: nbavs__Day__c
+          alias: nbavs_day_c
+        - name: nbavs__ErrorLog__c
+          alias: nbavs_error_log_c
+        - name: nbavs__From_AVS_User_Id__c
+          alias: nbavs_from_avs_user_id_c
+        - name: nbavs__From_AVS_User__c
+          alias: nbavs_from_avs_user_c
+        - name: nbavs__From_Answer_Time__c
+          alias: nbavs_from_answer_time_c
+        - name: nbavs__From_Archive_Personal_Policy_Id__c
+          alias: nbavs_from_archive_personal_policy_id_c
+        - name: nbavs__From_Archive_Policy_Id__c
+          alias: nbavs_from_archive_policy_id_c
+        - name: nbavs__From_Call_Analytics__c
+          alias: nbavs_from_call_analytics_c
+        - name: nbavs__From_Call_Category__c
+          alias: nbavs_from_call_category_c
+        - name: nbavs__From_Call_Queue_Last_Disposition__c
+          alias: nbavs_from_call_queue_last_disposition_c
+        - name: nbavs__From_Call_Queue_Last_Queue__c
+          alias: nbavs_from_call_queue_last_queue_c
+        - name: nbavs__From_Call_Queue_Last_Wait_Seconds__c
+          alias: nbavs_from_call_queue_last_wait_seconds_c
+        - name: nbavs__From_Call_Queue_Skills_Shortage_Delay__c
+          alias: nbavs_from_call_queue_skills_shortage_delay_c
+        - name: nbavs__From_Call_Queue_Total_Wait_Seconds__c
+          alias: nbavs_from_call_queue_total_wait_seconds_c
+        - name: nbavs__From_Call_Type_Report__c
+          alias: nbavs_from_call_type_report_c
+        - name: nbavs__From_Call_Type__c
+          alias: nbavs_from_call_type_c
+        - name: nbavs__From_Channel_Answer_Time__c
+          alias: nbavs_from_channel_answer_time_c
+        - name: nbavs__From_Channel_Duration__c
+          alias: nbavs_from_channel_duration_c
+        - name: nbavs__From_Channel_End_Time__c
+          alias: nbavs_from_channel_end_time_c
+        - name: nbavs__From_Channel_Start_Time__c
+          alias: nbavs_from_channel_start_time_c
+        - name: nbavs__From_Component_Start_DN__c
+          alias: nbavs_from_component_start_dn_c
+        - name: nbavs__From_Component_Start_Name__c
+          alias: nbavs_from_component_start_name_c
+        - name: nbavs__From_Conversation_Instance__c
+          alias: nbavs_from_conversation_instance_c
+        - name: nbavs__From_Device_Id__c
+          alias: nbavs_from_device_id_c
+        - name: nbavs__From_Dialled_Number__c
+          alias: nbavs_from_dialled_number_c
+        - name: nbavs__From_End_Time__c
+          alias: nbavs_from_end_time_c
+        - name: nbavs__From_Flag_Active_Record_Fail__c
+          alias: nbavs_from_flag_active_record_fail_c
+        - name: nbavs__From_Flag_Active_Record_Ok__c
+          alias: nbavs_from_flag_active_record_ok_c
+        - name: nbavs__From_Flag_Active_Record_Stream_Fail__c
+          alias: nbavs_from_flag_active_record_stream_fail_c
+        - name: nbavs__From_Flag_Active_Record_Stream_Ok__c
+          alias: nbavs_from_flag_active_record_stream_ok_c
+        - name: nbavs__From_Flag_Alert__c
+          alias: nbavs_from_flag_alert_c
+        - name: nbavs__From_Flag_Analytics__c
+          alias: nbavs_from_flag_analytics_c
+        - name: nbavs__From_Flag_Attended_Transfer__c
+          alias: nbavs_from_flag_attended_transfer_c
+        - name: nbavs__From_Flag_Blind_Transfer__c
+          alias: nbavs_from_flag_blind_transfer_c
+        - name: nbavs__From_Flag_CallBack_Agent__c
+          alias: nbavs_from_flag_call_back_agent_c
+        - name: nbavs__From_Flag_CallBack_Caller__c
+          alias: nbavs_from_flag_call_back_caller_c
+        - name: nbavs__From_Flag_CallBack_Requested__c
+          alias: nbavs_from_flag_call_back_requested_c
+        - name: nbavs__From_Flag_Caller_Id_Withheld__c
+          alias: nbavs_from_flag_caller_id_withheld_c
+        - name: nbavs__From_Flag_Early_Divert__c
+          alias: nbavs_from_flag_early_divert_c
+        - name: nbavs__From_Flag_Eavesdrop_Attached__c
+          alias: nbavs_from_flag_eavesdrop_attached_c
+        - name: nbavs__From_Flag_Eavesdrop__c
+          alias: nbavs_from_flag_eavesdrop_c
+        - name: nbavs__From_Flag_Late_Divert__c
+          alias: nbavs_from_flag_late_divert_c
+        - name: nbavs__From_Flag_Listen_In__c
+          alias: nbavs_from_flag_listen_in_c
+        - name: nbavs__From_Flag_Picked_Off__c
+          alias: nbavs_from_flag_picked_off_c
+        - name: nbavs__From_Flag_Pickup__c
+          alias: nbavs_from_flag_pickup_c
+        - name: nbavs__From_Flag_Record__c
+          alias: nbavs_from_flag_record_c
+        - name: nbavs__From_Flag_Skills__c
+          alias: nbavs_from_flag_skills_c
+        - name: nbavs__From_Flag_Transfer__c
+          alias: nbavs_from_flag_transfer_c
+        - name: nbavs__From_Flag_Virtual_Channel__c
+          alias: nbavs_from_flag_virtual_channel_c
+        - name: nbavs__From_Flag_Voicemail_Record__c
+          alias: nbavs_from_flag_voicemail_record_c
+        - name: nbavs__From_Group__c
+          alias: nbavs_from_group_c
+        - name: nbavs__From_Hangup_Cause__c
+          alias: nbavs_from_hangup_cause_c
+        - name: nbavs__From_Instance_Count__c
+          alias: nbavs_from_instance_count_c
+        - name: nbavs__From_Instance__c
+          alias: nbavs_from_instance_c
+        - name: nbavs__From_Last_Queue__c
+          alias: nbavs_from_last_queue_c
+        - name: nbavs__From_Number__c
+          alias: nbavs_from_number_c
+        - name: nbavs__From_Policy_Start_Id__c
+          alias: nbavs_from_policy_start_id_c
+        - name: nbavs__From_Policy_Start_Name__c
+          alias: nbavs_from_policy_start_name_c
+        - name: nbavs__From_Recording_URL__c
+          alias: nbavs_from_recording_url_c
+        - name: nbavs__From_Recording__c
+          alias: nbavs_from_recording_c
+        - name: nbavs__From_Routing_Policy__c
+          alias: nbavs_from_routing_policy_c
+        - name: nbavs__From_SF_User__c
+          alias: nbavs_from_sf_user_c
+        - name: nbavs__From_Solid_Threshold__c
+          alias: nbavs_from_solid_threshold_c
+        - name: nbavs__From_Start_Time__c
+          alias: nbavs_from_start_time_c
+        - name: nbavs__From_Time_Hunting__c
+          alias: nbavs_from_time_hunting_c
+        - name: nbavs__From_Time_Ringing__c
+          alias: nbavs_from_time_ringing_c
+        - name: nbavs__From_Time_Talking__c
+          alias: nbavs_from_time_talking_c
+        - name: nbavs__From_UUID__c
+          alias: nbavs_from_uuid_c
+        - name: nbavs__From_Used_On_Hold_Seconds__c
+          alias: nbavs_from_used_on_hold_seconds_c
+        - name: nbavs__Hour__c
+          alias: nbavs_hour_c
+        - name: nbavs__JSONString__c
+          alias: nbavs_json_string_c
+        - name: nbavs__Lead__c
+          alias: nbavs_lead_c
+        - name: nbavs__Month_Name_Short__c
+          alias: nbavs_month_name_short_c
+        - name: nbavs__Month_Name__c
+          alias: nbavs_month_name_c
+        - name: nbavs__Month_Numeric__c
+          alias: nbavs_month_numeric_c
+        - name: nbavs__Opportunity__c
+          alias: nbavs_opportunity_c
+        - name: nbavs__Other_Account__c
+          alias: nbavs_other_account_c
+        - name: nbavs__Other_Case__c
+          alias: nbavs_other_case_c
+        - name: nbavs__Other_Contact__c
+          alias: nbavs_other_contact_c
+        - name: nbavs__Other_Lead__c
+          alias: nbavs_other_lead_c
+        - name: nbavs__Other_Opportunity__c
+          alias: nbavs_other_opportunity_c
+        - name: nbavs__Solid_Call__c
+          alias: nbavs_solid_call_c
+        - name: nbavs__Task__c
+          alias: nbavs_task_c
+        - name: nbavs__To_AVS_User_Id__c
+          alias: nbavs_to_avs_user_id_c
+        - name: nbavs__To_AVS_User__c
+          alias: nbavs_to_avs_user_c
+        - name: nbavs__To_Answer_Time__c
+          alias: nbavs_to_answer_time_c
+        - name: nbavs__To_Archive_Personal_Policy_Id__c
+          alias: nbavs_to_archive_personal_policy_id_c
+        - name: nbavs__To_Archive_Policy_Id__c
+          alias: nbavs_to_archive_policy_id_c
+        - name: nbavs__To_Call_Analytics__c
+          alias: nbavs_to_call_analytics_c
+        - name: nbavs__To_Call_Category__c
+          alias: nbavs_to_call_category_c
+        - name: nbavs__To_Call_Queue_Agent_Serviced__c
+          alias: nbavs_to_call_queue_agent_serviced_c
+        - name: nbavs__To_Call_Queue_Last_Disposition__c
+          alias: nbavs_to_call_queue_last_disposition_c
+        - name: nbavs__To_Call_Queue_Last_Queue__c
+          alias: nbavs_to_call_queue_last_queue_c
+        - name: nbavs__To_Call_Queue_Last_Wait_Seconds__c
+          alias: nbavs_to_call_queue_last_wait_seconds_c
+        - name: nbavs__To_Call_Queue_Skills_Shortage_Delay__c
+          alias: nbavs_to_call_queue_skills_shortage_delay_c
+        - name: nbavs__To_Call_Queue_Total_Wait_Seconds__c
+          alias: nbavs_to_call_queue_total_wait_seconds_c
+        - name: nbavs__To_Channel_Answer_Time__c
+          alias: nbavs_to_channel_answer_time_c
+        - name: nbavs__To_Channel_Duration__c
+          alias: nbavs_to_channel_duration_c
+        - name: nbavs__To_Channel_End_Time__c
+          alias: nbavs_to_channel_end_time_c
+        - name: nbavs__To_Channel_Start_Time__c
+          alias: nbavs_to_channel_start_time_c
+        - name: nbavs__To_Component_Start_DN__c
+          alias: nbavs_to_component_start_dn_c
+        - name: nbavs__To_Component_Start_Name__c
+          alias: nbavs_to_component_start_name_c
+        - name: nbavs__To_Conversation_Instance__c
+          alias: nbavs_to_conversation_instance_c
+        - name: nbavs__To_Device_Id__c
+          alias: nbavs_to_device_id_c
+        - name: nbavs__To_End_Time__c
+          alias: nbavs_to_end_time_c
+        - name: nbavs__To_Flag_Active_Record_Fail__c
+          alias: nbavs_to_flag_active_record_fail_c
+        - name: nbavs__To_Flag_Active_Record_Ok__c
+          alias: nbavs_to_flag_active_record_ok_c
+        - name: nbavs__To_Flag_Active_Record_Stream_Fail__c
+          alias: nbavs_to_flag_active_record_stream_fail_c
+        - name: nbavs__To_Flag_Active_Record_Stream_Ok__c
+          alias: nbavs_to_flag_active_record_stream_ok_c
+        - name: nbavs__To_Flag_Alert__c
+          alias: nbavs_to_flag_alert_c
+        - name: nbavs__To_Flag_Analytics__c
+          alias: nbavs_to_flag_analytics_c
+        - name: nbavs__To_Flag_Attended_Transfer__c
+          alias: nbavs_to_flag_attended_transfer_c
+        - name: nbavs__To_Flag_Blind_Transfer__c
+          alias: nbavs_to_flag_blind_transfer_c
+        - name: nbavs__To_Flag_CallBack_Agent__c
+          alias: nbavs_to_flag_call_back_agent_c
+        - name: nbavs__To_Flag_CallBack_Caller__c
+          alias: nbavs_to_flag_call_back_caller_c
+        - name: nbavs__To_Flag_CallBack_Requested__c
+          alias: nbavs_to_flag_call_back_requested_c
+        - name: nbavs__To_Flag_Caller_Id_Withheld__c
+          alias: nbavs_to_flag_caller_id_withheld_c
+        - name: nbavs__To_Flag_Early_Divert__c
+          alias: nbavs_to_flag_early_divert_c
+        - name: nbavs__To_Flag_Eavesdrop_Attached__c
+          alias: nbavs_to_flag_eavesdrop_attached_c
+        - name: nbavs__To_Flag_Eavesdrop__c
+          alias: nbavs_to_flag_eavesdrop_c
+        - name: nbavs__To_Flag_Late_Divert__c
+          alias: nbavs_to_flag_late_divert_c
+        - name: nbavs__To_Flag_Listen_In__c
+          alias: nbavs_to_flag_listen_in_c
+        - name: nbavs__To_Flag_Picked_Off__c
+          alias: nbavs_to_flag_picked_off_c
+        - name: nbavs__To_Flag_Pickup__c
+          alias: nbavs_to_flag_pickup_c
+        - name: nbavs__To_Flag_Record__c
+          alias: nbavs_to_flag_record_c
+        - name: nbavs__To_Flag_Skills__c
+          alias: nbavs_to_flag_skills_c
+        - name: nbavs__To_Flag_Transfer__c
+          alias: nbavs_to_flag_transfer_c
+        - name: nbavs__To_Flag_Virtual_Channel__c
+          alias: nbavs_to_flag_virtual_channel_c
+        - name: nbavs__To_Flag_Voicemail_Record__c
+          alias: nbavs_to_flag_voicemail_record_c
+        - name: nbavs__To_Group__c
+          alias: nbavs_to_group_c
+        - name: nbavs__To_Hangup_Cause__c
+          alias: nbavs_to_hangup_cause_c
+        - name: nbavs__To_Instance_Count__c
+          alias: nbavs_to_instance_count_c
+        - name: nbavs__To_Instance__c
+          alias: nbavs_to_instance_c
+        - name: nbavs__To_Last_Queue__c
+          alias: nbavs_to_last_queue_c
+        - name: nbavs__To_Number__c
+          alias: nbavs_to_number_c
+        - name: nbavs__To_Policy_Start_Id__c
+          alias: nbavs_to_policy_start_id_c
+        - name: nbavs__To_Policy_Start_Name__c
+          alias: nbavs_to_policy_start_name_c
+        - name: nbavs__To_Recording_URL__c
+          alias: nbavs_to_recording_url_c
+        - name: nbavs__To_Recording__c
+          alias: nbavs_to_recording_c
+        - name: nbavs__To_Routing_Policy__c
+          alias: nbavs_to_routing_policy_c
+        - name: nbavs__To_SF_User__c
+          alias: nbavs_to_sf_user_c
+        - name: nbavs__To_Solid_Threshold__c
+          alias: nbavs_to_solid_threshold_c
+        - name: nbavs__To_Start_Time__c
+          alias: nbavs_to_start_time_c
+        - name: nbavs__To_UUID__c
+          alias: nbavs_to_uuid_c
+        - name: nbavs__To_Used_On_Hold_Seconds__c
+          alias: nbavs_to_used_on_hold_seconds_c
+        - name: nbavs__UserTimezoneOffset__c
+          alias: nbavs_user_timezone_offset_c
+        - name: nbavs__What_Description__c
+          alias: nbavs_what_description_c
+        - name: nbavs__What__c
+          alias: nbavs_what_c
+        - name: nbavs__WrapupCode_0__c
+          alias: nbavs_wrapup_code_0_c
+        - name: nbavs__WrapupCode_1__c
+          alias: nbavs_wrapup_code_1_c
+        - name: nbavs__WrapupLabel_0__c
+          alias: nbavs_wrapup_label_0_c
+        - name: nbavs__WrapupLabel_1__c
+          alias: nbavs_wrapup_label_1_c
+        - name: nbavs__WrapupString_0__c
+          alias: nbavs_wrapup_string_0_c
+        - name: nbavs__WrapupString_1__c
+          alias: nbavs_wrapup_string_1_c
+        - name: nbavs__Wrapup_Duration__c
+          alias: nbavs_wrapup_duration_c
+        - name: nbavs__Year__c
+          alias: nbavs_year_c
+        - name: nbavs__hcro__c
+          alias: nbavs_hcro_c
+        - name: N26_Caller_Verified__c
+          alias: n26_caller_verified_c
+        - name: N26_Queue_Name__c
+          alias: n26_queue_name_c
+        - name: N26_Priority__c
+          alias: n26_priority_c
+        - name: N26_Token_Entered__c
+          alias: n26_token_entered_c
+        - name: N26_AgentSalesforceUserId__c
+          alias: n26_agent_salesforce_user_id_c
+        - name: N26_RelatedCallbackAttempt__c
+          alias: n26_related_callback_attempt_c
+        - name: nbavs__PrecalcUserTimezoneOffset__c
+          alias: nbavs_precalc_user_timezone_offset_c
+        - name: nbavs__DiallerListId__c
+          alias: nbavs_dialler_list_id_c
+        - name: nbavs__DiallerListName__c
+          alias: nbavs_dialler_list_name_c
+        - name: nbavs__DiallerObjectId__c
+          alias: nbavs_dialler_object_id_c
+        - name: nbavs__DiallerObjectName__c
+          alias: nbavs_dialler_object_name_c
+        - name: nbavs__Dialler_Object__c
+          alias: nbavs_dialler_object_c
+        - name: nbavs__Insights_Player__c
+          alias: nbavs_insights_player_c
+        - name: nbavs__isDuplicate__c
+          alias: nbavs_is_duplicate_c
+        - name: Recording_Consent__c
+          alias: recording_consent_c
+        - name: End_Timestamp__c
+          alias: end_timestamp_c
+        - name: IVR_Press__c
+          alias: ivr_press_c
+        - name: Start_Timestamp__c
+          alias: start_timestamp_c
+        - name: Timestamp_Calculation__c
+          alias: timestamp_calculation_c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  transform-raw-to-csv-20230621135229:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Nbavs__Callreporting__C
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.OwnerId
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.nbavs__Account__c
+        - row_data.nbavs__Call_Bridge_Time__c
+        - row_data.nbavs__Call_Direction__c
+        - row_data.nbavs__Case__c
+        - row_data.nbavs__Contact__c
+        - row_data.nbavs__Day_Of_Week_Numeric__c
+        - row_data.nbavs__Day_Of_Week_Short__c
+        - row_data.nbavs__Day_Of_Week__c
+        - row_data.nbavs__Day__c
+        - row_data.nbavs__ErrorLog__c
+        - row_data.nbavs__From_AVS_User_Id__c
+        - row_data.nbavs__From_AVS_User__c
+        - row_data.nbavs__From_Answer_Time__c
+        - row_data.nbavs__From_Archive_Personal_Policy_Id__c
+        - row_data.nbavs__From_Archive_Policy_Id__c
+        - row_data.nbavs__From_Call_Analytics__c
+        - row_data.nbavs__From_Call_Category__c
+        - row_data.nbavs__From_Call_Queue_Last_Disposition__c
+        - row_data.nbavs__From_Call_Queue_Last_Queue__c
+        - row_data.nbavs__From_Call_Queue_Last_Wait_Seconds__c
+        - row_data.nbavs__From_Call_Queue_Skills_Shortage_Delay__c
+        - row_data.nbavs__From_Call_Queue_Total_Wait_Seconds__c
+        - row_data.nbavs__From_Call_Type_Report__c
+        - row_data.nbavs__From_Call_Type__c
+        - row_data.nbavs__From_Channel_Answer_Time__c
+        - row_data.nbavs__From_Channel_Duration__c
+        - row_data.nbavs__From_Channel_End_Time__c
+        - row_data.nbavs__From_Channel_Start_Time__c
+        - row_data.nbavs__From_Component_Start_DN__c
+        - row_data.nbavs__From_Component_Start_Name__c
+        - row_data.nbavs__From_Conversation_Instance__c
+        - row_data.nbavs__From_Device_Id__c
+        - row_data.nbavs__From_Dialled_Number__c
+        - row_data.nbavs__From_End_Time__c
+        - row_data.nbavs__From_Flag_Active_Record_Fail__c
+        - row_data.nbavs__From_Flag_Active_Record_Ok__c
+        - row_data.nbavs__From_Flag_Active_Record_Stream_Fail__c
+        - row_data.nbavs__From_Flag_Active_Record_Stream_Ok__c
+        - row_data.nbavs__From_Flag_Alert__c
+        - row_data.nbavs__From_Flag_Analytics__c
+        - row_data.nbavs__From_Flag_Attended_Transfer__c
+        - row_data.nbavs__From_Flag_Blind_Transfer__c
+        - row_data.nbavs__From_Flag_CallBack_Agent__c
+        - row_data.nbavs__From_Flag_CallBack_Caller__c
+        - row_data.nbavs__From_Flag_CallBack_Requested__c
+        - row_data.nbavs__From_Flag_Caller_Id_Withheld__c
+        - row_data.nbavs__From_Flag_Early_Divert__c
+        - row_data.nbavs__From_Flag_Eavesdrop_Attached__c
+        - row_data.nbavs__From_Flag_Eavesdrop__c
+        - row_data.nbavs__From_Flag_Late_Divert__c
+        - row_data.nbavs__From_Flag_Listen_In__c
+        - row_data.nbavs__From_Flag_Picked_Off__c
+        - row_data.nbavs__From_Flag_Pickup__c
+        - row_data.nbavs__From_Flag_Record__c
+        - row_data.nbavs__From_Flag_Skills__c
+        - row_data.nbavs__From_Flag_Transfer__c
+        - row_data.nbavs__From_Flag_Virtual_Channel__c
+        - row_data.nbavs__From_Flag_Voicemail_Record__c
+        - row_data.nbavs__From_Group__c
+        - row_data.nbavs__From_Hangup_Cause__c
+        - row_data.nbavs__From_Instance_Count__c
+        - row_data.nbavs__From_Instance__c
+        - row_data.nbavs__From_Last_Queue__c
+        - row_data.nbavs__From_Number__c
+        - row_data.nbavs__From_Policy_Start_Id__c
+        - row_data.nbavs__From_Policy_Start_Name__c
+        - row_data.nbavs__From_Recording_URL__c
+        - row_data.nbavs__From_Recording__c
+        - row_data.nbavs__From_Routing_Policy__c
+        - row_data.nbavs__From_SF_User__c
+        - row_data.nbavs__From_Solid_Threshold__c
+        - row_data.nbavs__From_Start_Time__c
+        - row_data.nbavs__From_Time_Hunting__c
+        - row_data.nbavs__From_Time_Ringing__c
+        - row_data.nbavs__From_Time_Talking__c
+        - row_data.nbavs__From_UUID__c
+        - row_data.nbavs__From_Used_On_Hold_Seconds__c
+        - row_data.nbavs__Hour__c
+        - row_data.nbavs__JSONString__c
+        - row_data.nbavs__Lead__c
+        - row_data.nbavs__Month_Name_Short__c
+        - row_data.nbavs__Month_Name__c
+        - row_data.nbavs__Month_Numeric__c
+        - row_data.nbavs__Opportunity__c
+        - row_data.nbavs__Other_Account__c
+        - row_data.nbavs__Other_Case__c
+        - row_data.nbavs__Other_Contact__c
+        - row_data.nbavs__Other_Lead__c
+        - row_data.nbavs__Other_Opportunity__c
+        - row_data.nbavs__Solid_Call__c
+        - row_data.nbavs__Task__c
+        - row_data.nbavs__To_AVS_User_Id__c
+        - row_data.nbavs__To_AVS_User__c
+        - row_data.nbavs__To_Answer_Time__c
+        - row_data.nbavs__To_Archive_Personal_Policy_Id__c
+        - row_data.nbavs__To_Archive_Policy_Id__c
+        - row_data.nbavs__To_Call_Analytics__c
+        - row_data.nbavs__To_Call_Category__c
+        - row_data.nbavs__To_Call_Queue_Agent_Serviced__c
+        - row_data.nbavs__To_Call_Queue_Last_Disposition__c
+        - row_data.nbavs__To_Call_Queue_Last_Queue__c
+        - row_data.nbavs__To_Call_Queue_Last_Wait_Seconds__c
+        - row_data.nbavs__To_Call_Queue_Skills_Shortage_Delay__c
+        - row_data.nbavs__To_Call_Queue_Total_Wait_Seconds__c
+        - row_data.nbavs__To_Channel_Answer_Time__c
+        - row_data.nbavs__To_Channel_Duration__c
+        - row_data.nbavs__To_Channel_End_Time__c
+        - row_data.nbavs__To_Channel_Start_Time__c
+        - row_data.nbavs__To_Component_Start_DN__c
+        - row_data.nbavs__To_Component_Start_Name__c
+        - row_data.nbavs__To_Conversation_Instance__c
+        - row_data.nbavs__To_Device_Id__c
+        - row_data.nbavs__To_End_Time__c
+        - row_data.nbavs__To_Flag_Active_Record_Fail__c
+        - row_data.nbavs__To_Flag_Active_Record_Ok__c
+        - row_data.nbavs__To_Flag_Active_Record_Stream_Fail__c
+        - row_data.nbavs__To_Flag_Active_Record_Stream_Ok__c
+        - row_data.nbavs__To_Flag_Alert__c
+        - row_data.nbavs__To_Flag_Analytics__c
+        - row_data.nbavs__To_Flag_Attended_Transfer__c
+        - row_data.nbavs__To_Flag_Blind_Transfer__c
+        - row_data.nbavs__To_Flag_CallBack_Agent__c
+        - row_data.nbavs__To_Flag_CallBack_Caller__c
+        - row_data.nbavs__To_Flag_CallBack_Requested__c
+        - row_data.nbavs__To_Flag_Caller_Id_Withheld__c
+        - row_data.nbavs__To_Flag_Early_Divert__c
+        - row_data.nbavs__To_Flag_Eavesdrop_Attached__c
+        - row_data.nbavs__To_Flag_Eavesdrop__c
+        - row_data.nbavs__To_Flag_Late_Divert__c
+        - row_data.nbavs__To_Flag_Listen_In__c
+        - row_data.nbavs__To_Flag_Picked_Off__c
+        - row_data.nbavs__To_Flag_Pickup__c
+        - row_data.nbavs__To_Flag_Record__c
+        - row_data.nbavs__To_Flag_Skills__c
+        - row_data.nbavs__To_Flag_Transfer__c
+        - row_data.nbavs__To_Flag_Virtual_Channel__c
+        - row_data.nbavs__To_Flag_Voicemail_Record__c
+        - row_data.nbavs__To_Group__c
+        - row_data.nbavs__To_Hangup_Cause__c
+        - row_data.nbavs__To_Instance_Count__c
+        - row_data.nbavs__To_Instance__c
+        - row_data.nbavs__To_Last_Queue__c
+        - row_data.nbavs__To_Number__c
+        - row_data.nbavs__To_Policy_Start_Id__c
+        - row_data.nbavs__To_Policy_Start_Name__c
+        - row_data.nbavs__To_Recording_URL__c
+        - row_data.nbavs__To_Recording__c
+        - row_data.nbavs__To_Routing_Policy__c
+        - row_data.nbavs__To_SF_User__c
+        - row_data.nbavs__To_Solid_Threshold__c
+        - row_data.nbavs__To_Start_Time__c
+        - row_data.nbavs__To_UUID__c
+        - row_data.nbavs__To_Used_On_Hold_Seconds__c
+        - row_data.nbavs__UserTimezoneOffset__c
+        - row_data.nbavs__What_Description__c
+        - row_data.nbavs__What__c
+        - row_data.nbavs__WrapupCode_0__c
+        - row_data.nbavs__WrapupCode_1__c
+        - row_data.nbavs__WrapupLabel_0__c
+        - row_data.nbavs__WrapupLabel_1__c
+        - row_data.nbavs__WrapupString_0__c
+        - row_data.nbavs__WrapupString_1__c
+        - row_data.nbavs__Wrapup_Duration__c
+        - row_data.nbavs__Year__c
+        - row_data.nbavs__hcro__c
+        - row_data.N26_Caller_Verified__c
+        - row_data.N26_Queue_Name__c
+        - row_data.N26_Priority__c
+        - row_data.N26_Token_Entered__c
+        - row_data.N26_AgentSalesforceUserId__c
+        - row_data.N26_RelatedCallbackAttempt__c
+        - row_data.nbavs__PrecalcUserTimezoneOffset__c
+        - row_data.nbavs__DiallerListId__c
+        - row_data.nbavs__DiallerListName__c
+        - row_data.nbavs__DiallerObjectId__c
+        - row_data.nbavs__DiallerObjectName__c
+        - row_data.nbavs__Dialler_Object__c
+        - row_data.nbavs__Insights_Player__c
+        - row_data.nbavs__isDuplicate__c
+        - row_data.Recording_Consent__c
+        - row_data.IVR_Press__c
+        - row_data.End_Timestamp__c
+        - row_data.Start_Timestamp__c
+        - row_data.Timestamp_Calculation__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230621135229:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230621135229
+    - transform-raw-to-csv-20230621135229
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_nbavs__callreporting__c_20230621135229_landing
+      manifest_path: salesforce/Salesforce_Nbavs__Callreporting__C/import-to-redshift-20230621135229/manifest
+      source_pipeline_name: Salesforce_Nbavs__Callreporting__C
+      source_job_name: transform-raw-to-csv-20230621135229
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - OwnerId
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastViewedDate
+      - LastReferencedDate
+      - nbavs__Account__c
+      - nbavs__Call_Bridge_Time__c
+      - nbavs__Call_Direction__c
+      - nbavs__Case__c
+      - nbavs__Contact__c
+      - nbavs__Day_Of_Week_Numeric__c
+      - nbavs__Day_Of_Week_Short__c
+      - nbavs__Day_Of_Week__c
+      - nbavs__Day__c
+      - nbavs__ErrorLog__c
+      - nbavs__From_AVS_User_Id__c
+      - nbavs__From_AVS_User__c
+      - nbavs__From_Answer_Time__c
+      - nbavs__From_Archive_Personal_Policy_Id__c
+      - nbavs__From_Archive_Policy_Id__c
+      - nbavs__From_Call_Analytics__c
+      - nbavs__From_Call_Category__c
+      - nbavs__From_Call_Queue_Last_Disposition__c
+      - nbavs__From_Call_Queue_Last_Queue__c
+      - nbavs__From_Call_Queue_Last_Wait_Seconds__c
+      - nbavs__From_Call_Queue_Skills_Shortage_Delay__c
+      - nbavs__From_Call_Queue_Total_Wait_Seconds__c
+      - nbavs__From_Call_Type_Report__c
+      - nbavs__From_Call_Type__c
+      - nbavs__From_Channel_Answer_Time__c
+      - nbavs__From_Channel_Duration__c
+      - nbavs__From_Channel_End_Time__c
+      - nbavs__From_Channel_Start_Time__c
+      - nbavs__From_Component_Start_DN__c
+      - nbavs__From_Component_Start_Name__c
+      - nbavs__From_Conversation_Instance__c
+      - nbavs__From_Device_Id__c
+      - nbavs__From_Dialled_Number__c
+      - nbavs__From_End_Time__c
+      - nbavs__From_Flag_Active_Record_Fail__c
+      - nbavs__From_Flag_Active_Record_Ok__c
+      - nbavs__From_Flag_Active_Record_Stream_Fail__c
+      - nbavs__From_Flag_Active_Record_Stream_Ok__c
+      - nbavs__From_Flag_Alert__c
+      - nbavs__From_Flag_Analytics__c
+      - nbavs__From_Flag_Attended_Transfer__c
+      - nbavs__From_Flag_Blind_Transfer__c
+      - nbavs__From_Flag_CallBack_Agent__c
+      - nbavs__From_Flag_CallBack_Caller__c
+      - nbavs__From_Flag_CallBack_Requested__c
+      - nbavs__From_Flag_Caller_Id_Withheld__c
+      - nbavs__From_Flag_Early_Divert__c
+      - nbavs__From_Flag_Eavesdrop_Attached__c
+      - nbavs__From_Flag_Eavesdrop__c
+      - nbavs__From_Flag_Late_Divert__c
+      - nbavs__From_Flag_Listen_In__c
+      - nbavs__From_Flag_Picked_Off__c
+      - nbavs__From_Flag_Pickup__c
+      - nbavs__From_Flag_Record__c
+      - nbavs__From_Flag_Skills__c
+      - nbavs__From_Flag_Transfer__c
+      - nbavs__From_Flag_Virtual_Channel__c
+      - nbavs__From_Flag_Voicemail_Record__c
+      - nbavs__From_Group__c
+      - nbavs__From_Hangup_Cause__c
+      - nbavs__From_Instance_Count__c
+      - nbavs__From_Instance__c
+      - nbavs__From_Last_Queue__c
+      - nbavs__From_Number__c
+      - nbavs__From_Policy_Start_Id__c
+      - nbavs__From_Policy_Start_Name__c
+      - nbavs__From_Recording_URL__c
+      - nbavs__From_Recording__c
+      - nbavs__From_Routing_Policy__c
+      - nbavs__From_SF_User__c
+      - nbavs__From_Solid_Threshold__c
+      - nbavs__From_Start_Time__c
+      - nbavs__From_Time_Hunting__c
+      - nbavs__From_Time_Ringing__c
+      - nbavs__From_Time_Talking__c
+      - nbavs__From_UUID__c
+      - nbavs__From_Used_On_Hold_Seconds__c
+      - nbavs__Hour__c
+      - nbavs__JSONString__c
+      - nbavs__Lead__c
+      - nbavs__Month_Name_Short__c
+      - nbavs__Month_Name__c
+      - nbavs__Month_Numeric__c
+      - nbavs__Opportunity__c
+      - nbavs__Other_Account__c
+      - nbavs__Other_Case__c
+      - nbavs__Other_Contact__c
+      - nbavs__Other_Lead__c
+      - nbavs__Other_Opportunity__c
+      - nbavs__Solid_Call__c
+      - nbavs__Task__c
+      - nbavs__To_AVS_User_Id__c
+      - nbavs__To_AVS_User__c
+      - nbavs__To_Answer_Time__c
+      - nbavs__To_Archive_Personal_Policy_Id__c
+      - nbavs__To_Archive_Policy_Id__c
+      - nbavs__To_Call_Analytics__c
+      - nbavs__To_Call_Category__c
+      - nbavs__To_Call_Queue_Agent_Serviced__c
+      - nbavs__To_Call_Queue_Last_Disposition__c
+      - nbavs__To_Call_Queue_Last_Queue__c
+      - nbavs__To_Call_Queue_Last_Wait_Seconds__c
+      - nbavs__To_Call_Queue_Skills_Shortage_Delay__c
+      - nbavs__To_Call_Queue_Total_Wait_Seconds__c
+      - nbavs__To_Channel_Answer_Time__c
+      - nbavs__To_Channel_Duration__c
+      - nbavs__To_Channel_End_Time__c
+      - nbavs__To_Channel_Start_Time__c
+      - nbavs__To_Component_Start_DN__c
+      - nbavs__To_Component_Start_Name__c
+      - nbavs__To_Conversation_Instance__c
+      - nbavs__To_Device_Id__c
+      - nbavs__To_End_Time__c
+      - nbavs__To_Flag_Active_Record_Fail__c
+      - nbavs__To_Flag_Active_Record_Ok__c
+      - nbavs__To_Flag_Active_Record_Stream_Fail__c
+      - nbavs__To_Flag_Active_Record_Stream_Ok__c
+      - nbavs__To_Flag_Alert__c
+      - nbavs__To_Flag_Analytics__c
+      - nbavs__To_Flag_Attended_Transfer__c
+      - nbavs__To_Flag_Blind_Transfer__c
+      - nbavs__To_Flag_CallBack_Agent__c
+      - nbavs__To_Flag_CallBack_Caller__c
+      - nbavs__To_Flag_CallBack_Requested__c
+      - nbavs__To_Flag_Caller_Id_Withheld__c
+      - nbavs__To_Flag_Early_Divert__c
+      - nbavs__To_Flag_Eavesdrop_Attached__c
+      - nbavs__To_Flag_Eavesdrop__c
+      - nbavs__To_Flag_Late_Divert__c
+      - nbavs__To_Flag_Listen_In__c
+      - nbavs__To_Flag_Picked_Off__c
+      - nbavs__To_Flag_Pickup__c
+      - nbavs__To_Flag_Record__c
+      - nbavs__To_Flag_Skills__c
+      - nbavs__To_Flag_Transfer__c
+      - nbavs__To_Flag_Virtual_Channel__c
+      - nbavs__To_Flag_Voicemail_Record__c
+      - nbavs__To_Group__c
+      - nbavs__To_Hangup_Cause__c
+      - nbavs__To_Instance_Count__c
+      - nbavs__To_Instance__c
+      - nbavs__To_Last_Queue__c
+      - nbavs__To_Number__c
+      - nbavs__To_Policy_Start_Id__c
+      - nbavs__To_Policy_Start_Name__c
+      - nbavs__To_Recording_URL__c
+      - nbavs__To_Recording__c
+      - nbavs__To_Routing_Policy__c
+      - nbavs__To_SF_User__c
+      - nbavs__To_Solid_Threshold__c
+      - nbavs__To_Start_Time__c
+      - nbavs__To_UUID__c
+      - nbavs__To_Used_On_Hold_Seconds__c
+      - nbavs__UserTimezoneOffset__c
+      - nbavs__What_Description__c
+      - nbavs__What__c
+      - nbavs__WrapupCode_0__c
+      - nbavs__WrapupCode_1__c
+      - nbavs__WrapupLabel_0__c
+      - nbavs__WrapupLabel_1__c
+      - nbavs__WrapupString_0__c
+      - nbavs__WrapupString_1__c
+      - nbavs__Wrapup_Duration__c
+      - nbavs__Year__c
+      - nbavs__hcro__c
+      - N26_Caller_Verified__c
+      - N26_Queue_Name__c
+      - N26_Priority__c
+      - N26_Token_Entered__c
+      - N26_AgentSalesforceUserId__c
+      - N26_RelatedCallbackAttempt__c
+      - nbavs__PrecalcUserTimezoneOffset__c
+      - nbavs__DiallerListId__c
+      - nbavs__DiallerListName__c
+      - nbavs__DiallerObjectId__c
+      - nbavs__DiallerObjectName__c
+      - nbavs__Dialler_Object__c
+      - nbavs__Insights_Player__c
+      - nbavs__isDuplicate__c
+      - Recording_Consent__c
+      - IVR_Press__c
+      - End_Timestamp__c
+      - Start_Timestamp__c
+      - Timestamp_Calculation__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230621135229:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230621135229
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_nbavs__callreporting__c_20230621135229
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230621135229:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20230621135229
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_salesforce_nbavs__callreporting__c_view.sql.jinja2
+      run_mode: on-change

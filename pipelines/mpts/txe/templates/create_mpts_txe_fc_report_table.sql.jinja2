@@ -1,0 +1,67 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    record_type_id                VARCHAR(4),
+    log_id                        VARCHAR(32),
+    transaction_code              VARCHAR(8),
+    transaction_description       VARCHAR(64),
+    posting_status                VARCHAR(8),
+    pan                           VARCHAR(32),
+    processing_code               VARCHAR(8),
+    original_amount               VARCHAR(16),
+    currency_of_original_amount   VARCHAR(4),
+    settlement_amount             VARCHAR(16),
+    currency_of_settlement_amount VARCHAR(4),
+    currency_conversion_rate      VARCHAR(8),
+    function_code                 VARCHAR(4),
+    message_reason_code           VARCHAR(4),
+    data_record                   VARCHAR(2048),
+    action_date                   VARCHAR(8),
+    ipm_message_number            VARCHAR(8),
+    ipm_file_id                   VARCHAR(32),
+    original_log_id               VARCHAR(32),
+    batch_id                      VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file               VARCHAR(256),
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (log_id)
+COMPOUND SORTKEY (transaction_code, action_date);
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO data_admin;
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.record_type_id,
+    t.log_id,
+    t.transaction_code,
+    t.transaction_description,
+    t.posting_status,
+    t.pan,
+    t.processing_code,
+    t.original_amount,
+    t.currency_of_original_amount,
+    t.settlement_amount,
+    t.currency_of_settlement_amount,
+    t.currency_conversion_rate,
+    t.function_code,
+    t.message_reason_code,
+    t.data_record,
+    t.action_date,
+    t.ipm_message_number,
+    t.ipm_file_id,
+    t.original_log_id,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

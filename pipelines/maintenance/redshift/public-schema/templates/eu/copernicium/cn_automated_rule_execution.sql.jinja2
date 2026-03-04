@@ -1,0 +1,50 @@
+DROP VIEW IF EXISTS public.cn_automated_rule_execution CASCADE;
+
+CREATE VIEW public.cn_automated_rule_execution  AS
+SELECT
+    cn.id::VARCHAR(256),
+    cn.rule_id::VARCHAR(256),
+    cn.executed_at,
+    cn.status,
+    NULL AS result_execution_status,
+    NULL AS result_transfer_id,
+    NULL AS result_debit_transaction_id,
+    NULL AS result_credit_transaction_id,
+    NULL AS result_cause,
+    NULL AS result_message,
+    cn.created,
+    cn.updated,
+    cn.error,
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_automated_rule_execution AS cn
+WHERE cn.created > '2023-06-12'
+
+UNION ALL
+
+SELECT
+    depr.id,
+    depr.rule_id,
+    depr.executed_at,
+    depr.status,
+    depr.result_execution_status,
+    depr.result_transfer_id,
+    depr.result_debit_transaction_id,
+    depr.result_credit_transaction_id,
+    depr.result_cause,
+    depr.result_message,
+    depr.created,
+    depr.updated,
+    depr.error,
+
+    depr.etl_updated
+FROM etl_reporting_depr.cn_automated_rule_execution AS depr
+WHERE depr.created <= '2023-06-12'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cn_automated_rule_execution OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cn_automated_rule_execution TO {{ reader }};
+{%- endfor %}

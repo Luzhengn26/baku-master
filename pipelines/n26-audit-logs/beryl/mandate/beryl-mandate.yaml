@@ -1,0 +1,179 @@
+name: Beryl_Mandate
+schedule: 13-59/15 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Beryl
+description: Extract audit logs from Beryl and filter data from the "mandate" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 237Mi
+jobs:
+  create-table-20240424074111:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_beryl_mandate_20240424074111_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: beryl_mandate_20240424074111_audit_log
+        source_primary_keys:
+        - id
+        view_name: beryl_mandate
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20240424074111:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Beryl_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)mandate(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.user_id
+        - row_data.account_id
+        - row_data.bizum_transaction_id
+        - row_data.bizum_parent_id
+        - row_data.bizum_operation_ref
+        - row_data.amount
+        - row_data.currency
+        - row_data.status
+        - row_data.initiator_name
+        - row_data.reference_text
+        - row_data.created_at
+        - row_data.expired_at
+        - row_data.created
+        - row_data.updated
+        - row_data.pagination_key
+        - row_data.rejected_at
+        - row_data.bizum_mandate_id
+        - row_data.accepted_at
+        - row_data.revoked_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20240424074111:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240424074111
+    - transform-raw-to-csv-20240424074111
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: beryl_mandate_20240424074111_audit_log
+      manifest_path: rdbms/Beryl_Mandate/import-to-redshift-20240424074111/manifest
+      source_pipeline_name: Beryl_Mandate
+      source_job_name: transform-raw-to-csv-20240424074111
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - user_id
+      - account_id
+      - bizum_transaction_id
+      - bizum_parent_id
+      - bizum_operation_ref
+      - amount
+      - currency
+      - status
+      - initiator_name
+      - reference_text
+      - created_at
+      - expired_at
+      - created
+      - updated
+      - pagination_key
+      - rejected_at
+      - bizum_mandate_id
+      - accepted_at
+      - revoked_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240424074111:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20240424074111
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_beryl_mandate_view.sql.jinja2

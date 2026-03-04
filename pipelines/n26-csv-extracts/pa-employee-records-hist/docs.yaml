@@ -1,0 +1,175 @@
+name: import_pa_employee_records_hist_data
+description: ''
+columns:
+- name: eid
+  description: 'Unique employee identifier, N26 internal'
+- name: email
+  description: 'Employee work email @n26.com'
+- name: workday_id
+  description: 'Unique employee identifier, Workday internal'
+- name: payroll_id
+  description: 'Unique employee identifier, Payroll internal'
+- name: workday_name_full
+  description: 'Workday-displayed employee name'
+- name: legal_name_full
+  description: 'Legal employee name, full'
+- name: legal_name_first
+  description: 'Legal employee name, first'
+- name: legal_name_middle
+  description: 'Legal employee name, middle'
+- name: legal_name_last
+  description: 'Legal employee name, last'
+- name: declared_gender
+  description: 'Employee gender (if shared)'
+- name: declared_birth_date
+  description: 'Employee birth date (if shared)'
+- name: declared_nationality
+  description: 'Employee primary nationality (if shared), name'
+- name: declared_marital_status
+  description: 'Employee marital status (if shared), title'
+- name: applicant_id_greenhouse
+  description: 'Unique applicant identifier, Greenhouse internal'
+- name: applicant_id_workday
+  description: 'Unique applicant identifier, Workday internal'
+- name: current_status
+  description: 'Work activity status, title'
+- name: date_hire_original
+  description: 'First recorded hire date, relevant for re-hires'
+- name: date_hire_current
+  description: 'Hire date of current primary contract'
+- name: date_probation_end
+  description: 'Probation end date of current primary contract'
+- name: date_termination
+  description: 'Agreed end date of current primary contract (if applicable)'
+- name: wfh_arrangement
+  description: 'Full WFH arrangement title'
+- name: wfh_arrangement_remote
+  description: '100% remote contract flag, boolean'
+- name: type_employee
+  description: 'Employment type of primary contract, name'
+- name: type_external
+  description: 'External employee flag, boolean'
+- name: type_time
+  description: 'Work regime, name'
+- name: type_time_fte
+  description: 'Work regime, as percentage of a FTE'
+- name: leave_status
+  description: 'Ongoing leave flag, boolean'
+- name: leave_start
+  description: 'Ongoing leave, start date (if applicable)'
+- name: leave_end
+  description: 'Ongoing leave, end date (if applicable)'
+- name: leave_type_service
+  description: 'Ongoing leave, category (if applicable and work related, i.e. Service Leave)'
+- name: termination_type
+  description: 'Initiator of closed termination process (if applicable)'
+- name: termination_class
+  description: 'Categorization of closed termination process (if applicable) flag, boolean'
+- name: termination_category
+  description: 'Category of closed termination process (if applicable)'
+- name: termination_reason
+  description: 'Sub-category of closed termination process (if applicable)'
+- name: org_segment
+  description: 'Employee segment name, PTX-only'
+- name: org_supervisory
+  description: 'Employee Supervisory Organization name'
+- name: org_division
+  description: 'Employee Division name'
+- name: org_cost_center
+  description: 'Employee Cost Center name'
+- name: org_cost_center_id
+  description: 'Employee Cost Center id'
+- name: org_cost_center_scaling
+  description: 'Employee sclaing cost center flag, boolean'
+- name: org_entity_primary
+  description: 'Employee primary division name'
+- name: org_entity_secondary
+  description: 'Employee secondary division name (if applicable)'
+- name: org_entity_tertiary
+  description: 'Employee tertiary division name (if applicable)'
+- name: employee_ismanager
+  description: 'Employee manager role flag, boolean'
+- name: employee_level
+  description: 'Management level number'
+- name: employee_iselt
+  description: 'Employee leadership role L7+ flag, boolean'
+- name: employee_job_profile
+  description: 'Job Profile title'
+- name: employee_job_family
+  description: 'Job family title'
+- name: employee_rate_type
+  description: 'Rate category name'
+- name: employee_position
+  description: 'Work position title'
+- name: employee_position_id
+  description: 'Work position id'
+- name: employee_business_title
+  description: 'Work business title'
+- name: employee_last_review
+  description: 'Cycles since last review, id'
+- name: employee_last_review_date
+  description: 'Last review date'
+- name: employee_factor1
+  description: 'Unique employee identifier, PA internal'
+- name: employee_factor2
+  description: 'Legacy unique employee identifier, PA internal'
+- name: employee_pbp
+  description: 'PBP name'
+- name: time_in_n26_days
+  description: 'Time in current employment, days'
+- name: time_in_division_days
+  description: 'Time in current Division, days'
+- name: time_in_level_days
+  description: 'Time in current management level, days'
+- name: time_in_position_days
+  description: 'Time in current work position, days'
+- name: time_notice_string
+  description: 'Notice period as per primary contract'
+- name: office_address
+  description: 'Assigned office street address'
+- name: office_postcode
+  description: 'Assigned office postal code id'
+- name: office_city
+  description: 'Assigned office city name'
+- name: office_country
+  description: 'Assigned office country name'
+- name: home_address
+  description: 'Home street address'
+- name: home_postcode
+  description: 'Home postal code id'
+- name: home_city
+  description: 'Home city name'
+- name: home_country
+  description: 'Home country name'
+- name: home_currency
+  description: 'Home local currency'
+- name: manager_level1
+  description: 'Direct-line manager work email'
+- name: manager_level2
+  description: 'Skip-level manager work email'
+- name: manager_level3
+  description: '2skip-level manager work email'
+- name: manager_level4
+  description: '3skip-level manager work email (if applicable)'
+- name: manager_level5
+  description: '4skip-level manager work email (if applicable)'
+- name: manager_level6
+  description: '5skip-level manager work email (if applicable)'
+- name: manager_level7
+  description: '6skip-level manager work email (if applicable)'
+- name: manager_level8
+  description: '7skip-level manager work email (if applicable)'
+- name: manager_level9
+  description: '8skip-level manager work email (if applicable)'
+- name: workday_update_isoweek
+  description: 'Workday snapshot week, YYYY-WW'
+- name: workday_update_yearmonth
+  description: 'Workday snapshot month, YYYY-MM'
+- name: workday_update_date
+  description: 'Workday snapshot date'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH
+- name: etl_source_file
+  description: The source file path from which the data was imported.

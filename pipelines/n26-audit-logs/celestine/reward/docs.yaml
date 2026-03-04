@@ -1,0 +1,35 @@
+name: celestine_reward
+description: Holds the cashback reward transactions that were issued.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: reward_id
+  description: Identifier of the reward record (UUID format)
+- name: user_id
+  description: Identifier of the user record being rewarded (UUID format)
+- name: amount_in_cents
+  description: Cash amount of the reward
+- name: currency
+  description: Currency of the reward (e.g. EUR, USD)
+- name: issued_at
+  description: Date the reward is issued
+- name: reward_type_id
+  description: Type of reward (e.g. ReferralRewardForRefereeV1, ReferralRewardForReferrerV1)
+- name: referral_id
+  description: Identifier of the referral that produced the reward (UUID format)
+- name: created
+  description: Date the record was created in the table
+- name: updated
+  description: Date the record was last modified
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,161 @@
+name: Import_Idnow_Forecasts_Data
+owner: moses.stevens@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for idnow_forecasts
+regions:
+  - fra
+
+jobs:
+  create-idnow-forecasts-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_idnow_forecasts_table.sql.jinja2
+      template_variables:
+        table_name: idnow_forecasts
+        view_name: idnow_forecasts
+        sortkeys: none
+        diststyle: ALL
+
+  extract-idnow-forecasts-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/ops/kyc_forecasts/idnow_forecasts/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-idnow-forecasts-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-idnow-forecasts-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Idnow_Forecasts_Data
+      source_job_name:
+        - extract-idnow-forecasts-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - forecast_submission
+          - provider
+          - "date"
+          - weekday
+          - deu
+          - eng
+          - esp
+          - fra
+          - ita
+      output:
+        compression: gzip
+        delimiter: ","
+        header: true
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - forecast_submission
+          - provider
+          - "date"
+          - weekday
+          - deu
+          - eng
+          - esp
+          - fra
+          - ita
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-idnow-forecasts-table
+      - transform-idnow-forecasts-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: idnow_forecasts
+      manifest_path: idnow_forecasts/Import_Idnow_Forecasts_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Idnow_Forecasts_Data
+      source_job_name: transform-idnow-forecasts-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - forecast_submission
+          - provider
+          - "date"
+          - weekday
+          - deu
+          - eng
+          - esp
+          - fra
+          - ita
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-idnow-forecasts-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_idnow_forecasts_view.sql.jinja2

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.silicon_user_answer_history CASCADE;
+
+CREATE VIEW public.silicon_user_answer_history AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    survey_id,
+    --user_id,
+    created,
+    updated,
+    type,
+    created_at,
+    etl_updated
+FROM etl_reporting.silicon_user_answer_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_user_answer_history OWNER TO {{ default_owner }};

@@ -1,0 +1,46 @@
+DROP VIEW IF EXISTS etl_reporting.ch_credit_transfer_cancellation_response_incoming CASCADE;
+
+CREATE VIEW etl_reporting.ch_credit_transfer_cancellation_response_incoming AS
+SELECT
+    id,
+    amount,
+    clearer_bic,
+    created,
+    creditor_bic,
+    creditor_iban,
+    creditor_name,
+    currency,
+    debitor_bic,
+    debitor_iban,
+    debitor_name,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    instructing_agent,
+    reference_text,
+    settlement_date,
+    submission_date_time,
+    charges_amount,
+    msg_id,
+    original_end_to_end_id,
+    original_instruction_id,
+    original_msg_id,
+    original_msg_nm_id,
+    original_settlement_date,
+    original_transaction_id,
+    reason_code,
+    returned_amount,
+    reversal_id,
+    updated,
+    expected_submission_date_time,
+    bulk_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_cancellation_response_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ch_credit_transfer_cancellation_response_incoming OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_credit_transfer_cancellation_response_incoming TO {{ reader }};
+{%- endfor %}

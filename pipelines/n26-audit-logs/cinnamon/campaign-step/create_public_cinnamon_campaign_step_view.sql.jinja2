@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.cinnamon_campaign_step CASCADE;
+
+CREATE VIEW public.cinnamon_campaign_step AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    recognizer_type,
+    recognizer_config,
+    condition_checker_type,
+    condition_checker_config,
+    created,
+    updated,
+    use_aggregation,
+    campaign_id,
+    rewarder_type,
+    rewarder_config,
+    execution_cadence,
+    sequence,
+    etl_updated
+FROM etl_reporting.cinnamon_campaign_step
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_campaign_step OWNER TO {{ default_owner }};

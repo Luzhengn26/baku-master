@@ -1,0 +1,8 @@
+migration:
+  - env: default
+    database:
+      url: jdbc:postgresql://baku-database.service.consul:5432/baku?sslmode=require
+    flyway:
+      locations: db/migration
+    github:
+      migration_dir: db

@@ -1,0 +1,75 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    id                         VARCHAR(64),
+    created                    TIMESTAMPTZ,
+    updated                    TIMESTAMPTZ,
+    status                     VARCHAR(256),
+    initiation_type            VARCHAR(256),
+    amount                     NUMERIC(30, 2),
+    currency                   VARCHAR(128),
+    reference_text             VARCHAR(256),
+    customer_user_id           VARCHAR(64),
+    customer_account_id        VARCHAR(64),
+    creditor_iban              VARCHAR(256),
+    creditor_bic               VARCHAR(256),
+    creditor_name              VARCHAR(256),
+    debtor_iban                VARCHAR(256),
+    debtor_bic                 VARCHAR(256),
+    debtor_name                VARCHAR(256),
+    debtor_address_line1       VARCHAR(70),
+    debtor_address_line2       VARCHAR(70),
+    debtor_country             VARCHAR(2),
+    scheme_transaction_id      VARCHAR(256),
+    external_id                VARCHAR(64),
+    failure_reason             VARCHAR(256),
+    failure_reason_description VARCHAR(256),
+    reconciliation_status      VARCHAR(20),
+    initiation_timestamp       TIMESTAMPTZ,
+    owner_user_id              VARCHAR(64),
+    owner_name                 VARCHAR(256),
+    owner_address_line1        VARCHAR(70),
+    owner_address_line2        VARCHAR(70),
+    owner_country              VARCHAR(2),
+    initiator_user_id          VARCHAR(64),
+    initiator_name             VARCHAR(256),
+    initiator_address_line1    VARCHAR(70),
+    initiator_address_line2    VARCHAR(70),
+    initiator_country          VARCHAR(2),
+    space_member_list          VARCHAR(512),
+    ach                        VARCHAR(32),
+    product                    VARCHAR(32),
+    ach_reference_id           VARCHAR(64),
+    debtor_street_name         VARCHAR(70),
+    debtor_building_number     VARCHAR(16),
+    debtor_postcode            VARCHAR(16),
+    debtor_city                VARCHAR(35),
+    execution_time             TIMESTAMPTZ,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.nd_tpd_report CASCADE;
+
+CREATE VIEW etl_reporting.nd_tpd_report AS
+SELECT
+    etl_updated,
+    id,
+    parent_id,
+    type,
+    error_message,
+    created,
+    updated,
+    created_by,
+    updated_by
+FROM etl_reporting.neodymium_tpd_report
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_tpd_report OWNER TO {{ default_owner }};

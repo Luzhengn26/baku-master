@@ -1,0 +1,228 @@
+name: Stannum_Partner_Transaction_Audit
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- N26_Old_Audit_Log
+- Stannum
+owner: miquel.marti@n26.com,yenny.villalba@n26.com,paulina.weiss@n26.com
+description: Extract audit logs from Stannum and filter data from the "partner_transaction_audit"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: stannum_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: audit
+        source_table_name: logged_actions
+        source_columns:
+        - event_id
+        - schema_name
+        - table_name
+        - relid
+        - session_user_name
+        - action_tstamp_tx
+        - action_tstamp_stm
+        - action_tstamp_clk
+        - transaction_id
+        - application_name
+        - client_addr
+        - client_port
+        - action
+        - hstore_to_json(changed_fields) as changed_fields
+        - statement_only
+        - CASE WHEN action = 'U' THEN hstore_to_json(row_data)::jsonb || hstore_to_json(changed_fields)::jsonb
+          ELSE hstore_to_json(row_data)::jsonb END as row_data
+        source_where_conditions:
+        - relid = 'stannum.partner_transaction_audit'::regclass
+        batch_size: 100000
+        fetch_column: action_tstamp_stm
+        fetch_column_type: timestamptz
+        source_latency_interval_seconds: 600
+        default_fetch_start: '''2010-01-01 00:00:00+00'''
+        terminate_long_running_transactions: true
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+        partition_keys:
+        - table_name
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-postgresql-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Stannum_Partner_Transaction_Audit
+      source_job_name:
+      - extract-postgresql-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - schema_name
+        - table_name
+        - relid
+        - session_user_name
+        - action_tstamp_tx
+        - action_tstamp_stm
+        - action_tstamp_clk
+        - transaction_id
+        - application_name
+        - client_addr
+        - client_port
+        - action
+        - changed_fields
+        - statement_only
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - schema_name
+        - table_name
+        - relid
+        - session_user_name
+        - action_tstamp_tx
+        - action_tstamp_stm
+        - action_tstamp_clk
+        - transaction_id
+        - application_name
+        - client_addr
+        - client_port
+        - action
+        - changed_fields
+        - statement_only
+        - row_data.partner_id
+        - row_data.type
+        - row_data.amount
+        - row_data.received_date
+        - row_data.plan_id
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_stannum_partner_transaction_audit_table.sql.jinja2
+      - ../../old_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_name: stannum_partner_transaction_audit_audit_log
+        view_name: stannum_partner_transaction_audit
+        source_primary_keys:
+        - partner_id
+        sortkeys:
+        - audit_action_tstamp_stm
+        distkey: partner_id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: stannum_partner_transaction_audit_audit_log
+      manifest_path: rdbms/Stannum_Partner_Transaction_Audit/import-to-redshift/manifest
+      source_pipeline_name: Stannum_Partner_Transaction_Audit
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_schema_name
+      - audit_table_name
+      - audit_relid
+      - audit_session_user_name
+      - audit_action_tstamp_tx
+      - audit_action_tstamp_stm
+      - audit_action_tstamp_clk
+      - audit_transaction_id
+      - audit_application_name
+      - audit_client_addr
+      - audit_client_port
+      - audit_action
+      - audit_changed_fields
+      - audit_statement_only
+      - partner_id
+      - type
+      - amount
+      - received_date
+      - plan_id
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_stannum_partner_transaction_audit_view.sql.jinja2
+      run_mode: on-change

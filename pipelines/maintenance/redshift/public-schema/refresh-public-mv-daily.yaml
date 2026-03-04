@@ -1,0 +1,28 @@
+name: Refresh_Public_Mv_Daily
+schedule: 22 5 * * *
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Daily refresh of MVs
+regions:
+  - fra
+
+resources:
+  cpu: 460m
+  memory: 214Mi
+jobs:
+  create-cbs-booking-legacy-materialized:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/eu/cbs/cbs_booking_legacy_materialized.sql.jinja2
+      template_variables:
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow

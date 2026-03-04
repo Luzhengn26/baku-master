@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.strontium_auto_repayment_certification CASCADE;
+
+CREATE VIEW public.strontium_auto_repayment_certification AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    loan_id,
+    user_id,
+    status,
+    account_id,
+    amount_to_amortize,
+    amortized_amount,
+    instalment_number,
+    total_pending_amount,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.strontium_auto_repayment_certification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.strontium_auto_repayment_certification OWNER TO {{ default_owner }};

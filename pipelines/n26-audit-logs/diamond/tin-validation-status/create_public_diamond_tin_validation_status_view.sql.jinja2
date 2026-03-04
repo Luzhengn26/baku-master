@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.diamond_tin_validation_status CASCADE;
+
+CREATE VIEW public.diamond_tin_validation_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    is_valid,
+    etl_updated
+FROM etl_reporting.diamond_tin_validation_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diamond_tin_validation_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.diamond_tin_validation_status TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.diamond_tin_validation_status
+ORDER BY 1 LIMIT 0;

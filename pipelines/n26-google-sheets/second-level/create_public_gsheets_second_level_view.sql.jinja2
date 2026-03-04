@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.gsheets_second_level CASCADE;
+
+CREATE VIEW public.gsheets_second_level AS
+SELECT
+    ds,
+    language,
+    channel,
+    forecast,
+    etl_updated
+FROM etl_reporting.gsheets_second_level
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_second_level OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_second_level TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_second_level
+ORDER BY 1 LIMIT 0;

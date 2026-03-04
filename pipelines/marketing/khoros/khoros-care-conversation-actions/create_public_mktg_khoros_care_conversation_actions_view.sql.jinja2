@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS public.mktg_khoros_care_conversation_actions CASCADE;
+
+CREATE VIEW public.mktg_khoros_care_conversation_actions AS
+SELECT
+    conversation_id,
+    created_date,
+    source,
+    source_tags,
+    -- conversation_link,
+    action_performed,
+    action_performed_date,
+    -- acting_agent,
+    -- acting_agent_email,
+    acting_agent_id,
+    acting_agent_team,
+    status_pre_action,
+    status_post_action,
+    workqueue_pre_action,
+    workqueue_post_action,
+    -- assignee_pre_action,
+    -- assignee_pre_action_email,
+    assignee_pre_action_id,
+    assignee_pre_action_team,
+    -- assignee_post_action,
+    -- assignee_post_action_email,
+    assignee_post_action_id,
+    assignee_post_action_team,
+    status_current,
+    workqueue_current,
+    -- assignee_current,
+    -- assignee_current_email,
+    assignee_current_id,
+    assignee_current_team,
+    khoros_report_from_dt,
+    khoros_report_to_dt,
+    etl_updated
+FROM etl_reporting.mktg_khoros_care_conversation_actions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_khoros_care_conversation_actions OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_khoros_care_conversation_actions TO {{ reader }};
+{%- endfor %}

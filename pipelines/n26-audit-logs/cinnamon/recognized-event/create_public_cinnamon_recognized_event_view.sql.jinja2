@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.cinnamon_recognized_event CASCADE;
+
+CREATE VIEW public.cinnamon_recognized_event AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    event_id,
+    campaign_step_id,
+    recognized_at,
+    event_date,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.cinnamon_recognized_event
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_recognized_event OWNER TO {{ default_owner }};

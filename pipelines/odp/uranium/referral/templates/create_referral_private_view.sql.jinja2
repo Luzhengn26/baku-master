@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    user_id,
+    referral_code_id,
+    referral_campaign_id,
+    status,
+    to_timestamp(created / 1000) AS created,
+    updated,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

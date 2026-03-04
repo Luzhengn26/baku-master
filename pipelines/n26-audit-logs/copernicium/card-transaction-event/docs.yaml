@@ -1,0 +1,47 @@
+name: copernicium_card_transaction_event
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the card transaction event
+- name: account_id
+  description: Account where the transaction has been processed
+- name: rule_execution_id
+  description: Rule round up execution linked to this particular card transaction
+- name: amount
+  description: Indicates how much money was processed in the card transaction.
+- name: status
+  description: Indicates the process status of a specific event
+- name: created
+  description: Timestamp when this event was created.
+- name: updated
+  description: Timestamp when this event was updated.
+- name: roundup_amount
+  description: Indicates the amount that has been transfered to the saving space.
+- name: transaction_link_id
+  description: Unique identifier of the original transaction.
+- name: type
+  description: Text that identifies the which kind of card transaction has been reacted
+    to.
+- name: action_type
+  description: Indicates which action should be taken at point of the execution. SPACES_MONEY_TRANSFER,
+    SEPA_MONEY_TRANSFER, ACH_MONEY_REQUEST and ROUND_UP.
+- name: rule_transferred_amount
+  description: Indicates the amount that has been transfered to the saving space.
+- name: merchant
+  description: Indicates the merchant name in the card transaction.
+- name: card_id
+  description: Indicates the card used in the card transaction.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,35 @@
+INSERT INTO siem.{{ table_name }}(
+  actor,
+  event_name,
+  event_type,
+  tstamp,
+  source,
+  description,
+  to_export
+)
+  SELECT
+    actor,
+    event_name,
+    event_type,
+    tstamp,
+    source,
+    description,
+    't' as to_export
+  FROM (
+    SELECT
+      c.username as actor,
+      u.action || 'user' as event_name,
+      u.action as event_type,
+      u.recordtime at time zone 'utc' as tstamp,
+      remotehost as source,
+      '"' || c.username || '" executed "' || u.action || '" for user "' || u.username ||
+          '" (if it was a rename event, the old username is "' || u.oldusername || '")' as description,
+      ROW_NUMBER() OVER (PARTITION BY u.recordtime ORDER BY abs(date_part(epoch, c.recordtime) - date_part(epoch, u.recordtime))) as row_number
+    FROM stl_userlog u
+    INNER JOIN stl_connection_log c USING (pid)
+    WHERE u.recordtime < CURRENT_TIMESTAMP AND u.recordtime > (
+      SELECT COALESCE(max(tstamp), '2010-01-01 00:00:00')
+      FROM siem.{{ table_name }}
+    )
+  )
+  WHERE row_number = 1;

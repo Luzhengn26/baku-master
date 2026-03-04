@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.product_userprice CASCADE;
+
+CREATE VIEW public.product_userprice AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    product_id,
+    fixed_rate,
+    percentage_rate,
+    created,
+    updated,
+    id,
+    valid_from,
+    valid_until,
+    price_status,
+    currency,
+    reason,
+    duration_amount,
+    duration_time_unit,
+    tier,
+    --product_id,
+    billing_term_id,
+    external_id,
+    etl_updated
+FROM etl_reporting.product_userprice
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_userprice OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.product_userprice TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.sf_survey_response CASCADE;
+
+CREATE VIEW public.sf_survey_response AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_surveyresponse. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    etl_updated,
+    related_case_id,
+    created_date,
+    systemmodstamp,
+    support_satisfaction,
+    nps,
+    agent_satisfaction,
+    resolved_rate,
+    times_contacted,
+    money_data_safe,
+    preferred_channel
+FROM etl_reporting.sf_survey_response
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_survey_response OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_survey_response TO {{ reader }};
+{%- endfor %}

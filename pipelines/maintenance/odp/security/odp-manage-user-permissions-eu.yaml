@@ -1,0 +1,45 @@
+name: ODP_Manage_User_Permissions
+schedule: "0 * * * *"
+tags:
+  - Maintenance
+  - Permissions
+description: Manages direct table permissions for individual users
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 100m
+  memory: 213Mi
+jobs:
+  manage-radon-gdpr-export-permissions:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/odp_grant_users_access_to_tables.sql.jinja2
+      template_variables:
+        user_name: radon_reader
+        tables:
+          - argentum_private.completed_transaction
+          - argentum_private.transaction_details
+          - astatium_private.operation
+          - caffeine_private.transaction
+          - cmd_private.users
+          - cmd_private.address
+          - consumercredit_private.questionnaire
+          - dynamo_private.tag_aggregated
+          - dynamo_private.saving_account
+          - dynamo_private.transferwise_user
+          - dynamo_private.transferwise_transfer
+          - tourmaline_private.outgoing_payment
+          - magneton_private.crypto_trading_transaction
+          - magneton_private.crypto_user_account
+          - monolith_private.ugly_transaction
+          - wolframium_private.space
+          - zirconium_private.transaction

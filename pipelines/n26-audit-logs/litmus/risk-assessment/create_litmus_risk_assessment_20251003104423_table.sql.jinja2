@@ -1,0 +1,59 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    id                                                 VARCHAR(64),
+    created                                            TIMESTAMPTZ,
+    updated                                            TIMESTAMPTZ,
+    user_id                                            VARCHAR(64),
+    started_at                                         TIMESTAMPTZ,
+    banned_list_anti_financial_crime_list_completed_at TIMESTAMPTZ,
+    banned_list_anti_financial_crime_list_outcome      VARCHAR(128),
+    outcome                                            VARCHAR(128),
+    completed_at                                       TIMESTAMPTZ,
+    banned_list_anti_financial_crime_list_started_at   TIMESTAMPTZ,
+    sanctions_and_pep_started_at                       TIMESTAMPTZ,
+    sanctions_and_pep_completed_at                     TIMESTAMPTZ,
+    sanctions_and_pep_outcome                          VARCHAR(128),
+    reason                                             VARCHAR(128),
+    iis_started_at                                     TIMESTAMPTZ,
+    iis_completed_at                                   TIMESTAMPTZ,
+    iis_score                                          DOUBLE PRECISION,
+    iis_threshold                                      DOUBLE PRECISION,
+    iis_outcome                                        VARCHAR(1024),
+    legal_entity                                       VARCHAR(1024),
+    crr_started_at                                     TIMESTAMPTZ,
+    crr_completed_at                                   TIMESTAMPTZ,
+    crr_risk_category                                  VARCHAR(1024),
+    crr_outcome                                        VARCHAR(1024),
+    sanctions_and_pep_is_pep                           BOOLEAN,
+    poa_threshold                                      DOUBLE PRECISION,
+    poa_required                                       BOOLEAN,
+    edd_required                                       BOOLEAN,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

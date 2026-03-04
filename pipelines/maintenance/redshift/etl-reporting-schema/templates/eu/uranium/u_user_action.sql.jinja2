@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.u_user_action CASCADE;
+
+CREATE VIEW etl_reporting.u_user_action  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.uranium_useraction.' AS _WARNING,
+    uu.id,
+    TIMESTAMP 'epoch' + uu.created_at/1000.0 * INTERVAL '1 second' AS created,
+    uu.updated_at AS updated,
+    uu.user_id,
+    cmd_user.user_created,
+    uu.action_id,
+    uu.status,
+    uu.rule_id
+FROM etl_reporting.uranium_useraction AS uu
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON uu.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_user_action OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_user_action TO {{ reader }};
+{%- endfor %}

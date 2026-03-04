@@ -1,0 +1,55 @@
+-- noqa: disable=all
+DROP VIEW IF EXISTS public.dwh_sneaky_transaction CASCADE;
+
+CREATE VIEW public.dwh_sneaky_transaction  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.monolith_abstract_transactions.' AS _WARNING,
+    etl_updated,
+    id,
+    account_id,
+    user_created,
+    created,
+    user_id,
+    user_certified,
+    visible_ts,
+    type,
+    from_hex(left(sha2(link_id, 256), 16))::bigint AS link_id_bigint,
+    amount_cents,
+    original_amount_cents,
+    original_currency,
+    bank_balance_impact_cents,
+    available_balance_impact_cents,
+    reference_to_original_operation,
+    txn_condition,
+    pos_entry_mode,
+    pin_capability,
+    reversal_reason,
+    pin_ind,
+    reject_reason,
+    condition,
+    condition_details,
+    terminal_id,
+    merchant_name,
+    merchant_country,
+    merchant_city,
+    mcc,
+    wallet_id,
+    card_id,
+    transaction_id,
+    failed,
+    currencycode,
+    di_score,
+    di_score_reason_code,
+    authorization_code,
+    response_code,
+    TIMESTAMP 'epoch' + INTERVAL '1 second' * updated::bigint/1000.0 AS updated,
+    mcc_group
+FROM etl_reporting.lr_ugly_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_sneaky_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.dwh_sneaky_transaction TO {{ reader }};
+{%- endfor %}
+-- noqa: enable=all

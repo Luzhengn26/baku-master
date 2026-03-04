@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }};
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    name_exposure_type,
+    name_exposure_entity_name_table,
+    name_exposure_entity_name_display_name,
+    name_exposure_band,
+    extension_amount,
+    extension_currency_iso_code,
+    extension_expiry_date,
+    exposure_name_exposure_type,
+    exposure_name_exposure_entity_name_table,
+    exposure_name_exposure_entity_name_display_name,
+    exposure_name_exposure_band,
+    currency,
+    in_use,
+    amount_amount,
+    amount_currency_iso_code,
+    term,
+    created_by,
+    creation_date,
+    authorised_by,
+    authorised_date,
+    internal_id,
+    internal_deleted,
+    updated_transaction_id,
+    updated_user_id,
+    updated_date_time,
+    deleted_transaction_id,
+    deleted_user_id,
+    change_type,
+
+    updated_date_time AS effective_from_dttm,
+    COALESCE(internal_deleted, '2100-01-01 00:00:00.000000') AS effective_to_dttm,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ current_table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

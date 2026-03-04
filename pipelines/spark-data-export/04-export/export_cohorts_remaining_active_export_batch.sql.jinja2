@@ -1,0 +1,23 @@
+-- UNLOAD for latest day the last 35 day remaining active user count per cohort. If at least 30 users are still active.
+UNLOAD ('
+SELECT
+    CURRENT_DATE AS exported_at,
+    (SELECT max(batch_days.day) FROM spark_data.batch_days) AS day,
+    t.cohort_id,
+    count(distinct t.user_id) AS users_active_in_cohort_in_35d_prior
+FROM spark_data.transformed_transactions t
+WHERE (SELECT max(batch_days.day) FROM spark_data.batch_days) >= t.transaction_date
+    AND (SELECT max(batch_days.day) FROM spark_data.batch_days) - 35 < t.transaction_date
+GROUP BY day, cohort_id
+HAVING users_active_in_cohort_in_35d_prior >= 30
+ORDER BY cohort_id
+')
+TO 's3://n26-live-fra-spark-data/cohort_35d_actives'
+IAM_ROLE 'arn:aws:iam::995043411658:role/machine-fra-live-baku-redshift_assume_role'
+FORMAT CSV
+PARTITION BY (exported_at) INCLUDE
+HEADER
+DELIMITER AS ','
+GZIP
+ALLOWOVERWRITE
+PARALLEL OFF;

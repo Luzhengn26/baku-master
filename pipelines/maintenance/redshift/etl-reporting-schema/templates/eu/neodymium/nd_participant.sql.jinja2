@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.nd_participant CASCADE;
+
+CREATE VIEW etl_reporting.nd_participant AS
+SELECT
+    etl_updated,
+    id,
+    address,
+    created,
+    updated,
+    type,
+    name,
+    is_paying,
+    customer_id,
+    birth_date,
+    iban,
+    garnishment_id
+FROM etl_reporting.neodymium_participant
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_participant OWNER TO {{ default_owner }};

@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.strontium_loan CASCADE;
+
+CREATE VIEW public.strontium_loan AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    status,
+    next_instalment_charge_date,
+    created,
+    updated,
+    not_check_repayment_until_date,
+    completed_date,
+    deduplication_id,
+    disbursement_date,
+    amount,
+    product_id,
+    number_of_instalments,
+    effective_interest_rate,
+    nominal_interest_rate,
+    encoded_key,
+    --transaction_link_id,
+    account_id,
+    --contract_flow_id,
+    etl_updated
+FROM etl_reporting.strontium_loan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.strontium_loan OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.strontium_loan TO {{ reader }};
+{%- endfor %}

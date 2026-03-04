@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.u_referral_campaign CASCADE;
+
+CREATE VIEW etl_reporting.u_referral_campaign  AS
+SELECT
+    id,
+    tnc_country,
+    referrer_reward_amount,
+    referee_reward_amount,
+    content_id,
+    TIMESTAMP 'epoch' + created_at / 1000 * INTERVAL '1 second' AS created,
+    TIMESTAMP 'epoch' + updated_at / 1000 * INTERVAL '1 second' AS updated,
+    TIMESTAMP 'epoch' + valid_from / 1000 * INTERVAL '1 second' AS valid_from,
+    TIMESTAMP 'epoch' + valid_until / 1000 * INTERVAL '1 second' AS valid_until
+FROM etl_reporting.uranium_referral_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_referral_campaign OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_referral_campaign TO {{ reader }};
+{%- endfor %}

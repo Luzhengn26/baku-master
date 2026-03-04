@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.pr_task CASCADE;
+
+CREATE VIEW public.pr_task  AS
+SELECT
+    pr.audit_rev_timestamp,
+    pr.audit_operation,
+
+    pr.id,
+    pr.created,
+    pr.updated,
+    pr.type,
+    pr.status,
+    pr.scanned_at,
+    pr.postage_date,
+    pr.request_id::VARCHAR(256),
+    pr.response_id::VARCHAR(256),
+
+    pr.etl_updated
+FROM etl_reporting.praseodymium_task AS pr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pr_task OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pr_task TO {{ reader }};
+{%- endfor %}

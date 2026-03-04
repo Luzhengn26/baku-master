@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.simendan_esim CASCADE;
+
+CREATE VIEW public.simendan_esim AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    external_id,
+    user_id,
+    status,
+    created,
+    updated,
+    installation_status,
+    etl_updated
+FROM etl_reporting.simendan_esim
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_esim OWNER TO {{ default_owner }};

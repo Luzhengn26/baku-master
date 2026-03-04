@@ -1,0 +1,44 @@
+name: berlin_model
+description: Table that stores model information when a model version is created
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the model build
+- name: purpose
+  description: Purpose of the model, its context, or task (cs_auth, cs_unauth)
+- name: locale
+  description: model locale, e.g. fr-FR
+- name: created
+  description: When the entry is created in the database
+- name: updated
+  description: When an entry is updated (if the entry is internally modified after
+    its creation)
+- name: model_created
+  description: Model created datetime
+- name: version
+  description: user-defined model version, e.g. 1.12
+- name: training_type
+  description: How the model was trained (components, from_scratch, incremental)
+- name: passed_dialogue_tests
+  description: If model passed dialogue tests
+- name: passed_nlu_tests
+  description: If model passed NLU tests
+- name: train_test_split_seed
+  description: the seed used to split NLU data into train/test sets
+- name: training_data_hash
+  description: hash value of the training data used to train the model
+- name: training_config
+  description: parameters used to train dialogue and NLU models
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

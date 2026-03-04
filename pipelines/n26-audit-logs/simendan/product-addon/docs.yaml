@@ -1,0 +1,25 @@
+name: simendan_product_addon
+description: Mapping table between product addons and data top ups
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: External ID of the data top up
+- name: data_top_up_id
+  description: Id for the product addon
+- name: created
+  description: Creation date
+- name: updated
+  description: Updated date
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

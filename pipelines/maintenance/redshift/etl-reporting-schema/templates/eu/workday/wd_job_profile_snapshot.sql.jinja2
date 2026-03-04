@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.wd_job_profile_snapshot CASCADE;
+
+CREATE VIEW etl_reporting.wd_job_profile_snapshot AS
+SELECT
+    curr.job_code AS job_profile,
+    curr.etl_updated AS fetched_at,
+    curr.etl_updated,
+    curr.job_profile AS job_code,
+    curr.compensation_grade,
+    curr.pay_rate_type,
+    NULL AS original_response_bigint
+FROM etl_reporting.workday_job_profile_snapshot AS curr
+WHERE curr.etl_updated >= '2023-12-01 17:03:23'
+UNION ALL
+SELECT
+    depr.job_profile,
+    depr.fetched_at,
+    depr.etl_updated,
+    depr.job_code,
+    depr.compensation_grade,
+    depr.pay_rate_type,
+    depr.original_response_bigint
+FROM etl_reporting_depr.wd_job_profile_snapshot AS depr
+WHERE depr.etl_updated < '2023-12-01 17:03:23'
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.wd_job_profile_snapshot OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.wd_job_profile_snapshot TO {{ reader }};
+{%- endfor %}

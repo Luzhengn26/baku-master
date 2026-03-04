@@ -1,0 +1,43 @@
+name: copernicium_automated_rule
+description: This table stores information about the automated rules, which were set
+  up by a user.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of a specific rule
+- name: user_id
+  description: User_id of the user who set up the rule.
+- name: name
+  description: Currently, this field id not being used.
+- name: status
+  description: Indicates if a given rule is ENABLED (active), DISABLED (deactived
+    by the service), CONFIRMATION_PENDING, COMPLETED or is DELETED (manually deactived).
+- name: trigger_type
+  description: Indicates how a specific rule is triggered. DATE_TIME and CARD_TRANSACTION.
+- name: action_type
+  description: Indicates which action should be taken at point of the execution. SPACES_MONEY_TRANSFER,
+    SEPA_MONEY_TRANSFER, ACH_MONEY_REQUEST and ROUND_UP.
+- name: created
+  description: Timestamp when this rule was created.
+- name: updated
+  description: Timestamp when this rule was updated.
+- name: previous_rule_id
+  description: Previous rule id of which the current rule was created from.
+- name: original_rule_id
+  description: Indicates the first rule id of a chain of changes, this way every rule
+    update in the chain will have the same original rule id, the very first rule.
+- name: next_execution_at
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

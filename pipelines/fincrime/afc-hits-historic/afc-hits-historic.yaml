@@ -1,0 +1,180 @@
+name: Afc_Hits_Historic_Import
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Fincrime
+  - AFC
+
+description: Import a static version of dbt.afc_hits to preserve original model output before deduplication changes were made
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_afc_hits_historic_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: afc_hits_historic
+        sortkeys: ['created_date']
+        distkey: id
+
+  extract-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_unloads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/data_analyst/afc/afc_hits_static/afc_hits_historic.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Afc_Hits_Historic_Import
+      source_job_name:
+        - extract-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - primary_event
+          - event
+          - macro_event
+          - user_id
+          - market
+          - iban
+          - created_date
+          - closed_date
+          - id
+          - additional_info
+          - investigation_id
+          - sl_target_afc
+          - sl_target_bank
+          - housecleaning
+          - updated
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        encoding: utf8
+        nullchar: "\\N"
+        header: true
+        fields:
+          - primary_event
+          - event
+          - macro_event
+          - user_id
+          - market
+          - iban
+          - created_date
+          - closed_date
+          - id
+          - additional_info
+          - investigation_id
+          - sl_target_afc
+          - sl_target_bank
+          - housecleaning
+          - updated
+          - etl_source_file
+          - batch_id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: afc_hits_historic
+      manifest_path: afc_hits_historic/Afc_Hits_Historic_Import/import-to-redshift/manifest
+      source_pipeline_name: Afc_Hits_Historic_Import
+      source_job_name: transform-raw-files
+      max_files_per_batch: 100
+      max_records_per_batch: 20000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+        - DATEFORMAT AS 'YYYY-MM-DD'
+      copy_columns:
+        - primary_event
+        - event
+        - macro_event
+        - user_id
+        - market
+        - iban
+        - created_date
+        - closed_date
+        - id
+        - additional_info
+        - investigation_id
+        - sl_target_afc
+        - sl_target_bank
+        - housecleaning
+        - updated
+        - etl_source_file
+        - batch_id
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_afc_hits_historic_view.sql.jinja2

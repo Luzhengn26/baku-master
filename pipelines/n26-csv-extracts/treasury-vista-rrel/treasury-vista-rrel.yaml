@@ -1,0 +1,425 @@
+name: Import_Treasury_Vista_Rrel_Data
+schedule: "0 */12 * * *"
+owner: caspar.gross@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table treasury_vista_rrel from s3:/n26-etl/@data_uploads/treasury_team/vista/rrel/*.csv
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_treasury_vista_rrel_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: treasury_vista_rrel_raw
+        view_schema: etl_reporting
+        view_name: treasury_vista_rrel
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/treasury_team/vista/rrel/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Treasury_Vista_Rrel_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - rrel2_original_underlying_exposure_identifier
+          - rrel3_new_underlying_exposure_identifier
+          - rrel4_original_obligor_identifier
+          - rrel5_new_obligor_identifier
+          - rrel7_pool_addition_date
+          - rrel8_date_of_repurchase
+          - rrel9_redemption_date
+          - rrel10_resident
+          - rrel11_geographic_region_obligor
+          - rrel12_geographic_region_classification
+          - rrel13_employment_status
+          - rrel14_credit_impaired_obligor
+          - rrel15_customer_type
+          - rrel16_primary_income
+          - rrel16_currency
+          - rrel17_primary_income_type
+          - rrel19_primary_income_verification
+          - rrel20_secondary_income
+          - rrel20_currency
+          - rrel21_secondary_income_verification
+          - rrel22_special_scheme
+          - rrel23_origination_date
+          - rrel24_maturity_date
+          - rrel25_original_term
+          - rrel26_origination_channel
+          - rrel27_purpose
+          - rrel29_original_principal_balance
+          - rrel29_currency
+          - rrel30_current_principal_balance
+          - rrel30_currency
+          - rrel31_prior_principal_balances
+          - rrel31_currency
+          - rrel32_pari_passu_underlying_exposures
+          - rrel32_currency
+          - rrel33_total_credit_limit
+          - rrel33_currency
+          - rrel34_purchase_price
+          - rrel35_amortisation_type
+          - rrel36_principal_grace_period_end_date
+          - rrel37_scheduled_principal_payment_frequency
+          - rrel38_scheduled_interest_payment_frequency
+          - rrel39_payment_due
+          - rrel39_currency
+          - rrel40_debt_to_income_ratio
+          - rrel41_balloon_amount
+          - rrel41_currency
+          - rrel42_interest_rate_type
+          - rrel43_current_interest_rate
+          - rrel44_current_interest_rate_index
+          - rrel45_current_interest_rate_index_tenor
+          - rrel46_current_interest_rate_margin
+          - rrel47_interest_rate_reset_interval
+          - rrel48_interest_rate_cap
+          - rrel49_interest_rate_floor
+          - rrel50_revision_margin_1
+          - rrel51_interest_revision_date_1
+          - rrel52_revision_margin_2
+          - rrel53_interest_revision_date_2
+          - rrel54_revision_margin_3
+          - rrel55_interest_revision_date_3
+          - rrel56_revised_interest_rate_index
+          - rrel57_revised_interest_rate_index_tenor
+          - rrel58_number_of_payments_before_securitisation
+          - rrel59_percentage_of_prepayments_allowed_per_year
+          - rrel60_prepayment_lock_out_end_date
+          - rrel61_prepayment_fee
+          - rrel61_currency
+          - rrel62_prepayment_fee_end_date
+          - rrel63_prepayment_date
+          - rrel64_cumulative_prepayments
+          - rrel64_currency
+          - rrel65_date_of_restructuring
+          - rrel66_date_last_in_arrears
+          - rrel67_arrears_balance
+          - rrel67_currency
+          - rrel68_number_of_days_in_arrears
+          - rrel69_account_status
+          - rrel70_reason_for_default_or_foreclosure
+          - rrel71_default_amount
+          - rrel71_currency
+          - rrel72_default_date
+          - rrel73_allocated_losses
+          - rrel73_currency
+          - rrel74_cumulative_recoveries
+          - rrel74_currency
+          - rrel75_litigation
+          - rrel76_recourse
+          - rrel77_deposit_amount
+          - rrel77_currency
+          - rrel78_insurance_or_investment_provider
+          - rrel79_original_lender_name
+          - rrel80_original_lender_legal_entity_identifier
+          - rrel81_original_lender_establishment_country
+          - rrel82_originator_name
+          - rrel83_originator_legal_entity_identifier
+          - rrel84_originator_establishment_country
+      output:
+        compression: gzip
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - rrel2_original_underlying_exposure_identifier
+          - rrel3_new_underlying_exposure_identifier
+          - rrel4_original_obligor_identifier
+          - rrel5_new_obligor_identifier
+          - rrel7_pool_addition_date
+          - rrel8_date_of_repurchase
+          - rrel9_redemption_date
+          - rrel10_resident
+          - rrel11_geographic_region_obligor
+          - rrel12_geographic_region_classification
+          - rrel13_employment_status
+          - rrel14_credit_impaired_obligor
+          - rrel15_customer_type
+          - rrel16_primary_income
+          - rrel16_currency
+          - rrel17_primary_income_type
+          - rrel19_primary_income_verification
+          - rrel20_secondary_income
+          - rrel20_currency
+          - rrel21_secondary_income_verification
+          - rrel22_special_scheme
+          - rrel23_origination_date
+          - rrel24_maturity_date
+          - rrel25_original_term
+          - rrel26_origination_channel
+          - rrel27_purpose
+          - rrel29_original_principal_balance
+          - rrel29_currency
+          - rrel30_current_principal_balance
+          - rrel30_currency
+          - rrel31_prior_principal_balances
+          - rrel31_currency
+          - rrel32_pari_passu_underlying_exposures
+          - rrel32_currency
+          - rrel33_total_credit_limit
+          - rrel33_currency
+          - rrel34_purchase_price
+          - rrel35_amortisation_type
+          - rrel36_principal_grace_period_end_date
+          - rrel37_scheduled_principal_payment_frequency
+          - rrel38_scheduled_interest_payment_frequency
+          - rrel39_payment_due
+          - rrel39_currency
+          - rrel40_debt_to_income_ratio
+          - rrel41_balloon_amount
+          - rrel41_currency
+          - rrel42_interest_rate_type
+          - rrel43_current_interest_rate
+          - rrel44_current_interest_rate_index
+          - rrel45_current_interest_rate_index_tenor
+          - rrel46_current_interest_rate_margin
+          - rrel47_interest_rate_reset_interval
+          - rrel48_interest_rate_cap
+          - rrel49_interest_rate_floor
+          - rrel50_revision_margin_1
+          - rrel51_interest_revision_date_1
+          - rrel52_revision_margin_2
+          - rrel53_interest_revision_date_2
+          - rrel54_revision_margin_3
+          - rrel55_interest_revision_date_3
+          - rrel56_revised_interest_rate_index
+          - rrel57_revised_interest_rate_index_tenor
+          - rrel58_number_of_payments_before_securitisation
+          - rrel59_percentage_of_prepayments_allowed_per_year
+          - rrel60_prepayment_lock_out_end_date
+          - rrel61_prepayment_fee
+          - rrel61_currency
+          - rrel62_prepayment_fee_end_date
+          - rrel63_prepayment_date
+          - rrel64_cumulative_prepayments
+          - rrel64_currency
+          - rrel65_date_of_restructuring
+          - rrel66_date_last_in_arrears
+          - rrel67_arrears_balance
+          - rrel67_currency
+          - rrel68_number_of_days_in_arrears
+          - rrel69_account_status
+          - rrel70_reason_for_default_or_foreclosure
+          - rrel71_default_amount
+          - rrel71_currency
+          - rrel72_default_date
+          - rrel73_allocated_losses
+          - rrel73_currency
+          - rrel74_cumulative_recoveries
+          - rrel74_currency
+          - rrel75_litigation
+          - rrel76_recourse
+          - rrel77_deposit_amount
+          - rrel77_currency
+          - rrel78_insurance_or_investment_provider
+          - rrel79_original_lender_name
+          - rrel80_original_lender_legal_entity_identifier
+          - rrel81_original_lender_establishment_country
+          - rrel82_originator_name
+          - rrel83_originator_legal_entity_identifier
+          - rrel84_originator_establishment_country
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: treasury_vista_rrel_raw
+      manifest_path: Import_Treasury_Vista_Rrel_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Treasury_Vista_Rrel_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - rrel2_original_underlying_exposure_identifier
+        - rrel3_new_underlying_exposure_identifier
+        - rrel4_original_obligor_identifier
+        - rrel5_new_obligor_identifier
+        - rrel7_pool_addition_date
+        - rrel8_date_of_repurchase
+        - rrel9_redemption_date
+        - rrel10_resident
+        - rrel11_geographic_region_obligor
+        - rrel12_geographic_region_classification
+        - rrel13_employment_status
+        - rrel14_credit_impaired_obligor
+        - rrel15_customer_type
+        - rrel16_primary_income
+        - rrel16_currency
+        - rrel17_primary_income_type
+        - rrel19_primary_income_verification
+        - rrel20_secondary_income
+        - rrel20_currency
+        - rrel21_secondary_income_verification
+        - rrel22_special_scheme
+        - rrel23_origination_date
+        - rrel24_maturity_date
+        - rrel25_original_term
+        - rrel26_origination_channel
+        - rrel27_purpose
+        - rrel29_original_principal_balance
+        - rrel29_currency
+        - rrel30_current_principal_balance
+        - rrel30_currency
+        - rrel31_prior_principal_balances
+        - rrel31_currency
+        - rrel32_pari_passu_underlying_exposures
+        - rrel32_currency
+        - rrel33_total_credit_limit
+        - rrel33_currency
+        - rrel34_purchase_price
+        - rrel35_amortisation_type
+        - rrel36_principal_grace_period_end_date
+        - rrel37_scheduled_principal_payment_frequency
+        - rrel38_scheduled_interest_payment_frequency
+        - rrel39_payment_due
+        - rrel39_currency
+        - rrel40_debt_to_income_ratio
+        - rrel41_balloon_amount
+        - rrel41_currency
+        - rrel42_interest_rate_type
+        - rrel43_current_interest_rate
+        - rrel44_current_interest_rate_index
+        - rrel45_current_interest_rate_index_tenor
+        - rrel46_current_interest_rate_margin
+        - rrel47_interest_rate_reset_interval
+        - rrel48_interest_rate_cap
+        - rrel49_interest_rate_floor
+        - rrel50_revision_margin_1
+        - rrel51_interest_revision_date_1
+        - rrel52_revision_margin_2
+        - rrel53_interest_revision_date_2
+        - rrel54_revision_margin_3
+        - rrel55_interest_revision_date_3
+        - rrel56_revised_interest_rate_index
+        - rrel57_revised_interest_rate_index_tenor
+        - rrel58_number_of_payments_before_securitisation
+        - rrel59_percentage_of_prepayments_allowed_per_year
+        - rrel60_prepayment_lock_out_end_date
+        - rrel61_prepayment_fee
+        - rrel61_currency
+        - rrel62_prepayment_fee_end_date
+        - rrel63_prepayment_date
+        - rrel64_cumulative_prepayments
+        - rrel64_currency
+        - rrel65_date_of_restructuring
+        - rrel66_date_last_in_arrears
+        - rrel67_arrears_balance
+        - rrel67_currency
+        - rrel68_number_of_days_in_arrears
+        - rrel69_account_status
+        - rrel70_reason_for_default_or_foreclosure
+        - rrel71_default_amount
+        - rrel71_currency
+        - rrel72_default_date
+        - rrel73_allocated_losses
+        - rrel73_currency
+        - rrel74_cumulative_recoveries
+        - rrel74_currency
+        - rrel75_litigation
+        - rrel76_recourse
+        - rrel77_deposit_amount
+        - rrel77_currency
+        - rrel78_insurance_or_investment_provider
+        - rrel79_original_lender_name
+        - rrel80_original_lender_legal_entity_identifier
+        - rrel81_original_lender_establishment_country
+        - rrel82_originator_name
+        - rrel83_originator_legal_entity_identifier
+        - rrel84_originator_establishment_country
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_treasury_vista_rrel_view.sql.jinja2

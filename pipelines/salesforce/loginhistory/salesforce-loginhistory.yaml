@@ -1,0 +1,260 @@
+name: Salesforce_Loginhistory
+schedule: 4 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "loginhistory" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 240Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_loginhistory_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_loginhistory_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: LoginTime
+        view_schema: etl_reporting
+        view_name: salesforce_loginhistory
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: UserId
+          alias: user_id
+        - name: LoginTime
+          alias: login_time
+        - name: LoginType
+          alias: login_type
+        - name: SourceIp
+          alias: source_ip
+        - name: LoginUrl
+          alias: login_url
+        - name: NetworkId
+          alias: network_id
+        - name: AuthenticationServiceId
+          alias: authentication_service_id
+        - name: LoginGeoId
+          alias: login_geo_id
+        - name: TlsProtocol
+          alias: tls_protocol
+        - name: CipherSuite
+          alias: cipher_suite
+        - name: OptionsIsGet
+          alias: options_is_get
+        - name: OptionsIsPost
+          alias: options_is_post
+        - name: Browser
+          alias: browser
+        - name: Platform
+          alias: platform
+        - name: Status
+          alias: status
+        - name: Application
+          alias: application
+        - name: ClientVersion
+          alias: client_version
+        - name: ApiType
+          alias: api_type
+        - name: ApiVersion
+          alias: api_version
+        - name: CountryIso
+          alias: country_iso
+        - name: AuthMethodReference
+          alias: auth_method_reference
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: loginhistory
+        batch_size: 100000
+        fetch_column: LoginTime
+        source_latency_interval_seconds: 86400
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Loginhistory
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.UserId
+        - row_data.LoginTime
+        - row_data.LoginType
+        - row_data.SourceIp
+        - row_data.LoginUrl
+        - row_data.NetworkId
+        - row_data.AuthenticationServiceId
+        - row_data.LoginGeoId
+        - row_data.TlsProtocol
+        - row_data.CipherSuite
+        - row_data.OptionsIsGet
+        - row_data.OptionsIsPost
+        - row_data.Browser
+        - row_data.Platform
+        - row_data.Status
+        - row_data.Application
+        - row_data.ClientVersion
+        - row_data.ApiType
+        - row_data.ApiVersion
+        - row_data.CountryIso
+        - row_data.AuthMethodReference
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_loginhistory_20230418190000_landing
+      manifest_path: salesforce/Salesforce_Loginhistory/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_Loginhistory
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - UserId
+      - LoginTime
+      - LoginType
+      - SourceIp
+      - LoginUrl
+      - NetworkId
+      - AuthenticationServiceId
+      - LoginGeoId
+      - TlsProtocol
+      - CipherSuite
+      - OptionsIsGet
+      - OptionsIsPost
+      - Browser
+      - Platform
+      - Status
+      - Application
+      - ClientVersion
+      - ApiType
+      - ApiVersion
+      - CountryIso
+      - AuthMethodReference
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        fetch_column: LoginTime
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_loginhistory_20230418190000
+        primary_keys:
+        - id
+  create-public-view-20230418190000:
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_loginhistory_view.sql.jinja2
+      run_mode: on-change

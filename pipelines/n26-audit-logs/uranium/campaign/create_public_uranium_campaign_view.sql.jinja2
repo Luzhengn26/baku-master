@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.uranium_campaign CASCADE;
+
+CREATE VIEW public.uranium_campaign AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    name,
+    valid_from,
+    valid_until,
+    description,
+    valid_all_countries,
+    external,
+    --campaign_group,
+    --coupon_generating_status,
+    cost_sign_up,
+    cost_kyc_completed,
+    cost_financially_active_user,
+    cost_active_user,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_campaign OWNER TO {{ default_owner }};

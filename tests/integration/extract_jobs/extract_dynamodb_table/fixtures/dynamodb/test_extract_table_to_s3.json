@@ -1,0 +1,22 @@
+{
+    "tables": [
+        {
+            "TableName": "test_extract_to_s3",
+            "KeySchema": [{"AttributeName":"id","KeyType":"HASH"},{"AttributeName":"created","KeyType":"RANGE"}],
+            "AttributeDefinitions": [{"AttributeName":"id","AttributeType":"S"},{"AttributeName":"created","AttributeType":"S"}],
+            "LocalSecondaryIndexes": [
+                {
+                    "IndexName": "test_index",
+                    "KeySchema": [{"AttributeName":"id","KeyType":"HASH"},{"AttributeName":"created","KeyType":"RANGE"}],
+                    "Projection": {"ProjectionType":"ALL"}
+                }
+            ],
+            "ProvisionedThroughput": {"ReadCapacityUnits":10,"WriteCapacityUnits":10}
+        }
+    ],
+    "items": [
+        {"TableName":"test_extract_to_s3","Item":{"id":{"S":"12345"},"value":{"S":"foo"},"created":{"S":"2023-06-15 14:38:20.490724"}}},
+        {"TableName":"test_extract_to_s3","Item":{"id":{"S":"67890"},"value":{"S":"bar"},"created":{"S":"2023-06-16 09:12:20.477726"}}},
+        {"TableName":"test_extract_to_s3","Item":{"id":{"S":"99999"},"value":{"S":"coffee"},"created":{"S":"2023-05-31 04:05:22.697624"}}}
+    ]
+}

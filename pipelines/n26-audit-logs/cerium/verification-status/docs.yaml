@@ -1,0 +1,34 @@
+name: cerium_verification_status
+description: Verification status of transactions/interactions that require verification.
+  Join on `id` to `ce_verification.status_id`.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: PK of table. Use to join to cerium_verification.status_id
+- name: try_count
+  description: Count of attempts to confirm verification
+- name: resend_count
+  description: Times code was resent to user
+- name: status
+  description: One of expired, pending, confirmed.
+- name: created
+  description: Record created timestamp
+- name: updated
+  description: Record updated timestamp
+- name: code
+  description: ''
+- name: code_created
+  description: Code generation timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

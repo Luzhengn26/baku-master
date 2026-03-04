@@ -1,0 +1,141 @@
+-- delete any keys from the final table that are older than data in the staging table
+-- sort keys of staging and final table are matched for this
+DELETE FROM etl_reporting.{{ latest_table }}
+USING etl_reporting.{{ staging_table }}
+WHERE
+    {{ staging_table }}.encoded_key = {{ latest_table }}.encoded_key
+    AND {{ staging_table }}.updated_etl > {{ latest_table }}.updated_etl;
+
+INSERT INTO etl_reporting.{{ latest_table }}
+(
+    encoded_key,
+    account_holder_key,
+    account_holder_type,
+    account_state,
+    account_type,
+    accrued_interest,
+    assigned_branch_key,
+    assigned_user_key,
+    balance,
+    closed_date,
+    creation_date,
+    approved_date,
+    activation_date,
+    id,
+    last_account_appraisal_date,
+    last_interest_calculation_date,
+    last_interest_stored_date,
+    last_modified_date,
+    maturity_date,
+    max_withdrawal_amount,
+    name,
+    product_type_key,
+    recommended_deposit_amount,
+    target_amount,
+    migration_event_key,
+    assigned_centre_key,
+    overdraft_interest_accrued,
+    overdraft_amount,
+    interest_due,
+    fees_due,
+    overdraft_limit,
+    overdraft_expiry_date,
+    allow_overdraft,
+    locked_balance,
+    interest_payment_point,
+    withholding_tax_source_key,
+    last_overdraft_interest_review_date,
+    line_of_credit_key,
+    interest_settings_key,
+    overdraft_interest_settings_key,
+    locked_date,
+    currency_code,
+    last_set_to_arrears_date,
+    hold_balance,
+    technical_overdraft_amount,
+    technical_overdraft_interest_accrued,
+    technical_interest_due,
+    blocked_balance,
+    forward_available_balance,
+    created_etl,
+    updated_etl,
+    batch_id,
+    etl_updated
+)
+SELECT
+    staging.encoded_key,
+    staging.account_holder_key,
+    staging.account_holder_type,
+    staging.account_state,
+    staging.account_type,
+    staging.accrued_interest,
+    staging.assigned_branch_key,
+    staging.assigned_user_key,
+    staging.balance,
+    staging.closed_date,
+    staging.creation_date,
+    staging.approved_date,
+    staging.activation_date,
+    staging.id,
+    staging.last_account_appraisal_date,
+    staging.last_interest_calculation_date,
+    staging.last_interest_stored_date,
+    staging.last_modified_date,
+    staging.maturity_date,
+    staging.max_withdrawal_amount,
+    staging.name,
+    staging.product_type_key,
+    staging.recommended_deposit_amount,
+    staging.target_amount,
+    staging.migration_event_key,
+    staging.assigned_centre_key,
+    staging.overdraft_interest_accrued,
+    staging.overdraft_amount,
+    staging.interest_due,
+    staging.fees_due,
+    staging.overdraft_limit,
+    staging.overdraft_expiry_date,
+    staging.allow_overdraft,
+    staging.locked_balance,
+    staging.interest_payment_point,
+    staging.withholding_tax_source_key,
+    staging.last_overdraft_interest_review_date,
+    staging.line_of_credit_key,
+    staging.interest_settings_key,
+    staging.overdraft_interest_settings_key,
+    staging.locked_date,
+    staging.currency_code,
+    staging.last_set_to_arrears_date,
+    staging.hold_balance,
+    staging.technical_overdraft_amount,
+    staging.technical_overdraft_interest_accrued,
+    staging.technical_interest_due,
+    staging.blocked_balance,
+    staging.forward_available_balance,
+    staging.created_etl,
+    staging.updated_etl,
+    staging.batch_id,
+    staging.etl_updated
+FROM etl_reporting.{{ staging_table }} AS staging
+INNER JOIN (
+    -- staging table sort key is designed for this query
+    SELECT
+        encoded_key,
+        updated_etl,
+        ROW_NUMBER() OVER (PARTITION BY encoded_key ORDER BY updated_etl DESC, etl_updated DESC) AS rn
+    FROM etl_reporting.{{ staging_table }}
+) AS latest_rows
+    ON
+        staging.encoded_key = latest_rows.encoded_key
+        AND staging.updated_etl = latest_rows.updated_etl
+        AND latest_rows.rn = 1
+-- should not insert if data is older in the staging table
+-- any keys left over from the delete above are newer in
+-- latest_table than in staging and will be excluded via this anti join
+LEFT JOIN etl_reporting.{{ latest_table }} AS latest
+    ON latest.encoded_key = staging.encoded_key
+WHERE latest.encoded_key IS NULL;
+
+-- this will try to commit the transaction
+-- https://docs.aws.amazon.com/redshift/latest/dg/r_TRUNCATE.html
+TRUNCATE etl_reporting.{{ staging_table }};

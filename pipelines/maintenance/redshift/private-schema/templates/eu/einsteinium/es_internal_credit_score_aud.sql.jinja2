@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS private.es_internal_credit_score_aud CASCADE;
+
+CREATE VIEW private.es_internal_credit_score_aud  AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp AS rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(audit_rev_timestamp) OVER(PARTITION BY user_id ORDER BY audit_rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    user_id,
+    created,
+    updated,
+    score,
+    purpose,
+    credit_bureau_score_date
+FROM private.einsteinium_internal_credit_score_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.es_internal_credit_score_aud OWNER TO {{ default_owner }};

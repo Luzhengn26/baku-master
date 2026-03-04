@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.on_onboarding_info CASCADE;
+
+CREATE VIEW etl_reporting.on_onboarding_info  AS
+SELECT
+    onb.audit_rev_timestamp,
+    onb.audit_operation,
+
+    onb.user_id,
+    onb.status,
+    onb.created,
+    onb.updated,
+
+    onb.etl_updated
+FROM etl_reporting.onboardium_onboarding_info AS onb
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.on_onboarding_info OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.on_onboarding_info TO {{ reader }};
+{%- endfor %}

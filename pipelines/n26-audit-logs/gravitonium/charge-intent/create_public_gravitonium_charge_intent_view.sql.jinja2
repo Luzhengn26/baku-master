@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gravitonium_charge_intent CASCADE;
+
+CREATE VIEW public.gravitonium_charge_intent AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    account_id,
+    amount,
+    currency,
+    charge_date,
+    fee_id,
+    created,
+    updated,
+    link_id,
+    initiator_user_id
+FROM etl_reporting.gravitonium_charge_intent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gravitonium_charge_intent OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.gravitonium_charge_intent TO {{ reader }};
+{%- endfor %}

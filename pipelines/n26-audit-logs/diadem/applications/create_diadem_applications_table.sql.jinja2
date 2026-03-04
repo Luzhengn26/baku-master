@@ -1,0 +1,75 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    id                            VARCHAR(64),
+    created                       TIMESTAMPTZ,
+    updated                       TIMESTAMPTZ,
+    application_name              VARCHAR(256),
+    business_owner                VARCHAR(256),
+    valid_from                    TIMESTAMPTZ,
+    vendor_name                   VARCHAR(256),
+    system_administrator          VARCHAR(256),
+    access_manager                VARCHAR(256),
+    access_permission_concept     VARCHAR(256),
+    valid_thru                    TIMESTAMPTZ,
+    modality                      VARCHAR(128),
+    sso_support                   VARCHAR(128),
+    purpose                       VARCHAR(256),
+    contains_business_data        VARCHAR(128),
+    contains_customer_data        VARCHAR(128),
+    contains_personal_data        VARCHAR(128),
+    status                        VARCHAR(128),
+    gatekeeper_id                 VARCHAR(256),
+    unique_name                   VARCHAR(256),
+    interface_type                VARCHAR(MAX),
+    license_type                  VARCHAR(128),
+    security_assessment           VARCHAR(128),
+    transfer_encryption_method    VARCHAR(128),
+    tpra_url                      VARCHAR(256),
+    comment                       VARCHAR(256),
+    user_export_details           VARCHAR(256),
+    data_owner                    VARCHAR(256),
+    configuration_manager         VARCHAR(256),
+    is_single_user                BOOLEAN,
+    is_critical                   VARCHAR(128),
+    tpra_category                 VARCHAR(128),
+    security_assessment_url       VARCHAR(256),
+    is_bank_critical              VARCHAR(128),
+    remote_accessibility          VARCHAR(128),
+    are_logs_available            VARCHAR(128),
+    logs_aggregation_type         VARCHAR(128),
+    draft_id                      VARCHAR(64),
+    domain                        VARCHAR(256),
+    access_management_description VARCHAR(256),
+    tpra_status                   VARCHAR(128),
+    information_cluster           VARCHAR(MAX),
+    last_submitted_by             VARCHAR(256),
+    last_ticket_id                VARCHAR(256),
+    is_submitted                  BOOLEAN,
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

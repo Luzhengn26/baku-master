@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    shard_id,
+    sequence_number,
+    created,
+    process,
+    user_agent,
+    client_id,
+    device_token,
+    user_id,
+    tpp_name,
+    result,
+    result_failure_cause,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

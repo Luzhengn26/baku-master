@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.og_payment_initiation CASCADE;
+
+CREATE VIEW etl_reporting.og_payment_initiation  AS
+SELECT
+    og.audit_rev_timestamp,
+    og.audit_operation,
+
+    og.id,
+    og.initiator,
+    og.channel,
+    og.originator,
+    og.beneficiary::VARCHAR(512),
+    og.amount,
+    og.currency,
+    og.reference_text,
+    og.created,
+    og.updated,
+    og.status,
+
+    og.etl_updated
+FROM etl_reporting.oganesson_payment_initiation AS og
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.og_payment_initiation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.og_payment_initiation TO {{ reader }};
+{%- endfor %}

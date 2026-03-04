@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.fb_custom_audiences CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.fb_custom_audiences AS
+WITH last_update AS (
+    SELECT
+        user_id,
+        audience_id,
+        audience_name,
+        MAX(etl_updated) AS etl_updated
+    FROM ods.facebook_custom_audiences
+    GROUP BY user_id, audience_id, audience_name
+
+)
+SELECT t.*  -- noqa: AM04
+FROM ods.facebook_custom_audiences AS t
+INNER JOIN last_update
+    USING (user_id, audience_id, audience_name, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fb_custom_audiences OWNER TO {{ default_owner }};

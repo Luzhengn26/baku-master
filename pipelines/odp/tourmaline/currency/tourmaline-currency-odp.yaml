@@ -1,0 +1,233 @@
+name: ODP_Tourmaline_Currency
+schedule: "45 3 * * *"
+owner:
+tags:
+  - Import
+  - RDBMS
+  - ODP
+  - N26_Audit_Log
+  - Tourmaline
+description: Extract audit logs from Tourmaline and filter data from the "currency" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 100m
+  memory: 211Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Tourmaline_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)currency(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - row_data.id
+          - row_data.created
+          - row_data.updated
+          - row_data.country_code
+          - row_data.code
+          - row_data.name
+          - batch_id
+        filters:
+          -  # operation != 'T'
+            field: operation
+            operator: ne
+            value: T
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  transform-raw-to-csv-truncates:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Tourmaline_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)currency(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - batch_id
+        filters:
+          -  # operation == 'T'
+            field: operation
+            operator: eq
+            value: T
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_tourmaline
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_tourmaline_currency_table.sql.jinja2
+      template_variables:
+        table_schema: tourmaline
+        table_name: currency
+        source_pkeys:
+          - id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_tourmaline
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_currency_private_view.sql.jinja2
+        - templates/create_currency_public_view.sql.jinja2
+      template_variables:
+        table_schema: tourmaline
+        table_name: currency
+        private_schema: tourmaline_private
+        public_schema: tourmaline_public
+        view_name: currency
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: odp_tourmaline
+    params:
+      schema_name: tourmaline
+      table_name: currency
+      source_pipeline_name: ODP_Tourmaline_Currency
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      write_mode: merge
+      sort_column: audit_rev_timestamp
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - id
+        - created
+        - updated
+        - country_code
+        - code
+        - name
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8
+
+  import-to-odp-truncates:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv-truncates
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_tourmaline
+    params:
+      schema_name: tourmaline
+      table_name: currency_truncate
+      source_pipeline_name: ODP_Tourmaline_Currency
+      source_job_name: transform-raw-to-csv-truncates
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: append
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

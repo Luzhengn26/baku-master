@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.sf_user_service_presence CASCADE;
+
+CREATE VIEW public.sf_user_service_presence AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_userservicepresence. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    created_date::timestamp,
+    system_modstamp::timestamp AS systemmodstamp,
+    at_capacity_duration,
+    average_capacity,
+    configured_capacity,
+    created_by_id,
+    idle_duration,
+    is_away,
+    name,
+    service_presence_status_id,
+    status_duration,
+    status_end_date::timestamp,
+    status_start_date::timestamp,
+    is_current_state,
+    service_presence_status_c AS service_presence_status
+FROM etl_reporting.salesforce_userservicepresence
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_user_service_presence OWNER TO {{ default_owner }};

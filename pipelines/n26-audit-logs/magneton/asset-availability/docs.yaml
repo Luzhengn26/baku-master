@@ -1,0 +1,33 @@
+name: magneton_asset_availability
+description: Table that contains availability of equities assets per country. An asset
+  is active if it is both columns are 2, reflecting that it is enabled in n26 side
+  and in partner side.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: isin
+  description: Universal isin of the asset
+- name: country
+  description: country of the availability
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: is_enabled
+  description: Flag that determines if the asset is enabled in the country. Managed
+    by n26
+- name: is_partner_active
+  description: Flag that determines if the asset is enabled in the country. Managed
+    by provider (upvest)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

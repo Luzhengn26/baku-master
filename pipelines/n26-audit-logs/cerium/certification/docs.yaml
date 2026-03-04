@@ -1,0 +1,58 @@
+name: cerium_certification
+description: Table on transactions/interactions that require certification. Status
+  of certification process is stored in cerium_status.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ''
+- name: public_id
+  description: Transaction ID that can be used to join e.g. to magnesium table.
+- name: n26_user_id
+  description: ''
+- name: category
+  description: ''
+- name: push_message
+  description: ''
+- name: type
+  description: ''
+- name: payload
+  description: ''
+- name: callback
+  description: ''
+- name: ttl_in_seconds
+  description: ''
+- name: created
+  description: record created timestamp
+- name: updated
+  description: record updated timestamp
+- name: process
+  description: Type of certification.
+- name: nonce
+  description: ''
+- name: initiatingdevicetoken
+  description: ''
+- name: devicecheckeligibility
+  description: ''
+- name: confirming_device_token
+  description: ''
+- name: push_title
+  description: ''
+- name: account_id
+  description: ''
+- name: substitution_variables
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: user_id
+  description: unique user id for each user at n26
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

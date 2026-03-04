@@ -1,0 +1,125 @@
+name: Tonbeller_GL_TBFELDZ_Import
+schedule: "30 17 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller TBFELDZ table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 134Mi
+jobs:
+  create-gl-tbfeldz-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/gl_tbfeldz.sql.jinja2
+      template_variables:
+        table_name: tonbeller_gl_tbfeldz_raw
+        view_name: tonbeller_gl_tbfeldz
+
+  extract-gl-tbfeldz:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-gl-tbfeldz-table
+    source:
+      type: db
+      service_name: tonbellerdms-gl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_GL
+        source_table_name: TBFELDZ
+        source_columns:
+        - VAR_LFD_NR
+        - VAR_GEPRUEFT_JN
+        - VAR_VARIABLE_JN
+        - VAR_INSTITUTSNR
+        - RL_INSTITUTSNR
+        - RL_KUERZEL
+        - VGL_LFD_NR
+        - VGL_GEPRUEFT_JN
+        - VGL_VARIABLE_JN
+        - OPERATOR
+        - HISTVON
+        - HISTBIS
+        - ANWEND_KZ
+        - RLF_FELDNR
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-gl-tbfeldz-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-gl-tbfeldz
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_gl_tbfeldz_raw
+      manifest_path: rdbms/Tonbeller_GL_TBFELDZ_Import/manifest
+      source_pipeline_name: Tonbeller_GL_TBFELDZ_Import
+      source_job_name: extract-gl-tbfeldz
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - var_lfd_nr
+        - var_geprueft_jn
+        - var_variable_jn
+        - var_institutsnr
+        - rl_institutsnr
+        - rl_kuerzel
+        - vgl_lfd_nr
+        - vgl_geprueft_jn
+        - vgl_variable_jn
+        - operator
+        - histvon
+        - histbis
+        - anwend_kz
+        - rlf_feldnr
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

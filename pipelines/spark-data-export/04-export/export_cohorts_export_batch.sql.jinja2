@@ -1,0 +1,27 @@
+-- UNLOAD all cohorts.
+UNLOAD ('
+WITH cohorts AS (
+  SELECT DISTINCT
+    cohort_id,
+    account_type,
+    normalized_signup_country AS signup_country,
+    gender,
+    first_cohort_transaction_date,
+    last_cohort_transaction_date
+  FROM spark_data.cohort_mapping
+)
+SELECT
+  CURRENT_DATE AS exported_at,
+  c.*
+FROM cohorts c
+ORDER BY first_cohort_transaction_date, last_cohort_transaction_date, cohort_id
+')
+TO 's3://n26-live-fra-spark-data/cohorts'
+IAM_ROLE 'arn:aws:iam::995043411658:role/machine-fra-live-baku-redshift_assume_role'
+FORMAT CSV
+PARTITION BY (exported_at) INCLUDE
+HEADER
+DELIMITER AS ','
+GZIP
+ALLOWOVERWRITE
+PARALLEL OFF;

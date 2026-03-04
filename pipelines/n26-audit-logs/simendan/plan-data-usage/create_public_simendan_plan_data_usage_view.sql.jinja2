@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.simendan_plan_data_usage CASCADE;
+
+CREATE VIEW public.simendan_plan_data_usage AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    plan_id,
+    percentage_used,
+    period_start,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_plan_data_usage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_plan_data_usage OWNER TO {{ default_owner }};

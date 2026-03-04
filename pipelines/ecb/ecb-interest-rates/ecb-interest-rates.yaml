@@ -1,0 +1,260 @@
+name: Import_ECB_Interest_Rates_Data
+schedule: "0 6 * * 1"
+owner:
+tags:
+  - Import
+  - S3
+  - CSV
+  - ECB
+description: Import CSV files that contain historical ECB interest rates.
+regions:
+  - fra
+
+resources:
+  cpu: 670m
+  memory: 287Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_ecb_interest_rates_table.sql.jinja2
+        - ../create_ecb_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ecb_interest_rates_raw
+        view_schema: etl_reporting
+        view_name: ecb_interest_rates
+        sortkeys: ['etl_updated']
+        diststyle: AUTO
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://data-api.ecb.europa.eu/service/data/FM?format=csvdata"
+        template_format: ""
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_ECB_Interest_Rates_Data
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - key
+          - freq
+          - ref_area
+          - currency
+          - provider_fm
+          - instrument_fm
+          - provider_fm_id
+          - data_type_fm
+          - time_period
+          - obs_value
+          - obs_status
+          - obs_conf
+          - obs_pre_break
+          - obs_com
+          - time_format
+          - breaks
+          - collection
+          - compiling_org
+          - diss_org
+          - dom_ser_ids
+          - fm_contract_time
+          - fm_coupon_rate
+          - fm_identifier
+          - fm_lot_size
+          - fm_maturity
+          - fm_outs_amount
+          - fm_put_call
+          - fm_strike_price
+          - publ_mu
+          - publ_public
+          - unit_index_base
+          - compilation
+          - coverage
+          - decimals
+          - source_agency
+          - source_pub
+          - title
+          - title_compl
+          - unit
+          - unit_mult
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - key
+          - freq
+          - ref_area
+          - currency
+          - provider_fm
+          - instrument_fm
+          - provider_fm_id
+          - data_type_fm
+          - time_period
+          - obs_value
+          - obs_status
+          - obs_conf
+          - obs_pre_break
+          - obs_com
+          - time_format
+          - breaks
+          - collection
+          - compiling_org
+          - diss_org
+          - dom_ser_ids
+          - fm_contract_time
+          - fm_coupon_rate
+          - fm_identifier
+          - fm_lot_size
+          - fm_maturity
+          - fm_outs_amount
+          - fm_put_call
+          - fm_strike_price
+          - publ_mu
+          - publ_public
+          - unit_index_base
+          - compilation
+          - coverage
+          - decimals
+          - source_agency
+          - source_pub
+          - title
+          - title_compl
+          - unit
+          - unit_mult
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ecb_interest_rates_raw
+      manifest_path: ecb_interest_rates/Import_ECB_Interest_Rates_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_ECB_Interest_Rates_Data
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - key
+        - freq
+        - ref_area
+        - currency
+        - provider_fm
+        - instrument_fm
+        - provider_fm_id
+        - data_type_fm
+        - time_period
+        - obs_value
+        - obs_status
+        - obs_conf
+        - obs_pre_break
+        - obs_com
+        - time_format
+        - breaks
+        - collection
+        - compiling_org
+        - diss_org
+        - dom_ser_ids
+        - fm_contract_time
+        - fm_coupon_rate
+        - fm_identifier
+        - fm_lot_size
+        - fm_maturity
+        - fm_outs_amount
+        - fm_put_call
+        - fm_strike_price
+        - publ_mu
+        - publ_public
+        - unit_index_base
+        - compilation
+        - coverage
+        - decimals
+        - source_agency
+        - source_pub
+        - title
+        - title_compl
+        - unit
+        - unit_mult
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ecb_interest_rates_view.sql.jinja2

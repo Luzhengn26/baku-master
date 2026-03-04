@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.mktg_sensor_tower_downloads;
+
+CREATE VIEW public.mktg_sensor_tower_downloads AS
+SELECT
+    app_id,
+    country,
+    date,
+    downloads_iphone,
+    downloads_unified,
+    downloads_ipad,
+    downloads_android,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_sensor_tower_downloads
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_sensor_tower_downloads OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_sensor_tower_downloads TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_sensor_tower_downloads
+ORDER BY 1 LIMIT 0;

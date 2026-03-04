@@ -1,0 +1,149 @@
+name: Import_Calgary_Scores_Data
+# Model will run daily at midnight
+schedule: 5 */2 * * *
+owner: ds-fcp-automation@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - calgary_scores
+description: Import delimiter separated files for table calgary_scores from s3:/n26-live-fra-panama/outputs-calgary/*.csv.gz
+regions:
+  - fra
+resources:
+  cpu: 4
+  memory: 4Gi
+jobs:
+  create-calgary-scores-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_calgary_scores_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: calgary_scores_raw
+        view_schema: etl_reporting
+        view_name: calgary_scores
+        sortkeys: ['created']
+        distkey: user_id
+
+  extract-calgary-scores-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: panama_live_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/outputs-calgary/.*.csv.gz$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-calgary-scores-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-calgary-scores-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Calgary_Scores_Data
+      source_job_name:
+        - extract-calgary-scores-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 50000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - id
+          - user_id
+          - score
+          - score_calib
+          - created
+          - observation_end
+          - model_id
+          - features_id
+          - metadata
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-calgary-scores-table
+      - transform-calgary-scores-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: calgary_scores_raw
+      manifest_path: calgary_scores_raw/Import_Calgary_Scores_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Calgary_Scores_Data
+      source_job_name: transform-calgary-scores-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 50000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - user_id
+        - score
+        - score_calib
+        - created
+        - observation_end
+        - model_id
+        - features_id
+        - metadata
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP

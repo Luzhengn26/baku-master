@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.potassium_scheduled_payout_events CASCADE;
+
+CREATE VIEW public.potassium_scheduled_payout_events AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    created,
+    updated,
+    account_id,
+    reversal_payout_for_id,
+    payout_type,
+    accrual_period_from,
+    accrual_period_to,
+    scheduled_on,
+    calculated_on,
+    etl_updated
+FROM etl_reporting.potassium_scheduled_payout_events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.potassium_scheduled_payout_events OWNER TO {{ default_owner }};

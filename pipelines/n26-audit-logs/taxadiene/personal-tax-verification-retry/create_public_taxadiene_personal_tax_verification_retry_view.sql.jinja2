@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.taxadiene_personal_tax_verification_retry CASCADE;
+
+CREATE VIEW public.taxadiene_personal_tax_verification_retry AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    --tax_number,
+    tax_country,
+    status,
+    retry_started_at,
+    next_retry_at,
+    last_retried_at,
+    etl_updated
+FROM etl_reporting.taxadiene_personal_tax_verification_retry
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.taxadiene_personal_tax_verification_retry OWNER TO {{ default_owner }};

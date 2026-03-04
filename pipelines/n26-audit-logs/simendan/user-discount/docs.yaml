@@ -1,0 +1,33 @@
+name: simendan_user_discount
+description: This table stores information about user discounts for eSim plans.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to identify a user_discount
+- name: user_id
+  description: N26 user ID
+- name: discount_type
+  description: Name of the discount type
+- name: applied_at
+  description: When the discount was applied
+- name: valid_until
+  description: Until when the discount is valid
+- name: status
+  description: Status of the discount e.g. ACTIVE, DISCARDED
+- name: created
+  description: Timestamp for when a user_discount was created (db technical field)
+- name: updated
+  description: Timestamp for when a user_discount was updated (db technical field)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

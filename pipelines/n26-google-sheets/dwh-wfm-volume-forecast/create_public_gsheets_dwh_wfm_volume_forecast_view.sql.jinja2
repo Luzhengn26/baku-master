@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.gsheets_dwh_wfm_volume_forecast CASCADE;
+
+CREATE VIEW public.gsheets_dwh_wfm_volume_forecast AS
+SELECT
+    ds,
+    language,
+    channel,
+    yhat,
+    yhat_upper,
+    yhat_lower,
+    --iso_week,
+    --weekday,
+    --month,
+    --quarter,
+    etl_updated
+FROM etl_reporting.gsheets_dwh_wfm_volume_forecast
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_dwh_wfm_volume_forecast OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_dwh_wfm_volume_forecast TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_dwh_wfm_volume_forecast
+ORDER BY 1 LIMIT 0;

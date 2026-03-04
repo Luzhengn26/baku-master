@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    date                      DATE NOT NULL,
+    source                    VARCHAR(4) NOT NULL,
+    report                    VARCHAR(10) NOT NULL,
+    row_index                 VARCHAR(10) NOT NULL,
+    description               VARCHAR(256) NOT NULL,
+    comment                   VARCHAR(256),
+    entity                    VARCHAR(50) NOT NULL,
+    value                     VARCHAR(50) NOT NULL,
+    value_sign                VARCHAR(50) NOT NULL,
+    batch_id                  VARCHAR(256) NOT NULL,
+    etl_source_file           VARCHAR(256),
+    etl_updated               TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

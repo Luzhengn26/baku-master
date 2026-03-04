@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS sys.svcs_explain_all;
+
+CREATE VIEW sys.svcs_explain_all AS
+SELECT
+    h.userid,
+    h.query,
+    h.nodeid,
+    h.parentid,
+    h.plannode,
+    h.info
+FROM sys.svcs_explain_hist AS h
+
+UNION ALL
+
+SELECT DISTINCT
+    se.userid,
+    se.query,
+    se.nodeid,
+    se.parentid,
+    se.plannode::varchar(400),
+    se.info::varchar(400)
+FROM svcs_explain AS se
+LEFT JOIN sys.svcs_explain_hist AS h
+    USING(query, nodeid, plannode)
+WHERE h.userid IS NULL;
+
+ALTER TABLE sys.svcs_explain_all OWNER TO {{ default_owner }};
+
+GRANT SELECT ON sys.svcs_explain_all TO GROUP admins;

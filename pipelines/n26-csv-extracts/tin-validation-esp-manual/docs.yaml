@@ -1,0 +1,13 @@
+name: tin_validation_esp_manual
+description: Database table containing user_id with invalid TIN numbers. The table
+  is updated generally once a month and is the result of a manual validation.
+columns:
+- name: id_check
+  description: Outcome of the check. We list only those with an invalid TIN currently.
+    E.g a result is mostly defined as 'no-identificado' which means non-identified.
+- name: user_id
+  description: UUID of the N26 user for which the process is created
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

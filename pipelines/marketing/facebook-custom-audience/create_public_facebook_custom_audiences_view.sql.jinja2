@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.facebook_custom_audiences CASCADE;
+
+CREATE OR REPLACE VIEW public.facebook_custom_audiences AS
+SELECT
+    user_id,
+    audience_name,
+    audience_id,
+    etl_source_file AS file_id,
+    etl_updated AS last_modified,
+    batch_id
+FROM etl_reporting.facebook_custom_audiences
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.facebook_custom_audiences OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.facebook_custom_audiences TO {{ reader }};
+{%- endfor %}

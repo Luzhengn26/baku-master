@@ -1,0 +1,53 @@
+name: Test_PostgreSQL_Extract
+description: Test if we can run a pipeline locally extracting data from PostgreSQL to CSV on S3
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  extract-postgresql-test-table:
+    job_type: ExtractPostgreSQLAuditLogJob
+    depends_on: []
+    source:
+      type: db
+      service_name: postgresql_source_db
+    destination:
+      type: service
+      service_name: baku_s3
+    database:
+      service_name: baku_db
+    job_migration_flag: true
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: auditing
+        source_table_name: audit_log_dml
+        source_columns:
+          - event_id
+          - rev_timestamp
+          - rev_timestamp_int_ms
+          - rev_timestamp_int
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+        audit_log_target_tables:
+          - pairing_confirmation
+        source_where_conditions:
+          - (tbl_schema = 'public' AND tbl_name = 'pairing_confirmation')
+        batch_size: 100
+        source_latency_interval_seconds: 600
+        terminate_long_running_transactions: true
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        escapechar: "\\"
+        header: true
+        encoding: utf8
+        compression: gzip
+        partition_keys:
+          - tbl_name

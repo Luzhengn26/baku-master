@@ -1,0 +1,12 @@
+-- Create the table to store users that should be ignored in the pipeline.
+-- 'notes' are required and should be used to explain why the user is blacklisted.
+CREATE TABLE IF NOT EXISTS salesforce_exports.{{ blacklist_table }} (
+    user_id     VARCHAR(256) NOT NULL,
+    notes       VARCHAR(1024) NOT NULL,
+    expires_at  TIMESTAMPTZ,
+    created     TIMESTAMPTZ NOT NULL DEFAULT SYSDATE
+)
+DISTSTYLE ALL
+SORTKEY (expires_at);
+
+ALTER TABLE salesforce_exports.{{ blacklist_table }} OWNER TO {{ default_owner }};

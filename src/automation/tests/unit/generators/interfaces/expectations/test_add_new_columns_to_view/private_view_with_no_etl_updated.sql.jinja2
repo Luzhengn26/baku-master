@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.test_db_test_table CASCADE;
+
+CREATE VIEW public.test_db_test_table AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    column_a,
+    column_b,
+    column_c,
+    --column_d,
+    --column_e,
+    --column_f,
+    etl_updated
+FROM etl_reporting.test_db_test_table;
+
+ALTER TABLE public.test_db_test_table OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.test_db_test_table TO {{ reader }};
+{%- endfor %}

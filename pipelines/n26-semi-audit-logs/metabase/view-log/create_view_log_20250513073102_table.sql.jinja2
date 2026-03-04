@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER,
+    user_id                INTEGER,
+    model                  TEXT,
+    model_id               INTEGER,
+    "timestamp"            TIMESTAMP WITH TIME ZONE,
+    metadata               TEXT,
+    has_access             BOOLEAN,
+    context                VARCHAR(32),
+    embedding_client       VARCHAR(254),
+    embedding_version      VARCHAR(254),
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(id)
+SORTKEY("timestamp");
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

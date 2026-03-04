@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.ce_device_aud CASCADE;
+
+CREATE VIEW public.ce_device_aud AS
+SELECT
+    rev_timestamp,
+    end_timestamp,
+    id,
+    created,
+    updated,
+    device_id,
+    user_id,
+    user_created,
+    status,
+    initial_paired_on,
+    repaired_on,
+    device_token
+FROM etl_reporting.ce_device_aud
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_device_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ce_device_aud TO {{ reader }};
+{%- endfor %}

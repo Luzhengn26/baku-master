@@ -1,0 +1,185 @@
+name: Bi-Weekly Dependency Update
+
+on:
+  workflow_dispatch:  # Allows manual trigger from GitHub Actions UI
+  schedule:
+    - cron: '0 9 * * 1,4'  # Every Monday and Thursday at 9:00 UTC
+
+jobs:
+  update-deps:
+    runs-on:
+      group: "Default"
+
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - name: "Checkout Baku ${{ github.ref }} ( ${{ github.sha }} )"
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # Login to Artifactory, retrieve Vault credentials
+      - name: Workflow Setup
+        id: setup
+        uses: n26/github-actions-catalog/composite-workflow-setup@v9.0.3
+        with:
+          vault-token: ${{ secrets.VAULT_TOKEN }}
+
+      - name: Get GitHub App Token
+        uses: actions/create-github-app-token@v1
+        id: app-token
+        with:
+          app-id: ${{ secrets.GH_APP_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+
+      - name: Build Docker Image
+        env:
+          N26_PIP_INDEX_URL: ${{ steps.setup.outputs.PIP_EXTRA_INDEX_URL }}
+        run: |
+          touch .env && cat .env.common > .env
+          docker build --target dev --secret id=n26_pip_index_url,env=N26_PIP_INDEX_URL -t baku_local:latest --file Dockerfile .
+
+      - name: Check for vulnerabilities with pip-audit
+        id: check-vulnerabilities
+        run: |
+          # Install all requirements and scan installed packages (catches transitive deps)
+          docker run --rm -v ${PWD}/requirements:/app/requirements baku_local:latest sh -c "
+            pip install --quiet --root-user-action=ignore --disable-pip-version-check pip-audit &&
+            pip install --quiet --root-user-action=ignore -r requirements/core-requirements.txt -r requirements/dev-requirements.txt -r requirements/api-requirements.txt 2>/dev/null || true &&
+            pip-audit --format json --output /app/requirements/audit.json || true
+          "
+
+          # Copy results
+          cp requirements/audit.json all_vulnerabilities.json
+
+          echo "=== Vulnerability Summary ==="
+          TOTAL=$(jq '[.dependencies[] | select(.vulns | length > 0)] | length' all_vulnerabilities.json)
+          echo "Total vulnerable packages: $TOTAL"
+
+          if [ "$TOTAL" -gt 0 ]; then
+            echo ""
+            echo "=== Vulnerable Packages ==="
+            jq -r '.dependencies[] | select(.vulns | length > 0) | "- **\(.name)** v\(.version) -> \([.vulns[].fix_versions[]?] | unique | join(", "))", "  - \([.vulns[].id] | join(", "))"' all_vulnerabilities.json
+
+            # Extract package names and generate PR body content
+            PACKAGES=$(jq -r '.dependencies[] | select(.vulns | length > 0) | .name' all_vulnerabilities.json | sort -u | tr '\n' ' ')
+            echo "packages=$PACKAGES" >> $GITHUB_OUTPUT
+            echo "has_vulnerabilities=true" >> $GITHUB_OUTPUT
+
+            # Generate vulnerability details for PR body
+            {
+              echo 'vuln_details<<EOF'
+              jq -r '.dependencies[] | select(.vulns | length > 0) | "| \(.name) | \(.version) | \([.vulns[].fix_versions[]?] | unique | join(", ") | if . == "" then "No fix available" else . end) | \([.vulns[].id] | join(", ")) |"' all_vulnerabilities.json
+              echo 'EOF'
+            } >> $GITHUB_OUTPUT
+          else
+            echo "No vulnerabilities found"
+            echo "has_vulnerabilities=false" >> $GITHUB_OUTPUT
+          fi
+
+          # Cleanup
+          rm -f requirements/audit.json
+
+      - name: Loosen pinned versions for vulnerable packages
+        if: steps.check-vulnerabilities.outputs.has_vulnerabilities == 'true'
+        run: |
+          UNPINNED=""
+          for pkg in ${{ steps.check-vulnerabilities.outputs.packages }}; do
+            # Normalize package name to match pip convention (e.g. protobuf, mysqlclient)
+            pkg_pattern=$(echo "$pkg" | sed 's/[-_]/[-_]/g')
+            for req_file in requirements/*-requirements.in; do
+              # Match lines like "protobuf==4.25.8" and replace with "protobuf>=4.25.8"
+              if grep -qiE "^${pkg_pattern}==" "$req_file"; then
+                echo "Unpinning $pkg in $req_file"
+                sed -i.bak -E "s/^(${pkg_pattern})==/\1>=/" "$req_file"
+                UNPINNED="$UNPINNED $pkg"
+              fi
+            done
+          done
+          rm -f requirements/*.bak
+
+          if [ -n "$UNPINNED" ]; then
+            echo "unpinned_packages=$UNPINNED" >> $GITHUB_OUTPUT
+            echo "Unpinned packages:$UNPINNED"
+          fi
+        id: unpin
+
+      - name: Update vulnerable packages
+        if: steps.check-vulnerabilities.outputs.has_vulnerabilities == 'true'
+        run: |
+          # Build --upgrade-package args for each vulnerable package
+          UPGRADE_ARGS=""
+          for pkg in ${{ steps.check-vulnerabilities.outputs.packages }}; do
+            UPGRADE_ARGS="$UPGRADE_ARGS --upgrade-package $pkg"
+          done
+
+          echo "Upgrading packages: ${{ steps.check-vulnerabilities.outputs.packages }}"
+          echo "Args: $UPGRADE_ARGS"
+
+          docker run --rm -v ${PWD}/requirements:/app/requirements baku_local:latest sh -c "
+            pip install --quiet --root-user-action=ignore --disable-pip-version-check pip-tools &&
+            pip-compile $UPGRADE_ARGS --quiet --no-allow-unsafe --unsafe-package psycopg2-binary --strip-extras requirements/core-requirements.in &&
+            pip-compile $UPGRADE_ARGS --quiet --no-allow-unsafe --unsafe-package psycopg2-binary --strip-extras requirements/dev-requirements.in &&
+            pip-compile $UPGRADE_ARGS --quiet --no-allow-unsafe --unsafe-package psycopg2-binary --strip-extras requirements/api-requirements.in
+          "
+
+      - name: Check for changes
+        if: steps.check-vulnerabilities.outputs.has_vulnerabilities == 'true'
+        id: changes
+        run: |
+          if [[ -n $(git status --porcelain requirements/) ]]; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create Pull Request
+        if: steps.check-vulnerabilities.outputs.has_vulnerabilities == 'true' && steps.changes.outputs.has_changes == 'true'
+        env:
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          BRANCH_NAME="DWH-6297-weekly-update-$(date +%Y%m%d)"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$BRANCH_NAME"
+          git add requirements/
+          git commit -m "[DWH-6297] Update baku dependencies"
+          git push origin "$BRANCH_NAME" --force
+
+          # Build note about unpinned packages if any
+          UNPIN_NOTE=""
+          if [ -n "${{ steps.unpin.outputs.unpinned_packages }}" ]; then
+            UNPIN_NOTE="
+          ## Unpinned Packages
+          The following packages had exact version pins (\`==\`) in \`.in\` files that were relaxed to \`>=\` to allow security updates:
+          ${{ steps.unpin.outputs.unpinned_packages }}
+
+          > **Review carefully**: these pin changes in \`.in\` files are intentional. If a pin must be kept, revert that line and address the CVE manually."
+          fi
+
+          gh pr create \
+            --title "[DWH-6297] Update vulnerable dependencies" \
+            --body "## Summary
+          Automated security update to address vulnerable dependencies.
+          Initiative: https://number26-jira.atlassian.net/browse/DWH-6288.
+
+          Bot ticket reference: https://number26-jira.atlassian.net/browse/DWH-6297
+
+          ## Vulnerabilities Addressed
+          | Package | Current Version | Fix Version | CVE |
+          |---------|-----------------|-------------|-----|
+          ${{ steps.check-vulnerabilities.outputs.vuln_details }}
+          ${UNPIN_NOTE}
+
+          ## Checklist
+          - [ ] Review dependency changes in \`.in\` and \`.txt\` files
+          - [ ] Verify unpinned packages are acceptable
+          - [ ] Verify tests pass" \
+            --base master \
+            --head "$BRANCH_NAME"

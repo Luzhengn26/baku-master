@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.sf_group CASCADE;
+
+CREATE VIEW public.sf_group AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_group. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    created_date,
+    system_modstamp AS systemmodstamp,
+    created_by_id,
+    developer_name,
+    CASE WHEN does_include_bosses THEN 'true' ELSE 'false' END AS does_include_bosses,
+    CASE WHEN does_send_email_to_members THEN 'true' ELSE 'false' END AS does_send_email_to_members,
+    email,
+    last_modified_by_id,
+    last_modified_date,
+    name,
+    owner_id,
+    queue_routing_config_id,
+    related_id,
+    type,
+    etl_updated
+FROM etl_reporting.salesforce_group
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_group OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_group TO {{ reader }};
+{%- endfor %}

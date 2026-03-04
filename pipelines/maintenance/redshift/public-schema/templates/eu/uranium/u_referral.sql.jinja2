@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.u_referral CASCADE;
+
+CREATE VIEW public.u_referral  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to uranium_referral.' AS _WARNING,
+    id,
+    user_id,
+    user_created,
+    referral_code_id,
+    status,
+    created,
+    updated,
+    referral_campaign_id
+FROM etl_reporting.u_referral
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_referral OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_referral TO {{ reader }};
+{%- endfor %}

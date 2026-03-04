@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.borax_interest_reprocessing CASCADE;
+
+CREATE VIEW public.borax_interest_reprocessing AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    interest_transaction_id,
+    interest_amount_cents,
+    charged_tax_amount_eur,
+    missing_tax_amount_eur,
+    missing_tax_tx_id,
+    user_id,
+    account_id,
+    tax_tx_batch_id,
+    processed_at,
+    error,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.borax_interest_reprocessing
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.borax_interest_reprocessing OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.borax_interest_reprocessing TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.borax_interest_reprocessing
+ORDER BY 1 LIMIT 0;

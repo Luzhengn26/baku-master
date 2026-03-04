@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.fluorine_ai_investigator CASCADE;
+
+CREATE VIEW public.fluorine_ai_investigator AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    status,
+    --ai_response,
+    investigation_id,
+    failure_reason,
+    model_version,
+    argus_batch_id,
+    etl_updated
+FROM etl_reporting.fluorine_ai_investigator
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fluorine_ai_investigator OWNER TO {{ default_owner }};

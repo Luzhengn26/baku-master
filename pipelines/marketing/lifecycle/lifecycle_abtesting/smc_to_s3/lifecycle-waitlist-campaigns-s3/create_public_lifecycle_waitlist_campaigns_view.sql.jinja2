@@ -1,0 +1,59 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_waitlist_campaigns;
+
+CREATE VIEW public_depr.mktg_lifecycle_waitlist_campaigns AS
+
+WITH invite_campaigns AS (
+    SELECT
+        c.wl_date,
+        c.country,
+        c.locale,
+        c.batch_id,
+        c.etl_source_file,
+        c.etl_updated,
+        sha2(c.email || s.hash_salt, 256) AS hashed_email,
+        rtrim(left(c.etl_source_file, charindex('[AB', c.etl_source_file)), '[') AS campaign_id,
+        to_date(split_part(regexp_substr(c.etl_source_file, '\\[D\;\\d{8}'), '[D;', 2), 'YYYYMMDD') AS date,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[C\;[a-zA-Z0-9_]*'), '[C;', 2), '') AS category,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[SC\;[a-zA-Z0-9_]*'), '[SC;', 2), '') AS subcategory,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[N\;[a-zA-Z0-9_]*'), '[N;', 2), '') AS name,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[AB\;[a-zA-Z0-9_]*'), '[AB;', 2), '') AS abtest,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[CH\;[a-zA-Z0-9_]*'), '[CH;', 2), '') AS channel,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[F\;[a-zA-Z0-9_]*'), '[F;', 2), '') AS feature,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[PA\;[a-zA-Z0-9_]*'), '[PA;', 2), '') AS partner,
+        nullif(split_part(regexp_substr(c.etl_source_file, '\\[INC\;[a-zA-Z0-9_]*'), '[INC;', 2), '') AS incentive
+    FROM
+        ods_depr.mktg_lifecycle_waitlist_campaigns AS c
+    CROSS JOIN
+        etl_reporting.sha256_hash_salt AS s
+)
+SELECT
+    hashed_email,
+    wl_date,
+    country,
+    locale,
+    campaign_id,
+    date,
+    category,
+    subcategory,
+    name,
+    abtest,
+    channel,
+    feature,
+    partner,
+    incentive,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM
+    invite_campaigns
+WHERE
+    1 = 1
+    AND date IS NOT NULL
+    AND category IS NOT NULL
+    AND subcategory IS NOT NULL
+    AND name IS NOT NULL
+    AND abtest IS NOT NULL
+    AND channel IS NOT NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_waitlist_campaigns OWNER TO {{ default_owner }};

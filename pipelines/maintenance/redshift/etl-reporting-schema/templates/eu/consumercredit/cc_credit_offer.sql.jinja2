@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS etl_reporting.cc_credit_offer CASCADE;
+
+CREATE VIEW etl_reporting.cc_credit_offer  AS
+SELECT
+    id::VARCHAR(36) AS id,
+    created,
+    (EXTRACT(EPOCH FROM updated) * 1000.0)::BIGINT AS updated,
+    creditdraft_id::VARCHAR(36) AS credit_draft_id,
+    is_success::SMALLINT AS is_success,
+    provider::VARCHAR(12) AS provider,
+    duration::INTEGER AS duration,
+    (loan*100)::INTEGER AS loan_cents,
+    (loan_asked*100)::INTEGER AS loan_asked_cents,
+    rate::NUMERIC(9, 5) AS rate,
+    effective_rate::NUMERIC(9, 5) AS effective_rate,
+    (interest*100)::INTEGER AS interest_cents,
+    (insurance_fee*100)::INTEGER AS insurance_fee_cents,
+    (instalment_amount*100)::INTEGER AS instalment_amount_cents,
+    more_info_needed::SMALLINT AS more_info_needed,
+    (total_payout*100)::INTEGER AS total_payout_cents,
+    (total_to_repay*100)::INTEGER AS total_to_repay_cents,
+    (last_instalment_amount*100)::INTEGER AS last_instalment_amount_cents,
+    status::VARCHAR(18) AS status,
+    -- TIMESTAMP 'epoch' + provider_approved::BIGINT/1000.0 * INTERVAL '1 second' AS provider_approved,
+    selected::SMALLINT AS selected,
+    provider_custom_1::VARCHAR(36) AS provider_custom_1,
+    provider_custom_2::VARCHAR(36) AS provider_custom_2,
+    commission_fee::NUMERIC(12, 5) AS commission_fee
+FROM etl_reporting.consumercredit_creditoffer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cc_credit_offer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cc_credit_offer TO {{ reader }};
+{%- endfor %}

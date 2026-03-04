@@ -1,0 +1,364 @@
+name: Khoros_Care_Team_Performance_Interval
+schedule: 10 0 * * *
+tags:
+- Import
+- API
+- Khoros
+- Analytics
+- CSV
+description: Import 'Team Performance Interval' from Khoros Care. All 'Closed - ' prefixed attributes are N26 specific and are not referenced in the Khoros doc
+active_deadline_seconds: 18000
+pipeline_lock_time_minutes: 59
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 241Mi
+jobs:
+  extract-khoros-care-team-performance-interval:
+    job_type: ExtractKhorosCareReportJob
+    skip_job: false
+    depends_on: []
+    source:
+      type: service
+      service_name: khoros_care
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_name: team_performance_interval
+        default_fetch_start: 1687910400000 # 28 June 2023 00:00:00 KhorosCare launch date
+        max_batch_hours: 240 # 10 days
+        latency_minutes: 5
+        report_parameters:
+          timeInterval: 86400000 # 1 day breakdown
+          reportMetrics:
+          - INTERVAL_START_DATE
+          - INTERVAL_END_DATE
+          - NAME
+          - AGENT_DISPLAY_ID
+          - EMAIL
+          - TEAM_NAME
+          - TOTAL_HANDLE_TIME
+          - CONVERSATIONS_IN_ASSIGNED
+          - CONVERSATIONS_IN_PENDING
+          - RESPONSES
+          - FIRST_RESPONSES
+          - SUBSEQUENT_RESPONSES
+          - RESPONSES_HANDLED
+          - AVERAGE_TAR
+          - MEDIAN_TAR
+          - AVERAGE_RESPONSE_HANDLE_TIME
+          - CONVERSATIONS_HANDLED
+          - AVERAGE_CONVERSATION_HANDLE_TIME
+          - CONVERSATION_CLOSED
+          - CONVERSATION_CLOSED_WITH_ENGAGEMENT
+          - CONVERSATION_CLOSED_WITHOUT_ENGAGEMENT
+          - PRIMARY_RESPONDER_CSAT_SCORE
+          - PRIMARY_RESPONDER_CSAT_SURVEYS
+          - PRIMARY_RESPONDER_NPS_SCORE
+          - PRIMARY_RESPONDER_NPS_SURVEYS
+          - FIRST_LOGIN_TIME
+          - LAST_LOGOUT_TIME
+          - TOTAL_TIME_LOGGED_IN
+          - CONVERSATIONS_RESPONDED_TO
+          - AVERAGE_FIRST_RESPONSE_TAR
+          - AVERAGE_SUBSEQUENT_RESPONSE_TAR
+          - CLAIMS
+          - REASSIGNS
+          - AGENT_REROUTES
+          - TOTAL_SNOOZE_ACTIONS
+          - AGENT_UNASSIGNS
+          - OTHER_UNASSIGNS
+          - TOTAL_ASSIGNED
+          - CONVERSATIONS_SNOOZED
+          - RE_OPENED
+          - CONVERSATIONS_ACTED_ON
+          - TOTAL_FIRST_CLAIMS
+          - AVERAGE_TIME_IN_AVAILABLE_QUEUE
+          - AGENT_ACTIVITIES_V2_TOTAL_IN_PROGRESS
+          - AGENT_ACTIVITIES_V2_TOTAL_RESPONDER_RHT
+          - AGENT_ACTIVITIES_V2_TOTAL_ASSISTANT_RHT
+          - AGENT_ACTIVITIES_V2_TOTAL_APPROVER_RHT
+          - AGENT_ACTIVITIES_V2_TOTAL_EXPERT_RHT
+          - AGENT_ACTIVITIES_V2_TOTAL_RESPONSE_HT
+          - AGENT_ACTIVITIES_V2_AVG_RESPONDER_RHT
+          - AGENT_ACTIVITIES_V2_TOTAL_APPROVAL_SENT
+          - AGENT_ACTIVITIES_V2_TOTAL_CASE_NOTE_ADDED
+          - AGENT_ACTIVITIES_V2_TOTAL_CLOSER_CLOSE_HT
+          - AGENT_ACTIVITIES_V2_TOTAL_OTHER_CLOSE_HT
+          - AGENT_ACTIVITIES_V2_TOTAL_CLOSE_HT
+          - AGENT_ACTIVITIES_V2_TOTAL_CLOSER_WRAP_HT
+          - AGENT_ACTIVITIES_V2_TOTAL_OTHER_WRAP_HT
+          - AGENT_ACTIVITIES_V2_TOTAL_WRAP_HT
+          - AGENT_ACTIVITIES_V2_ACTIVE_TIME_IN_FOCUS
+          - AGENT_ACTIVITIES_V2_INACTIVE_TIME_IN_FOCUS
+          - AGENT_ACTIVITIES_V2_IDLE_TIME_IN_FOCUS
+          - AGENT_ACTIVITIES_V2_NON_AGENT_TIME_IN_FOCUS
+          - AGENT_ACTIVITIES_V2_IN_APP_TIME_IN_FOCUS
+          - AGENT_ACTIVITIES_V2_ACTIVE_TIME_OUT_OF_FOCUS
+          - AGENT_ACTIVITIES_V2_INACTIVE_TIME_OUT_OF_FOCUS
+          - AGENT_ACTIVITIES_V2_IDLE_TIME_OUT_OF_FOCUS
+          - AGENT_ACTIVITIES_V2_NON_AGENT_TIME_OUT_OF_FOCUS
+          - AGENT_ACTIVITIES_V2_IN_APP_TIME_OUT_OF_FOCUS
+          - CONVERSATIONS_PUSHED
+      output:
+        data_level: level_3
+  create-target-table-20240414122300:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_mktg_khoros_care_team_performance_interval_table_20240414122300.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_khoros_care_team_performance_interval_raw_20240414122300
+        view_schema: etl_reporting
+        view_name: mktg_khoros_care_team_performance_interval
+        sortkeys: auto
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table-20240414122300
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_khoros_care_team_performance_interval_view.sql.jinja2
+  transform-source-files-20240414122300:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-khoros-care-team-performance-interval
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Khoros_Care_Team_Performance_Interval
+      source_job_name:
+      - extract-khoros-care-team-performance-interval
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+      output:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        compression: gzip
+        header: true
+        fields:
+        - Interval Start Date
+        - Interval End Date
+        - Name
+        - ID
+        - Email
+        - Team
+        - Total HT (min)
+        - Conversations in Assigned
+        - Conversations in Pending
+        - Responses
+        - First Responses
+        - Subsequent Responses
+        - Responses Handled
+        - Average TAR (min)
+        - Median TAR (min)
+        - Average Response HT (min)
+        - Conversations Handled
+        - Average Conversation HT (min)
+        - Closed
+        - Closed with Engagement
+        - Closed without Engagement
+        - Primary Responder CSAT Score
+        - Primary Responder CSAT Completed Surveys
+        - Primary Responder NPS Score
+        - Primary Responder NPS Completed Surveys
+        - First Login Time
+        - Last Logout Time
+        - Total Time Logged In (min)
+        - Conversations Responded To
+        - Average First TAR (min)
+        - Average Subsequent TAR (min)
+        - Claims from Available
+        - Agent Re-Assigns
+        - Agent Re-Routes
+        - Agent Snoozes
+        - Agent Unassigns
+        - Other Unassigns
+        - Total Conversations Assigned
+        - Total Conversations Snoozed
+        - Total Conversations Re-Opened
+        - Total Conversations Acted On
+        - Total First Assigned Conversations
+        - Average Time to First Assigned (min)
+        - Total In Progress Time (min)
+        - Response HT (min) - Responses Sent
+        - Response HT (min) - Responses Assisted
+        - Response HT (min) - Responses Approved
+        - Response HT (min) - Expert Help
+        - Total Response HT (min)
+        - Average Response HT (min) - Responses Sent
+        - Approval Requests Handled
+        - Expert Help Notes Added
+        - Closed without Engagement Close HT (min) - Closing Agent
+        - Closed without Engagement Close HT (min)
+        - Total Closed without Engagement Close HT (min)
+        - Closed with Engagement Wrap HT (min) - Closing Agent
+        - Closed with Engagement Wrap HT (min) - Other Handler
+        - Total Closed with Engagement Wrap HT (min)
+        - In-Focus Active Time (min)
+        - In-Focus Inactive Time (min)
+        - In-Focus Idle Time (min)
+        - In-Focus Non-Agent Time (min)
+        - Total In-Focus App Time (min)
+        - Out-of-Focus Active Time (min)
+        - Out-of-Focus Inactive Time (min)
+        - Out-of-Focus Idle Time (min)
+        - Out-of-Focus Non-Agent Time (min)
+        - Total Out-of-Focus App Time (min)
+        - Pushes From Available
+        - Closed - Blacklist Match
+        - Closed - Custom
+        - Closed - Flushed
+        - Closed - Irrelevant
+        - Closed - Merged
+        - Closed - Resolved
+        - Closed - Spam
+        - Closed - Unknown Disposition
+        - Closed - Won't Respond
+        - batch_id
+        - etl_source_file
+  import-files-to-redshift-20240414122300:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-target-table-20240414122300
+    - transform-source-files-20240414122300
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_khoros_care_team_performance_interval_raw_20240414122300
+      manifest_path: import/Khoros_Care_Team_Performance_Interval/import-files-to-redshift/manifest
+      source_pipeline_name: Khoros_Care_Team_Performance_Interval
+      source_job_name: transform-source-files-20240414122300
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - interval_start_date
+      - interval_end_date
+      - name
+      - agent_display_id
+      - email
+      - team_name
+      - total_handle_time
+      - conversations_in_assigned
+      - conversations_in_pending
+      - responses
+      - first_responses
+      - subsequent_responses
+      - responses_handled
+      - average_tar
+      - median_tar
+      - average_response_handle_time
+      - conversations_handled
+      - average_conversation_handle_time
+      - conversation_closed
+      - conversation_closed_with_engagement
+      - conversation_closed_without_engagement
+      - primary_responder_csat_score
+      - primary_responder_csat_surveys
+      - primary_responder_nps_score
+      - primary_responder_nps_surveys
+      - first_login_time
+      - last_logout_time
+      - total_time_logged_in
+      - conversations_responded_to
+      - average_first_response_tar
+      - average_subsequent_response_tar
+      - claims
+      - reassigns
+      - agent_reroutes
+      - total_snooze_actions
+      - agent_unassigns
+      - other_unassigns
+      - total_assigned
+      - conversations_snoozed
+      - re_opened
+      - conversations_acted_on
+      - total_first_claims
+      - average_time_in_available_queue
+      - agent_activities_v2_total_in_progress
+      - agent_activities_v2_total_responder_rht
+      - agent_activities_v2_total_assistant_rht
+      - agent_activities_v2_total_approver_rht
+      - agent_activities_v2_total_expert_rht
+      - agent_activities_v2_total_response_ht
+      - agent_activities_v2_avg_responder_rht
+      - agent_activities_v2_total_approval_sent
+      - agent_activities_v2_total_case_note_added
+      - agent_activities_v2_total_closer_close_ht
+      - agent_activities_v2_total_other_close_ht
+      - agent_activities_v2_total_close_ht
+      - agent_activities_v2_total_closer_wrap_ht
+      - agent_activities_v2_total_other_wrap_ht
+      - agent_activities_v2_total_wrap_ht
+      - agent_activities_v2_active_time_in_focus
+      - agent_activities_v2_inactive_time_in_focus
+      - agent_activities_v2_idle_time_in_focus
+      - agent_activities_v2_non_agent_time_in_focus
+      - agent_activities_v2_in_app_time_in_focus
+      - agent_activities_v2_active_time_out_of_focus
+      - agent_activities_v2_inactive_time_out_of_focus
+      - agent_activities_v2_idle_time_out_of_focus
+      - agent_activities_v2_non_agent_time_out_of_focus
+      - agent_activities_v2_in_app_time_out_of_focus
+      - conversations_pushed
+      - closed_blacklist_match
+      - closed_custom
+      - closed_flushed
+      - closed_irrelevant
+      - closed_merged
+      - closed_resolved
+      - closed_spam
+      - closed_unknown_disposition
+      - closed_wont_respond
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

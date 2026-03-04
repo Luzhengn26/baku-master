@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.mktg_crm_bus CASCADE;
+CREATE OR REPLACE VIEW public.mktg_crm_bus AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_crm_bus
+    GROUP BY etl_source_file
+)
+SELECT
+    t.user_created,
+    t.clusters,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.mktg_crm_bus AS t
+INNER JOIN latest_state USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_crm_bus OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_crm_bus TO {{ reader }};
+{%- endfor %}

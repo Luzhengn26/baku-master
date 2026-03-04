@@ -1,0 +1,35 @@
+name: cerium_recovery_repairing
+description: Reapiring status information of each repair request. Each row is an attempt
+  of repairing. It contains also RDRs (Risky Device Repairings). To filter them out
+  use cerium_high_risk_repairing
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update).
+- name: id
+  description: Unique identifier for repairing
+- name: n26_user_id
+  description: Unique identifier for the user that performs the repairing
+- name: key_type
+  description: TBD
+- name: status
+  description: Status of the Repairing (EXPIRED, IN_PROGRESS, REJECTED, CONFIRMED)
+- name: created
+  description: Record created timestamp
+- name: updated
+  description: Record updated timestamp
+- name: public_id
+  description: Unique identifier to match with selfie verification perfomed in kalium_processes
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: rnk
+  description: ''
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

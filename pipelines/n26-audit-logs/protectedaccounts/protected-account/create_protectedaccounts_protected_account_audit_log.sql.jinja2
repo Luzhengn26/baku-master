@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('private', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('private', true) }}.{{ historical_view_name }} AS
+WITH last_truncate AS (
+    SELECT COALESCE(MAX(audit_rev_timestamp), '2010-01-01' :: TIMESTAMP) AS audit_rev_timestamp
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    WHERE audit_operation = 'T'
+)
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+
+    account_id,
+    created,
+    --updated,
+    --created_at,
+    active,
+    activated_at,
+    allowance,
+    --notes,
+    adjustment,
+    --calculation_enabled,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE audit_rev_timestamp > (SELECT audit_rev_timestamp FROM last_truncate)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('private', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,77 @@
+WITH table_info AS (
+    SELECT
+        table_id,
+        schema,
+        "table"
+    FROM sys.svv_table_info
+    WHERE schema IN ('ods', 'etl_reporting') AND "table" ILIKE '%test_service%'
+),
+historical_access_statistics AS (
+    SELECT
+        stl_scan.starttime,
+        tinfo.schema AS table_schema,
+        tinfo."table" AS table_name,
+        stl_scan.query
+    FROM sys.stl_scan_hist AS stl_scan
+    INNER JOIN table_info AS tinfo
+        ON stl_scan.tbl = tinfo.table_id
+    -- exclude DE users from stats
+    WHERE
+        stl_scan.userid NOT IN (1, 121, 140, 273, 183, 178, 214, 215, 224, 392, 318, 314, 374)
+        AND stl_scan.starttime > GETDATE() - (INTERVAL '90 DAYS')
+),
+metabase_users AS (
+    SELECT
+        pg_user.usesysid,
+        REGEXP_REPLACE(
+            pg_user.usename, '(mb_|mba_|_pii_reader|_reader|_pseudonymized|__.*)', ''
+        ) AS mb_instance
+    FROM pg_user
+    WHERE (pg_user.usename LIKE 'mb_%' OR pg_user.usename LIKE 'mba_%' OR pg_user.usename LIKE '%metabase%')
+),
+potentially_excluded_queries AS (
+    SELECT
+        stl_query.query,
+        metabase_users.mb_instance,
+        SPLIT_PART(SPLIT_PART(stl_query.querytxt, '*/', 1), 'partner: "metabase", ', 2) AS mb_metadata,
+        JSON_EXTRACT_PATH_TEXT(mb_metadata, 'dashboard_id') AS dashboard_id,
+        JSON_EXTRACT_PATH_TEXT(mb_metadata, 'chart_id') AS chart_id,
+        stl_query.userid
+    FROM sys.stl_query_hist AS stl_query
+    INNER JOIN historical_access_statistics
+        USING(query)
+    INNER JOIN metabase_users
+        ON stl_query.userid = metabase_users.usesysid
+),
+actually_excluded_queries AS (
+-- section is taken from fetch_table_dependencies.py
+-- but we need to filter for empty automated refresh mb queries (null or empty data in question)
+-- CASE is used for proper check of empty queries, without it some queries fail on json parisng error
+    SELECT
+        query,
+        CASE
+            WHEN LEN(dashboard_id) > 0
+                THEN
+                    'https://metabase-' || mb_instance || '.tech26.de/dashboard/'
+                    || dashboard_id
+        END AS dashboard,
+        CASE
+            WHEN LEN(chart_id) > 0
+                THEN 'https://metabase-' || mb_instance || '.tech26.de/question/' || chart_id
+        END AS question
+    FROM potentially_excluded_queries
+    WHERE (dashboard IS NULL OR question IS NULL) AND mb_metadata <> ''
+)
+
+SELECT
+    table_schema,
+    table_name,
+    COUNT(query) AS access_count,
+    MAX(starttime) AS last_accessed
+FROM historical_access_statistics
+WHERE
+    query NOT IN (
+        SELECT query
+        FROM actually_excluded_queries
+    )
+GROUP BY table_name, table_schema;

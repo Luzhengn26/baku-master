@@ -1,0 +1,50 @@
+name: silicon_survey
+description: This table stores all surveys.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of a survey
+- name: survey_name
+  description: Unique name of the survey
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: use_case
+  description: Use case depending on which the correct survey is returned
+- name: submission_interval_in_minutes
+  description: Interval after which user can submit the survey again
+- name: display_name
+  description: Readable name of the survey
+- name: description
+  description: Description of the survey
+- name: status
+  description: Status of the survey (DRAFT, ACTIVATED or DEACTIVATED)
+- name: activated_at
+  description: Time when the survey was activated
+- name: deactivated_at
+  description: Time when the survey was deactivated
+- name: team_name
+  description: Team of the survey owners
+- name: segment_name
+  description: Segment of the survey owners
+- name: owners
+  description: List of owners of the survey
+- name: created_at
+  description: Time when the survey was created
+- name: is_anonymous
+  description: Flag that indicates whenever the survey answers should be stored with
+    or without user IDs
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

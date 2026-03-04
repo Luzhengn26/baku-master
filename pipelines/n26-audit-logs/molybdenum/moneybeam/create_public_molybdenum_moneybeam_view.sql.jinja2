@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.molybdenum_moneybeam CASCADE;
+
+CREATE VIEW public.molybdenum_moneybeam AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    amount,
+    currency,
+    initiator_user_id,
+    initiator_account_id,
+    type,
+    status,
+    deduplication_id,
+    target_user_id,
+    target_account_id,
+    relationship_id,
+    COALESCE(reference_text_gif_id IS NOT NULL, FALSE) AS has_reference_text_gif_id
+FROM etl_reporting.molybdenum_moneybeam
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.molybdenum_moneybeam OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.molybdenum_moneybeam TO {{ reader }};
+{%- endfor %}

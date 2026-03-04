@@ -1,0 +1,25 @@
+name: Redshift_Varchar_Lengths_Reduction
+owner: dataengineering-dwh@n26.com
+schedule: "0 3 * * *"
+tags:
+  - Maintenance
+description: Check long varchar column and decrease length if needed
+regions:
+  - fra
+
+resources:
+  cpu: 460m
+  memory: 214Mi
+jobs:
+  check-varchar-lengths:
+    job_type: RedshiftVarcharLengthReductionJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      varchar_length_threshold: 1024
+      schemas:
+        - public
+        - private
+        - etl_reporting
+        - ods

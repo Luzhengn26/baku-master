@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.mcv_user_infocard CASCADE;
+
+CREATE VIEW etl_reporting.mcv_user_infocard  AS
+SELECT
+    mc.audit_rev_timestamp,
+    mc.audit_operation,
+
+    mc.id,
+    mc.created,
+    mc.updated,
+    mc.card_name,
+    mc.context::VARCHAR(512),
+    mc.user_id::VARCHAR(256),
+    cmd_user.user_created,
+    mc.dismissed,
+    mc.dismissed_at,
+
+    mc.etl_updated
+FROM etl_reporting.moscovium_user_infocard AS mc
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON mc.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mcv_user_infocard OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mcv_user_infocard TO {{ reader }};
+{%- endfor %}

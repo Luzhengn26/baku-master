@@ -1,0 +1,53 @@
+DROP VIEW IF EXISTS public.teleopti_fact_schedule CASCADE;
+
+CREATE VIEW public.teleopti_fact_schedule AS
+SELECT
+    shift_startdate_local_id,
+    schedule_date_id,
+    person_id,
+    interval_id,
+    activity_starttime,
+    scenario_id,
+    activity_id,
+    absence_id,
+    activity_startdate_id,
+    activity_enddate_id,
+    activity_endtime,
+    shift_startdate_id,
+    shift_starttime,
+    shift_enddate_id,
+    shift_endtime,
+    shift_startinterval_id,
+    shift_endinterval_id,
+    shift_category_id,
+    shift_length_id,
+    scheduled_time_m,
+    scheduled_time_absence_m,
+    scheduled_time_activity_m,
+    scheduled_contract_time_m,
+    scheduled_contract_time_activity_m,
+    scheduled_contract_time_absence_m,
+    scheduled_work_time_m,
+    scheduled_work_time_activity_m,
+    scheduled_work_time_absence_m,
+    scheduled_over_time_m,
+    scheduled_ready_time_m,
+    scheduled_paid_time_m,
+    scheduled_paid_time_activity_m,
+    scheduled_paid_time_absence_m,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    overtime_id,
+    planned_overtime_m,
+    etl_updated
+FROM etl_reporting.teleopti_fact_schedule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_fact_schedule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_fact_schedule TO {{ reader }};
+{%- endfor %}

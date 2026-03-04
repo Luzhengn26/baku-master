@@ -1,0 +1,55 @@
+name: Mambu_Custom_Field_Value_Import
+schedule: 4-59/15 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu customfieldvalue table from Mambu DMS Replica to S3.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+  - fra
+resources:
+  cpu: 480m
+  memory: 227Mi
+jobs:
+  extract-custom-field-value:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: customfieldvalue
+        source_columns:
+        - ENCODEDKEY
+        - CUSTOMFIELDKEY
+        - INDEXINLIST
+        - PARENTKEY
+        - VALUE
+        - LINKEDENTITYKEYVALUE
+        - AMOUNT
+        - CUSTOMFIELDSETGROUPINDEX
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 2000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3

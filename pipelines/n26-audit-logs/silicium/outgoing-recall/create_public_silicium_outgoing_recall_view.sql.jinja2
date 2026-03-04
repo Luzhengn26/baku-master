@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.silicium_outgoing_recall CASCADE;
+
+CREATE VIEW public.silicium_outgoing_recall AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    external_id,
+    external_payment_id,
+    status,
+    ach,
+    product,
+    created,
+    updated,
+    request_reason,
+    fee_reservation_id,
+    rejection_reason,
+    recall_amount,
+    fee_amount,
+    customer_account_id,
+    payment_id,
+    initiation_type,
+    etl_updated
+FROM etl_reporting.silicium_outgoing_recall
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_outgoing_recall OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.silicium_outgoing_recall TO {{ reader }};
+{%- endfor %}

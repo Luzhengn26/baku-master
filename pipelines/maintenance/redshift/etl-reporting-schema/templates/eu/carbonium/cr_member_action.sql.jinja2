@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.cr_member_action CASCADE;
+
+CREATE VIEW etl_reporting.cr_member_action AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    account_id,
+    user_id,
+    action,
+    updated
+FROM etl_reporting.carbonium_member_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cr_member_action OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cr_member_action TO {{ reader }};
+{%- endfor %}

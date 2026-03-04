@@ -1,0 +1,35 @@
+-- Intermediate incremental materialized view to calculate latest event type combined from batch and streaming parts
+DROP MATERIALIZED VIEW IF EXISTS ods.{{ view_name }}_latest_update_mv CASCADE;
+CREATE MATERIALIZED VIEW ods.{{ view_name }}_latest_update_mv -- noqa
+DISTKEY ({% if mv_distkey %}{{ mv_distkey }}{% else %}{{ source_primary_keys[0] }}{% endif %})
+SORTKEY ({{ source_primary_keys | join(', ') }}, latest_update)
+AUTO REFRESH NO
+AS
+SELECT {{ source_primary_keys | join(', ') }}, MAX({{ ordering_column }}) AS latest_update
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+GROUP BY ({% if mv_sortkey %}{{ mv_sortkey | join(', ') }}{% else %}{{ source_primary_keys | join(', ') }}{% endif %});
+
+ALTER TABLE ods.{{ view_name }}_latest_update_mv OWNER TO {{ default_owner }};
+
+DROP MATERIALIZED VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_mv;
+CREATE MATERIALIZED VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_mv    -- noqa
+DISTKEY ({% if mv_distkey %}{{ mv_distkey }}{% else %}{{ source_primary_keys[0] }}{% endif %})
+SORTKEY ({{ mv_sortkeys | join(', ') }})
+AS
+SELECT t.*
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN ods.{{ view_name }}_latest_update_mv AS last_update
+    USING({{ source_primary_keys | join(', ') }})
+WHERE
+    t.{{ ordering_column }} = last_update.latest_update
+    OR last_update.latest_update IS NULL;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_mv OWNER TO {{ default_owner }};
+
+
+-- Additional level of isolation
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }};
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT mv.*
+FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }}_mv AS mv
+WITH NO SCHEMA BINDING;

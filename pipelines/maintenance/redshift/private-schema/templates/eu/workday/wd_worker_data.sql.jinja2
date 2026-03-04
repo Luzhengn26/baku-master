@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS private.wd_worker_data CASCADE;
+
+CREATE VIEW private.wd_worker_data AS
+SELECT
+    employee_id,
+    etl_updated,
+    worker_type,
+    employee_type,
+    hire_date,
+    original_hire_date,
+    probation_end_date,
+    end_employment_date,
+    time_type,
+    pay_rate_type,
+    job_profile,
+    position_id,
+    position_primary,
+    position,
+    position_start_date,
+    location,
+    scheduled_weekly_hours,
+    fte,
+    company,
+    division,
+    cost_center_id,
+    remote_worker,
+    manager_id,
+    termination_date,
+    termination_reason,
+    termination_regrettable,
+    last_day_of_work,
+    supervisory_organization,
+    teleopti,
+    teams,
+    etl_updated AS fetched_at,
+    NULL AS original_response_bigint,
+    greenhouse_id,
+    cost_center_name,
+    payroll_id
+FROM private.workday_worker_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.wd_worker_data OWNER TO {{ default_owner }};

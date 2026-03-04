@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.zurich_dbt_snapshots CASCADE;
+
+CREATE VIEW public.zurich_dbt_snapshots AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    node_id,
+    resource_type,
+    node_schema,
+    node_name,
+    node_owner,
+    materialized,
+    dist,
+    sort,
+    tags,
+    strategy,
+    check_cols,
+    unique_key,
+    target_schema,
+    dbt_version,
+    dbt_schema_version,
+    manifest_generated_at,
+    row_valid_from,
+    row_valid_until,
+    current_row,
+    updated,
+    created,
+    etl_updated
+FROM etl_reporting.zurich_dbt_snapshots
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.zurich_dbt_snapshots OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.zurich_dbt_snapshots TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.leibniz_permission CASCADE;
+
+CREATE VIEW public.leibniz_permission AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    -- id,
+    -- created,
+    -- updated,
+    -- permission_name,
+    -- realm_id,
+
+    etl_updated
+FROM etl_reporting.leibniz_permission
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.leibniz_permission OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.leibniz_permission TO {{ reader }};
+{%- endfor %}

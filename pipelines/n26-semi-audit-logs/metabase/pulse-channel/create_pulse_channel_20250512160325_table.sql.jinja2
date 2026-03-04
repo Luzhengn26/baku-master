@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER,
+    pulse_id               INTEGER,
+    channel_type           TEXT,
+    details                VARCHAR(2048),
+    schedule_type          TEXT,
+    schedule_hour          INTEGER,
+    schedule_day           TEXT,
+    created_at             TIMESTAMP WITH TIME ZONE,
+    updated_at             TIMESTAMP WITH TIME ZONE,
+    schedule_frame         TEXT,
+    enabled                BOOLEAN,
+    entity_id              TEXT,
+    channel_id             INTEGER,
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(id)
+SORTKEY(updated_at);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

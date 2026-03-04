@@ -1,0 +1,38 @@
+name: taxadiene_personal_tax_id
+description: Table that contains personal tax information for a person. This table also
+  contains data about when this tax info was verified last time and what was the result.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table (UUID)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: person_id
+  description: UUID of the N26 person
+- name: tax_country
+  description: Country that issued the tax number
+- name: collected_at
+  description: Timestamp when the tax id was collected
+- name: changed_at
+  description: Timestamp when the tax id was changed
+- name: tax_number
+  description: Personal tax number
+- name: validation_status
+  description: The result of the validation/verification of the tax id
+- name: validated_at
+  description: Timestamp of the validation/verification of the tax id
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

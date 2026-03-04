@@ -1,0 +1,129 @@
+name: siena_counterparty
+description: Contains treasury portfolio information.
+columns:
+- name: name_firm
+  description: The Firm identified in the Counterparty Key.
+- name: name_centre
+  description: The Centre identified in the Counterparty Key.
+- name: full_name
+  description: The full name of the trading book.
+- name: telephone_number
+  description: Displays the Telephone number
+- name: email_address
+  description: Displays the email address of the counterparty contact
+- name: fax_number
+  description: Displays the Fax number of the counterparty
+- name: customer_type
+  description: A code identifying the type of customer
+- name: clstype
+  description: Code identifying a CLS participant
+- name: clsstart
+  description: CLS start date of a CLS participant
+- name: auto_confirm
+  description: Controls whether deals with counterparty should be auto-confirmed when
+    entered as complete.
+- name: account_officer
+  description: Can be used either to store the name of a contact at the counterparty
+    or your own account manager for that counterparty.
+- name: margin_factor
+  description: If set, defines the margin trading factor for the counterparty. If
+    not set, the system setting is used.
+- name: adequacy_ratio_limit
+  description: If set, defines the margin trading adequacy ratio limit (expressed
+    as a percentage) for the given counterparty. If not set, the system setting is
+    used.
+- name: country_code
+  description: "ISO code of the country of risk. If this field is set, deals with\
+    \ this counterparty qualify for updating the corresponding country\u2019s limits."
+- name: sector_code
+  description: The Sector Code links a counterparty to a Sector e.g. Banks, Food and
+    Gas.
+- name: cparty_group_name
+  description: The Group to which the counterparty is linked.
+- name: account_number
+  description: Displays the Back office code
+- name: swift_code
+  description: Displays the Swift code
+- name: clearing_code
+  description: Clearing code separate from the Swift code
+- name: notes
+  description: Miscellaneous notes.
+- name: buy_text
+  description: A customer-specific field.
+- name: sell_text
+  description: A customer-specific field.
+- name: time_band_id
+  description: TimeBandID. Used in support of time-banded limits (e.g. LER, Revalued
+    FX)
+- name: safe
+  description: Indicates whether the counterparty is considered safe or non-safe,
+    from the viewpoint of updating settlement limits for repos. Not used
+- name: margin_trading_type
+  description: A code identifying the margin trading status of the counterparty
+- name: exposure_set_account_officer
+  description: Refer to Limits manual
+- name: exposure_set_exposure_entity_name_table
+  description: Refer to Limits manual
+- name: exposure_set_exposure_entity_name_display_name
+  description: Refer to Limits manual
+- name: exposure_set_expiry_date
+  description: Refer to Limits manual
+- name: exposure_set_limit_currency
+  description: eRefer to Limits manual
+- name: exposure_set_review_date
+  description: Refer to Limits manual
+- name: exposure_set_cease_trading
+  description: Refer to Limits manual
+- name: exposure_set_limit_notes
+  description: Refer to Limits manual
+- name: exposure_set_client_contact
+  description: eRefer to Limits manual
+- name: owner
+  description: owner of the counterparty record.
+- name: lei
+  description: Displayes the Legal Entity Identifier
+- name: dealing_interface
+  description: Allows a counterparty to be associated with a default dealing interface.
+- name: analysis_code
+  description: The Analysis Code. Can be set to BK Banks, BR Brokers, NF Non-Financial
+    (via drop down box)
+- name: authorised
+  description: A flag indicating whether the counterparty has been authorised.
+- name: created_by
+  description: The Id of the user who created the counterparty record.
+- name: internal_id
+  description: A uniquely generated number by SQL Server for that specific row (It
+    is not unique per record but per audit trail entry)
+- name: internal_deleted
+  description: A timestamp of when the record was delete/changed from the given state
+    in Siena. (This should be a timestamp of the transaction not when the data hits
+    the rel gateway)
+- name: updated_transaction_id
+  description: The transaction number in Siena when the given record was insert/updated
+    to this state.
+- name: updated_user_id
+  description: The user that the transaction was linked to when the given record was
+    insert/updated to this state.
+- name: updated_date_time
+  description: The timestamp of when the record was insert/updated to this state.
+    (Again should be the timestamp of when the transaction happened not when they
+    rg synced)
+- name: deleted_transaction_id
+  description: The transaction number in Siena when this record was deleted or updated
+    from this state.
+- name: deleted_user_id
+  description: The user that the transaction was linked to when the given record was
+    deleted/updated from this state.
+- name: change_type
+  description: "This is a field from the data change in the transaction. There are\
+    \ only two that you\u2019ll see here \u201CINSERTED\u201D or \u201CUPDATED\u201D\
+    . If you see \u201CINSERTED\u201D this is the state the record (or the specific\
+    \ key in the case of renames) was created. If you see \u201CUPDATED\u201D then\
+    \ this is a state of the record (or specific key) that is an update from the insert\
+    \ or another update."
+- name: reporting_dest
+  description: Field under description review
+- name: batch_id
+  description: batch_id
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

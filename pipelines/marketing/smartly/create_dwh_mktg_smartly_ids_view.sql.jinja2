@@ -1,0 +1,47 @@
+DROP VIEW IF EXISTS public_depr.dwh_mktg_smartly_ids CASCADE;
+CREATE OR REPLACE VIEW public_depr.dwh_mktg_smartly_ids AS
+SELECT
+    ad_facebook_id,
+    campaign_name,
+    ad_set_name,
+    ad_name,
+    campaign_facebook_id,
+    ad_set_facebook_id,
+    campaign_smartly_id,
+    ad_set_smartly_id,
+    ad_smartly_id,
+    campaign_bid_type,
+    campaign_created_time,
+    campaign_facebook_objective,
+    ad_set_created_time,
+    ad_set_bid_type,
+    ad_created_time,
+    ad_type,
+    audience_name,
+    audience_code,
+    included_custom_audiences,
+    min_age,
+    max_age,
+    interests,
+    device_platforms,
+    genders,
+    creative_name,
+    creative_id,
+    creative_code,
+    call_to_action_type,
+    asset_kind,
+    headline,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM
+    etl_reporting_depr.dwh_mktg_smartly_ids AS t
+WHERE
+    t.etl_source_file = (SELECT MAX(t2.etl_source_file) FROM etl_reporting_depr.dwh_mktg_smartly_ids AS t2)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.dwh_mktg_smartly_ids OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.dwh_mktg_smartly_ids TO {{ reader }};
+{%- endfor %}

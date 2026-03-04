@@ -1,0 +1,42 @@
+name: cytosine_verification_processes
+description: Represents each verification process for an individual, including provider,
+  type, and status.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the verification process
+- name: created
+  description: Timestamp when the verification process record was created
+- name: updated
+  description: Timestamp when the verification process record was last updated
+- name: external_process_id
+  description: Unique identifier representing the process in Kalium
+- name: individual_id
+  description: ID of the individual undergoing the verification process
+- name: process_type
+  description: Type of verification process (e.g., IDV)
+- name: provider
+  description: Name of the external provider handling the verification (e.g., Sumsub)
+- name: status
+  description: Current status of the verification process (e.g., INITIATED, COMPLETED,
+    EXPIRED)
+- name: outcome
+  description: Final outcome of the verification process if available (e.g., ACCEPTED,
+    REJECTED)
+- name: initiated_at
+  description: Timestamp when the verification process was initiated
+- name: completed_at
+  description: Timestamp when the verification process was completed
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

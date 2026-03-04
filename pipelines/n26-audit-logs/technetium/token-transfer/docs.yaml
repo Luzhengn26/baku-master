@@ -1,0 +1,27 @@
+name: technetium_token_transfer
+description: Table linking Token transfer IDs to internal IDs inside Technetium.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: token_transfer_id
+  description: Token transfer ID
+- name: initiated_payment_internal_id
+  description: The internal_id of the payment in the initiated_payment table.
+- name: initiated_payment_partitioning_timestamp
+  description: Timestamp used for database partitioning (may be useful for troubleshooting)
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

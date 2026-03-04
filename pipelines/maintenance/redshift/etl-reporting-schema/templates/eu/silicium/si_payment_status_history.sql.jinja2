@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.si_payment_status_history CASCADE;
+
+CREATE VIEW etl_reporting.si_payment_status_history  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id::VARCHAR(256),
+    si.created,
+    si.payment_id::VARCHAR(256),
+    si.status,
+
+    si.etl_updated
+FROM etl_reporting.silicium_payment_status_history AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.si_payment_status_history OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.si_payment_status_history TO {{ reader }};
+{%- endfor %}

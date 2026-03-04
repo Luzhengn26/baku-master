@@ -1,0 +1,29 @@
+name: magneton_investments_documents
+description: In case a user is required a transaction identifier to be using equities
+  product, they need to fill this out during the sign up and the identifier number
+  is persisted to this table.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: User id
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: document_id
+  description: This column still needs a description
+- name: country
+  description: This column still needs a description
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

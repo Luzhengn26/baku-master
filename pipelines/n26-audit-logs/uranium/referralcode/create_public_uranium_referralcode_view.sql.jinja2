@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.uranium_referral_code CASCADE;
+
+CREATE VIEW public.uranium_referral_code AS
+SELECT
+    id,
+    user_id,
+    --code,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_referral_code
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_referral_code OWNER TO {{ default_owner }};

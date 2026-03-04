@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.magneton_user_actions CASCADE;
+
+CREATE VIEW public.magneton_user_actions AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    action_type,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.magneton_user_actions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_user_actions OWNER TO {{ default_owner }};

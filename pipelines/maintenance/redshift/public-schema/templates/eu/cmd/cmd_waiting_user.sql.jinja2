@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.cmd_waiting_user CASCADE;
+
+CREATE VIEW public.cmd_waiting_user AS
+SELECT
+    id,
+    sha2(email::text, 0) AS email_sha2,
+    user_id,
+    shadow_user_id,
+    country,
+    created,
+    updated,
+    locale,
+    enabled_for_signup,
+    signed_up,
+    confirmed,
+    double_opt_in,
+    etl_updated
+FROM etl_reporting.customer_waitinguser
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_waiting_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_waiting_user TO {{ reader }};
+{%- endfor %}

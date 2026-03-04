@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.sunstone_account_eod_balances CASCADE;
+
+CREATE VIEW public.sunstone_account_eod_balances AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    created,
+    updated,
+    account_id,
+    calculated,
+    value_date,
+    bank_balance,
+    etl_updated
+FROM etl_reporting.sunstone_account_eod_balances
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sunstone_account_eod_balances OWNER TO {{ default_owner }};

@@ -1,0 +1,64 @@
+name: clearinghouse_credit_transfer_status_update_incoming
+description: This table still needs a description
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestam of row creation.
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: amount
+  description: Amount
+- name: clearer_bic
+  description: Clearer BIC
+- name: creditor_bic
+  description: Creditor BIC
+- name: creditor_iban
+  description: ''
+- name: creditor_name
+  description: ''
+- name: currency
+  description: Operation Currency
+- name: debitor_bic
+  description: Debtor BIC.
+- name: debitor_iban
+  description: ''
+- name: debitor_name
+  description: ''
+- name: end_to_end_id
+  description: End to End Id.
+- name: file_cycle_number
+  description: File cycle number.
+- name: file_ref
+  description: File Reference.
+- name: instructing_agent
+  description: ''
+- name: reference_text
+  description: ''
+- name: settlement_date
+  description: Settlement Date.
+- name: submission_date_time
+  description: Date and time when record was submitted to Downsteam services.
+- name: original_end_to_end_id
+  description: Original End To End Id.
+- name: status_request_id
+  description: Status Request Id.
+- name: original_instruction_id
+  description: Original Instruction Id
+- name: original_intr_bk_sttlm_amount
+  description: original Operation amount.
+- name: original_intr_bk_sttlm_date
+  description: Original settlement date.
+- name: original_msg_id
+  description: Original Message Id
+- name: original_msg_name_id
+  description: Original Message Name Id.
+- name: original_transaction_id
+  description: Original Transaction Id
+- name: expected_submission_date_time
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

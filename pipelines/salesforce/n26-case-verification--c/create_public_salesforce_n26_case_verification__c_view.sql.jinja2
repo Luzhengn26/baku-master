@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.salesforce_n26_case_verification__c CASCADE;
+
+CREATE VIEW public.salesforce_n26_case_verification__c AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    case_c,
+    method_c,
+    success_c,
+    verification_questions_c,
+    --jwt_body_c,
+    --jwt_session_id_match_c,
+    --jwt_session_id_c,
+    --jwt_signature_valid_c,
+    --jwt_timed_out_c,
+    --jwt_user_id_c,
+    --jwt_user_verified_c,
+    contact_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_n26_case_verification__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_n26_case_verification__c OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_n26_case_verification__c TO {{ reader }};
+{%- endfor %}

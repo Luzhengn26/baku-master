@@ -1,0 +1,44 @@
+DROP VIEW IF EXISTS public.clearinghouse_credit_transfer_cancellation_request_outgoing CASCADE;
+
+CREATE VIEW public.clearinghouse_credit_transfer_cancellation_request_outgoing AS
+SELECT
+    id,
+    amount,
+    clearer_bic,
+    created,
+    creditor_bic,
+    --creditor_iban,
+    --creditor_name,
+    currency,
+    debitor_bic,
+    --debitor_iban,
+    --debitor_name,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    --instructing_agent,
+    --reference_text,
+    settlement_date,
+    submission_date_time,
+    assignment_id,
+    cancellation_id,
+    original_end_to_end_id,
+    original_instruction_id,
+    original_intrbk_sttlm_amount,
+    original_intrbk_sttlm_date,
+    original_msg_id,
+    original_msg_name_id,
+    original_transaction_id,
+    original_tx_id,
+    reason_code,
+    updated,
+    expected_submission_date_time,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_cancellation_request_outgoing
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.clearinghouse_credit_transfer_cancellation_request_outgoing OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.clearinghouse_credit_transfer_cancellation_request_outgoing TO {{ reader }};
+{%- endfor %}

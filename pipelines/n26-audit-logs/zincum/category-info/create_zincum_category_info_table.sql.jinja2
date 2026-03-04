@@ -1,0 +1,38 @@
+-- ref: https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/transactions/v1/transaction_category.proto
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+
+    id                   SMALLINT,
+    value                VARCHAR(256),
+
+    etl_updated          TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+INSERT INTO {{ table_schema }}.{{ table_name }}
+(id, value)
+VALUES
+(0,  null),
+(1,  'micro-v2-atm'),
+(2,  'micro-v2-bars-restaurants'),
+(3,  'micro-v2-business'),
+(4,  'micro-v2-cash-26'),
+(5,  'micro-v2-education'),
+(6,  'micro-v2-family-friends'),
+(7,  'micro-v2-food-groceries'),
+(8,  'micro-v2-healthcare-drugstores'),
+(9,  'micro-v2-income'),
+(10, 'micro-v2-insurances-finances'),
+(11, 'micro-v2-leisure-entertainment'),
+(12, 'micro-v2-media-electronics'),
+(13, 'micro-v2-miscellaneous'),
+(14, 'micro-v2-n26-referrals'),
+(15, 'micro-v2-salary'),
+(16, 'micro-v2-savings-investments'),
+(17, 'micro-v2-shopping'),
+(18, 'micro-v2-subscriptions-donations'),
+(19, 'micro-v2-tax-fines'),
+(20, 'micro-v2-transport-car'),
+(21, 'micro-v2-travel-holidays'),
+(22, 'micro-v2-household-utilities');

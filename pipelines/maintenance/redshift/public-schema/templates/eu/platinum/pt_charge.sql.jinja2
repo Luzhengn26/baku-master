@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.pt_charge CASCADE;
+
+CREATE VIEW public.pt_charge AS
+SELECT
+    id,
+    stripe_id,
+    payment_intent_id,
+    status,
+    amount,
+    currency,
+    started,
+    json_extract_path_text(charge_info::text, 'outcome'::character varying::text, 'risk_level'::character varying::text) AS ci__outcome__risk_level,
+    json_extract_path_text(charge_info::text, 'outcome'::character varying::text, 'risk_score'::character varying::text) AS ci__outcome__risk_score,
+    json_extract_path_text(charge_info::text, 'outcome'::character varying::text, 'reason'::character varying::text) AS ci__outcome__reason,
+    json_extract_path_text(charge_info::text, 'outcome'::character varying::text, 'type'::character varying::text) AS ci__outcome__type,
+    json_extract_path_text(charge_info::text, 'outcome'::character varying::text, 'rule'::character varying::text) AS ci__outcome__rule,
+    json_extract_path_text(charge_info::text, 'failure_code'::character varying::text) AS ci__failure_code,
+    json_extract_path_text(charge_info::text, 'amount_refunded'::character varying::text) AS ci__amount_refunded,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'country'::character varying::text) AS ci__payment_method_details__card__country,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'fingerprint'::character varying::text) AS ci__payment_method_details__card__fingerprint,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'last4'::character varying::text) AS ci__payment_method_details__card__last4,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'funding'::character varying::text) AS ci__payment_method_details__card__funding,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'brand'::character varying::text) AS ci__payment_method_details__card__brand,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'three_d_secure'::character varying::text, 'authenticated'::character varying::text) AS ci__payment_method_details__card__three_d_secure__authenticated,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'three_d_secure'::character varying::text, 'succeeded'::character varying::text) AS ci__payment_method_details__card__three_d_secure__succeeded,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'three_d_secure'::character varying::text, 'version'::character varying::text) AS ci__payment_method_details__card__three_d_secure__version,
+    json_extract_path_text(charge_info::text, 'payment_method_details'::character varying::text, 'card'::character varying::text, 'wallet'::character varying::text) AS ci__payment_method_details__card__wallet,
+    created,
+    updated,
+    user_id,
+    --transfer_reversal_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.platinum_charge
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pt_charge OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pt_charge TO {{ reader }};
+{%- endfor %}

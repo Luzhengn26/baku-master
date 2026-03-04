@@ -1,0 +1,31 @@
+name: wolframium_goal
+description: This table stores information about the goal users put on a space
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: When was this goal created.
+- name: updated
+  description: When was this goal updated.
+- name: space_id
+  description: Which space is concerned? (see wolframium_space.id).
+- name: amount_cents
+  description: How much should be saved to achieve the goal.
+- name: amount
+  description: Amount different format.
+- name: target_date
+  description: When should the goal be achieved.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

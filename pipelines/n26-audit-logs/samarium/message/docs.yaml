@@ -1,0 +1,38 @@
+name: samarium_message
+description: Contains relevant metadata for Secure Inbox messages. Link messages with
+  users via sm_thread
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update)
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: thread_id
+  description: id of the thread the Secure Inbox message is part of (used to join
+    samarium_message with samarium_thread on samarium_message.thread_id = samarium_thread.id)
+- name: headers
+  description: Description of the message sender and content type. Has attributes
+    such as name of service(in case the attachment was sent by a service), user id
+    (in case the attachment was sent by a user), or employee email (in case the attachment
+    was sent by an employee)
+- name: content
+  description: Content of the Secure Inbox message
+- name: updated
+  description: When the message was updated
+- name: read
+  description: Indicates whether the message is deleted (true, false)
+- name: deleted
+  description: Indicates whether the message is read (true, false)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

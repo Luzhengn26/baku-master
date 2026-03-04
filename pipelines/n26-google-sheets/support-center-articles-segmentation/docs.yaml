@@ -1,0 +1,16 @@
+name: import_support_center_articles_segmentation_data
+description: ''
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: language_code
+  description: ''
+- name: url_article
+  description: ''
+- name: article_name
+  description: ''
+- name: segment
+  description: ''
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

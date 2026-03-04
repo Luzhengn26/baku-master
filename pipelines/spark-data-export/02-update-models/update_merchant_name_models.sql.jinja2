@@ -1,0 +1,66 @@
+-- We only need models for this batch, so always start
+-- with an empty list of allowed words.
+DELETE FROM spark_data.allowed_merchant_name_words; -- Use DELETE instead of TRUNCATE, otherwise transaction will be committed
+
+
+-- Temporary table for performance reasons.
+CREATE TEMP TABLE tmp_new_merchant_name_models (
+    merchant_or_partner_identifier TEXT,
+    transaction_date DATE,
+    PRIMARY KEY (merchant_or_partner_identifier, transaction_date)
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (transaction_date, merchant_or_partner_identifier);
+
+INSERT INTO tmp_new_merchant_name_models
+SELECT DISTINCT
+    w.merchant_or_partner_identifier,
+    w.transaction_date
+FROM spark_data.merchant_name_words AS w
+INNER JOIN spark_data.batch_days AS b ON w.transaction_date = b.day
+WHERE w.merchant_or_partner_identifier IS NOT NULL;
+
+ANALYZE tmp_new_merchant_name_models;
+
+
+CREATE TEMP TABLE tmp_relevant_merchant_name_words (
+    user_id                        TEXT,
+    transaction_date               DATE,
+    transaction_id                 TEXT,
+    merchant_or_partner_identifier TEXT,
+    word                           TEXT,
+    word_position                  INTEGER
+)
+DISTKEY (merchant_or_partner_identifier)
+COMPOUND SORTKEY (merchant_or_partner_identifier, transaction_date, transaction_id, word_position);
+
+INSERT INTO tmp_relevant_merchant_name_words
+SELECT
+    user_id,
+    transaction_date,
+    transaction_id,
+    merchant_or_partner_identifier,
+    word,
+    word_position
+FROM spark_data.merchant_name_words
+WHERE transaction_date >= (
+    SELECT (MIN(transaction_date) - INTERVAL '90 days')::DATE
+    FROM tmp_new_merchant_name_models
+);
+
+ANALYZE tmp_relevant_merchant_name_words;
+
+
+INSERT INTO spark_data.allowed_merchant_name_words
+SELECT
+    m.transaction_date AS model_date,
+    m.merchant_or_partner_identifier,
+    w.word,
+    COUNT(DISTINCT w.user_id) AS num_users
+FROM tmp_new_merchant_name_models AS m
+INNER JOIN tmp_relevant_merchant_name_words AS w USING (merchant_or_partner_identifier)
+WHERE w.transaction_date BETWEEN m.transaction_date - 90 AND m.transaction_date AND LEN(w.word) > 1
+GROUP BY m.merchant_or_partner_identifier, m.transaction_date, w.word
+HAVING COUNT(DISTINCT w.user_id) >= 30;
+
+ANALYZE spark_data.allowed_merchant_name_words;

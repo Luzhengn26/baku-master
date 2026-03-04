@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.ce_device CASCADE;
+
+CREATE VIEW etl_reporting.ce_device  AS
+SELECT
+    ce.audit_rev_timestamp,
+    ce.audit_operation,
+
+    ce.id,
+    ce.created::TIMESTAMP WITHOUT TIME ZONE,
+    ce.updated::TIMESTAMP WITHOUT TIME ZONE,
+    ce.n26_device_id AS device_id,
+    ce.n26_user_id AS user_id,
+    cmd_user.user_created,
+    ce.status::VARCHAR(128),
+    ce.initial_paired_on::TIMESTAMP WITHOUT TIME ZONE,
+    ce.repaired_on::TIMESTAMP WITHOUT TIME ZONE,
+
+    ce.etl_updated
+FROM etl_reporting.cerium_device AS ce
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ce.n26_user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ce_device OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ce_device TO {{ reader }};
+{%- endfor %}

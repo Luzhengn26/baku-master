@@ -1,0 +1,17 @@
+INSERT INTO sys.svcs_plan_info_hist
+SELECT
+    spi.userid,
+    spi.query,
+    spi.nodeid,
+    spi.segment,
+    spi.step,
+    spi.locus,
+    spi.plannode,
+    spi.startupcost,
+    spi.totalcost,
+    spi.rows,
+    spi.bytes
+FROM svcs_plan_info AS spi
+LEFT JOIN sys.svcs_plan_info_hist AS h
+    USING (query, segment, step)
+WHERE h.userid IS NULL;

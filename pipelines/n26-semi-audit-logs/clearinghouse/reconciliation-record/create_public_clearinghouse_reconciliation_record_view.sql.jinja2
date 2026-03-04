@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.clearinghouse_reconciliation_record CASCADE;
+
+CREATE VIEW public.clearinghouse_reconciliation_record AS
+SELECT
+    id,
+    file_type,
+    file_ref,
+    record_type,
+    message_id,
+    transactions_processed,
+    transactions_rejected,
+    value_processed,
+    value_rejected,
+    processing_cycle_number,
+    successfully_reconciled,
+    settlement_date,
+    reconciliation_date,
+    created,
+    updated,
+    report_event_status,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_reconciliation_record
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.clearinghouse_reconciliation_record OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.clearinghouse_reconciliation_record TO {{ reader }};
+{%- endfor %}

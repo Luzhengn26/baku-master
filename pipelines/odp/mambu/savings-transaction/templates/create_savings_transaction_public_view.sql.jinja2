@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    encoded_key,
+    -- amount,
+    -- balance,
+    -- comment,
+    -- details_encoded_key_oid,
+    parent_account_key,
+    creation_date,
+    transaction_id,
+    type,
+    reversal_transaction_key,
+    -- linked_loan_transaction_key,
+    -- linked_savings_transaction_key,
+    -- overdraft_interest_amount,
+    -- overdraft_fees_amount,
+    -- overdraft_amount,
+    entry_date,
+    funds_amount,
+    fees_amount,
+    interest_amount,
+    product_type_key,
+    tax_rate_encoded_key,
+    overdraft_index_rate_key,
+    currency_code,
+    created_etl,
+    updated_etl,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

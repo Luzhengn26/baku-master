@@ -1,0 +1,45 @@
+name: uranium_userrule
+description: In u_user_rule, the status of the coupon code also appears. The status
+  column shows conditions pending if the coupon has been redeemed but the condition
+  not met (condition would be SIGNUP completed, KYC completed, or PT transaction).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: User Rule ID. Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account
+- name: rule_id
+  description: Rule ID. If N26 must take action for the coupon codes (cashback, welcome
+    bonus, free premium account giveaway) then that campaign has this "rule ID". Each
+    rule ID has action ID that explains what N26 must do after users redeemed codes.
+- name: status
+  description: ACTIONS_PENDING, CONDITIONS_PENDING, or COMPLETED. If users fulfilled
+    the conditions to be eligible for the N26 internal perks (cashback, welcome bonus,
+    free premium acccount giveaway), then it says COMPLETED otherwise CONDITIONS_PENDING.
+- name: updated_at
+  description: ''
+- name: created_at
+  description: ''
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: country_tnc_legal
+  description: User's Terms and Conditions signed country (which legal entity they
+    belongs to).
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.gd_chargeback_request CASCADE;
+
+CREATE VIEW public.gd_chargeback_request  AS
+SELECT
+    gd.audit_rev_timestamp,
+    gd.audit_operation,
+
+    gd.id,
+    gd.user_id,
+    gd.process_id,
+    gd.state,
+    gd.created,
+    gd.updated,
+    gd.transaction_id,
+    gd.link_id,
+    gd.bo_ticket,
+    gd.type,
+
+    gd.etl_updated
+FROM etl_reporting.gadolinium_chargeback_request AS gd
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gd_chargeback_request OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gd_chargeback_request TO {{ reader }};
+{%- endfor %}

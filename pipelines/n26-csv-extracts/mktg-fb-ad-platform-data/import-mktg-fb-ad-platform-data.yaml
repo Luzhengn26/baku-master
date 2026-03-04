@@ -1,0 +1,197 @@
+name: Import_Mktg_Fb_Ad_Platform_Data
+schedule: "0 */5 * * *"
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_fb_ad_platform
+description: Import delimiter separated files for table mktg_fb_ad_platform data from s3:/n26-etl/@data_services/fargo/facebook/ads_to_dwh/reports/*.tsv
+regions:
+  - fra
+
+resources:
+  cpu: 1150m
+  memory: 234Mi
+jobs:
+  create-mktg-fb-ad-platform-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_mktg_fb_ad_platform_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_fb_ad_platform_import_raw
+        view_schema: etl_reporting
+        view_name: mktg_fb_ad_platform_import
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-mktg-fb-ad-platform-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/facebook/ads_to_dwh/reports/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-fb-ad-platform-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-fb-ad-platform-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Fb_Ad_Platform_Data
+      source_job_name:
+        - extract-mktg-fb-ad-platform-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - ad_id
+          - publisher_platform
+          - platform_position
+          - "date"
+          - cost
+          - reach
+          - impressions
+          - frequency
+          - clicks
+          - unique_clicks
+          - quality_ranking
+          - canvas_avg_view_time
+          - video_play_actions
+          - video_p25_watched_actions
+          - video_p50_watched_actions
+          - video_p75_watched_actions
+          - video_p100_watched_actions
+          - account_id
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - ad_id
+          - publisher_platform
+          - platform_position
+          - "date"
+          - cost
+          - reach
+          - impressions
+          - frequency
+          - clicks
+          - unique_clicks
+          - quality_ranking
+          - canvas_avg_view_time
+          - video_play_actions
+          - video_p25_watched_actions
+          - video_p50_watched_actions
+          - video_p75_watched_actions
+          - video_p100_watched_actions
+          - account_id
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-fb-ad-platform-table
+      - transform-mktg-fb-ad-platform-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_fb_ad_platform_import_raw
+      manifest_path: Import_Mktg_Fb_Ad_Platform_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Fb_Ad_Platform_Data
+      source_job_name: transform-mktg-fb-ad-platform-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - ad_id
+        - publisher_platform
+        - platform_position
+        - "date"
+        - cost
+        - reach
+        - impressions
+        - frequency
+        - clicks
+        - unique_clicks
+        - quality_ranking
+        - canvas_avg_view_time
+        - video_play_actions
+        - video_p25_watched_actions
+        - video_p50_watched_actions
+        - video_p75_watched_actions
+        - video_p100_watched_actions
+        - account_id
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-mktg-fb-ad-platform-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_fb_ad_platform_view.sql.jinja2

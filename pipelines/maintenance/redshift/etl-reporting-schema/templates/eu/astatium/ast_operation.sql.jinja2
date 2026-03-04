@@ -1,0 +1,61 @@
+DROP VIEW IF EXISTS etl_reporting.ast_operation CASCADE;
+
+CREATE VIEW etl_reporting.ast_operation  AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    etl_updated,
+    id,
+    partition_timestamp,
+    card_id,
+    account_id,
+    card_user_id,
+    story_id,
+    story_first_operation_timestamp,
+    deduplication_key,
+    matching_key,
+    transaction_type,
+    transaction_category,
+    entry_mode,
+    response_code,
+    wallet,
+    original_amount,
+    original_currency,
+    booking_amount,
+    booking_currency,
+    exchange_rate,
+    network,
+    mcc,
+    merchant_name,
+    merchant_country,
+    merchant_city,
+    arn,
+    terminal_id,
+    finality,
+    approval_code,
+    fees,
+    signed_hold_impact,
+    signed_settlement_impact,
+    transaction_initiated_timestamp,
+    transaction_initiated_timestamp_network,
+    transaction_initiated_timestamp_merchant,
+    settlement_date,
+    created,
+    updated,
+    retrieval_reference_number,
+    banknet_reference,
+    ecommerce_category,
+    rejection_reason,
+    additional_information,
+    sca_status,
+    cashback_amount,
+    cashback_currency
+FROM etl_reporting.astatium_operation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ast_operation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ast_operation TO {{ reader }};
+{%- endfor %}

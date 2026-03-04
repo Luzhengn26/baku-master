@@ -1,0 +1,31 @@
+name: neon_notification_log
+description: 'Records every transaction-related push notification that has been sent to a user. Each row represents a single sent notification tied to a specific transaction, user, and account combination.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: partition_date
+  description: 'First day of the month to which this log entry belongs. Part of the composite primary key together with id.'
+- name: id
+  description: 'UUID uniquely identifying this notification log entry, auto-generated on creation. Part of the composite primary key together with partition_date.'
+- name: transaction_id
+  description: 'UUID of the transaction that triggered the notification.'
+- name: user_id
+  description: 'UUID of the user to whom the notification was sent. Part of the unique constraint (transaction_id, user_id, account_id) that prevents duplicate notifications.'
+- name: account_id
+  description: 'UUID of the account associated with the transaction notification. Part of the unique constraint (transaction_id, user_id, account_id) that prevents duplicate notifications.'
+- name: created
+  description: 'Timestamp with time zone when the notification log record was first created, indicating when the notification was initially sent.'
+- name: updated
+  description: 'Timestamp with time zone when the notification log record was last modified.'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

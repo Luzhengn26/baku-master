@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.pb_transaction_embargo CASCADE;
+
+CREATE VIEW etl_reporting.pb_transaction_embargo  AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    status::VARCHAR(256) AS status,
+    outgoing::SMALLINT AS outgoing,
+    message_type::VARCHAR(256) AS message_type,
+    message::VARCHAR(2048) AS message,
+    additional_info::VARCHAR(10712) AS additional_info,
+    reason_for_hit,
+    REPLACE(notes, '\n', ' ')::VARCHAR(63932) AS notes,
+    message_id,
+    immediately_rejected,
+    user_id::VARCHAR(256) AS user_id,
+    NULL AS user_id_source,
+    account_id::VARCHAR(256) AS account_id
+FROM etl_reporting.plumbum_transaction_embargo
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pb_transaction_embargo OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pb_transaction_embargo TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,5 @@
+FAKEDB_DB_PASSWORD: "vault:databases/data/psql/fakedb/baku/reader#db.password"
+FAKEDB_DB_USER: "vault:databases/data/psql/fakedb/baku/reader#db.username"
+
+TEST26_DB_PASSWORD: "vault:databases/data/psql/test26/baku/reader#db.password"
+TEST26_DB_USER: "vault:databases/data/psql/test26/baku/reader#db.username"

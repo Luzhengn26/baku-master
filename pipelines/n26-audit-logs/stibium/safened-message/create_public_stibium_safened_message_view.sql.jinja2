@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.stibium_safened_message CASCADE;
+
+CREATE VIEW public.stibium_safened_message AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    verification_id,
+    status_code,
+    description,
+    source,
+    version,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.stibium_safened_message
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.stibium_safened_message OWNER TO {{ default_owner }};

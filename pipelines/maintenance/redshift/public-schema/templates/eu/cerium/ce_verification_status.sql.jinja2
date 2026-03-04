@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.ce_verification_status CASCADE;
+
+CREATE VIEW public.ce_verification_status AS
+SELECT
+    etl_updated,
+    id,
+    try_count,
+    resend_count,
+    status,
+    created,
+    updated,
+    code_created
+FROM etl_reporting.ce_verification_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_verification_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ce_verification_status TO {{ reader }};
+{%- endfor %}

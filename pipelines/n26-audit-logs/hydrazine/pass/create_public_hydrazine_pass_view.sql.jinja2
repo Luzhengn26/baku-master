@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.hydrazine_pass CASCADE;
+
+CREATE VIEW public.hydrazine_pass AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    partner_order_id,
+    partner_user_id,
+    charge_id,
+    --code,
+    --first_name,
+    --last_name,
+    amount,
+    currency,
+    number_of_entries,
+    status,
+    ordered_at,
+    expires_at,
+    cancelled_at,
+    used_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.hydrazine_pass
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.hydrazine_pass OWNER TO {{ default_owner }};

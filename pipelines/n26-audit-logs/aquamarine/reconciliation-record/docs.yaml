@@ -1,0 +1,41 @@
+name: aquamarine_reconciliation_record
+description: This table contains information about SEPA-Clearer reconciliation records.
+  Contains how many transactions were settled, total amount, currency and settlement
+  date.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: transactions_processed
+  description: Number of transactions processed.
+- name: transactions_rejected
+  description: Number of transactions rejected.
+- name: amount_processed
+  description: Total amount processed.
+- name: amount_rejected
+  description: Total amount rejected.
+- name: operating_date
+  description: Date of operation.
+- name: reconciliation_file_type
+  description: Type of the reconciliation file.
+- name: reconciliation_record_type
+  description: Type of the reconciliation record.
+- name: bulk_reference
+  description: Reference to the related bulk.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

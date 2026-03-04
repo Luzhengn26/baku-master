@@ -1,0 +1,23 @@
+/*
+Column list is optional. If not provided, all columns will be selected.
+We provide column list to avoid upsert to fail if new columns are introduced in the source table.
+*/
+
+INSERT INTO sys.{{ table_name }} -- noqa: disable=AM04
+{% if column_list %}
+({{ column_list | join(', ') }})
+{% endif %}
+SELECT
+    {% if column_list %}
+    {{ column_list | join(', ') }}
+    {% else %}
+    *
+{% endif %}
+FROM {{ table_name }}
+WHERE {{ fetch_column }} > COALESCE(
+    (SELECT MAX({{ fetch_column }}) FROM sys.{{ table_name }}),
+    '1989-05-22 05:00:00.000000'
+);
+
+DELETE FROM sys.{{ table_name }}
+WHERE start_time < CURRENT_TIMESTAMP - 365;

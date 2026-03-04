@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.mktg_sensor_tower_user_reviews_android;
+
+CREATE VIEW public.mktg_sensor_tower_user_reviews_android AS
+SELECT
+    id,
+    date,
+    rating,
+    country,
+    store_language,
+    title,
+    version,
+    tags,
+    content,
+    sentiment,
+    detected_language,
+    app_id,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_sensor_tower_user_reviews_android
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_sensor_tower_user_reviews_android OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_sensor_tower_user_reviews_android TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_sensor_tower_user_reviews_android
+WHERE 1 = 0;

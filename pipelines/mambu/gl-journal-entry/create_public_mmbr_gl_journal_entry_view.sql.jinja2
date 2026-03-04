@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.mmbr_gl_journal_entry CASCADE;
+CREATE VIEW public.mmbr_gl_journal_entry AS
+SELECT
+    etl_updated,
+    encoded_key,
+    account_key,
+    amount,
+    entry_id,
+    creation_date,
+    glaccount_encodedkey_oid,
+    product_type,
+    entry_date,
+    transaction_id,
+    type,
+    user_key,
+    assigned_branch_key,
+    reversal_entry_key,
+    product_key,
+    updated_etl,
+    batch_id
+FROM etl_reporting.mmbr_gl_journal_entry
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_gl_journal_entry OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_gl_journal_entry TO {{ reader }};
+{%- endfor %}

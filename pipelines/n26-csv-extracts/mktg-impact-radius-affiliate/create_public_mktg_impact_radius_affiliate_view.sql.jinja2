@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.mktg_impact_radius_affiliate;
+
+CREATE VIEW public.mktg_impact_radius_affiliate AS
+SELECT
+    date,
+    country_region,
+    partner_id,
+    partner,
+    ad_id,
+    ad_name,
+    raw_clicks,
+    clicks,
+    actions,
+    cpc_cost,
+    action_cost,
+    total_cost,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_impact_radius_affiliate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_impact_radius_affiliate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_impact_radius_affiliate TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_impact_radius_affiliate
+ORDER BY 1 LIMIT 0;

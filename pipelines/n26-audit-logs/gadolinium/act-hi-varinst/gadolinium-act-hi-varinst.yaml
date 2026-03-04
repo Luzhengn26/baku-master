@@ -1,0 +1,203 @@
+name: Gadolinium_Act_Hi_Varinst
+schedule: 55 18 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Gadolinium
+description: Extract audit logs from Gadolinium and filter data from the "act_hi_varinst"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 3810m
+  memory: 462Mi
+jobs:
+  create-table-20231215133003:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_gadolinium_act_hi_varinst_20231215133003_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gadolinium_act_hi_varinst_20231215133003_audit_log
+        source_primary_keys:
+        - id_
+        view_name: gadolinium_act_hi_varinst
+        view_schema: etl_reporting
+        sortkeys:
+        - id_
+        - audit_rev_timestamp
+        distkey: id_
+  transform-raw-to-csv-20231215133003:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Gadolinium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2020-08-11
+      - extract-postgresql-table-restored-2021-07-23
+      source_file_filter: (\_\_|public/)act_hi_varinst(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.created
+        - row_data.updated
+        - row_data.id
+        - row_data.name
+        - row_data.proc_inst_id
+        - row_data.long
+        - row_data.text2_
+        - row_data.task_id_
+        - row_data.proc_def_key_
+        - row_data.proc_def_id_
+        - row_data.proc_inst_id_
+        - row_data.case_inst_id_
+        - row_data.execution_id_
+        - row_data.case_def_id_
+        - row_data.removal_time_
+        - row_data.tenant_id_
+        - row_data.name_
+        - row_data.id_
+        - row_data.root_proc_inst_id_
+        - row_data.act_inst_id_
+        - row_data.bytearray_id_
+        - row_data.create_time_
+        - row_data.state_
+        - row_data.rev_
+        - row_data.case_def_key_
+        - row_data.long_
+        - row_data.case_execution_id_
+        - row_data.var_type_
+        - row_data.text_
+        - row_data.double_
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20231215133003:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20231215133003
+    - transform-raw-to-csv-20231215133003
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gadolinium_act_hi_varinst_20231215133003_audit_log
+      manifest_path: rdbms/Gadolinium_Act_Hi_Varinst/import-to-redshift-20231215133003/manifest
+      source_pipeline_name: Gadolinium_Act_Hi_Varinst
+      source_job_name: transform-raw-to-csv-20231215133003
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - created
+      - updated
+      - id
+      - name
+      - proc_inst_id
+      - long
+      - text2_
+      - task_id_
+      - proc_def_key_
+      - proc_def_id_
+      - proc_inst_id_
+      - case_inst_id_
+      - execution_id_
+      - case_def_id_
+      - removal_time_
+      - tenant_id_
+      - name_
+      - id_
+      - root_proc_inst_id_
+      - act_inst_id_
+      - bytearray_id_
+      - create_time_
+      - state_
+      - rev_
+      - case_def_key_
+      - long_
+      - case_execution_id_
+      - var_type_
+      - text_
+      - double_
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20231215133003:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20231215133003
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_gadolinium_act_hi_varinst_view.sql.jinja2

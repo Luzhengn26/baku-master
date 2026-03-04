@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.oxygenium_authentication_challenge_flows CASCADE;
+
+CREATE VIEW public.oxygenium_authentication_challenge_flows AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    request_uri,
+    steps,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oxygenium_authentication_challenge_flows
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_authentication_challenge_flows OWNER TO {{ default_owner }};

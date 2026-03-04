@@ -1,0 +1,27 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "etl_reporting_depr" schema and view is created against the same in "public" schema
+DROP VIEW IF EXISTS public.st_overnight_offer CASCADE;
+
+CREATE VIEW public.st_overnight_offer AS
+SELECT
+    id,
+    partner_offer_id,
+    country,
+    bank_id,
+    minimum_funding_amount,
+    maximum_balance_amount,
+    nominal_interest_rate,
+    effective_interest_rate,
+    start_date,
+    created,
+    updated,
+    currency,
+    etl_updated
+FROM etl_reporting_depr.st_overnight_offer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.st_overnight_offer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.st_overnight_offer TO {{ reader }};
+{%- endfor %}

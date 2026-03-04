@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    account_id          VARCHAR(64),
+    external_id         VARCHAR(256),
+    external_id_type    VARCHAR(128),
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    active              BOOLEAN,
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (external_id)
+SORTKEY (external_id, updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

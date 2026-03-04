@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.diamond_active_interest_rate_value CASCADE;
+
+CREATE VIEW public.diamond_active_interest_rate_value AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    savings_account_id,
+    interest_rate_value_id,
+    value_date,
+    processed_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.diamond_active_interest_rate_value
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diamond_active_interest_rate_value OWNER TO {{ default_owner }};

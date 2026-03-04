@@ -1,0 +1,150 @@
+name: Cortisol_Repayment_Capacity_Calculation_Categories
+schedule: 5 */4 * * *
+owner: diego.pazosregal@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Cortisol
+description: Extract audit logs from Cortisol and filter data from the "repayment_capacity_calculation_categories"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 5630m
+  memory: 542Mi
+jobs:
+  transform-raw-to-csv-20230131173030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      params: null
+      source_pipeline_name: Cortisol_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)repayment_capacity_calculation_categories(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.repayment_capacity_id
+        - row_data.user_id
+        - row_data.effective_time
+        - row_data.raw_category
+        - row_data.amount
+        - row_data.currency
+        - row_data.transactions
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230131173030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_cortisol_repayment_capacity_calculation_categories_20230131173030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cortisol_repayment_capacity_calculation_categories_20230131173030_audit_log
+        view_name: cortisol_repayment_capacity_calculation_categories
+        source_primary_keys:
+        - repayment_capacity_id
+        - user_id
+        - raw_category
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: repayment_capacity_id
+  import-to-redshift-20230131173030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230131173030
+    - transform-raw-to-csv-20230131173030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cortisol_repayment_capacity_calculation_categories_20230131173030_audit_log
+      manifest_path: rdbms/Cortisol_Repayment_Capacity_Calculation_Categories/import-to-redshift-20230131173030/manifest
+      source_pipeline_name: Cortisol_Repayment_Capacity_Calculation_Categories
+      source_job_name: transform-raw-to-csv-20230131173030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - repayment_capacity_id
+      - user_id
+      - effective_time
+      - raw_category
+      - amount
+      - currency
+      - transactions
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

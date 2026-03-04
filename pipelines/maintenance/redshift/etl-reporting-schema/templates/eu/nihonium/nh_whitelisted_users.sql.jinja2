@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.nh_whitelisted_users CASCADE;
+
+CREATE VIEW etl_reporting.nh_whitelisted_users  AS
+SELECT
+    nh.audit_rev_timestamp,
+    nh.audit_operation,
+
+    nh.user_id,
+    nh.eligible,
+    nh.created,
+    nh.updated,
+    nh.wave,
+    nh.risk_provider_group,
+
+    nh.etl_updated
+FROM etl_reporting.nihonium_whitelisted_users AS nh
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.nh_whitelisted_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.nh_whitelisted_users TO {{ reader }};
+{%- endfor %}

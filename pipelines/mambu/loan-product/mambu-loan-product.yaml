@@ -1,0 +1,285 @@
+name: Mambu_Loan_Product_Import
+schedule: 50 8,16 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu loanproduct table from Mambu DMS Replica and copy it
+  to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-loan-product-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - loan_product.sql.jinja2
+      template_variables:
+        table_name: mmbr_loan_product_raw
+        sortkeys: none
+        diststyle: ALL
+  extract-loan-product:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-loan-product-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: loanproduct
+        source_columns:
+        - ENCODEDKEY
+        - ID
+        - CAST(ACTIVATED AS UNSIGNED)
+        - CREATIONDATE
+        - DEFAULTGRACEPERIOD
+        - DEFAULTLOANAMOUNT
+        - DEFAULTNUMINSTALLMENTS
+        - DEFAULTREPAYMENTPERIODCOUNT
+        - GRACEPERIODTYPE
+        - INTERESTCALCULATIONMETHOD
+        - INTERESTTYPE
+        - REPAYMENTSCHEDULEMETHOD
+        - LASTMODIFIEDDATE
+        - MAXGRACEPERIOD
+        - MAXLOANAMOUNT
+        - MAXNUMINSTALLMENTS
+        - MAXPENALTYRATE
+        - MINGRACEPERIOD
+        - MINLOANAMOUNT
+        - MINNUMINSTALLMENTS
+        - MINPENALTYRATE
+        - DEFAULTPENALTYRATE
+        - PRODUCTDESCRIPTION
+        - PRODUCTNAME
+        - REPAYMENTPERIODUNIT
+        - PREPAYMENTACCEPTANCE
+        - INTERESTAPPLICATIONMETHOD
+        - CAST(ALLOWARBITRARYFEES AS UNSIGNED)
+        - DEFAULTPRINCIPALREPAYMENTINTERVAL
+        - LOANPENALTYCALCULATIONMETHOD
+        - LOANPENALTYGRACEPERIOD
+        - REPAYMENTCURRENCYROUNDING
+        - ROUNDINGREPAYMENTSCHEDULEMETHOD
+        - PREPAYMENTRECALCULATIONMETHOD
+        - PRINCIPALPAIDINSTALLMENTSTATUS
+        - DAYSINYEAR
+        - SCHEDULEINTERESTDAYSCOUNTMETHOD
+        - REPAYMENTALLOCATIONORDER
+        - IDGENERATORTYPE
+        - IDPATTERN
+        - ACCOUNTINGMETHOD
+        - CAST(ACCOUNTLINKINGENABLED AS UNSIGNED)
+        - LINKABLESAVINGSPRODUCTKEY
+        - CAST(AUTOLINKACCOUNTS AS UNSIGNED)
+        - CAST(AUTOCREATELINKEDACCOUNTS AS UNSIGNED)
+        - REPAYMENTSCHEDULEEDITOPTIONS
+        - SCHEDULEDUEDATESMETHOD
+        - PAYMENTMETHOD
+        - FIXEDDAYSOFMONTH
+        - SHORTMONTHHANDLINGMETHOD
+        - CAST(TAXESONINTERESTENABLED AS UNSIGNED)
+        - TAXSOURCEKEY
+        - TAXCALCULATIONMETHOD
+        - FUTUREPAYMENTSACCEPTANCE
+        - CAST(TAXESONFEESENABLED AS UNSIGNED)
+        - CAST(TAXESONPENALTYENABLED AS UNSIGNED)
+        - APPLYINTERESTONPREPAYMENTMETHOD
+        - REPAYMENTELEMENTSROUNDINGMETHOD
+        - ELEMENTSRECALCULATIONMETHOD
+        - DORMANCYPERIODDAYS
+        - LOCKPERIODDAYS
+        - CAPPINGMETHOD
+        - CAPPINGCONSTRAINTTYPE
+        - CAPPINGPERCENTAGE
+        - CAST(CAPPINGAPPLYACCRUEDCHARGESBEFORELOCKING AS UNSIGNED)
+        - SETTLEMENTOPTIONS
+        - OFFSETPERCENTAGE
+        - ACCOUNTINITIALSTATE
+        - MAXNUMBEROFDISBURSEMENTTRANCHES
+        - LATEPAYMENTSRECALCULATIONMETHOD
+        - AMORTIZATIONMETHOD
+        - INTERESTRATESETTINGSKEY
+        - LINEOFCREDITREQUIREMENT
+        - PRODUCTSECURITYSETTINGSKEY
+        - DEFAULTFIRSTREPAYMENTDUEDATEOFFSET
+        - MINFIRSTREPAYMENTDUEDATEOFFSET
+        - MAXFIRSTREPAYMENTDUEDATEOFFSET
+        - INTERESTACCRUEDACCOUNTINGMETHOD
+        - LOANPRODUCTTYPE
+        - CAST(FORINDIVIDUALS AS UNSIGNED)
+        - CAST(FORPUREGROUPS AS UNSIGNED)
+        - CAST(FORHYBRIDGROUPS AS UNSIGNED)
+        - CAST(FORALLBRANCHES AS UNSIGNED)
+        - PRINCIPALPAYMENTSETTINGSKEY
+        - REPAYMENTRESCHEDULINGMETHOD
+        - INTERESTBALANCECALCULATIONMETHOD
+        - ARREARSSETTINGSKEY
+        - REDRAWSETTINGSKEY
+        - CAST(ALLOWCUSTOMREPAYMENTALLOCATION AS UNSIGNED)
+        - CAST(ACCRUELATEINTEREST AS UNSIGNED)
+        - INTERESTACCRUALCALCULATION
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 10000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-loan-product-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-loan-product
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_loan_product_raw
+      manifest_path: rdbms/Mambu_Loan_Product_Import/manifest
+      source_pipeline_name: Mambu_Loan_Product_Import
+      source_job_name: extract-loan-product
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - id
+      - activated
+      - creation_date
+      - default_grace_period
+      - default_loan_amount
+      - default_num_installments
+      - default_repayment_period_count
+      - grace_period_type
+      - interest_calculation_method
+      - interest_type
+      - repayment_schedule_method
+      - last_modified_date
+      - max_grace_period
+      - max_loan_amount
+      - max_num_installments
+      - max_penalty_rate
+      - min_grace_period
+      - min_loan_amount
+      - min_num_installments
+      - min_penalty_rate
+      - default_penalty_rate
+      - product_description
+      - product_name
+      - repayment_period_unit
+      - prepayment_acceptance
+      - interest_application_method
+      - allow_arbitrary_fees
+      - default_principal_repayment_interval
+      - loan_penalty_calculation_method
+      - loan_penalty_grace_period
+      - repayment_currency_rounding
+      - rounding_repayment_schedule_method
+      - prepayment_recalculation_method
+      - principal_paid_installment_status
+      - days_in_year
+      - schedule_interest_days_count_method
+      - repayment_allocation_order
+      - id_generator_type
+      - id_pattern
+      - accounting_method
+      - account_linking_enabled
+      - linkable_savings_product_key
+      - auto_link_accounts
+      - auto_create_linked_accounts
+      - repayment_schedule_edit_options
+      - schedule_due_dates_method
+      - payment_method
+      - fixed_days_of_month
+      - short_month_handling_method
+      - taxes_on_interest_enabled
+      - tax_source_key
+      - tax_calculation_method
+      - future_payments_acceptance
+      - taxes_on_fees_enabled
+      - taxes_onpenalty_enabled
+      - apply_interest_on_prepayment_method
+      - repayment_elements_rounding_method
+      - elements_recalculation_method
+      - dormancy_period_days
+      - lock_period_days
+      - capping_method
+      - capping_constraint_type
+      - capping_percentage
+      - capping_apply_accrued_charges_before_locking
+      - settlement_options
+      - offset_percentage
+      - account_initial_state
+      - max_number_of_disbursement_tranches
+      - late_payments_recalculation_method
+      - amortization_method
+      - interest_rate_settings_key
+      - line_of_credit_requirement
+      - product_security_settings_key
+      - default_first_repayment_due_date_offset
+      - min_first_repayment_due_date_offset
+      - max_first_repayment_due_date_offset
+      - interest_accrued_accounting_method
+      - loan_product_type
+      - for_individuals
+      - for_pure_groups
+      - for_hybrid_groups
+      - for_all_branches
+      - principal_payment_settings_key
+      - repayment_rescheduling_method
+      - interest_balance_calculation_method
+      - arrears_settings_key
+      - redraw_settings_key
+      - allow_custom_repayment_allocation
+      - accrue_late_interest
+      - interest_accrual_calculation
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-loan-product-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_loan_product_view.sql.jinja2
+      run_mode: on-change

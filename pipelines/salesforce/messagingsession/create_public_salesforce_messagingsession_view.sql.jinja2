@@ -1,0 +1,51 @@
+DROP VIEW IF EXISTS public.salesforce_messagingsession CASCADE;
+
+CREATE VIEW public.salesforce_messagingsession AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    record_type_id,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    messaging_channel_id,
+    messaging_end_user_id,
+    status,
+    case_id,
+    lead_id,
+    opportunity_id,
+    accept_time,
+    start_time,
+    end_time,
+    origin,
+    agent_type,
+    session_key,
+    target_user_id,
+    channel_group,
+    channel_intent,
+    channel_locale,
+    end_user_account_id,
+    end_user_contact_id,
+    channel_type,
+    channel_name,
+    channel_key,
+    --preview_details,
+    end_user_message_count,
+    agent_message_count,
+    channel_end_user_formula,
+    back_office_ticket_c,
+    dash26_einstein_link_c,
+    record_type_developer_name_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_messagingsession
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_messagingsession OWNER TO {{ default_owner }};

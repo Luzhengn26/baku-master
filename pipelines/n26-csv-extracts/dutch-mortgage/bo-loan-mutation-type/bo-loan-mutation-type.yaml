@@ -1,0 +1,139 @@
+name: Dutch_Mortgages_Import_Bo_Opdracht_Herkomst_Data
+schedule: "48 9 * * *"
+owner: mark.vandergeer@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Dutch_Mortgage
+description: Import delimiter separated files to bo_loan_mutation_type
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 266Mi
+jobs:
+  create-bo-loan-mutation-type-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_bo_loan_mutation_type_table.sql.jinja2
+        - ../../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: bo_loan_mutation_type_raw
+        view_schema: etl_reporting
+        view_name: bo_loan_mutation_type
+
+  transform-bo-loan-mutation-type-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+        - extract-dm-archive-files
+      source_file_filter: '.*/N26_BO_Opdracht_herkomst_\d{8}.csv$'
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - vlgnr_opdrcht
+          - nr_bercht
+          - kd_srt_bercht
+          - kd_tpe_mut
+          - kd_stat_bercht_aktl
+          - dtm_ontv_bercht
+          - kd_betlwze
+          - nr_bercht_versie
+          - nr_prcs
+          - nr_tk_hfd
+          - kd_bet_knmrk
+          - nm_pkkt
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-bo-loan-mutation-type-table
+      - transform-bo-loan-mutation-type-reports
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bo_loan_mutation_type_raw
+      manifest_path: bo_loan_mutation_type/Dutch_Mortgages_Import_Bo_Opdracht_Herkomst_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Bo_Opdracht_Herkomst_Data
+      source_job_name: transform-bo-loan-mutation-type-reports
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - vlgnr_opdrcht
+        - nr_bercht
+        - kd_srt_bercht
+        - kd_tpe_mut
+        - kd_stat_bercht_aktl
+        - dtm_ontv_bercht
+        - kd_betlwze
+        - nr_bercht_versie
+        - nr_prcs
+        - nr_tk_hfd
+        - kd_bet_knmrk
+        - nm_pkkt
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-bo-loan-mutation-type-table
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_bo_loan_mutation_type_view.sql.jinja2
+      run_mode: on-change

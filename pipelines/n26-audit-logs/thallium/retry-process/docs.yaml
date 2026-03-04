@@ -1,0 +1,28 @@
+name: thallium_retry_process
+description: Contains info regarding users who are being retried for requesting tax
+  info from KISTA.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier of the user, PK of the table.
+- name: created
+  description: Timestamp when the record was created.
+- name: updated
+  description: Timestamp when the record was updated.
+- name: status
+  description: Status of the process (PENDING, SCHEDULED).
+- name: next_execution_at
+  description: Timestamp when the job has to be executed next time if it's in PENDING.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

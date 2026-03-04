@@ -1,0 +1,176 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1515';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users AS (
+    with outgoing_pacs004 as (
+        select operation_id from ch_credit_transfer_cancellation_response_outgoing
+        where bulk_id in (
+            select id from ch_sepa_bulk where file_id in (
+                select id from ch_sepa_file where file_ref in (
+                    'CT04210705103085'
+                )
+            )
+        )
+    ),
+    outgoing_pacs008 as (
+        select operation_id, transaction_id from ch_credit_transfer_request_outgoing
+        where bulk_id in (
+            select id from ch_sepa_bulk where file_id in (
+                select id from ch_sepa_file where file_ref in (
+                    'CT08210705103522',
+                    'CT08210705103104'
+                )
+            )
+        )
+    ),
+    incoming_pacs008 as (
+        select id as operation_id from ch_credit_transfer_request_incoming
+        where bulk_id in (
+            select id from ch_sepa_bulk where file_id in (
+                select id from ch_sepa_file where file_ref in (
+                    '2021070500800084',
+                    '2021070500800118',
+                    '2021070500700547',
+                    '2021070500700515',
+                    '2021070500500752',
+                    '2021070500500749'
+                )
+            )
+        )
+    ),
+    incoming_pacs004 as (
+        select id as operation_id, original_transaction_id from ch_credit_transfer_cancellation_response_incoming
+        where bulk_id in (
+            select id from ch_sepa_bulk where file_id in (
+                select id from ch_sepa_file where file_ref in (
+                    '2021070500800022',
+                    '2021070500800038',
+                    '2021070500800245',
+                    '2021070500800240',
+                    '2021070500500745'
+                )
+            )
+        )
+    ),
+    incoming_pacs003 as (
+        select id as operation_id from ch_direct_debit_request_incoming
+        where bulk_id in (
+            select id from ch_sepa_bulk where file_id in (
+                select id from ch_sepa_file where file_ref in (
+                    '2021070500600072',
+                    '2021070500600073',
+                    '2021070500600071',
+                    '2021070500600019',
+                    '2021070500600075',
+                    '2021070500600080',
+                    '2021070500600078',
+                    '2021070500600012',
+                    '2021070500600076',
+                    '2021070500600017',
+                    '2021070500600020',
+                    '2021070500600016',
+                    '2021070500600013',
+                    '2021070500600074',
+                    '2021070500600015',
+                    '2021070500600021',
+                    '2021070500600014',
+                    '2021070500600077',
+                    '2021070500600079',
+                    '2021070500600018',
+                    '2021070500500476',
+                    '2021070500500480',
+                    '2021070500500482',
+                    '2021070500500517',
+                    '2021070500500478',
+                    '2021070500500516',
+                    '2021070500500515',
+                    '2021070500500479',
+                    '2021070500500481',
+                    '2021070500500514',
+                    '2021070500500513',
+                    '2021070500500477',
+                    '2021070500500475',
+                    '2021070500500844',
+                    '2021070500500850',
+                    '2021070500500849',
+                    '2021070500500845',
+                    '2021070500500846',
+                    '2021070500500847',
+                    '2021070500500848'
+                )
+            )
+        )
+    ),
+    incoming_pacs007 as (
+        select id as operation_id from ch_direct_debit_reversal_incoming
+        where bulk_id in (
+            select id from ch_sepa_bulk where file_id in (
+                select id from ch_sepa_file where file_ref in (
+                    '2021070500700027',
+                    '2021070500700024',
+                    '2021070500700025',
+                    '2021070500700018',
+                    '2021070500700026',
+                    '2021070500700019',
+                    '2021070500700023',
+                    '2021070500700020',
+                    '2021070500700021',
+                    '2021070500700022'
+                )
+            )
+        )
+    )
+    select user_id from (
+        select a.user_id
+            from np_incoming_credit c
+            inner join np_account_audit a on c.account_audit_id = a.id
+            where operation_id in (select operation_id from incoming_pacs008)
+        UNION
+        select credit.user_id
+            from np_outgoing_credit_return return
+            inner join np_outgoing_credit credit on return.original_credit_id = credit.id
+            where return.operation_id in (select operation_id from incoming_pacs004)
+        UNION
+        select cr.user_id
+            from dwh_sneaky_transaction tps
+            inner join cr_user_account cr ON tps.account_id = cr.account_id
+            where transaction_id in (select original_transaction_id from incoming_pacs004)
+        UNION
+        select c.user_id
+            from np_collection c
+            where operation_id in (select operation_id from incoming_pacs003)
+        UNION
+        select c.user_id
+            from np_collection_reversal c
+            where operation_id in (select operation_id from incoming_pacs007)
+        UNION
+        select user_id
+            from np_outgoing_credit
+            where operation_id in (select operation_id from outgoing_pacs008)
+        UNION
+        select cr.user_id
+            from dwh_sneaky_transaction tps
+            inner join cr_user_account cr ON tps.account_id = cr.account_id
+            where transaction_id in (select transaction_id from outgoing_pacs008)
+        UNION
+        select a.user_id
+            from np_incoming_credit c
+            inner join np_account_audit a on c.account_audit_id = a.id
+            where operation_id in (select operation_id from outgoing_pacs004)
+    )
+)
+  SELECT '2021-07-05' :: DATE AS incident_start,
+         '2021-07-05' :: DATE AS incident_end,
+         '1515' AS incident_id,
+         1 AS incident_type,
+         u.user_id,
+         'query' AS source,
+         CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+       LEFT JOIN etl_reporting.{{ table_name }} i
+            ON i.user_id = u.user_id
+            AND i.incident_id = '1515'
+       WHERE i.user_id IS NULL;

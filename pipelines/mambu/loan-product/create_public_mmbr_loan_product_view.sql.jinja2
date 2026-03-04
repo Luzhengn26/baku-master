@@ -1,0 +1,101 @@
+DROP VIEW IF EXISTS public.mmbr_loan_product CASCADE;
+CREATE VIEW public.mmbr_loan_product AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_loan_product_raw
+    GROUP BY encoded_key
+)
+SELECT
+    t.encoded_key,
+    t.creation_date,
+    t.last_modified_date,
+    t.etl_updated,
+    t.id,
+    t.activated,
+    t.default_grace_period,
+    t.default_loan_amount,
+    t.default_num_installments,
+    t.default_repayment_period_count,
+    t.grace_period_type,
+    t.interest_calculation_method,
+    t.repayment_schedule_method,
+    t.max_grace_period,
+    t.max_loan_amount,
+    t.max_num_installments,
+    t.max_penalty_rate,
+    t.min_grace_period,
+    t.min_loan_amount,
+    t.min_num_installments,
+    t.min_penalty_rate,
+    t.default_penalty_rate,
+    t.product_description,
+    t.product_name,
+    t.repayment_period_unit,
+    t.prepayment_acceptance,
+    t.interest_application_method,
+    t.allow_arbitrary_fees,
+    t.default_principal_repayment_interval,
+    t.loan_penalty_calculation_method,
+    t.loan_penalty_grace_period,
+    t.repayment_currency_rounding,
+    t.rounding_repayment_schedule_method,
+    t.prepayment_recalculation_method,
+    t.principal_paid_installment_status,
+    t.days_in_year,
+    t.schedule_interest_days_count_method,
+    t.id_generator_type,
+    t.id_pattern,
+    t.accounting_method,
+    t.account_linking_enabled,
+    t.linkable_savings_product_key,
+    t.auto_link_accounts,
+    t.auto_create_linked_accounts,
+    t.schedule_due_dates_method,
+    t.payment_method,
+    t.short_month_handling_method,
+    t.taxes_on_interest_enabled,
+    t.tax_source_key,
+    t.tax_calculation_method,
+    t.future_payments_acceptance,
+    t.taxes_on_fees_enabled,
+    t.taxes_onpenalty_enabled AS taxes_on_penalty_enabled,
+    t.apply_interest_on_prepayment_method,
+    t.repayment_elements_rounding_method,
+    t.elements_recalculation_method,
+    t.dormancy_period_days,
+    t.lock_period_days,
+    t.settlement_options,
+    t.offset_percentage,
+    t.account_initial_state,
+    t.max_number_of_disbursement_tranches,
+    t.late_payments_recalculation_method,
+    t.amortization_method,
+    t.interest_rate_settings_key,
+    t.line_of_credit_requirement,
+    t.product_security_settings_key,
+    t.default_first_repayment_due_date_offset,
+    t.min_first_repayment_due_date_offset,
+    t.max_first_repayment_due_date_offset,
+    t.interest_accrued_accounting_method,
+    t.loan_product_type,
+    t.for_individuals,
+    t.for_pure_groups,
+    t.for_hybrid_groups,
+    t.principal_payment_settings_key,
+    t.repayment_rescheduling_method,
+    t.interest_balance_calculation_method,
+    t.arrears_settings_key,
+    t.created_etl,
+    t.updated_etl
+FROM etl_reporting.mmbr_loan_product_raw AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_loan_product OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_loan_product TO {{ reader }};
+{%- endfor %}

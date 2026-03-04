@@ -1,0 +1,24 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1525';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users AS (
+    SELECT DISTINCT
+      customer_user_id AS user_id
+    FROM si_payment
+    WHERE created BETWEEN '2021-07-08T15:00:00' AND '2021-07-08T15:14:00'
+)
+  SELECT
+    '2021-07-08' :: DATE AS incident_start,
+    '2021-07-08' :: DATE AS incident_end,
+    '1525' AS incident_id,
+    2 AS incident_type,
+    u.user_id,
+    'query' AS source,
+    CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+  LEFT JOIN etl_reporting.{{ table_name }} i
+         ON i.user_id = u.user_id AND i.incident_id = '1525'
+  WHERE i.user_id IS NULL;

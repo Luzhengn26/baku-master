@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cytosine_bav_processes CASCADE;
+
+CREATE VIEW public.cytosine_bav_processes AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    external_id,
+    account_id,
+    user_id,
+    requested_at,
+    awaiting_payment_match_at,
+    accepted_at,
+    status,
+    cancelled_at,
+    etl_updated
+FROM etl_reporting.cytosine_bav_processes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cytosine_bav_processes OWNER TO {{ default_owner }};

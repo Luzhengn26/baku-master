@@ -1,0 +1,184 @@
+name: Plumbum_Transaction_Embargo
+schedule: "25-59/30 * * * *"
+owner:
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Plumbum
+description: Extract audit logs from Plumbum and filter data from the "transaction_embargo" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+resources:
+  cpu: 510m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv-20240724163000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Plumbum_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)transaction_embargo(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data.id
+          - row_data.created
+          - row_data.updated
+          - row_data.status
+          - row_data.outgoing
+          - row_data.message_type
+          - row_data.message
+          - row_data.additional_info
+          - row_data.reason_for_hit
+          - row_data.notes
+          - row_data.message_id
+          - row_data.immediately_rejected
+          - row_data.reviewer
+          - row_data.user_id
+          - row_data.account_id
+          - row_data.embargo_reason_option_id
+          - row_data.payment_message
+          - row_data.direction
+          - row_data.outcome
+          - row_data.created_at
+          - row_data.reason_for_hit_id
+          - row_data.scheme_id
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table-20240724163000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_plumbum_transaction_embargo_20240724163000_table.sql.jinja2
+        - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: plumbum_transaction_embargo_20240724163000_audit_log
+        view_schema: etl_reporting
+        view_name: plumbum_transaction_embargo
+        source_primary_keys: ['id']
+        distkey: id
+        sortkeys: ['id', 'audit_rev_timestamp']
+
+  create-public-view-20240724163000:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20240724163000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_plumbum_transaction_embargo_view.sql.jinja2
+
+  import-to-redshift-20240724163000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-20240724163000
+      - transform-raw-to-csv-20240724163000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: plumbum_transaction_embargo_20240724163000_audit_log
+      manifest_path: rdbms/Plumbum_Transaction_Embargo/import-to-redshift-20240724163000/manifest
+      source_pipeline_name: Plumbum_Transaction_Embargo
+      source_job_name: transform-raw-to-csv-20240724163000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - TRUNCATECOLUMNS
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - created
+        - updated
+        - status
+        - outgoing
+        - message_type
+        - message
+        - additional_info
+        - reason_for_hit
+        - notes
+        - message_id
+        - immediately_rejected
+        - reviewer
+        - user_id
+        - account_id
+        - embargo_reason_option_id
+        - payment_message
+        - direction
+        - outcome
+        - created_at
+        - reason_for_hit_id
+        - scheme_id
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

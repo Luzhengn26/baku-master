@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.plutonium_credit_decision CASCADE;
+
+CREATE VIEW public.plutonium_credit_decision AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    overdraft_history_id,
+    user_id,
+    eligibility_decision_at,
+    step,
+    result,
+    etl_updated
+FROM etl_reporting.plutonium_credit_decision
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.plutonium_credit_decision OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.plutonium_credit_decision TO {{ reader }};
+{%- endfor %}

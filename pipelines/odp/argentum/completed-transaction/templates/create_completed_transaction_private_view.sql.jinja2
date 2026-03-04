@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    transfer_id,
+    account_id,
+    account_role,
+    amount,
+    CAST(amount * 100 AS BIGINT) AS amount_cents,
+    currency,
+    reference_text,
+    type,
+    partner_iban,
+    partner_bic,
+    original_created,
+    original_updated,
+    transfer_details,
+    is_custom_reference_text,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

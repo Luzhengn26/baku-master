@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.plumbum_sanctioned_bank_check_shadow CASCADE;
+
+CREATE VIEW public.plumbum_sanctioned_bank_check_shadow AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    transaction_id,
+    created,
+    updated,
+    input_bank_names,
+    plumbum_result,
+    kratom_result,
+    etl_updated
+FROM etl_reporting.plumbum_sanctioned_bank_check_shadow
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.plumbum_sanctioned_bank_check_shadow OWNER TO {{ default_owner }};

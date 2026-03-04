@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.ibuprofen_info_card CASCADE;
+
+CREATE VIEW public.ibuprofen_info_card AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    info_card_type,
+    status,
+    sent_at,
+    etl_updated
+FROM etl_reporting.ibuprofen_info_card
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ibuprofen_info_card OWNER TO {{ default_owner }};

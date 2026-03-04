@@ -1,0 +1,77 @@
+name: silicium_payment
+description: Table contains information about SEPA instant transfers
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Id of the transaction.
+- name: created
+  description: Timestamp when the transaction was created.
+- name: updated
+  description: Timestamp when information on this row was last changed.
+- name: status
+  description: Transaction status.
+- name: type
+  description: Transaction type.
+- name: amount
+  description: Transaction amount.
+- name: currency
+  description: Currency of the transaction.
+- name: reference_text
+  description: ''
+- name: customer_user_id
+  description: ''
+- name: customer_account_id
+  description: ''
+- name: creditor_iban
+  description: ''
+- name: creditor_bic
+  description: BIC number of the creditor account.
+- name: creditor_name
+  description: ''
+- name: debtor_iban
+  description: ''
+- name: debtor_bic
+  description: BIC number of the debitor account.
+- name: debtor_name
+  description: ''
+- name: debtor_address_line1
+  description: ''
+- name: debtor_address_line2
+  description: ''
+- name: debtor_country
+  description: Country of the debitor account.
+- name: processing_date
+  description: ''
+- name: reversal_id
+  description: ''
+- name: scheme_transaction_id
+  description: ''
+- name: external_id
+  description: ''
+- name: space_member_list
+  description: ''
+- name: ach
+  description: Clearing house the payment was processed from.
+- name: product
+  description: Product the payment relates to.
+- name: ach_reference_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: account_id
+  description: ID of the customer account.
+- name: initiation_type
+  description: Initiation type.
+- name: user_id
+  description: User_id joinable to zrh_users table.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

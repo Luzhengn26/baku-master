@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.simendan_product_plan CASCADE;
+
+CREATE VIEW public.simendan_product_plan AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    plan_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_product_plan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_product_plan OWNER TO {{ default_owner }};

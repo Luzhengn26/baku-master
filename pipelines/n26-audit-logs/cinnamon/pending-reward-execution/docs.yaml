@@ -1,0 +1,47 @@
+name: cinnamon_pending_reward_execution
+description: Holds the information used to schedule a monthly reward issuance per
+  user and campaign. The executions are in a PENDING status until processed, later
+  are marked as PROCESSED. The pending reward execution will contain a reward id that
+  will be used to later issue a cashback reward in the case the cashback calculation
+  is above the minimum issuable amount (1 cent). Therefore, if a reward is issued,
+  its ID can be linked to this table.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: user_id
+  description: User id (UUID format) of the user that will be issued the reward
+- name: campaign_id
+  description: ''
+- name: year
+  description: Year of the reward period
+- name: month
+  description: Month of the reward period
+- name: status
+  description: Status of the scheduled reward. It will be PENDING until it's processed
+- name: processed_at
+  description: Date in which the reward was processed. It will be null until processing
+- name: automatic_reward_id
+  description: This ID (UUID format) will be used for the reward to be issued. If
+    the reward is a cashback transaction, this ID will be set as the transaction ID
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: campaign_step_id
+  description: Campaign step id (UUID format) for which the reward will be issued
+- name: sum
+  description: ''
+- name: refund_sum
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

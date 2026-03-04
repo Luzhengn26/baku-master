@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.salesforce_callbackattempt__history CASCADE;
+
+CREATE VIEW public.salesforce_callbackattempt__history AS
+SELECT
+    id,
+    is_deleted,
+    parent_id,
+    created_by_id,
+    created_date,
+    field,
+    --data_type,
+    --old_value,
+    --new_value,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_callbackattempt__history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_callbackattempt__history OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_callbackattempt__history TO {{ reader }};
+{%- endfor %}

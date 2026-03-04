@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.liveperson_agent_activity_status_changes CASCADE;
+
+CREATE VIEW public.liveperson_agent_activity_status_changes AS
+SELECT
+    agent_id,
+    employee_id,
+    -- agent_login_name,
+    -- agent_user_name,
+    agent_group_id,
+    "time",  -- noqa: RF06
+    session_id,
+    sequence_number,
+    status_type,
+    status_sub_type,
+    status_reason_id,
+    status_reason_text,
+    prev_status_change_time,
+    etl_updated
+FROM etl_reporting.liveperson_agent_activity_status_changes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.liveperson_agent_activity_status_changes OWNER TO {{ default_owner }};

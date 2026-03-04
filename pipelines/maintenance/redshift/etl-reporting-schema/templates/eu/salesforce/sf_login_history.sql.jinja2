@@ -1,0 +1,13 @@
+DROP VIEW IF EXISTS etl_reporting.sf_login_history CASCADE;
+
+CREATE VIEW etl_reporting.sf_login_history AS
+SELECT
+    'This object is deprecated and will be removed on 2022-12-31. Please change your scripts to point to etl_reporting.salesforce_loginhistory. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    login_time,
+    user_id,
+    etl_updated
+FROM etl_reporting.salesforce_loginhistory
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_login_history OWNER TO {{ default_owner }};

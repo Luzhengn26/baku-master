@@ -1,0 +1,119 @@
+name: adamantium_transaction_requests
+description: Transaction requests from Adamantium
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: id of the request
+- name: created
+  description: ''
+- name: updated
+  description: timestamp where the record was last updated in the database
+- name: message_type
+  description: ''
+- name: deduplication_key
+  description: ''
+- name: status
+  description: ''
+- name: n26_received_time
+  description: ''
+- name: error_reason
+  description: ''
+- name: processing_code
+  description: ''
+- name: original_currency_amount
+  description: ''
+- name: transaction_amount
+  description: ''
+- name: transmission_date_time
+  description: ''
+- name: mpts_transmission_date_time
+  description: ''
+- name: billing_conversion_rate
+  description: ''
+- name: trace_number
+  description: ''
+- name: transaction_date_time
+  description: ''
+- name: settlement_date
+  description: ''
+- name: merchant_type
+  description: ''
+- name: point_of_service_entry_mode
+  description: ''
+- name: transaction_fee_amount
+  description: ''
+- name: retrieval_reference_number
+  description: ''
+- name: assigned_auth_code
+  description: ''
+- name: response_code
+  description: ''
+- name: terminal_id
+  description: ''
+- name: terminal_code
+  description: ''
+- name: merchant_name_or_location
+  description: ''
+- name: transaction_currency
+  description: ''
+- name: original_currency
+  description: ''
+- name: additional_amounts
+  description: ''
+- name: additional_amounts_currency
+  description: ''
+- name: point_of_service_data
+  description: ''
+- name: banknet_reference
+  description: ''
+- name: replacement_data
+  description: ''
+- name: money_send_reference_data
+  description: ''
+- name: trace_id
+  description: ''
+- name: received_date_time
+  description: ''
+- name: capture_date
+  description: ''
+- name: di_score
+  description: ''
+- name: di_score_reason_code
+  description: ''
+- name: rules_score
+  description: ''
+- name: rules_score_reason_code1
+  description: ''
+- name: rules_score_reason_code2
+  description: ''
+- name: risk_scoring
+  description: ''
+- name: advice_reason_code
+  description: ''
+- name: program_protocol
+  description: ''
+- name: acquirer_sca_exemption_flag
+  description: ''
+- name: directory_server_transaction_id
+  description: ''
+- name: on_behalf_service_results
+  description: ''
+- name: ecommerce_category
+  description: ''
+- name: token_requestor_id
+  description: ''
+- name: token_requestor_name
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

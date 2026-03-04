@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.diamond_interest_rate_policy CASCADE;
+
+CREATE VIEW public.diamond_interest_rate_policy AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    tier,
+    market,
+    rate,
+    effective_date,
+    existing_user_effective_date,
+    applied,
+    purpose,
+    end_date,
+    name,
+    aer,
+    etl_updated
+FROM etl_reporting.diamond_interest_rate_policy
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diamond_interest_rate_policy OWNER TO {{ default_owner }};

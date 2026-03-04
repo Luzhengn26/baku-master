@@ -1,0 +1,66 @@
+DROP VIEW IF EXISTS etl_reporting.ad_transaction_requests CASCADE;
+
+CREATE VIEW etl_reporting.ad_transaction_requests  AS
+SELECT
+    ad.audit_rev_timestamp,
+    ad.audit_operation,
+
+    ad.id::VARCHAR(256),
+    ad.created,
+    ad.updated,
+    ad.message_type,
+    ad.deduplication_key,
+    ad.status,
+    ad.n26_received_time,
+    ad.error_reason,
+    ad.processing_code,
+    ad.original_currency_amount,
+    ad.transaction_amount,
+    ad.transmission_date_time,
+    ad.mpts_transmission_date_time,
+    ad.billing_conversion_rate,
+    ad.trace_number,
+    ad.transaction_date_time,
+    ad.settlement_date,
+    ad.merchant_type,
+    ad.point_of_service_entry_mode,
+    ad.transaction_fee_amount,
+    ad.retrieval_reference_number,
+    ad.assigned_auth_code,
+    ad.response_code,
+    ad.terminal_id,
+    ad.terminal_code,
+    ad.merchant_name_or_location,
+    ad.transaction_currency,
+    ad.original_currency,
+    ad.additional_amounts,
+    ad.additional_amounts_currency,
+    ad.point_of_service_data,
+    ad.banknet_reference,
+    ad.replacement_data,
+    ad.money_send_reference_data,
+    ad.trace_id,
+    ad.received_date_time,
+    ad.capture_date,
+    ad.di_score,
+    ad.di_score_reason_code,
+    ad.rules_score,
+    ad.rules_score_reason_code1,
+    ad.rules_score_reason_code2,
+    ad.risk_scoring,
+    ad.advice_reason_code,
+    ad.program_protocol,
+    ad.acquirer_sca_exemption_flag,
+    ad.directory_server_transaction_id,
+    ad.on_behalf_service_results::VARCHAR(4096),
+    ad.ecommerce_category,
+
+    ad.etl_updated
+FROM etl_reporting.adamantium_transaction_requests AS ad
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ad_transaction_requests OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ad_transaction_requests TO {{ reader }};
+{%- endfor %}

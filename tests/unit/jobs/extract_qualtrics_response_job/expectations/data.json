@@ -1,0 +1,40 @@
+{
+  "responses": [
+    {
+      "responseId": "R_1GxjlbRj5EBjD0U",
+      "values": {
+        "startDate": "2022-02-08T17:02:20Z",
+        "endDate": "2022-02-08T17:03:15Z",
+        "status": 0,
+        "ipAddress": "0.0.0.0",
+        "progress": 100,
+        "duration": 55,
+        "finished": 1,
+        "recordedDate": "2022-02-08T17:03:15.987Z",
+        "_recordId": "R_1GxjlbRj5EBjD0U",
+        "locationLatitude": "48.832305908203125",
+        "locationLongitude": "2.407501220703125",
+        "distributionChannel": "form",
+        "userLanguage": "FR",
+        "QID5_NPS_GROUP": 3,
+        "QID5": 10,
+        "QID6_TEXT": "prace que",
+        "QID1": ["10", "8"],
+        "QID7": ["5"],
+        "QID2": 7,
+        "id_value": "[id_value]"
+      },
+      "labels": {
+        "status": "IP Address",
+        "finished": "True",
+        "QID5_NPS_GROUP": "Promoter",
+        "QID1": [
+          "No particular reason, I'll use my account soon",
+          "I don't trust N26 anymore"
+        ],
+        "QID7": ["Other (please specify)"],
+        "QID2": "Don't know"
+      }
+    }
+  ]
+}

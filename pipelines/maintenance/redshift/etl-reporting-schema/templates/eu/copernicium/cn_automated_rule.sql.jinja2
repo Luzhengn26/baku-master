@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.cn_automated_rule CASCADE;
+
+CREATE VIEW etl_reporting.cn_automated_rule  AS
+SELECT
+    cn.audit_rev_timestamp,
+    cn.audit_operation,
+
+    cn.id,
+    cn.user_id::VARCHAR(256),
+    cmd_user.user_created,
+    cn.name::VARCHAR(256),
+    cn.status,
+    cn.trigger_type,
+    cn.action_type,
+    cn.created,
+    cn.updated,
+    cn.previous_rule_id::VARCHAR(256),
+    cn.original_rule_id::VARCHAR(256),
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_automated_rule AS cn
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cn.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cn_automated_rule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cn_automated_rule TO {{ reader }};
+{%- endfor %}

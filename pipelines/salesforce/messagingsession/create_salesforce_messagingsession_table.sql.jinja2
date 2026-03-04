@@ -1,0 +1,66 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                         VARCHAR(23),
+    OwnerId                    VARCHAR(23),
+    IsDeleted                  BOOLEAN,
+    Name                       VARCHAR(331),
+    CurrencyIsoCode            VARCHAR(3),
+    RecordTypeId               VARCHAR(23),
+    CreatedDate                TIMESTAMP WITH TIME ZONE,
+    CreatedById                VARCHAR(23),
+    LastModifiedDate           TIMESTAMP WITH TIME ZONE,
+    LastModifiedById           VARCHAR(23),
+    SystemModstamp             TIMESTAMP WITH TIME ZONE,
+    LastViewedDate             TIMESTAMP WITH TIME ZONE,
+    LastReferencedDate         TIMESTAMP WITH TIME ZONE,
+    MessagingChannelId         VARCHAR(23),
+    MessagingEndUserId         VARCHAR(23),
+    Status                     VARCHAR(331),
+    CaseId                     VARCHAR(23),
+    LeadId                     VARCHAR(23),
+    OpportunityId              VARCHAR(23),
+    AcceptTime                 TIMESTAMP WITH TIME ZONE,
+    StartTime                  TIMESTAMP WITH TIME ZONE,
+    EndTime                    TIMESTAMP WITH TIME ZONE,
+    Origin                     VARCHAR(331),
+    AgentType                  VARCHAR(331),
+    SessionKey                 VARCHAR(46),
+    TargetUserId               VARCHAR(23),
+    ChannelGroup               VARCHAR(331),
+    ChannelIntent              VARCHAR(331),
+    ChannelLocale              VARCHAR(331),
+    EndUserAccountId           VARCHAR(23),
+    EndUserContactId           VARCHAR(23),
+    ChannelType                VARCHAR(331),
+    ChannelName                VARCHAR(104),
+    ChannelKey                 VARCHAR(195),
+    PreviewDetails             VARCHAR(331),
+    EndUserMessageCount        INT,
+    AgentMessageCount          INT,
+    ChannelEndUserFormula      VARCHAR(65),
+    BackOfficeTicket__c        VARCHAR(23),
+    Dash26_Einstein_Link__c    VARCHAR(1690),
+    RecordTypeDeveloperName__c VARCHAR(1690),
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

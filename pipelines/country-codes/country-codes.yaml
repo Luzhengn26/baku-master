@@ -1,0 +1,16 @@
+name: Country_Codes
+tags:
+  - Maintenance
+description: Create public.dwh_country_codes reference table in Redshift.
+regions:
+  - fra
+jobs:
+  create-country-codes:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_dwh_country_codes.sql.jinja2

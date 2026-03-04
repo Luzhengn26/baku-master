@@ -1,0 +1,44 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    location_id                                 VARCHAR(40),
+    location_name                               VARCHAR(200),
+    active                                      VARCHAR(40),
+    location_usage_id                           VARCHAR(40),
+    location_usage_name                         VARCHAR(200),
+    location_type_id                            VARCHAR(40),
+    location_type_name                          VARCHAR(200),
+    location_time_profile_id                    VARCHAR(40),
+    location_time_profile_name                  VARCHAR(200),
+    location_locale_id                          VARCHAR(40),
+    location_locale_name                        VARCHAR(200),
+    location_display_language_id                VARCHAR(40),
+    location_display_language_name              VARCHAR(90),
+    location_time_zone_id                       VARCHAR(40),
+    location_time_zone_name                     VARCHAR(90),
+    location_currency                           VARCHAR(90),
+    location_external_name                      VARCHAR(200),
+    location_primary_address                    VARCHAR(200),
+    level_01_location_hierarchy_id              VARCHAR(40),
+    level_01_location_hierarchy_name            VARCHAR(200),
+    level_02_location_hierarchy_id              VARCHAR(40),
+    level_02_location_hierarchy_name            VARCHAR(200),
+    level_03_location_hierarchy_id              VARCHAR(40),
+    level_03_location_hierarchy_name            VARCHAR(200),
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                             VARCHAR(256),
+    etl_updated                                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

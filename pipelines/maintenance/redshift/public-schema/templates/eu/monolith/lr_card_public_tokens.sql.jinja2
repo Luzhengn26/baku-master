@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.lr_card_public_tokens CASCADE;
+
+CREATE VIEW public.lr_card_public_tokens  AS
+SELECT
+    id,
+    created,
+    updated,
+    status,
+    user_created,
+    user_id,
+    card_activated,
+    card_type,
+    updated_tstamp,
+    etl_updated
+FROM etl_reporting.lr_card_public_tokens
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lr_card_public_tokens OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.lr_card_public_tokens TO {{ reader }};
+{%- endfor %}

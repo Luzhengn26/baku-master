@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.phosphate_balance CASCADE;
+
+CREATE VIEW public.phosphate_balance AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    created,
+    updated,
+    parameter_id,
+    value_date,
+    partition_date,
+    balance_amount,
+    balance_currency,
+    potential_amount,
+    potential_currency,
+    etl_updated
+FROM etl_reporting.phosphate_balance
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.phosphate_balance OWNER TO {{ default_owner }};

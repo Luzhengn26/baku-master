@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.cro_match_rule CASCADE;
+
+CREATE VIEW etl_reporting.cro_match_rule  AS
+SELECT
+    cr.audit_rev_timestamp,
+    cr.audit_operation,
+
+    cr.id,
+    cr.source,
+    cr.keyword,
+    cr.match_type,
+    cr.country,
+    cr.mcc,
+    cr.brand_id,
+    cr.created,
+    cr.updated,
+
+    cr.etl_updated
+FROM etl_reporting.chromium_match_rule AS cr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cro_match_rule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cro_match_rule TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.technetium_payment_source CASCADE;
+
+CREATE VIEW public.technetium_payment_source AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    value,
+    created,
+    updated
+FROM etl_reporting.technetium_payment_source
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.technetium_payment_source OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.technetium_payment_source TO {{ reader }};
+{%- endfor %}

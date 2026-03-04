@@ -1,0 +1,62 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_person CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_person AS
+SELECT
+    person_id,
+    LOWER(person_code) AS person_code,
+    valid_from_date,
+    valid_to_date,
+    valid_from_date_id,
+    valid_from_interval_id,
+    valid_to_date_id,
+    valid_to_interval_id,
+    LOWER(person_period_code) AS person_period_code,
+    person_name,
+    first_name,
+    last_name,
+    employment_number,
+    employment_type_code,
+    employment_type_name,
+    LOWER(contract_code) AS contract_code,
+    contract_name,
+    LOWER(parttime_code) AS parttime_code,
+    parttime_percentage,
+    team_id,
+    LOWER(team_code) AS team_code,
+    team_name,
+    site_id,
+    LOWER(site_code) AS site_code,
+    site_name,
+    business_unit_id,
+    LOWER(business_unit_code) AS business_unit_code,
+    business_unit_name,
+    skillset_id,
+    email,
+    note,
+    employment_start_date,
+    employment_end_date,
+    time_zone_id,
+    is_agent,
+    is_user,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    to_be_deleted,
+    windows_domain,
+    windows_username,
+    valid_to_date_id_maxdate,
+    valid_to_interval_id_maxdate,
+    valid_from_date_id_local,
+    valid_to_date_id_local,
+    valid_from_date_local,
+    valid_to_date_local,
+    etl_updated
+FROM etl_reporting.teleopti_dim_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_person OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_person TO {{ reader }};
+{%- endfor %}

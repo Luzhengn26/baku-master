@@ -1,0 +1,53 @@
+name: chromium_merchant
+description: 'Not updated anymore, refer to chromium_unclean_merchant for recent data.
+  Store all merchants in which customers of n26 have performed transactions. it covers:
+  - Card Transactions - SEPA (DD) - N26 Fees (WEE) This table _chromium_merchant_
+  can be joined with _dbt.stg_cro_merchant_names_ through _chromium_merchant.id =
+  dbt.stg_cro_merchant_names.merchant_id_ and thus further to other merchant related
+  tables _._ This table _chromium_merchant_ can be joined with _chromium_brand_ through
+  _chromium_merchant.brand_id = chromium_brand.id_ to get information about the clean
+  name of the merchant _._'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: identifier of the entry (merchant id)
+- name: enabled
+  description: if merchant is currently enabled
+- name: title
+  description: Merchant name as provided by the merchant.\_ this field can be considered
+    PII, so it's only available for users with the role Platform PM PII Reader
+- name: reference
+  description: Reference text for bank transfer.\_ this field can be considered PII,
+    so it's only available for users with the role Platform PM PII Reader
+- name: country
+  description: merchant country, for europe this field may be null due to previous
+    bug, data after Feb 2020 should contain this field
+- name: mcc
+  description: category of the transactions
+- name: brand_id
+  description: brand identifier
+- name: third_party_payment_provider
+  description: 'third party payment provider used at the merchant: e.g. PAYPAL, SUM_UP,
+    etc'
+- name: created
+  description: when the entry is created in the database (note:\_not\_when the\ \
+    transaction happened)
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: match_rule_id
+  description: match rule identifier, if the brand is different than null, this field
+    specifies which match rule is used to obtain the clean merchant
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

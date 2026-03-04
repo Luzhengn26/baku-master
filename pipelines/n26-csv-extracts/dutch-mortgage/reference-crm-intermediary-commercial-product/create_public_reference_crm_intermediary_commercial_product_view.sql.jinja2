@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.reference_crm_intermediary_commercial_product CASCADE;
+
+CREATE VIEW public.reference_crm_intermediary_commercial_product AS
+SELECT -- noqa: L036
+    nr_pers_tssnpers,
+    nr_cmmrcl_prod,
+    nr_tssnpers_extrn,
+    ind_deflt_tssnpers,
+    etl_updated
+FROM etl_reporting.reference_crm_intermediary_commercial_product
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.reference_crm_intermediary_commercial_product OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.reference_crm_intermediary_commercial_product TO {{ reader }};
+{%- endfor %}

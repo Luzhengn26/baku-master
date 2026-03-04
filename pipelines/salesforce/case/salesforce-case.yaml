@@ -1,0 +1,3034 @@
+name: Salesforce_Case_V2
+schedule: 12-59/15 * * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "case" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+pipeline_lock_time_minutes: 120
+regions:
+- fra
+resources:
+  cpu: 630m
+  memory: 1G
+jobs:
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: case
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20260128120610:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Case_V2
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      parallel_files: 10
+      max_files_per_batch: 500
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        escapechar: \
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.IsDeleted
+        - row_data.MasterRecordId
+        - row_data.CaseNumber
+        - row_data.ContactId
+        - row_data.AccountId
+        - row_data.AssetId
+        - row_data.ProductId
+        - row_data.EntitlementId
+        - row_data.SourceId
+        - row_data.BusinessHoursId
+        - row_data.ParentId
+        - row_data.SuppliedName
+        - row_data.SuppliedEmail
+        - row_data.SuppliedPhone
+        - row_data.SuppliedCompany
+        - row_data.Type
+        - row_data.RecordTypeId
+        - row_data.Status
+        - row_data.Reason
+        - row_data.Origin
+        - row_data.Language
+        - row_data.Subject
+        - row_data.Priority
+        - row_data.Description
+        - row_data.IsClosed
+        - row_data.ClosedDate
+        - row_data.IsEscalated
+        - row_data.CurrencyIsoCode
+        - row_data.OwnerId
+        - row_data.IsClosedOnCreate
+        - row_data.SlaStartDate
+        - row_data.SlaExitDate
+        - row_data.IsStopped
+        - row_data.StopStartDate
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.ContactPhone
+        - row_data.ContactMobile
+        - row_data.ContactEmail
+        - row_data.ContactFax
+        - row_data.Comments
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.MilestoneStatus
+        - row_data.sf4twitter__Author_External_Id__c
+        - row_data.sf4twitter__Twitter_Username__c
+        - row_data.sf4twitter__twitterId__c
+        - row_data.Cancellation__c
+        - row_data.Account_Number__c
+        - row_data.UUID__c
+        - row_data.Phone_Number__c
+        - row_data.Caller_Verified__c
+        - row_data.tagList__c
+        - row_data.Wrapup0__c
+        - row_data.Wrapup1__c
+        - row_data.Wrapup_Time__c
+        - row_data.N26TriageCampaign__c
+        - row_data.Prio__c
+        - row_data.Migration_Status__c
+        - row_data.Oldest_Unanswered__c
+        - row_data.ArticleID__c
+        - row_data.UserID__c
+        - row_data.Chat__c
+        - row_data.Call_Duration__c
+        - row_data.Owner_Profile_ID__c
+        - row_data.Is_Senior_Agent__c
+        - row_data.Call_Direction__c
+        - row_data.Current_waiting_time__c
+        - row_data.wiseFailReason__c
+        - row_data.wiseRecipientAccount__c
+        - row_data.wiserRecipientName__c
+        - row_data.wiseTrxAmount__c
+        - row_data.wiseTrxDate__c
+        - row_data.wiseTrxRef__c
+        - row_data.wiseTrxReference__c
+        - row_data.Dash_Link__c
+        - row_data.Case_NumberX__c
+        - row_data.NVMContactWorld__EmailSentTo__c
+        - row_data.AUUID__c
+        - row_data.ContactLanguage__c
+        - row_data.Call_Notes__c
+        - row_data.Natterbox_Call_Reporting_Object__c
+        - row_data.Case_ID__c
+        - row_data.Called_From_Number__c
+        - row_data.User_is_Active__c
+        - row_data.Entered_Token__c
+        - row_data.Verified_Status__c
+        - row_data.Call_Queue__c
+        - row_data.sentiment__c
+        - row_data.Pretty_Created_Date__c
+        - row_data.NVMContactWorld__NVMAccountOverride__c
+        - row_data.Contact_Reason__c
+        - row_data.Account_Type__c
+        - row_data.Recording__c
+        - row_data.NVMContactWorld__NVMCaseOrigin__c
+        - row_data.NVMContactWorld__NVMNodeOverride__c
+        - row_data.NVMContactWorld__NVMOverrideCaseOwnerTimeoutLoggedIn__c
+        - row_data.NVMContactWorld__NVMOverrideCaseOwnerTimeoutLoggedOut__c
+        - row_data.NVMContactWorld__NVMRoutable__c
+        - row_data.NVMContactWorld__RoutePlanIdentifier__c
+        - row_data.NVMContactWorld__Skills__c
+        - row_data.Language__c
+        - row_data.Partner__c
+        - row_data.Subcategory__c
+        - row_data.NVM_CallId__c
+        - row_data.Partner_Category__c
+        - row_data.NVM_Call_Recording__c
+        - row_data.NVM_Call_Summary__c
+        - row_data.Wrapup_Codes__c
+        - row_data.Contact_Phone__c
+        - row_data.Comments__c
+        - row_data.AutoResponse_Action__c
+        - row_data.AutoResponseTemplate__c
+        - row_data.Power_of_One__c
+        - row_data.Call_Reporting__c
+        - row_data.AML_Record__c
+        - row_data.Assign_To__c
+        - row_data.Local_Email_Footer__c
+        - row_data.Time_Closed__c
+        - row_data.Incident_Flag__c
+        - row_data.Verification_Group__c
+        - row_data.Back_Office_Ticket__c
+        - row_data.Routing_Option__c
+        - row_data.Pretty_Account_Type__c
+        - row_data.ThreadId__c
+        - row_data.TCCountry__c
+        - row_data.GDPR__c
+        - row_data.PreKYC__c
+        - row_data.Lead__c
+        - row_data.OwnerProfileName__c
+        - row_data.LastEmailResponseDateTime__c
+        - row_data.OwnerRole__c
+        - row_data.OwnerCompany__c
+        - row_data.HoursSinceLastEmailResponse__c
+        - row_data.LastEmailSent__c
+        - row_data.HoursSinceLastEmailSent__c
+        - row_data.is_User_Owned__c
+        - row_data.ContactDontSendSurvey__c
+        - row_data.Form_of_Transmission__c
+        - row_data.Market__c
+        - row_data.Requestor__c
+        - row_data.Subtopic__c
+        - row_data.Topic__c
+        - row_data.LocalIBANIdentifier__c
+        - row_data.Account_Assessment__c
+        - row_data.Record_Type_Name__c
+        - row_data.Activity_Status__c
+        - row_data.Customer_Eligibility__c
+        - row_data.Dispute_reason__c
+        - row_data.Total_amount_of_all_disputed_transaction__c
+        - row_data.Transaction_ID_s__c
+        - row_data.IsSurveySent__c
+        - row_data.AFC_Notes__c
+        - row_data.AFC_approval_for_documents_received__c
+        - row_data.AML_Report__c
+        - row_data.CMP_Notes__c
+        - row_data.CMP_Priorization__c
+        - row_data.Cancellation_Date__c
+        - row_data.Cancellation_Due_Date__c
+        - row_data.Cancellation_Notes__c
+        - row_data.Cancellation_Status__c
+        - row_data.Cancellation_Template__c
+        - row_data.Complaint_Report__c
+        - row_data.First_Response_Date_Time__c
+        - row_data.Fraudulent_recall_received__c
+        - row_data.Indemnity_to_be_paid__c
+        - row_data.Payout_Address__c
+        - row_data.Payout_Amount__c
+        - row_data.Payout_Date__c
+        - row_data.Payout_Documents_received__c
+        - row_data.Payout_SAR__c
+        - row_data.Payout_Status__c
+        - row_data.Processed_Indemnity_Letter_1__c
+        - row_data.Processed_Indemnity_Letter_2__c
+        - row_data.Processed_Indemnity_Letter_3__c
+        - row_data.Re_request_Payout_Documents_2__c
+        - row_data.Re_request_Payout_Documents_2_received__c
+        - row_data.Re_request_Payout_Documents_3__c
+        - row_data.Re_request_Payout_Documents_3_received__c
+        - row_data.Re_request_Payout_Documents_4__c
+        - row_data.Re_request_Payout_Documents_4_received__c
+        - row_data.Remaining_Amount_Payout__c
+        - row_data.Resolution_Date_Time__c
+        - row_data.SAR_File_Number__c
+        - row_data.Account_Blocking_Rules__c
+        - row_data.Account_Status__c
+        - row_data.Cancellation_Email__c
+        - row_data.Cause_of_suspicion__c
+        - row_data.Conclusion_Box__c
+        - row_data.Content_to_Customer__c
+        - row_data.Current_Balance__c
+        - row_data.Customer_Email__c
+        - row_data.Date_of_birth__c
+        - row_data.Auto_Case_Date_Time__c
+        - row_data.Date_of_event_oldest_event_attached__c
+        - row_data.Date_of_seizure_if_seized__c
+        - row_data.Device_Token__c
+        - row_data.Einstein_Tags__c
+        - row_data.First_Signup_Address__c
+        - row_data.KYC_Completion_Date__c
+        - row_data.Legal_Address__c
+        - row_data.Local_IBAN__c
+        - row_data.Mobile_Paired_Date__c
+        - row_data.Nationality_of_customer__c
+        - row_data.Object_creation_date__c
+        - row_data.Outcome__c
+        - row_data.PEP__c
+        - row_data.Passport_Address__c
+        - row_data.Police_File_Number__c
+        - row_data.QA_Completion_Date__c
+        - row_data.BOT_Next_Step__c
+        - row_data.QA_Result__c
+        - row_data.QA_Started_Date__c
+        - row_data.QA_Status__c
+        - row_data.RFI_Document_Type__c
+        - row_data.RFI_Due_Date_Time__c
+        - row_data.RFI_Sent_Date__c
+        - row_data.RFI_Status__c
+        - row_data.RFI_Type__c
+        - row_data.RFI_Urgency__c
+        - row_data.Rulebook_rule_applies__c
+        - row_data.SAR_Country_of_Filing__c
+        - row_data.SAR_Date_of_Filing__c
+        - row_data.SAR_Status__c
+        - row_data.SAR_Text__c
+        - row_data.SAR_Type__c
+        - row_data.Shipping_Address__c
+        - row_data.Cancellation_Notification_Email__c
+        - row_data.Snowball__c
+        - row_data.Cancellation_Type__c
+        - row_data.Stage__c
+        - row_data.TC__c
+        - row_data.Tax_Country__c
+        - row_data.Transaction__c
+        - row_data.Record_Type_Developer_Name__c
+        - row_data.HRC_Category__c
+        - row_data.Due_Date_SAR__c
+        - row_data.Is_Approved__c
+        - row_data.HRC_Tag__c
+        - row_data.Legacy_BOT_ID__c
+        - row_data.No_Payout_Allowed__c
+        - row_data.Primary_Event__c
+        - row_data.QA_Performed_By__c
+        - row_data.Payout_Approval__c
+        - row_data.Secondary_Events__c
+        - row_data.Seizure_Type__c
+        - row_data.Confirmation_Email_Sent__c
+        - row_data.External_Payment__c
+        - row_data.Payout_Claimed_By__c
+        - row_data.Payout_Claimed_Date__c
+        - row_data.Signup_Date__c
+        - row_data.Date_of_closure_if_closed__c
+        - row_data.Un_Seizure_Date__c
+        - row_data.Legal_Entity__c
+        - row_data.Call_Type__c
+        - row_data.Entity__c
+        - row_data.Escalation_Details__c
+        - row_data.Subject__c
+        - row_data.Direction__c
+        - row_data.Employee_Email__c
+        - row_data.Employee_Phone_Number__c
+        - row_data.Legacy_BOT_Payout_Information__c
+        - row_data.Child_Case__c
+        - row_data.Date_of_Blocking_Rule__c
+        - row_data.EventID__c
+        - row_data.Invoice_Number__c
+        - row_data.CMP_Market_Team__c
+        - row_data.Batch_Cancellation_Reason__c
+        - row_data.Batch_Cancellation_Type__c
+        - row_data.Created_by_Company__c
+        - row_data.Created_by_Role__c
+        - row_data.Attempt_of_suspicious_transaction__c
+        - row_data.Date_of_Receipt_of_the_FIU_Request__c
+        - row_data.Date_of_Response_to_the_FIU__c
+        - row_data.FIU_request_received__c
+        - row_data.SAR_for_pending_transaction__c
+        - row_data.Age__c
+        - row_data.Days_since_Date_of_event__c
+        - row_data.AFC_Control_Gate__c
+        - row_data.Control_Approved_On__c
+        - row_data.Control_Status__c
+        - row_data.Control_Submitted_On__c
+        - row_data.Internal_Approver__c
+        - row_data.Confirm_ES_IBAN_Cancellation__c
+        - row_data.Date_of_communication_to_DGT__c
+        - row_data.Start_date_of_suspicious_transactions__c
+        - row_data.Total_amount_of_suspicious_transactions__c
+        - row_data.Special_Analysis_ES__c
+        - row_data.Dispatched__c
+        - row_data.AR_Status__c
+        - row_data.Deadline__c
+        - row_data.Reason_for_AR_Escalation__c
+        - row_data.SAR_MLRO_Approval_Approved_On__c
+        - row_data.SAR_MLRO_Approval_Status__c
+        - row_data.SAR_MLRO_Approval_Submitted_On__c
+        - row_data.Mirror_Account_IBAN__c
+        - row_data.EDD_Onboarding_Decision__c
+        - row_data.Review_Approval_Date__c
+        - row_data.Review_Status__c
+        - row_data.Review_Submitted_Date__c
+        - row_data.AlternativeGDPRReason__c
+        - row_data.Documentation_Outcome__c
+        - row_data.Internal_Review__c
+        - row_data.Standard_Waiting_List__c
+        - row_data.Entity_Type__c
+        - row_data.Call_Outcome__c
+        - row_data.Call_Reason__c
+        - row_data.By_Pass_Validation_Toggle__c
+        - row_data.RelatedCase_ParentId__c
+        - row_data.MilestoneStatusCustom__c
+        - row_data.SLABreachIcon__c
+        - row_data.Date_Of_Event_Confirmation__c
+        - row_data.Date_of_Event_Business_Days__c
+        - row_data.Source_of_Funds__c
+        - row_data.Customer_Full_Name__c
+        - row_data.RelatedCase_ParentRecordType__c
+        - row_data.GDPR_Article__c
+        - row_data.Verifying_Identity__c
+        - row_data.EDD_Offboarding_Type__c
+        - row_data.Source_of_alert__c
+        - row_data.ValidationByPassDateTime__c
+        - row_data.IsVRBypassed__c
+        - row_data.Number_of_hits__c
+        - row_data.RFI_Reminder_Sent__c
+        - row_data.Number_of_Incoming_Emails__c
+        - row_data.Dash26_Investigation_Module__c
+        - row_data.DeadlineExtensionReasons__c
+        - row_data.NoOfExtensions__c
+        - row_data.Number_of_Status_Change_from_WOA_to_WOC__c
+        - row_data.Days_since_Last_Email_Response__c
+        - row_data.From_EDD_Re_verification__c
+        - row_data.OT_Request_ID__c
+        - row_data.Peer_Review_Status__c
+        - row_data.Case_Number_Customer_Name__c
+        - row_data.Peer_Review_Level__c
+        - row_data.Peer_Review_Result__c
+        - row_data.Peer_Review_Reviewer__c
+        - row_data.Total_Open_Alerts__c
+        - row_data.SnowballCase__c
+        - row_data.Beneficiary_Name__c
+        - row_data.Callback_Attempt_Time__c
+        - row_data.Callback_Attempt__c
+        - row_data.Entry_Date__c
+        - row_data.Case_Days_Duration__c
+        - row_data.Days_since_RFI_Sent_Date__c
+        - row_data.Last_Created_Alert_Record_Date__c
+        - row_data.Total_New_Alerts__c
+        - row_data.Channel__c
+        - row_data.Refund_Request_by_Complainant__c
+        - row_data.Summary__c
+        - row_data.Indicators__c
+        - row_data.RFI_Task_Number__c
+        - row_data.Reminder_Email_sent__c
+        - row_data.X1st_Reminder__c
+        - row_data.X2nd_Reminder__c
+        - row_data.X3rd_Reminder__c
+        - row_data.Total_Alerts__c
+        - row_data.Actions_and_Findings__c
+        - row_data.Case_Complexity__c
+        - row_data.Compensation__c
+        - row_data.Complaint_Cause__c
+        - row_data.Complaint_Decision__c
+        - row_data.Complaint_Outcome__c
+        - row_data.Complaint_Reason_Level_0__c
+        - row_data.Complaint_Type__c
+        - row_data.Contact_Type__c
+        - row_data.Date_Issue_Started__c
+        - row_data.Due_Date__c
+        - row_data.ES_Macro_Product__c
+        - row_data.ES_Macro_Reason__c
+        - row_data.ES_Micro_Product__c
+        - row_data.ES_Micro_Reason__c
+        - row_data.FR_Complaint_Cause__c
+        - row_data.FR_Product_Banking_Services__c
+        - row_data.Main_Division_Responsible__c
+        - row_data.Notification_Email__c
+        - row_data.Override_Duration__c
+        - row_data.Payment_PSD2_Relevance__c
+        - row_data.Post_Investigation_Assessment__c
+        - row_data.Price_Override__c
+        - row_data.Reason__c
+        - row_data.Refund_Payout__c
+        - row_data.Resolution__c
+        - row_data.Responsible_for_Processing_Delay__c
+        - row_data.Send_Email__c
+        - row_data.Service_Desk_Ticket__c
+        - row_data.Teams_Involved__c
+        - row_data.Third_Party_Cost__c
+        - row_data.Third_Party_Decision__c
+        - row_data.Third_Party_Recommendation_followed__c
+        - row_data.Complaint_Maturity__c
+        - row_data.Complaint_Reason_Level_1__c
+        - row_data.Complaint_Reason_Level_2__c
+        - row_data.Complaint_Source_Level_0__c
+        - row_data.Complaint_Source_Level_1__c
+        - row_data.FR_Market_Complaint_Subject__c
+        - row_data.RFI_Content__c
+        - row_data.Data_Backfill_Date__c
+        - row_data.RFI_Reminder_Date__c
+        - row_data.BIC_SWIFT__c
+        - row_data.Country_Code_of_IBAN__c
+        - row_data.First_Name__c
+        - row_data.IBAN__c
+        - row_data.Last_Name__c
+        - row_data.Verified__c
+        - row_data.RFI_Other_Documents__c
+        - row_data.Second_Level_Escalation_Reason__c
+        - row_data.N26_Investment_Account__c
+        - row_data.AR_Authority_name__c
+        - row_data.AR_Contact_Address__Street__s
+        - row_data.AR_Contact_Address__City__s
+        - row_data.AR_Contact_Address__PostalCode__s
+        - row_data.AR_Contact_Address__StateCode__s
+        - row_data.AR_Contact_Address__CountryCode__s
+        - row_data.AR_Contact_Address__Latitude__s
+        - row_data.AR_Contact_Address__Longitude__s
+        - row_data.AR_Contact_Address__GeocodeAccuracy__s
+        - row_data.AR_Contact_Email__c
+        - row_data.AR_Reference_Number__c
+        - row_data.Account_Status_pre_AR__c
+        - row_data.Date_AR_received__c
+        - row_data.Date_AR_response_starts__c
+        - row_data.Date_of_restrictive_measures_post_AR__c
+        - row_data.Diligencias_previas_Reference_Number__c
+        - row_data.Existing_restrictive_measures__c
+        - row_data.Info_request__c
+        - row_data.It_is_N26_customer__c
+        - row_data.Number_of_Accounts_involved__c
+        - row_data.Restrictive_measures_requested_in_the_AR__c
+        - row_data.Type_of_AR__c
+        - row_data.Underlying_crime_in_AR__c
+        - row_data.Account_Connected__c
+        - row_data.Active_Since__c
+        - row_data.Date_of_last_Postident_Portal_Check__c
+        - row_data.Exact_position_of_the_PEP_RCA__c
+        - row_data.Inactive_Since__c
+        - row_data.KYC_Request__c
+        - row_data.KYC_Status__c
+        - row_data.MLRO_Approval__c
+        - row_data.PEP_Country__c
+        - row_data.PEP_Current_Active__c
+        - row_data.PEP_Position__c
+        - row_data.RCA__c
+        - row_data.Reset_Date__c
+        - row_data.Reset_Reason__c
+        - row_data.Source_of_Request__c
+        - row_data.Verification_Performed__c
+        - row_data.Available_amount__c
+        - row_data.Dash26_trx_IDs__c
+        - row_data.LOI_Case_Number__c
+        - row_data.LOI_attached__c
+        - row_data.Police_report__c
+        - row_data.Recall_Status__c
+        - row_data.Recalled_amount__c
+        - row_data.Remaining_Balance__c
+        - row_data.RFI_Questions__c
+        - row_data.RFI_Transactions__c
+        - row_data.Send_RFIs_secure_inbox_message__c
+        - row_data.Ext_vendor_investment_product__c
+        - row_data.Chat_Origin__c
+        - row_data.N26_Account__c
+        - row_data.Last_Modified_DateTime__c
+        - row_data.COBCommunicationCount__c
+        - row_data.CancellationToBeSentToday__c
+        - row_data.N26_Account_Name__c
+        - row_data.ThreadId_2__c
+        - row_data.MinDateofAlert__c
+        - row_data.Updated_by_Company__c
+        - row_data.RFI_Document_Keys__c
+        - row_data.Customer_1__c
+        - row_data.Customer_2__c
+        - row_data.Level__c
+        - row_data.Send_to_Customer_1__c
+        - row_data.Send_to_Customer_2__c
+        - row_data.Dash_Account_Link__c
+        - row_data.MessageRecipientName__c
+        - row_data.DaysSinceClosedDate__c
+        - row_data.Hit_Type__c
+        - row_data.Other_Outcome__c
+        - row_data.Other_PEP_Position__c
+        - row_data.Case_Communication__c
+        - row_data.Assessment_Status__c
+        - row_data.CRR__c
+        - row_data.Customer_KYC_and_AML_Info__c
+        - row_data.Incoming_Account_Turnover__c
+        - row_data.Is_Owned_by_Running_User__c
+        - row_data.Authority_Request_Type__c
+        - row_data.Special_Analysis_Summary__c
+        - row_data.Number_of_Outgoing_Emails__c
+        - row_data.ReasonCustom__c
+        - row_data.Note__c
+        - row_data.GDoc_Response_Letter_URL__c
+        - row_data.N26_Account_Not_Applicable__c
+        - row_data.Complaint_Result__c
+        - row_data.FR_SAR_Type__c
+        - row_data.Nature_Suspicion__c
+        - row_data.Declaration_Complementaire__c
+        - row_data.RemainingBalance__c
+        - row_data.Previous_SAR_Ref_No__c
+        - row_data.SAR_MLRO_Approval_Approved_By__c
+        - row_data.External_Source_ID__c
+        - row_data.Attachment_Status__c
+        - row_data.Dash_AR_Link__c
+        - row_data.Entity_Name__c
+        - row_data.Document_ID__c
+        - row_data.EscalationCaseCreated__c
+        - row_data.Attachment_Notice__c
+        - row_data.LastDraftGeneratedContactId__c
+        - row_data.Enhanced_Investigation__c
+        - row_data.Request_Type__c
+        - row_data.Escalated_From_Department__c
+        - row_data.Ticket_for_External_Support__c
+        - row_data.Case_Owner_Company__c
+        - row_data.Case_Status__c
+        - row_data.Owner_Change_Count__c
+        - row_data.Origin_of_COB__c
+        - row_data.Review_On_Hold_Until__c
+        - row_data.Residence_Permit_Issuing_Country__c
+        - row_data.Residence_Permit__c
+        - row_data.Sanctioned__c
+        - row_data.Type_of_Visa__c
+        - row_data.Designation_Details__c
+        - row_data.Expiry_Date__c
+        - row_data.Number_of_Sanction_Hits__c
+        - row_data.Type_of_Residence_Permit__c
+        - row_data.Visa_Remarks__c
+        - row_data.End_date_of_suspicious_transactions__c
+        - row_data.Complaint_Reason_Level_3__c
+        - row_data.Accounts_To_Escalate__c
+        - row_data.Last_SEPBLAC_Submission__c
+        - row_data.Failed_Accounts_To_Escalate__c
+        - row_data.Request_Subtype__c
+        - row_data.ABF_decision_on_the_appeal__c
+        - row_data.N26_decision_on_the_fulfilment__c
+        - row_data.Alert_Details__c
+        - row_data.Associated_Accounts__c
+        - row_data.General_Incoming_and_Outgoing_Activity__c
+        - row_data.KYC__c
+        - row_data.OSINT__c
+        - row_data.Other_Observations__c
+        - row_data.Past_Alerts__c
+        - row_data.RFI__c
+        - row_data.Relevant_Incoming_Transactions__c
+        - row_data.Relevant_Outgoing_Transactions__c
+        - row_data.Rulebook_Actions__c
+        - row_data.JiraLastRefreshedDateTime__c
+        - row_data.Scenario_specific_Observations__c
+        - row_data.HRTC__c
+        - row_data.Re_Opened_Date_Time__c
+        - row_data.Is_ReOpened__c
+        - row_data.Triage__c
+        - row_data.Date_of_Follow_Up_Case_Creation__c
+        - row_data.AI_Automation_Used__c
+        - row_data.Amount_of_Funds_Frozen__c
+        - row_data.Amount_of_Funds_Unfrozen__c
+        - row_data.Date_of_Partial_Freeze_Application__c
+        - row_data.Date_of_Partial_Freeze_Removal__c
+        - row_data.Head_of_Sanctions_Review_Status__c
+        - row_data.Head_of_Sanctions_Review_Submitted_Date__c
+        - row_data.Investigation_Case_Number__c
+        - row_data.Account_Actions__c
+        - row_data.Target_Resolution_Days__c
+        - row_data.OSINT_Bot_Results__c
+        - row_data.Problem_statement_CMP_Perspective__c
+        - row_data.Desired_Outcome_by_Complainant__c
+        - row_data.AI_Investigator_DateTime__c
+        - row_data.AI_SAR_DateTime__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+  create-table-20260128120610:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      - create_salesforce_case_20260128120610_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_case_20260128120610
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        distkey: Id
+        sortkeys:
+        - Id
+        view_name: salesforce_case
+        view_schema: etl_reporting
+        view_aliases:
+        - name: Id
+          alias: id
+          description: Case ID
+        - name: IsDeleted
+          alias: is_deleted
+          description: Deleted
+        - name: MasterRecordId
+          alias: master_record_id
+          description: Master Record ID
+        - name: CaseNumber
+          alias: case_number
+          description: Case Number
+        - name: ContactId
+          alias: contact_id
+          description: Customer Name
+        - name: AccountId
+          alias: account_id
+          description: Account ID
+        - name: AssetId
+          alias: asset_id
+          description: Asset ID
+        - name: ProductId
+          alias: product_id
+          description: Product ID
+        - name: EntitlementId
+          alias: entitlement_id
+          description: Entitlement ID
+        - name: SourceId
+          alias: source_id
+          description: Case Source ID
+        - name: BusinessHoursId
+          alias: business_hours_id
+          description: Business Hours ID
+        - name: ParentId
+          alias: parent_id
+          description: Related Case
+        - name: SuppliedName
+          alias: supplied_name
+          description: Name
+        - name: SuppliedEmail
+          alias: supplied_email
+          description: Email Address
+        - name: SuppliedPhone
+          alias: supplied_phone
+          description: Phone
+        - name: SuppliedCompany
+          alias: supplied_company
+          description: Company
+        - name: Type
+          alias: type
+          description: Case Type
+        - name: RecordTypeId
+          alias: record_type_id
+          description: Record Type ID
+        - name: Status
+          alias: status
+          description: Status
+        - name: Reason
+          alias: reason
+          description: Category
+        - name: Origin
+          alias: origin
+          description: Case Origin
+        - name: Language
+          alias: language
+          description: Language
+        - name: Subject
+          alias: subject
+          description: Subject
+        - name: Priority
+          alias: priority
+          description: Priority
+        - name: Description
+          alias: description
+          description: Escalation Details
+        - name: IsClosed
+          alias: is_closed
+          description: Closed
+        - name: ClosedDate
+          alias: closed_date
+          description: Closed Date
+        - name: IsEscalated
+          alias: is_escalated
+          description: Escalated
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+          description: Case Currency
+        - name: OwnerId
+          alias: owner_id
+          description: Owner ID
+        - name: IsClosedOnCreate
+          alias: is_closed_on_create
+          description: Closed When Created
+        - name: SlaStartDate
+          alias: sla_start_date
+          description: Sla Policy Start Time
+        - name: SlaExitDate
+          alias: sla_exit_date
+          description: Sla Policy End Time
+        - name: IsStopped
+          alias: is_stopped
+          description: Stopped
+        - name: StopStartDate
+          alias: stop_start_date
+          description: Stopped Since
+        - name: CreatedDate
+          alias: created_date
+          description: Created Date
+        - name: CreatedById
+          alias: created_by_id
+          description: Created By ID
+        - name: LastModifiedDate
+          alias: last_modified_date
+          description: Last Modified Date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+          description: Last Modified By ID
+        - name: SystemModstamp
+          alias: system_modstamp
+          description: System Modstamp
+        - name: ContactPhone
+          alias: contact_phone
+          description: Customer Phone
+        - name: ContactMobile
+          alias: contact_mobile
+          description: Customer Mobile
+        - name: ContactEmail
+          alias: contact_email
+          description: Customer Email
+        - name: ContactFax
+          alias: contact_fax
+          description: Contact Fax
+        - name: Comments
+          alias: comments
+          description: Internal Comments
+        - name: LastViewedDate
+          alias: last_viewed_date
+          description: Last Viewed Date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+          description: Last Referenced Date
+        - name: MilestoneStatus
+          alias: milestone_status
+          description: Milestone Status
+        - name: sf4twitter__Author_External_Id__c
+          alias: sf4twitter_author_external_id_c
+          description: Author External Id
+        - name: sf4twitter__Twitter_Username__c
+          alias: sf4twitter_twitter_username_c
+          description: Author Username
+        - name: sf4twitter__twitterId__c
+          alias: sf4twitter_twitter_id_c
+          description: Conversation External Id
+        - name: Cancellation__c
+          alias: cancellation_c
+          description: Cancellation
+        - name: Account_Number__c
+          alias: account_number_c
+          description: Account Number
+        - name: UUID__c
+          alias: uuid_c
+          description: UUID
+        - name: Phone_Number__c
+          alias: phone_number_c
+          description: Phone Number
+        - name: Caller_Verified__c
+          alias: caller_verified_c
+          description: Caller Verified
+        - name: tagList__c
+          alias: tag_list_c
+          description: tagList
+        - name: Wrapup0__c
+          alias: wrapup0_c
+          description: Wrapup0
+        - name: Wrapup1__c
+          alias: wrapup1_c
+          description: Wrapup1
+        - name: Wrapup_Time__c
+          alias: wrapup_time_c
+          description: Wrapup Time
+        - name: N26TriageCampaign__c
+          alias: n26_triage_campaign_c
+          description: N26TriageCampaign
+        - name: Prio__c
+          alias: prio_c
+          description: Prio
+        - name: Migration_Status__c
+          alias: migration_status_c
+          description: Migration Status
+        - name: Oldest_Unanswered__c
+          alias: oldest_unanswered_c
+          description: Oldest_Unanswered
+        - name: ArticleID__c
+          alias: article_id_c
+          description: ArticleID
+        - name: UserID__c
+          alias: user_id_c
+          description: UserID
+        - name: Chat__c
+          alias: chat_c
+          description: Live Chat Transcript
+        - name: Call_Duration__c
+          alias: call_duration_c
+          description: Call Duration
+        - name: Owner_Profile_ID__c
+          alias: owner_profile_id_c
+          description: Owner Profile ID
+        - name: Is_Senior_Agent__c
+          alias: is_senior_agent_c
+          description: Is Senior Agent
+        - name: Call_Direction__c
+          alias: call_direction_c
+          description: Call Direction
+        - name: Current_waiting_time__c
+          alias: current_waiting_time_c
+          description: Current waiting time
+        - name: wiseFailReason__c
+          alias: wise_fail_reason_c
+          description: wiseFailReason
+        - name: wiseRecipientAccount__c
+          alias: wise_recipient_account_c
+          description: wiseRecipientAccount
+        - name: wiserRecipientName__c
+          alias: wiser_recipient_name_c
+          description: wiseRecipientName
+        - name: wiseTrxAmount__c
+          alias: wise_trx_amount_c
+          description: wiseTrxAmount
+        - name: wiseTrxDate__c
+          alias: wise_trx_date_c
+          description: wiseTrxDate
+        - name: wiseTrxRef__c
+          alias: wise_trx_ref_c
+          description: wiseTrxRef
+        - name: wiseTrxReference__c
+          alias: wise_trx_reference_c
+          description: wiseTrxReference
+        - name: Dash_Link__c
+          alias: dash_link_c
+          description: Dash26 Einstein Link
+        - name: Case_NumberX__c
+          alias: case_number_x_c
+          description: Case Number
+        - name: NVMContactWorld__EmailSentTo__c
+          alias: nvm_contact_world_email_sent_to_c
+          description: EmailSentTo
+        - name: AUUID__c
+          alias: auuid_c
+          description: AUUID
+        - name: ContactLanguage__c
+          alias: contact_language_c
+          description: Customer Language
+        - name: Call_Notes__c
+          alias: call_notes_c
+          description: Call Notes
+        - name: Natterbox_Call_Reporting_Object__c
+          alias: natterbox_call_reporting_object_c
+          description: Natterbox Call Reporting Object
+        - name: Case_ID__c
+          alias: case_id_c
+          description: Case ID
+        - name: Called_From_Number__c
+          alias: called_from_number_c
+          description: Called From Number
+        - name: User_is_Active__c
+          alias: user_is_active_c
+          description: User is Active
+        - name: Entered_Token__c
+          alias: entered_token_c
+          description: Entered Token
+        - name: Verified_Status__c
+          alias: verified_status_c
+          description: Verified Status
+        - name: Call_Queue__c
+          alias: call_queue_c
+          description: Call Queue
+        - name: sentiment__c
+          alias: sentiment_c
+          description: sentiment
+        - name: Pretty_Created_Date__c
+          alias: pretty_created_date_c
+          description: Pretty Created Date
+        - name: NVMContactWorld__NVMAccountOverride__c
+          alias: nvm_contact_world_nvm_account_override_c
+          description: NVMAccountOverride
+        - name: Contact_Reason__c
+          alias: contact_reason_c
+          description: Contact Reason
+        - name: Account_Type__c
+          alias: account_type_c
+          description: Account Type
+        - name: Recording__c
+          alias: recording_c
+          description: Recording
+        - name: NVMContactWorld__NVMCaseOrigin__c
+          alias: nvm_contact_world_nvm_case_origin_c
+          description: NVM Case Origin
+        - name: NVMContactWorld__NVMNodeOverride__c
+          alias: nvm_contact_world_nvm_node_override_c
+          description: NVMNodeOverride
+        - name: NVMContactWorld__NVMOverrideCaseOwnerTimeoutLoggedIn__c
+          alias: nvm_contact_world_nvm_override_case_owner_timeout_logged_in_c
+          description: NVMOverrideCaseOwnerTimeoutLoggedIn
+        - name: NVMContactWorld__NVMOverrideCaseOwnerTimeoutLoggedOut__c
+          alias: nvm_contact_world_nvm_override_case_owner_timeout_logged_out_c
+          description: NVMOverrideCaseOwnerTimeoutLoggedOut
+        - name: NVMContactWorld__NVMRoutable__c
+          alias: nvm_contact_world_nvm_routable_c
+          description: NVMRoutable
+        - name: NVMContactWorld__RoutePlanIdentifier__c
+          alias: nvm_contact_world_route_plan_identifier_c
+          description: RoutePlanIdentifier
+        - name: NVMContactWorld__Skills__c
+          alias: nvm_contact_world_skills_c
+          description: Skills
+        - name: Language__c
+          alias: language_c
+          description: Language
+        - name: Partner__c
+          alias: partner_c
+          description: Partner
+        - name: Subcategory__c
+          alias: subcategory_c
+          description: Subcategory
+        - name: NVM_CallId__c
+          alias: nvm_call_id_c
+          description: NVM CallId
+        - name: Partner_Category__c
+          alias: partner_category_c
+          description: Partner Category
+        - name: NVM_Call_Recording__c
+          alias: nvm_call_recording_c
+          description: NVM Call Recording
+        - name: NVM_Call_Summary__c
+          alias: nvm_call_summary_c
+          description: NVM Call Summary
+        - name: Wrapup_Codes__c
+          alias: wrapup_codes_c
+          description: Wrapup Codes
+        - name: Contact_Phone__c
+          alias: contact_phone_c
+          description: Contact Phone
+        - name: Comments__c
+          alias: comments_c
+          description: Comments
+        - name: AutoResponse_Action__c
+          alias: auto_response_action_c
+          description: AutoResponse Action
+        - name: AutoResponseTemplate__c
+          alias: auto_response_template_c
+          description: AutoResponseTemplate
+        - name: Power_of_One__c
+          alias: power_of_one_c
+          description: Power of One
+        - name: Call_Reporting__c
+          alias: call_reporting_c
+          description: Call Reporting
+        - name: AML_Record__c
+          alias: aml_record_c
+          description: AML Record
+        - name: Assign_To__c
+          alias: assign_to_c
+          description: Assign To
+        - name: Local_Email_Footer__c
+          alias: local_email_footer_c
+          description: Local Email Footer
+        - name: Time_Closed__c
+          alias: time_closed_c
+          description: Time Closed
+        - name: Incident_Flag__c
+          alias: incident_flag_c
+          description: Incident Flag
+        - name: Verification_Group__c
+          alias: verification_group_c
+          description: Verification Group
+        - name: Back_Office_Ticket__c
+          alias: back_office_ticket_c
+          description: Back-Office Ticket
+        - name: Routing_Option__c
+          alias: routing_option_c
+          description: Routing Option
+        - name: Pretty_Account_Type__c
+          alias: pretty_account_type_c
+          description: Pretty Account Type
+        - name: ThreadId__c
+          alias: thread_id_c
+          description: ThreadId
+        - name: TCCountry__c
+          alias: tc_country_c
+          description: TC Country
+        - name: GDPR__c
+          alias: gdpr_c
+          description: GDPR
+        - name: PreKYC__c
+          alias: pre_kyc_c
+          description: Pre-KYC
+        - name: Lead__c
+          alias: lead_c
+          description: Lead
+        - name: OwnerProfileName__c
+          alias: owner_profile_name_c
+          description: Owner Profile Name
+        - name: LastEmailResponseDateTime__c
+          alias: last_email_response_date_time_c
+          description: Last Email Response Date Time
+        - name: OwnerRole__c
+          alias: owner_role_c
+          description: Owner Role
+        - name: OwnerCompany__c
+          alias: owner_company_c
+          description: Owner Company
+        - name: HoursSinceLastEmailResponse__c
+          alias: hours_since_last_email_response_c
+          description: Hours since Last Email Response
+        - name: LastEmailSent__c
+          alias: last_email_sent_c
+          description: Last Email Sent
+        - name: HoursSinceLastEmailSent__c
+          alias: hours_since_last_email_sent_c
+          description: Hours Since Last Email Sent
+        - name: is_User_Owned__c
+          alias: is_user_owned_c
+          description: is User Owned?
+        - name: ContactDontSendSurvey__c
+          alias: contact_dont_send_survey_c
+          description: ContactDontSendSurvey
+        - name: Form_of_Transmission__c
+          alias: form_of_transmission_c
+          description: Form of Transmission
+        - name: Market__c
+          alias: market_c
+          description: Market
+        - name: Requestor__c
+          alias: requestor_c
+          description: Requestor
+        - name: Subtopic__c
+          alias: subtopic_c
+          description: Subtopic
+        - name: Topic__c
+          alias: topic_c
+          description: Topic
+        - name: LocalIBANIdentifier__c
+          alias: local_iban_identifier_c
+          description: Local IBAN Identifier
+        - name: Account_Assessment__c
+          alias: account_assessment_c
+          description: Account Assessment
+        - name: Record_Type_Name__c
+          alias: record_type_name_c
+          description: Record Type Name
+        - name: Activity_Status__c
+          alias: activity_status_c
+          description: Activity Status
+        - name: Customer_Eligibility__c
+          alias: customer_eligibility_c
+          description: Customer Eligibility
+        - name: Dispute_reason__c
+          alias: dispute_reason_c
+          description: Dispute reason
+        - name: Total_amount_of_all_disputed_transaction__c
+          alias: total_amount_of_all_disputed_transaction_c
+          description: Total amount of all disputed transaction
+        - name: Transaction_ID_s__c
+          alias: transaction_id_s_c
+          description: Transaction ID(s)
+        - name: IsSurveySent__c
+          alias: is_survey_sent_c
+          description: Is Survey Sent
+        - name: AFC_Notes__c
+          alias: afc_notes_c
+          description: AFC Notes
+        - name: AFC_approval_for_documents_received__c
+          alias: afc_approval_for_documents_received_c
+          description: AFC approval for documents received
+        - name: AML_Report__c
+          alias: aml_report_c
+          description: AML Report
+        - name: CMP_Notes__c
+          alias: cmp_notes_c
+          description: CMP Notes
+        - name: CMP_Priorization__c
+          alias: cmp_priorization_c
+          description: CMP Prioritization
+        - name: Cancellation_Date__c
+          alias: cancellation_date_c
+          description: Cancellation To Be Sent
+        - name: Cancellation_Due_Date__c
+          alias: cancellation_due_date_c
+          description: Cancellation Due Date
+        - name: Cancellation_Notes__c
+          alias: cancellation_notes_c
+          description: Cancellation Notes
+        - name: Cancellation_Status__c
+          alias: cancellation_status_c
+          description: Cancellation Status
+        - name: Cancellation_Template__c
+          alias: cancellation_template_c
+          description: Cancellation Template
+        - name: Complaint_Report__c
+          alias: complaint_report_c
+          description: Complaint Report
+        - name: First_Response_Date_Time__c
+          alias: first_response_date_time_c
+          description: First Response Date Time
+        - name: Fraudulent_recall_received__c
+          alias: fraudulent_recall_received_c
+          description: Fraudulent recall received
+        - name: Indemnity_to_be_paid__c
+          alias: indemnity_to_be_paid_c
+          description: Indemnity to be paid (DECOMMISIONED)
+        - name: Payout_Address__c
+          alias: payout_address_c
+          description: Alternative IBAN Details
+        - name: Payout_Amount__c
+          alias: payout_amount_c
+          description: Payout Amount
+        - name: Payout_Date__c
+          alias: payout_date_c
+          description: Payout Processed Date
+        - name: Payout_Documents_received__c
+          alias: payout_documents_received_c
+          description: Payout Documents received
+        - name: Payout_SAR__c
+          alias: payout_sar_c
+          description: Payout Fristfall SAR File Number
+        - name: Payout_Status__c
+          alias: payout_status_c
+          description: Payout Status
+        - name: Processed_Indemnity_Letter_1__c
+          alias: processed_indemnity_letter_1_c
+          description: Processed Indemnity Letter 1
+        - name: Processed_Indemnity_Letter_2__c
+          alias: processed_indemnity_letter_2_c
+          description: Processed Indemnity Letter 2
+        - name: Processed_Indemnity_Letter_3__c
+          alias: processed_indemnity_letter_3_c
+          description: Payout Notes
+        - name: Re_request_Payout_Documents_2__c
+          alias: re_request_payout_documents_2_c
+          description: Re-request Payout Documents 2
+        - name: Re_request_Payout_Documents_2_received__c
+          alias: re_request_payout_documents_2_received_c
+          description: Re-request Payout Documents 2 received
+        - name: Re_request_Payout_Documents_3__c
+          alias: re_request_payout_documents_3_c
+          description: Re-request Payout Documents 3
+        - name: Re_request_Payout_Documents_3_received__c
+          alias: re_request_payout_documents_3_received_c
+          description: Re-request Payout Documents 3 received
+        - name: Re_request_Payout_Documents_4__c
+          alias: re_request_payout_documents_4_c
+          description: Re-request Payout Documents 4
+        - name: Re_request_Payout_Documents_4_received__c
+          alias: re_request_payout_documents_4_received_c
+          description: Re-request Payout Documents 4 received
+        - name: Remaining_Amount_Payout__c
+          alias: remaining_amount_payout_c
+          description: Amount in EUR
+        - name: Resolution_Date_Time__c
+          alias: resolution_date_time_c
+          description: Resolution Date Time
+        - name: SAR_File_Number__c
+          alias: sar_file_number_c
+          description: SAR File Number
+        - name: Account_Blocking_Rules__c
+          alias: account_blocking_rules_c
+          description: Account Blocking Rules
+        - name: Account_Status__c
+          alias: account_status_c
+          description: Account Status
+        - name: Cancellation_Email__c
+          alias: cancellation_email_c
+          description: Cancellation Email
+        - name: Cause_of_suspicion__c
+          alias: cause_of_suspicion_c
+          description: Cause of Suspicion
+        - name: Conclusion_Box__c
+          alias: conclusion_box_c
+          description: Case Conclusion
+        - name: Content_to_Customer__c
+          alias: content_to_customer_c
+          description: Content to Customer
+        - name: Current_Balance__c
+          alias: current_balance_c
+          description: Current Balance
+        - name: Customer_Email__c
+          alias: customer_email_c
+          description: Customer Email
+        - name: Date_of_birth__c
+          alias: date_of_birth_c
+          description: Date of birth
+        - name: Auto_Case_Date_Time__c
+          alias: auto_case_date_time_c
+          description: Auto Case Date/Time
+        - name: Date_of_event_oldest_event_attached__c
+          alias: date_of_event_oldest_event_attached_c
+          description: Date of Event
+        - name: Date_of_seizure_if_seized__c
+          alias: date_of_seizure_if_seized_c
+          description: Seizure Date
+        - name: Device_Token__c
+          alias: device_token_c
+          description: Device Token
+        - name: Einstein_Tags__c
+          alias: einstein_tags_c
+          description: Einstein Tags
+        - name: First_Signup_Address__c
+          alias: first_signup_address_c
+          description: First Signup Address
+        - name: KYC_Completion_Date__c
+          alias: kyc_completion_date_c
+          description: KYC Completion Date
+        - name: Legal_Address__c
+          alias: legal_address_c
+          description: Legal Address
+        - name: Local_IBAN__c
+          alias: local_iban_c
+          description: Local IBAN
+        - name: Mobile_Paired_Date__c
+          alias: mobile_paired_date_c
+          description: Mobile Paired Date
+        - name: Nationality_of_customer__c
+          alias: nationality_of_customer_c
+          description: Nationality of customer
+        - name: Object_creation_date__c
+          alias: object_creation_date_c
+          description: Object creation date
+        - name: Outcome__c
+          alias: outcome_c
+          description: Outcome
+        - name: PEP__c
+          alias: pep_c
+          description: PEP
+        - name: Passport_Address__c
+          alias: passport_address_c
+          description: Passport Address
+        - name: Police_File_Number__c
+          alias: police_file_number_c
+          description: Police File Number
+        - name: QA_Completion_Date__c
+          alias: qa_completion_date_c
+          description: QA Completion Date
+        - name: BOT_Next_Step__c
+          alias: bot_next_step_c
+          description: BOT Next Step
+        - name: QA_Result__c
+          alias: qa_result_c
+          description: QA Result
+        - name: QA_Started_Date__c
+          alias: qa_started_date_c
+          description: QA Start Date
+        - name: QA_Status__c
+          alias: qa_status_c
+          description: QA Status
+        - name: RFI_Document_Type__c
+          alias: rfi_document_type_c
+          description: RFI Required Document
+        - name: RFI_Due_Date_Time__c
+          alias: rfi_due_date_time_c
+          description: RFI Due Date Time
+        - name: RFI_Sent_Date__c
+          alias: rfi_sent_date_c
+          description: RFI Sent Date
+        - name: RFI_Status__c
+          alias: rfi_status_c
+          description: RFI Status
+        - name: RFI_Type__c
+          alias: rfi_type_c
+          description: RFI Type
+        - name: RFI_Urgency__c
+          alias: rfi_urgency_c
+          description: Due Date/Reminder Date
+        - name: Rulebook_rule_applies__c
+          alias: rulebook_rule_applies_c
+          description: Rulebook Rule Applies
+        - name: SAR_Country_of_Filing__c
+          alias: sar_country_of_filing_c
+          description: SAR - Country of Filing
+        - name: SAR_Date_of_Filing__c
+          alias: sar_date_of_filing_c
+          description: SAR - Date of Filing
+        - name: SAR_Status__c
+          alias: sar_status_c
+          description: SAR Status
+        - name: SAR_Text__c
+          alias: sar_text_c
+          description: SAR Text
+        - name: SAR_Type__c
+          alias: sar_type_c
+          description: SAR Type
+        - name: Shipping_Address__c
+          alias: shipping_address_c
+          description: Shipping Address
+        - name: Cancellation_Notification_Email__c
+          alias: cancellation_notification_email_c
+          description: Cancellation Notification Email
+        - name: Snowball__c
+          alias: snowball_c
+          description: Snowball
+        - name: Cancellation_Type__c
+          alias: cancellation_type_c
+          description: Cancellation Type
+        - name: Stage__c
+          alias: stage_c
+          description: Stage
+        - name: TC__c
+          alias: tc_c
+          description: T&C
+        - name: Tax_Country__c
+          alias: tax_country_c
+          description: Tax Country
+        - name: Transaction__c
+          alias: transaction_c
+          description: Transaction
+        - name: Record_Type_Developer_Name__c
+          alias: record_type_developer_name_c
+          description: Record Type (Developer Name)
+        - name: HRC_Category__c
+          alias: hrc_category_c
+          description: AFC Category
+        - name: Due_Date_SAR__c
+          alias: due_date_sar_c
+          description: Due Date SAR
+        - name: Is_Approved__c
+          alias: is_approved_c
+          description: Is Approved
+        - name: HRC_Tag__c
+          alias: hrc_tag_c
+          description: AFC Tag
+        - name: Legacy_BOT_ID__c
+          alias: legacy_bot_id_c
+          description: Legacy BOT ID
+        - name: No_Payout_Allowed__c
+          alias: no_payout_allowed_c
+          description: No Payout Allowed
+        - name: Primary_Event__c
+          alias: primary_event_c
+          description: Primary Event
+        - name: QA_Performed_By__c
+          alias: qa_performed_by_c
+          description: QA Performed By
+        - name: Payout_Approval__c
+          alias: payout_approval_c
+          description: Payout Approval
+        - name: Secondary_Events__c
+          alias: secondary_events_c
+          description: Secondary Events
+        - name: Seizure_Type__c
+          alias: seizure_type_c
+          description: Seizure Type
+        - name: Confirmation_Email_Sent__c
+          alias: confirmation_email_sent_c
+          description: Confirmation Email Sent
+        - name: External_Payment__c
+          alias: external_payment_c
+          description: External Payment
+        - name: Payout_Claimed_By__c
+          alias: payout_claimed_by_c
+          description: Payout Claimed By
+        - name: Payout_Claimed_Date__c
+          alias: payout_claimed_date_c
+          description: Payout Claimed Date
+        - name: Signup_Date__c
+          alias: signup_date_c
+          description: Signup Date
+        - name: Date_of_closure_if_closed__c
+          alias: date_of_closure_if_closed_c
+          description: Closure Date
+        - name: Un_Seizure_Date__c
+          alias: un_seizure_date_c
+          description: Un-Seizure Date
+        - name: Legal_Entity__c
+          alias: legal_entity_c
+          description: Legal Entity
+        - name: Call_Type__c
+          alias: call_type_c
+          description: Call Type
+        - name: Entity__c
+          alias: entity_c
+          description: Entity
+        - name: Escalation_Details__c
+          alias: escalation_details_c
+          description: Reason For Escalation
+        - name: Subject__c
+          alias: subject_c
+          description: Subject Of Investigation
+        - name: Direction__c
+          alias: direction_c
+          description: Direction
+        - name: Employee_Email__c
+          alias: employee_email_c
+          description: Employee Email
+        - name: Employee_Phone_Number__c
+          alias: employee_phone_number_c
+          description: Employee Phone Number
+        - name: Legacy_BOT_Payout_Information__c
+          alias: legacy_bot_payout_information_c
+          description: Legacy BOT - Payout Information
+        - name: Child_Case__c
+          alias: child_case_c
+          description: Child Case
+        - name: Date_of_Blocking_Rule__c
+          alias: date_of_blocking_rule_c
+          description: Date of Blocking Rule
+        - name: EventID__c
+          alias: event_id_c
+          description: Event ID
+        - name: Invoice_Number__c
+          alias: invoice_number_c
+          description: Invoice Number
+        - name: CMP_Market_Team__c
+          alias: cmp_market_team_c
+          description: CMP Market Team
+        - name: Batch_Cancellation_Reason__c
+          alias: batch_cancellation_reason_c
+          description: Batch Cancellation Reason
+        - name: Batch_Cancellation_Type__c
+          alias: batch_cancellation_type_c
+          description: Batch Cancellation Type
+        - name: Created_by_Company__c
+          alias: created_by_company_c
+          description: Created by Company
+        - name: Created_by_Role__c
+          alias: created_by_role_c
+          description: Created by Role
+        - name: Attempt_of_suspicious_transaction__c
+          alias: attempt_of_suspicious_transaction_c
+          description: Attempt of suspicious transaction
+        - name: Date_of_Receipt_of_the_FIU_Request__c
+          alias: date_of_receipt_of_the_fiu_request_c
+          description: Date of Receipt of the FIU Request
+        - name: Date_of_Response_to_the_FIU__c
+          alias: date_of_response_to_the_fiu_c
+          description: Date of Response to the FIU
+        - name: FIU_request_received__c
+          alias: fiu_request_received_c
+          description: FIU request received
+        - name: SAR_for_pending_transaction__c
+          alias: sar_for_pending_transaction_c
+          description: SAR for pending transaction
+        - name: Age__c
+          alias: age_c
+          description: Age
+        - name: Days_since_Date_of_event__c
+          alias: days_since_date_of_event_c
+          description: Days since Date of event
+        - name: AFC_Control_Gate__c
+          alias: afc_control_gate_c
+          description: AFC Control Gate
+        - name: Control_Approved_On__c
+          alias: control_approved_on_c
+          description: Control Approved On
+        - name: Control_Status__c
+          alias: control_status_c
+          description: Control Status
+        - name: Control_Submitted_On__c
+          alias: control_submitted_on_c
+          description: Control Submitted On
+        - name: Internal_Approver__c
+          alias: internal_approver_c
+          description: Internal Approver
+        - name: Confirm_ES_IBAN_Cancellation__c
+          alias: confirm_es_iban_cancellation_c
+          description: Confirm ES IBAN Cancellation
+        - name: Date_of_communication_to_DGT__c
+          alias: date_of_communication_to_dgt_c
+          description: Date of communication to DGT
+        - name: Start_date_of_suspicious_transactions__c
+          alias: start_date_of_suspicious_transactions_c
+          description: Start date of suspicious transactions
+        - name: Total_amount_of_suspicious_transactions__c
+          alias: total_amount_of_suspicious_transactions_c
+          description: Total amount of suspicious transactions
+        - name: Special_Analysis_ES__c
+          alias: special_analysis_es_c
+          description: Enhanced Investigation (old)
+        - name: Dispatched__c
+          alias: dispatched_c
+          description: Dispatched
+        - name: AR_Status__c
+          alias: ar_status_c
+          description: AR Status
+        - name: Deadline__c
+          alias: deadline_c
+          description: Deadline
+        - name: Reason_for_AR_Escalation__c
+          alias: reason_for_ar_escalation_c
+          description: Reason for AR Escalation
+        - name: SAR_MLRO_Approval_Approved_On__c
+          alias: sar_mlro_approval_approved_on_c
+          description: SAR MLRO Approval Approved On
+        - name: SAR_MLRO_Approval_Status__c
+          alias: sar_mlro_approval_status_c
+          description: SAR MLRO Approval Status
+        - name: SAR_MLRO_Approval_Submitted_On__c
+          alias: sar_mlro_approval_submitted_on_c
+          description: SAR MLRO Approval Submitted On
+        - name: Mirror_Account_IBAN__c
+          alias: mirror_account_iban_c
+          description: Mirror Account IBAN
+        - name: EDD_Onboarding_Decision__c
+          alias: edd_onboarding_decision_c
+          description: Business relationship - Decision
+        - name: Review_Approval_Date__c
+          alias: review_approval_date_c
+          description: Review Approval Date
+        - name: Review_Status__c
+          alias: review_status_c
+          description: Review Status
+        - name: Review_Submitted_Date__c
+          alias: review_submitted_date_c
+          description: Review Submitted Date
+        - name: AlternativeGDPRReason__c
+          alias: alternative_gdpr_reason_c
+          description: Alternative GDPR Reason
+        - name: Documentation_Outcome__c
+          alias: documentation_outcome_c
+          description: Documentation Outcome
+        - name: Internal_Review__c
+          alias: internal_review_c
+          description: Internal Review
+        - name: Standard_Waiting_List__c
+          alias: standard_waiting_list_c
+          description: Standard Waiting List
+        - name: Entity_Type__c
+          alias: entity_type_c
+          description: Entity Type
+        - name: Call_Outcome__c
+          alias: call_outcome_c
+          description: Call Outcome
+        - name: Call_Reason__c
+          alias: call_reason_c
+          description: Call Reason
+        - name: By_Pass_Validation_Toggle__c
+          alias: by_pass_validation_toggle_c
+          description: By Pass Validation Toggle
+        - name: RelatedCase_ParentId__c
+          alias: related_case_parent_id_c
+          description: RelatedCase.ParentId
+        - name: MilestoneStatusCustom__c
+          alias: milestone_status_custom_c
+          description: Milestone Status
+        - name: SLABreachIcon__c
+          alias: sla_breach_icon_c
+          description: SLA Breach
+        - name: Date_Of_Event_Confirmation__c
+          alias: date_of_event_confirmation_c
+          description: Date of Event Confirmation
+        - name: Date_of_Event_Business_Days__c
+          alias: date_of_event_business_days_c
+          description: Date of Event Business Days
+        - name: Source_of_Funds__c
+          alias: source_of_funds_c
+          description: Source of Funds
+        - name: Customer_Full_Name__c
+          alias: customer_full_name_c
+          description: Customer Full Name
+        - name: RelatedCase_ParentRecordType__c
+          alias: related_case_parent_record_type_c
+          description: RelatedCase.ParentRecordType
+        - name: GDPR_Article__c
+          alias: gdpr_article_c
+          description: GDPR Article
+        - name: Verifying_Identity__c
+          alias: verifying_identity_c
+          description: Verifying Identity
+        - name: EDD_Offboarding_Type__c
+          alias: edd_offboarding_type_c
+          description: Offboarding Type
+        - name: Source_of_alert__c
+          alias: source_of_alert_c
+          description: Source of alert
+        - name: ValidationByPassDateTime__c
+          alias: validation_by_pass_date_time_c
+          description: ValidationByPassDateTime
+        - name: IsVRBypassed__c
+          alias: is_vr_bypassed_c
+          description: IsVRBypassed
+        - name: Number_of_hits__c
+          alias: number_of_hits_c
+          description: Number of hits
+        - name: RFI_Reminder_Sent__c
+          alias: rfi_reminder_sent_c
+          description: RFI Reminder Sent
+        - name: Number_of_Incoming_Emails__c
+          alias: number_of_incoming_emails_c
+          description: Number of Incoming Emails
+        - name: Dash26_Investigation_Module__c
+          alias: dash26_investigation_module_c
+          description: Dash26 Investigation Module
+        - name: DeadlineExtensionReasons__c
+          alias: deadline_extension_reasons_c
+          description: Deadline Extension Reasons
+        - name: NoOfExtensions__c
+          alias: no_of_extensions_c
+          description: No. Of Extensions
+        - name: Number_of_Status_Change_from_WOA_to_WOC__c
+          alias: number_of_status_change_from_woa_to_woc_c
+          description: Number of Status Change from WOA to WOC
+        - name: Days_since_Last_Email_Response__c
+          alias: days_since_last_email_response_c
+          description: Days since Last Email Response
+        - name: From_EDD_Re_verification__c
+          alias: from_edd_re_verification_c
+          description: From EDD Re-verification
+        - name: OT_Request_ID__c
+          alias: ot_request_id_c
+          description: OT Request ID
+        - name: Peer_Review_Status__c
+          alias: peer_review_status_c
+          description: Peer Review Status
+        - name: Case_Number_Customer_Name__c
+          alias: case_number_customer_name_c
+          description: Case Number Customer Name
+        - name: Peer_Review_Level__c
+          alias: peer_review_level_c
+          description: Peer Review Level
+        - name: Peer_Review_Result__c
+          alias: peer_review_result_c
+          description: Peer Review Result
+        - name: Peer_Review_Reviewer__c
+          alias: peer_review_reviewer_c
+          description: Peer Review Reviewer
+        - name: Total_Open_Alerts__c
+          alias: total_open_alerts_c
+          description: Total Open Alerts
+        - name: SnowballCase__c
+          alias: snowball_case_c
+          description: SnowballCase
+        - name: Beneficiary_Name__c
+          alias: beneficiary_name_c
+          description: Beneficiary Name
+        - name: Callback_Attempt_Time__c
+          alias: callback_attempt_time_c
+          description: Callback Attempt Time
+        - name: Callback_Attempt__c
+          alias: callback_attempt_c
+          description: Callback Attempt
+        - name: Entry_Date__c
+          alias: entry_date_c
+          description: Entry Date
+        - name: Case_Days_Duration__c
+          alias: case_days_duration_c
+          description: Case Days Duration
+        - name: Days_since_RFI_Sent_Date__c
+          alias: days_since_rfi_sent_date_c
+          description: Days since RFI Sent Date
+        - name: Last_Created_Alert_Record_Date__c
+          alias: last_created_alert_record_date_c
+          description: Last Created Alert Record Date
+        - name: Total_New_Alerts__c
+          alias: total_new_alerts_c
+          description: Total New Alerts
+        - name: Channel__c
+          alias: channel_c
+          description: Channel
+        - name: Refund_Request_by_Complainant__c
+          alias: refund_request_by_complainant_c
+          description: Refund Request by Complainant
+        - name: Summary__c
+          alias: summary_c
+          description: Summary
+        - name: Indicators__c
+          alias: indicators_c
+          description: Indicators
+        - name: RFI_Task_Number__c
+          alias: rfi_task_number_c
+          description: RFI Task Number
+        - name: Reminder_Email_sent__c
+          alias: reminder_email_sent_c
+          description: Reminder Email sent
+        - name: X1st_Reminder__c
+          alias: x1st_reminder_c
+          description: 1st Reminder
+        - name: X2nd_Reminder__c
+          alias: x2nd_reminder_c
+          description: 2nd Reminder
+        - name: X3rd_Reminder__c
+          alias: x3rd_reminder_c
+          description: 3rd Reminder
+        - name: Total_Alerts__c
+          alias: total_alerts_c
+          description: Total Alerts
+        - name: Actions_and_Findings__c
+          alias: actions_and_findings_c
+          description: Actions & Findings
+        - name: Case_Complexity__c
+          alias: case_complexity_c
+          description: Case Complexity
+        - name: Compensation__c
+          alias: compensation_c
+          description: Compensation
+        - name: Complaint_Cause__c
+          alias: complaint_cause_c
+          description: Complaint Cause
+        - name: Complaint_Decision__c
+          alias: complaint_decision_c
+          description: Complaint Decision
+        - name: Complaint_Outcome__c
+          alias: complaint_outcome_c
+          description: Complaint Outcome
+        - name: Complaint_Reason_Level_0__c
+          alias: complaint_reason_level_0_c
+          description: Complaint Reason Level 0
+        - name: Complaint_Type__c
+          alias: complaint_type_c
+          description: Complaint Type
+        - name: Contact_Type__c
+          alias: contact_type_c
+          description: Contact Type
+        - name: Date_Issue_Started__c
+          alias: date_issue_started_c
+          description: Date Issue Started
+        - name: Due_Date__c
+          alias: due_date_c
+          description: Due Date
+        - name: ES_Macro_Product__c
+          alias: es_macro_product_c
+          description: '[ES] Macro Product'
+        - name: ES_Macro_Reason__c
+          alias: es_macro_reason_c
+          description: '[ES] Macro Reason'
+        - name: ES_Micro_Product__c
+          alias: es_micro_product_c
+          description: '[ES] Micro Product'
+        - name: ES_Micro_Reason__c
+          alias: es_micro_reason_c
+          description: '[ES] Micro Reason'
+        - name: FR_Complaint_Cause__c
+          alias: fr_complaint_cause_c
+          description: '[FR] Complaint Cause'
+        - name: FR_Product_Banking_Services__c
+          alias: fr_product_banking_services_c
+          description: '[FR] Product & Banking Services'
+        - name: Main_Division_Responsible__c
+          alias: main_division_responsible_c
+          description: Main Division Responsible
+        - name: Notification_Email__c
+          alias: notification_email_c
+          description: Notification Email
+        - name: Override_Duration__c
+          alias: override_duration_c
+          description: Override Duration
+        - name: Payment_PSD2_Relevance__c
+          alias: payment_psd2_relevance_c
+          description: Payment/PSD 2 Relevance
+        - name: Post_Investigation_Assessment__c
+          alias: post_investigation_assessment_c
+          description: Post-Investigation Assessment
+        - name: Price_Override__c
+          alias: price_override_c
+          description: Price Override
+        - name: Reason__c
+          alias: reason_c
+          description: null
+        - name: Refund_Payout__c
+          alias: refund_payout_c
+          description: Refund Payout
+        - name: Resolution__c
+          alias: resolution_c
+          description: Resolution
+        - name: Responsible_for_Processing_Delay__c
+          alias: responsible_for_processing_delay_c
+          description: Responsible for Processing Delay
+        - name: Send_Email__c
+          alias: send_email_c
+          description: Send Email
+        - name: Service_Desk_Ticket__c
+          alias: service_desk_ticket_c
+          description: Service Desk Ticket
+        - name: Teams_Involved__c
+          alias: teams_involved_c
+          description: Teams Involved
+        - name: Third_Party_Cost__c
+          alias: third_party_cost_c
+          description: Third Party Cost
+        - name: Third_Party_Decision__c
+          alias: third_party_decision_c
+          description: Third Party Decision
+        - name: Third_Party_Recommendation_followed__c
+          alias: third_party_recommendation_followed_c
+          description: Third Party Recommendation followed?
+        - name: Complaint_Maturity__c
+          alias: complaint_maturity_c
+          description: Complaint Maturity
+        - name: Complaint_Reason_Level_1__c
+          alias: complaint_reason_level_1_c
+          description: Complaint Reason Level 1
+        - name: Complaint_Reason_Level_2__c
+          alias: complaint_reason_level_2_c
+          description: Complaint Reason Level 2
+        - name: Complaint_Source_Level_0__c
+          alias: complaint_source_level_0_c
+          description: Complaint Source Level 0
+        - name: Complaint_Source_Level_1__c
+          alias: complaint_source_level_1_c
+          description: Complaint Source Level 1
+        - name: FR_Market_Complaint_Subject__c
+          alias: fr_market_complaint_subject_c
+          description: '[FR] Market Complaint Subject'
+        - name: RFI_Content__c
+          alias: rfi_content_c
+          description: RFI Content
+        - name: Data_Backfill_Date__c
+          alias: data_backfill_date_c
+          description: Data Backfill Date
+        - name: RFI_Reminder_Date__c
+          alias: rfi_reminder_date_c
+          description: RFI Reminder Date
+        - name: BIC_SWIFT__c
+          alias: bic_swift_c
+          description: BIC/SWIFT
+        - name: Country_Code_of_IBAN__c
+          alias: country_code_of_iban_c
+          description: Country Code of IBAN
+        - name: First_Name__c
+          alias: first_name_c
+          description: First Name
+        - name: IBAN__c
+          alias: iban_c
+          description: IBAN
+        - name: Last_Name__c
+          alias: last_name_c
+          description: Last Name
+        - name: Verified__c
+          alias: verified_c
+          description: Verified
+        - name: RFI_Other_Documents__c
+          alias: rfi_other_documents_c
+          description: RFI Other Documents
+        - name: Second_Level_Escalation_Reason__c
+          alias: second_level_escalation_reason_c
+          description: Second Level Escalation Reason
+        - name: N26_Investment_Account__c
+          alias: n26_investment_account_c
+          description: N26 Investment Account
+        - name: AR_Authority_name__c
+          alias: ar_authority_name_c
+          description: AR Authority name
+        - name: AR_Contact_Address__Street__s
+          alias: ar_contact_address_street_s
+          description: AR Contact Address (Street)
+        - name: AR_Contact_Address__City__s
+          alias: ar_contact_address_city_s
+          description: AR Contact Address (City)
+        - name: AR_Contact_Address__PostalCode__s
+          alias: ar_contact_address_postal_code_s
+          description: AR Contact Address (ZIP/Postal Code)
+        - name: AR_Contact_Address__StateCode__s
+          alias: ar_contact_address_state_code_s
+          description: AR Contact Address (State/Province)
+        - name: AR_Contact_Address__CountryCode__s
+          alias: ar_contact_address_country_code_s
+          description: AR Contact Address (Country/Territory)
+        - name: AR_Contact_Address__Latitude__s
+          alias: ar_contact_address_latitude_s
+          description: AR Contact Address (Latitude)
+        - name: AR_Contact_Address__Longitude__s
+          alias: ar_contact_address_longitude_s
+          description: AR Contact Address (Longitude)
+        - name: AR_Contact_Address__GeocodeAccuracy__s
+          alias: ar_contact_address_geocode_accuracy_s
+          description: AR Contact Address (Geocode Accuracy)
+        - name: AR_Contact_Email__c
+          alias: ar_contact_email_c
+          description: AR Contact Email
+        - name: AR_Reference_Number__c
+          alias: ar_reference_number_c
+          description: AR Reference Number
+        - name: Account_Status_pre_AR__c
+          alias: account_status_pre_ar_c
+          description: Account Status pre AR
+        - name: Date_AR_received__c
+          alias: date_ar_received_c
+          description: Date AR received
+        - name: Date_AR_response_starts__c
+          alias: date_ar_response_starts_c
+          description: Date AR response starts
+        - name: Date_of_restrictive_measures_post_AR__c
+          alias: date_of_restrictive_measures_post_ar_c
+          description: Date of restrictive measures post AR
+        - name: Diligencias_previas_Reference_Number__c
+          alias: diligencias_previas_reference_number_c
+          description: Diligencias previas Reference Number
+        - name: Existing_restrictive_measures__c
+          alias: existing_restrictive_measures_c
+          description: Existing restrictive measures
+        - name: Info_request__c
+          alias: info_request_c
+          description: Info request
+        - name: It_is_N26_customer__c
+          alias: it_is_n26_customer_c
+          description: It is N26 customer?
+        - name: Number_of_Accounts_involved__c
+          alias: number_of_accounts_involved_c
+          description: Number of Accounts involved
+        - name: Restrictive_measures_requested_in_the_AR__c
+          alias: restrictive_measures_requested_in_the_ar_c
+          description: Restrictive measures requested in the AR
+        - name: Type_of_AR__c
+          alias: type_of_ar_c
+          description: Type of AR
+        - name: Underlying_crime_in_AR__c
+          alias: underlying_crime_in_ar_c
+          description: Underlying crime in AR
+        - name: Account_Connected__c
+          alias: account_connected_c
+          description: Account Connected
+        - name: Active_Since__c
+          alias: active_since_c
+          description: Active Since
+        - name: Date_of_last_Postident_Portal_Check__c
+          alias: date_of_last_postident_portal_check_c
+          description: Date of last Postident Portal Check
+        - name: Exact_position_of_the_PEP_RCA__c
+          alias: exact_position_of_the_pep_rca_c
+          description: Exact position of the PEP/RCA
+        - name: Inactive_Since__c
+          alias: inactive_since_c
+          description: Inactive Since
+        - name: KYC_Request__c
+          alias: kyc_request_c
+          description: KYC Request
+        - name: KYC_Status__c
+          alias: kyc_status_c
+          description: KYC Status
+        - name: MLRO_Approval__c
+          alias: mlro_approval_c
+          description: MLRO Approval
+        - name: PEP_Country__c
+          alias: pep_country_c
+          description: PEP Country
+        - name: PEP_Current_Active__c
+          alias: pep_current_active_c
+          description: PEP Current Active
+        - name: PEP_Position__c
+          alias: pep_position_c
+          description: PEP Position
+        - name: RCA__c
+          alias: rca_c
+          description: RCA
+        - name: Reset_Date__c
+          alias: reset_date_c
+          description: Reset Date
+        - name: Reset_Reason__c
+          alias: reset_reason_c
+          description: Reset Reason
+        - name: Source_of_Request__c
+          alias: source_of_request_c
+          description: Source of Request
+        - name: Verification_Performed__c
+          alias: verification_performed_c
+          description: Verification Performed
+        - name: Available_amount__c
+          alias: available_amount_c
+          description: Available amount
+        - name: Dash26_trx_IDs__c
+          alias: dash26_trx_i_ds_c
+          description: Dash26 trx IDs
+        - name: LOI_Case_Number__c
+          alias: loi_case_number_c
+          description: LOI Case Number
+        - name: LOI_attached__c
+          alias: loi_attached_c
+          description: LOI attached
+        - name: Police_report__c
+          alias: police_report_c
+          description: Police Report Attached
+        - name: Recall_Status__c
+          alias: recall_status_c
+          description: Recall Status
+        - name: Recalled_amount__c
+          alias: recalled_amount_c
+          description: Recalled amount
+        - name: Remaining_Balance__c
+          alias: remaining_balance_c
+          description: Remaining Balance
+        - name: RFI_Questions__c
+          alias: rfi_questions_c
+          description: RFI Questions
+        - name: RFI_Transactions__c
+          alias: rfi_transactions_c
+          description: RFI Transactions
+        - name: Send_RFIs_secure_inbox_message__c
+          alias: send_rf_is_secure_inbox_message_c
+          description: Send RFI via in-app flow
+        - name: Ext_vendor_investment_product__c
+          alias: ext_vendor_investment_product_c
+          description: Ext. vendor investment product
+        - name: Chat_Origin__c
+          alias: chat_origin_c
+          description: Chat Origin
+        - name: N26_Account__c
+          alias: n26_account_c
+          description: N26 Account
+        - name: Last_Modified_DateTime__c
+          alias: last_modified_date_time_c
+          description: Last Modified DateTime
+        - name: COBCommunicationCount__c
+          alias: cob_communication_count_c
+          description: COB Communication (Count)
+        - name: CancellationToBeSentToday__c
+          alias: cancellation_to_be_sent_today_c
+          description: Cancellation To Be Sent (Today)
+        - name: N26_Account_Name__c
+          alias: n26_account_name_c
+          description: N26 Account Name
+        - name: ThreadId_2__c
+          alias: thread_id_2_c
+          description: ThreadId 2
+        - name: MinDateofAlert__c
+          alias: min_dateof_alert_c#MinDateofAlert__c
+          description: null
+        - name: Updated_by_Company__c
+          alias: updated_by_company_c
+          description: Updated by Company
+        - name: RFI_Document_Keys__c
+          alias: rfi_document_keys_c
+          description: RFI Document Keys
+        - name: Customer_1__c
+          alias: customer_1_c
+          description: Customer 1
+        - name: Customer_2__c
+          alias: customer_2_c
+          description: Customer 2
+        - name: Level__c
+          alias: level_c
+          description: Level
+        - name: Send_to_Customer_1__c
+          alias: send_to_customer_1_c
+          description: Send to Customer 1
+        - name: Send_to_Customer_2__c
+          alias: send_to_customer_2_c
+          description: Send to Customer 2
+        - name: Dash_Account_Link__c
+          alias: dash_account_link_c
+          description: Dash Account Link
+        - name: MessageRecipientName__c
+          alias: message_recipient_name_c
+          description: Message Recipient Name
+        - name: DaysSinceClosedDate__c
+          alias: days_since_closed_date_c
+          description: Days Since ClosedDate
+        - name: Hit_Type__c
+          alias: hit_type_c
+          description: Hit Type
+        - name: Other_Outcome__c
+          alias: other_outcome_c
+          description: Other Outcome
+        - name: Other_PEP_Position__c
+          alias: other_pep_position_c
+          description: Other PEP Position
+        - name: Case_Communication__c
+          alias: case_communication_c
+          description: Case Communication
+        - name: Assessment_Status__c
+          alias: assessment_status_c
+          description: Assessment Status
+        - name: CRR__c
+          alias: crr_c
+          description: CRR
+        - name: Customer_KYC_and_AML_Info__c
+          alias: customer_kyc_and_aml_info_c
+          description: Customer KYC and AML Info
+        - name: Incoming_Account_Turnover__c
+          alias: incoming_account_turnover_c
+          description: Incoming Account Turnover
+        - name: Is_Owned_by_Running_User__c
+          alias: is_owned_by_running_user_c
+          description: Is Owned by Running User
+        - name: Authority_Request_Type__c
+          alias: authority_request_type_c
+          description: Authority Request Type
+        - name: Special_Analysis_Summary__c
+          alias: special_analysis_summary_c
+          description: Special Analysis Summary
+        - name: Number_of_Outgoing_Emails__c
+          alias: number_of_outgoing_emails_c
+          description: Number of Outgoing Emails
+        - name: ReasonCustom__c
+          alias: reason_custom_c
+          description: Reason
+        - name: Note__c
+          alias: note_c
+          description: Note
+        - name: GDoc_Response_Letter_URL__c
+          alias: g_doc_response_letter_url_c
+          description: GDoc Response Letter URL
+        - name: N26_Account_Not_Applicable__c
+          alias: n26_account_not_applicable_c
+          description: N26 Account Not Applicable
+        - name: Complaint_Result__c
+          alias: complaint_result_c
+          description: Complaint Result
+        - name: FR_SAR_Type__c
+          alias: fr_sar_type_c
+          description: FR SAR Type
+        - name: Nature_Suspicion__c
+          alias: nature_suspicion_c
+          description: Nature Suspicion
+        - name: Declaration_Complementaire__c
+          alias: declaration_complementaire_c
+          description: "D\xE9claration Compl\xE9mentaire"
+        - name: RemainingBalance__c
+          alias: remaining_balance_c#RemainingBalance__c
+          description: Remaining Balance
+        - name: Previous_SAR_Ref_No__c
+          alias: previous_sar_ref_no_c
+          description: Previous SAR Ref. No.
+        - name: SAR_MLRO_Approval_Approved_By__c
+          alias: sar_mlro_approval_approved_by_c
+          description: SAR MLRO Approval Approved By
+        - name: External_Source_ID__c
+          alias: external_source_id_c
+          description: External Source ID
+        - name: Attachment_Status__c
+          alias: attachment_status_c
+          description: Attachment Status
+        - name: Dash_AR_Link__c
+          alias: dash_ar_link_c
+          description: Dash AR Link
+        - name: Entity_Name__c
+          alias: entity_name_c
+          description: Entity Name
+        - name: Document_ID__c
+          alias: document_id_c
+          description: Document ID
+        - name: EscalationCaseCreated__c
+          alias: escalation_case_created_c
+          description: EscalationCaseCreated
+        - name: Attachment_Notice__c
+          alias: attachment_notice_c
+          description: Attachment Notice
+        - name: LastDraftGeneratedContactId__c
+          alias: last_draft_generated_contact_id_c
+          description: LastDraftGeneratedContactId
+        - name: Enhanced_Investigation__c
+          alias: enhanced_investigation_c
+          description: Enhanced Investigation
+        - name: Request_Type__c
+          alias: request_type_c
+          description: Request Type
+        - name: Escalated_From_Department__c
+          alias: escalated_from_department_c
+          description: Escalated From (Department)
+        - name: Ticket_for_External_Support__c
+          alias: ticket_for_external_support_c
+          description: Ticket for External Support
+        - name: Case_Owner_Company__c
+          alias: case_owner_company_c
+          description: Case Owner Company
+        - name: Case_Status__c
+          alias: case_status_c
+          description: Case Status
+        - name: Owner_Change_Count__c
+          alias: owner_change_count_c
+          description: Owner Change Count
+        - name: Origin_of_COB__c
+          alias: origin_of_cob_c
+          description: Origin of COB
+        - name: Review_On_Hold_Until__c
+          alias: review_on_hold_until_c
+          description: Review On-Hold Until
+        - name: Residence_Permit_Issuing_Country__c
+          alias: residence_permit_issuing_country_c
+          description: Residence Permit Issuing Country
+        - name: Residence_Permit__c
+          alias: residence_permit_c
+          description: Residence Permit
+        - name: Sanctioned__c
+          alias: sanctioned_c
+          description: Sanctioned by Relevant Regulator
+        - name: Type_of_Visa__c
+          alias: type_of_visa_c
+          description: Type of Visa
+        - name: Designation_Details__c
+          alias: designation_details_c
+          description: Designation Details
+        - name: Expiry_Date__c
+          alias: expiry_date_c
+          description: Expiry Date
+        - name: Number_of_Sanction_Hits__c
+          alias: number_of_sanction_hits_c
+          description: Number of Sanction Hits
+        - name: Type_of_Residence_Permit__c
+          alias: type_of_residence_permit_c
+          description: Type of Residence Permit
+        - name: Visa_Remarks__c
+          alias: visa_remarks_c
+          description: Visa Remarks
+        - name: End_date_of_suspicious_transactions__c
+          alias: end_date_of_suspicious_transactions_c
+          description: End date of suspicious transactions
+        - name: Complaint_Reason_Level_3__c
+          alias: complaint_reason_level_3_c
+          description: Complaint Reason Level 3
+        - name: Accounts_To_Escalate__c
+          alias: accounts_to_escalate_c
+          description: Accounts To Escalate
+        - name: Last_SEPBLAC_Submission__c
+          alias: last_sepblac_submission_c
+          description: Last SEPBLAC Submission
+        - name: Failed_Accounts_To_Escalate__c
+          alias: failed_accounts_to_escalate_c
+          description: Failed Accounts To Escalate
+        - name: Request_Subtype__c
+          alias: request_subtype_c
+          description: Request Subtype
+        - name: ABF_decision_on_the_appeal__c
+          alias: abf_decision_on_the_appeal_c
+          description: ABF decision on the appeal
+        - name: N26_decision_on_the_fulfilment__c
+          alias: n26_decision_on_the_fulfilment_c
+          description: N26 decision on the fulfilment
+        - name: Alert_Details__c
+          alias: alert_details_c
+          description: Alert Details
+        - name: Associated_Accounts__c
+          alias: associated_accounts_c
+          description: Associated Accounts
+        - name: General_Incoming_and_Outgoing_Activity__c
+          alias: general_incoming_and_outgoing_activity_c
+          description: General Incoming/Outgoing Activity
+        - name: KYC__c
+          alias: kyc_c
+          description: KYC
+        - name: OSINT__c
+          alias: osint_c
+          description: OSINT
+        - name: Other_Observations__c
+          alias: other_observations_c
+          description: Other Observations
+        - name: Past_Alerts__c
+          alias: past_alerts_c
+          description: Past Alerts
+        - name: RFI__c
+          alias: rfi_c
+          description: RFI
+        - name: Relevant_Incoming_Transactions__c
+          alias: relevant_incoming_transactions_c
+          description: Relevant Incoming Transactions
+        - name: Relevant_Outgoing_Transactions__c
+          alias: relevant_outgoing_transactions_c
+          description: Relevant Outgoing Transactions
+        - name: Rulebook_Actions__c
+          alias: rulebook_actions_c
+          description: Rulebook/Actions
+        - name: JiraLastRefreshedDateTime__c
+          alias: jira_last_refreshed_date_time_c
+          description: JiraLastRefreshedDateTime
+        - name: Scenario_specific_Observations__c
+          alias: scenario_specific_observations_c
+          description: Scenario-specific Observations
+        - name: HRTC__c
+          alias: hrtc_c
+          description: HRTC
+        - name: Re_Opened_Date_Time__c
+          alias: re_opened_date_time_c
+          description: Re-Opened (Date/Time)
+        - name: Is_ReOpened__c
+          alias: is_re_opened_c
+          description: Is ReOpened?
+        - name: Triage__c
+          alias: triage_c
+          description: Triage
+        - name: Date_of_Follow_Up_Case_Creation__c
+          alias: date_of_follow_up_case_creation_c
+          description: Date of Follow-Up Case Creation
+        - name: AI_Automation_Used__c
+          alias: ai_automation_used_c
+          description: AI Automation Used
+        - name: Amount_of_Funds_Frozen__c
+          alias: amount_of_funds_frozen_c
+          description: Amount of Funds Frozen
+        - name: Amount_of_Funds_Unfrozen__c
+          alias: amount_of_funds_unfrozen_c
+          description: Amount of Funds Unfrozen
+        - name: Date_of_Partial_Freeze_Application__c
+          alias: date_of_partial_freeze_application_c
+          description: Date of Partial Freeze Application
+        - name: Date_of_Partial_Freeze_Removal__c
+          alias: date_of_partial_freeze_removal_c
+          description: Date of Partial Freeze Removal
+        - name: Head_of_Sanctions_Review_Status__c
+          alias: head_of_sanctions_review_status_c
+          description: Head of Sanctions Review Status
+        - name: Head_of_Sanctions_Review_Submitted_Date__c
+          alias: head_of_sanctions_review_submitted_date_c
+          description: Head of Sanctions Review Date Trail
+        - name: Investigation_Case_Number__c
+          alias: investigation_case_number_c
+          description: Investigation Case Number
+        - name: Account_Actions__c
+          alias: account_actions_c
+          description: Account Actions
+        - name: Target_Resolution_Days__c
+          alias: target_resolution_days_c
+          description: Target Resolution (Days)
+        - name: OSINT_Bot_Results__c
+          alias: osint_bot_results_c
+          description: OSINT Bot Results
+        - name: Problem_statement_CMP_Perspective__c
+          alias: problem_statement_cmp_perspective_c
+          description: Problem statement (CMP Perspective)
+        - name: Desired_Outcome_by_Complainant__c
+          alias: desired_outcome_by_complainant_c
+          description: Desired Outcome by Complainant
+        - name: AI_Investigator_DateTime__c
+          alias: ai_investigator_date_time_c
+          description: AI Investigator DateTime
+        - name: AI_SAR_DateTime__c
+          alias: ai_sar_date_time_c
+          description: AI SAR DateTime
+        - name: batch_id
+          alias: batch_id
+          description: ETL batch identifier for tracking data load operations
+        - name: etl_updated
+          alias: etl_updated
+          description: Timestamp when the record was last updated in DWH
+  import-to-redshift-20260128120610:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20260128120610
+    - transform-raw-to-csv-20260128120610
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_case_20260128120610_landing
+      manifest_path: salesforce/Salesforce_Case/import-to-redshift-20260128120610/manifest
+      source_pipeline_name: Salesforce_Case_V2
+      source_job_name: transform-raw-to-csv-20260128120610
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - Id
+      - IsDeleted
+      - MasterRecordId
+      - CaseNumber
+      - ContactId
+      - AccountId
+      - AssetId
+      - ProductId
+      - EntitlementId
+      - SourceId
+      - BusinessHoursId
+      - ParentId
+      - SuppliedName
+      - SuppliedEmail
+      - SuppliedPhone
+      - SuppliedCompany
+      - Type
+      - RecordTypeId
+      - Status
+      - Reason
+      - Origin
+      - Language
+      - Subject
+      - Priority
+      - Description
+      - IsClosed
+      - ClosedDate
+      - IsEscalated
+      - CurrencyIsoCode
+      - OwnerId
+      - IsClosedOnCreate
+      - SlaStartDate
+      - SlaExitDate
+      - IsStopped
+      - StopStartDate
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - ContactPhone
+      - ContactMobile
+      - ContactEmail
+      - ContactFax
+      - Comments
+      - LastViewedDate
+      - LastReferencedDate
+      - MilestoneStatus
+      - sf4twitter__Author_External_Id__c
+      - sf4twitter__Twitter_Username__c
+      - sf4twitter__twitterId__c
+      - Cancellation__c
+      - Account_Number__c
+      - UUID__c
+      - Phone_Number__c
+      - Caller_Verified__c
+      - tagList__c
+      - Wrapup0__c
+      - Wrapup1__c
+      - Wrapup_Time__c
+      - N26TriageCampaign__c
+      - Prio__c
+      - Migration_Status__c
+      - Oldest_Unanswered__c
+      - ArticleID__c
+      - UserID__c
+      - Chat__c
+      - Call_Duration__c
+      - Owner_Profile_ID__c
+      - Is_Senior_Agent__c
+      - Call_Direction__c
+      - Current_waiting_time__c
+      - wiseFailReason__c
+      - wiseRecipientAccount__c
+      - wiserRecipientName__c
+      - wiseTrxAmount__c
+      - wiseTrxDate__c
+      - wiseTrxRef__c
+      - wiseTrxReference__c
+      - Dash_Link__c
+      - Case_NumberX__c
+      - NVMContactWorld__EmailSentTo__c
+      - AUUID__c
+      - ContactLanguage__c
+      - Call_Notes__c
+      - Natterbox_Call_Reporting_Object__c
+      - Case_ID__c
+      - Called_From_Number__c
+      - User_is_Active__c
+      - Entered_Token__c
+      - Verified_Status__c
+      - Call_Queue__c
+      - sentiment__c
+      - Pretty_Created_Date__c
+      - NVMContactWorld__NVMAccountOverride__c
+      - Contact_Reason__c
+      - Account_Type__c
+      - Recording__c
+      - NVMContactWorld__NVMCaseOrigin__c
+      - NVMContactWorld__NVMNodeOverride__c
+      - NVMContactWorld__NVMOverrideCaseOwnerTimeoutLoggedIn__c
+      - NVMContactWorld__NVMOverrideCaseOwnerTimeoutLoggedOut__c
+      - NVMContactWorld__NVMRoutable__c
+      - NVMContactWorld__RoutePlanIdentifier__c
+      - NVMContactWorld__Skills__c
+      - Language__c
+      - Partner__c
+      - Subcategory__c
+      - NVM_CallId__c
+      - Partner_Category__c
+      - NVM_Call_Recording__c
+      - NVM_Call_Summary__c
+      - Wrapup_Codes__c
+      - Contact_Phone__c
+      - Comments__c
+      - AutoResponse_Action__c
+      - AutoResponseTemplate__c
+      - Power_of_One__c
+      - Call_Reporting__c
+      - AML_Record__c
+      - Assign_To__c
+      - Local_Email_Footer__c
+      - Time_Closed__c
+      - Incident_Flag__c
+      - Verification_Group__c
+      - Back_Office_Ticket__c
+      - Routing_Option__c
+      - Pretty_Account_Type__c
+      - ThreadId__c
+      - TCCountry__c
+      - GDPR__c
+      - PreKYC__c
+      - Lead__c
+      - OwnerProfileName__c
+      - LastEmailResponseDateTime__c
+      - OwnerRole__c
+      - OwnerCompany__c
+      - HoursSinceLastEmailResponse__c
+      - LastEmailSent__c
+      - HoursSinceLastEmailSent__c
+      - is_User_Owned__c
+      - ContactDontSendSurvey__c
+      - Form_of_Transmission__c
+      - Market__c
+      - Requestor__c
+      - Subtopic__c
+      - Topic__c
+      - LocalIBANIdentifier__c
+      - Account_Assessment__c
+      - Record_Type_Name__c
+      - Activity_Status__c
+      - Customer_Eligibility__c
+      - Dispute_reason__c
+      - Total_amount_of_all_disputed_transaction__c
+      - Transaction_ID_s__c
+      - IsSurveySent__c
+      - AFC_Notes__c
+      - AFC_approval_for_documents_received__c
+      - AML_Report__c
+      - CMP_Notes__c
+      - CMP_Priorization__c
+      - Cancellation_Date__c
+      - Cancellation_Due_Date__c
+      - Cancellation_Notes__c
+      - Cancellation_Status__c
+      - Cancellation_Template__c
+      - Complaint_Report__c
+      - First_Response_Date_Time__c
+      - Fraudulent_recall_received__c
+      - Indemnity_to_be_paid__c
+      - Payout_Address__c
+      - Payout_Amount__c
+      - Payout_Date__c
+      - Payout_Documents_received__c
+      - Payout_SAR__c
+      - Payout_Status__c
+      - Processed_Indemnity_Letter_1__c
+      - Processed_Indemnity_Letter_2__c
+      - Processed_Indemnity_Letter_3__c
+      - Re_request_Payout_Documents_2__c
+      - Re_request_Payout_Documents_2_received__c
+      - Re_request_Payout_Documents_3__c
+      - Re_request_Payout_Documents_3_received__c
+      - Re_request_Payout_Documents_4__c
+      - Re_request_Payout_Documents_4_received__c
+      - Remaining_Amount_Payout__c
+      - Resolution_Date_Time__c
+      - SAR_File_Number__c
+      - Account_Blocking_Rules__c
+      - Account_Status__c
+      - Cancellation_Email__c
+      - Cause_of_suspicion__c
+      - Conclusion_Box__c
+      - Content_to_Customer__c
+      - Current_Balance__c
+      - Customer_Email__c
+      - Date_of_birth__c
+      - Auto_Case_Date_Time__c
+      - Date_of_event_oldest_event_attached__c
+      - Date_of_seizure_if_seized__c
+      - Device_Token__c
+      - Einstein_Tags__c
+      - First_Signup_Address__c
+      - KYC_Completion_Date__c
+      - Legal_Address__c
+      - Local_IBAN__c
+      - Mobile_Paired_Date__c
+      - Nationality_of_customer__c
+      - Object_creation_date__c
+      - Outcome__c
+      - PEP__c
+      - Passport_Address__c
+      - Police_File_Number__c
+      - QA_Completion_Date__c
+      - BOT_Next_Step__c
+      - QA_Result__c
+      - QA_Started_Date__c
+      - QA_Status__c
+      - RFI_Document_Type__c
+      - RFI_Due_Date_Time__c
+      - RFI_Sent_Date__c
+      - RFI_Status__c
+      - RFI_Type__c
+      - RFI_Urgency__c
+      - Rulebook_rule_applies__c
+      - SAR_Country_of_Filing__c
+      - SAR_Date_of_Filing__c
+      - SAR_Status__c
+      - SAR_Text__c
+      - SAR_Type__c
+      - Shipping_Address__c
+      - Cancellation_Notification_Email__c
+      - Snowball__c
+      - Cancellation_Type__c
+      - Stage__c
+      - TC__c
+      - Tax_Country__c
+      - Transaction__c
+      - Record_Type_Developer_Name__c
+      - HRC_Category__c
+      - Due_Date_SAR__c
+      - Is_Approved__c
+      - HRC_Tag__c
+      - Legacy_BOT_ID__c
+      - No_Payout_Allowed__c
+      - Primary_Event__c
+      - QA_Performed_By__c
+      - Payout_Approval__c
+      - Secondary_Events__c
+      - Seizure_Type__c
+      - Confirmation_Email_Sent__c
+      - External_Payment__c
+      - Payout_Claimed_By__c
+      - Payout_Claimed_Date__c
+      - Signup_Date__c
+      - Date_of_closure_if_closed__c
+      - Un_Seizure_Date__c
+      - Legal_Entity__c
+      - Call_Type__c
+      - Entity__c
+      - Escalation_Details__c
+      - Subject__c
+      - Direction__c
+      - Employee_Email__c
+      - Employee_Phone_Number__c
+      - Legacy_BOT_Payout_Information__c
+      - Child_Case__c
+      - Date_of_Blocking_Rule__c
+      - EventID__c
+      - Invoice_Number__c
+      - CMP_Market_Team__c
+      - Batch_Cancellation_Reason__c
+      - Batch_Cancellation_Type__c
+      - Created_by_Company__c
+      - Created_by_Role__c
+      - Attempt_of_suspicious_transaction__c
+      - Date_of_Receipt_of_the_FIU_Request__c
+      - Date_of_Response_to_the_FIU__c
+      - FIU_request_received__c
+      - SAR_for_pending_transaction__c
+      - Age__c
+      - Days_since_Date_of_event__c
+      - AFC_Control_Gate__c
+      - Control_Approved_On__c
+      - Control_Status__c
+      - Control_Submitted_On__c
+      - Internal_Approver__c
+      - Confirm_ES_IBAN_Cancellation__c
+      - Date_of_communication_to_DGT__c
+      - Start_date_of_suspicious_transactions__c
+      - Total_amount_of_suspicious_transactions__c
+      - Special_Analysis_ES__c
+      - Dispatched__c
+      - AR_Status__c
+      - Deadline__c
+      - Reason_for_AR_Escalation__c
+      - SAR_MLRO_Approval_Approved_On__c
+      - SAR_MLRO_Approval_Status__c
+      - SAR_MLRO_Approval_Submitted_On__c
+      - Mirror_Account_IBAN__c
+      - EDD_Onboarding_Decision__c
+      - Review_Approval_Date__c
+      - Review_Status__c
+      - Review_Submitted_Date__c
+      - AlternativeGDPRReason__c
+      - Documentation_Outcome__c
+      - Internal_Review__c
+      - Standard_Waiting_List__c
+      - Entity_Type__c
+      - Call_Outcome__c
+      - Call_Reason__c
+      - By_Pass_Validation_Toggle__c
+      - RelatedCase_ParentId__c
+      - MilestoneStatusCustom__c
+      - SLABreachIcon__c
+      - Date_Of_Event_Confirmation__c
+      - Date_of_Event_Business_Days__c
+      - Source_of_Funds__c
+      - Customer_Full_Name__c
+      - RelatedCase_ParentRecordType__c
+      - GDPR_Article__c
+      - Verifying_Identity__c
+      - EDD_Offboarding_Type__c
+      - Source_of_alert__c
+      - ValidationByPassDateTime__c
+      - IsVRBypassed__c
+      - Number_of_hits__c
+      - RFI_Reminder_Sent__c
+      - Number_of_Incoming_Emails__c
+      - Dash26_Investigation_Module__c
+      - DeadlineExtensionReasons__c
+      - NoOfExtensions__c
+      - Number_of_Status_Change_from_WOA_to_WOC__c
+      - Days_since_Last_Email_Response__c
+      - From_EDD_Re_verification__c
+      - OT_Request_ID__c
+      - Peer_Review_Status__c
+      - Case_Number_Customer_Name__c
+      - Peer_Review_Level__c
+      - Peer_Review_Result__c
+      - Peer_Review_Reviewer__c
+      - Total_Open_Alerts__c
+      - SnowballCase__c
+      - Beneficiary_Name__c
+      - Callback_Attempt_Time__c
+      - Callback_Attempt__c
+      - Entry_Date__c
+      - Case_Days_Duration__c
+      - Days_since_RFI_Sent_Date__c
+      - Last_Created_Alert_Record_Date__c
+      - Total_New_Alerts__c
+      - Channel__c
+      - Refund_Request_by_Complainant__c
+      - Summary__c
+      - Indicators__c
+      - RFI_Task_Number__c
+      - Reminder_Email_sent__c
+      - X1st_Reminder__c
+      - X2nd_Reminder__c
+      - X3rd_Reminder__c
+      - Total_Alerts__c
+      - Actions_and_Findings__c
+      - Case_Complexity__c
+      - Compensation__c
+      - Complaint_Cause__c
+      - Complaint_Decision__c
+      - Complaint_Outcome__c
+      - Complaint_Reason_Level_0__c
+      - Complaint_Type__c
+      - Contact_Type__c
+      - Date_Issue_Started__c
+      - Due_Date__c
+      - ES_Macro_Product__c
+      - ES_Macro_Reason__c
+      - ES_Micro_Product__c
+      - ES_Micro_Reason__c
+      - FR_Complaint_Cause__c
+      - FR_Product_Banking_Services__c
+      - Main_Division_Responsible__c
+      - Notification_Email__c
+      - Override_Duration__c
+      - Payment_PSD2_Relevance__c
+      - Post_Investigation_Assessment__c
+      - Price_Override__c
+      - Reason__c
+      - Refund_Payout__c
+      - Resolution__c
+      - Responsible_for_Processing_Delay__c
+      - Send_Email__c
+      - Service_Desk_Ticket__c
+      - Teams_Involved__c
+      - Third_Party_Cost__c
+      - Third_Party_Decision__c
+      - Third_Party_Recommendation_followed__c
+      - Complaint_Maturity__c
+      - Complaint_Reason_Level_1__c
+      - Complaint_Reason_Level_2__c
+      - Complaint_Source_Level_0__c
+      - Complaint_Source_Level_1__c
+      - FR_Market_Complaint_Subject__c
+      - RFI_Content__c
+      - Data_Backfill_Date__c
+      - RFI_Reminder_Date__c
+      - BIC_SWIFT__c
+      - Country_Code_of_IBAN__c
+      - First_Name__c
+      - IBAN__c
+      - Last_Name__c
+      - Verified__c
+      - RFI_Other_Documents__c
+      - Second_Level_Escalation_Reason__c
+      - N26_Investment_Account__c
+      - AR_Authority_name__c
+      - AR_Contact_Address__Street__s
+      - AR_Contact_Address__City__s
+      - AR_Contact_Address__PostalCode__s
+      - AR_Contact_Address__StateCode__s
+      - AR_Contact_Address__CountryCode__s
+      - AR_Contact_Address__Latitude__s
+      - AR_Contact_Address__Longitude__s
+      - AR_Contact_Address__GeocodeAccuracy__s
+      - AR_Contact_Email__c
+      - AR_Reference_Number__c
+      - Account_Status_pre_AR__c
+      - Date_AR_received__c
+      - Date_AR_response_starts__c
+      - Date_of_restrictive_measures_post_AR__c
+      - Diligencias_previas_Reference_Number__c
+      - Existing_restrictive_measures__c
+      - Info_request__c
+      - It_is_N26_customer__c
+      - Number_of_Accounts_involved__c
+      - Restrictive_measures_requested_in_the_AR__c
+      - Type_of_AR__c
+      - Underlying_crime_in_AR__c
+      - Account_Connected__c
+      - Active_Since__c
+      - Date_of_last_Postident_Portal_Check__c
+      - Exact_position_of_the_PEP_RCA__c
+      - Inactive_Since__c
+      - KYC_Request__c
+      - KYC_Status__c
+      - MLRO_Approval__c
+      - PEP_Country__c
+      - PEP_Current_Active__c
+      - PEP_Position__c
+      - RCA__c
+      - Reset_Date__c
+      - Reset_Reason__c
+      - Source_of_Request__c
+      - Verification_Performed__c
+      - Available_amount__c
+      - Dash26_trx_IDs__c
+      - LOI_Case_Number__c
+      - LOI_attached__c
+      - Police_report__c
+      - Recall_Status__c
+      - Recalled_amount__c
+      - Remaining_Balance__c
+      - RFI_Questions__c
+      - RFI_Transactions__c
+      - Send_RFIs_secure_inbox_message__c
+      - Ext_vendor_investment_product__c
+      - Chat_Origin__c
+      - N26_Account__c
+      - Last_Modified_DateTime__c
+      - COBCommunicationCount__c
+      - CancellationToBeSentToday__c
+      - N26_Account_Name__c
+      - ThreadId_2__c
+      - MinDateofAlert__c
+      - Updated_by_Company__c
+      - RFI_Document_Keys__c
+      - Customer_1__c
+      - Customer_2__c
+      - Level__c
+      - Send_to_Customer_1__c
+      - Send_to_Customer_2__c
+      - Dash_Account_Link__c
+      - MessageRecipientName__c
+      - DaysSinceClosedDate__c
+      - Hit_Type__c
+      - Other_Outcome__c
+      - Other_PEP_Position__c
+      - Case_Communication__c
+      - Assessment_Status__c
+      - CRR__c
+      - Customer_KYC_and_AML_Info__c
+      - Incoming_Account_Turnover__c
+      - Is_Owned_by_Running_User__c
+      - Authority_Request_Type__c
+      - Special_Analysis_Summary__c
+      - Number_of_Outgoing_Emails__c
+      - ReasonCustom__c
+      - Note__c
+      - GDoc_Response_Letter_URL__c
+      - N26_Account_Not_Applicable__c
+      - Complaint_Result__c
+      - FR_SAR_Type__c
+      - Nature_Suspicion__c
+      - Declaration_Complementaire__c
+      - RemainingBalance__c
+      - Previous_SAR_Ref_No__c
+      - SAR_MLRO_Approval_Approved_By__c
+      - External_Source_ID__c
+      - Attachment_Status__c
+      - Dash_AR_Link__c
+      - Entity_Name__c
+      - Document_ID__c
+      - EscalationCaseCreated__c
+      - Attachment_Notice__c
+      - LastDraftGeneratedContactId__c
+      - Enhanced_Investigation__c
+      - Request_Type__c
+      - Escalated_From_Department__c
+      - Ticket_for_External_Support__c
+      - Case_Owner_Company__c
+      - Case_Status__c
+      - Owner_Change_Count__c
+      - Origin_of_COB__c
+      - Review_On_Hold_Until__c
+      - Residence_Permit_Issuing_Country__c
+      - Residence_Permit__c
+      - Sanctioned__c
+      - Type_of_Visa__c
+      - Designation_Details__c
+      - Expiry_Date__c
+      - Number_of_Sanction_Hits__c
+      - Type_of_Residence_Permit__c
+      - Visa_Remarks__c
+      - End_date_of_suspicious_transactions__c
+      - Complaint_Reason_Level_3__c
+      - Accounts_To_Escalate__c
+      - Last_SEPBLAC_Submission__c
+      - Failed_Accounts_To_Escalate__c
+      - Request_Subtype__c
+      - ABF_decision_on_the_appeal__c
+      - N26_decision_on_the_fulfilment__c
+      - Alert_Details__c
+      - Associated_Accounts__c
+      - General_Incoming_and_Outgoing_Activity__c
+      - KYC__c
+      - OSINT__c
+      - Other_Observations__c
+      - Past_Alerts__c
+      - RFI__c
+      - Relevant_Incoming_Transactions__c
+      - Relevant_Outgoing_Transactions__c
+      - Rulebook_Actions__c
+      - JiraLastRefreshedDateTime__c
+      - Scenario_specific_Observations__c
+      - HRTC__c
+      - Re_Opened_Date_Time__c
+      - Is_ReOpened__c
+      - Triage__c
+      - Date_of_Follow_Up_Case_Creation__c
+      - AI_Automation_Used__c
+      - Amount_of_Funds_Frozen__c
+      - Amount_of_Funds_Unfrozen__c
+      - Date_of_Partial_Freeze_Application__c
+      - Date_of_Partial_Freeze_Removal__c
+      - Head_of_Sanctions_Review_Status__c
+      - Head_of_Sanctions_Review_Submitted_Date__c
+      - Investigation_Case_Number__c
+      - Account_Actions__c
+      - Target_Resolution_Days__c
+      - OSINT_Bot_Results__c
+      - Problem_statement_CMP_Perspective__c
+      - Desired_Outcome_by_Complainant__c
+      - AI_Investigator_DateTime__c
+      - AI_SAR_DateTime__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: \\\\N
+  merge-and-potentially-archive-20260128120610:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20260128120610
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_case_20260128120610
+        primary_keys:
+        - Id
+        fetch_column: systemmodstamp
+  create-public-view-20260128120610:
+    depends_on:
+    - create-table-20260128120610
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_case_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date                     DATE ENCODE RUNLENGTH,
+    model_version            VARCHAR(8) ENCODE ZSTD,
+    channel                  VARCHAR(64) ENCODE ZSTD,
+    product_category_media   VARCHAR(8) ENCODE ZSTD,
+    campaign_type            VARCHAR(64) ENCODE ZSTD,
+    campaign                 VARCHAR(128) ENCODE ZSTD,
+    category                 VARCHAR(32) ENCODE ZSTD,
+    non_media_breakdown      VARCHAR(64) ENCODE ZSTD,
+    kpi_customer_type        VARCHAR(4) ENCODE ZSTD,
+    kpi_sales_channel        VARCHAR(4) ENCODE ZSTD,
+    kpi_product_category     VARCHAR(8) ENCODE ZSTD,
+    kpi_brand                VARCHAR(4) ENCODE ZSTD,
+    kpi                      VARCHAR(16) ENCODE ZSTD,
+    attribution              VARCHAR(256),
+    batch_id                 VARCHAR(64) NOT NULL,
+    etl_source_file          VARCHAR(256),
+    etl_updated              TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

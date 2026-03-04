@@ -1,0 +1,20 @@
+name: import_cmp_forecast_data
+description: 'new cmp forecast, with additional breakdowns (source + case complexity), also DE is split between authority and non-authority'
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: ds
+  description: 'date of the forecast'
+- name: market
+  description: 'market according ot CMP definitions'
+- name: source
+  description: 'whether the complaint is coming from BaFin or not'
+- name: case_complexity
+  description: 'the level of complexity of the complaint'
+- name: reason
+  description: 'the reason or root cause of the complaint'
+- name: forecast
+  description: 'the number of forecasted events'
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

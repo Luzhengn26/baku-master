@@ -1,0 +1,66 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ staging_table }} (
+    id                    VARCHAR(64) NOT NULL,
+    survey_id             VARCHAR(64) NOT NULL,
+    start_date            VARCHAR(64) NOT NULL,
+    end_date              VARCHAR(64) NOT NULL,
+    recorded_date         VARCHAR(64) NOT NULL,
+    distribution_channel  VARCHAR(64) NOT NULL,
+    user_language         VARCHAR(10) NOT NULL,
+    progress              INTEGER,
+    duration              INTEGER,
+    location_latitude     NUMERIC(20, 2),
+    location_longitude    NUMERIC(20, 2),
+    ip_address            VARCHAR(64),
+    record_id             VARCHAR(64),
+    status                VARCHAR(36),
+    finished              BOOLEAN,
+    id_value              VARCHAR(256),
+    country               VARCHAR(4),
+    responses             SUPER,
+
+    batch_id             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+);
+
+ALTER TABLE etl_reporting.{{ staging_table }} OWNER TO {{ default_owner }};
+
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ dim_table }} (
+    id                    VARCHAR(64) NOT NULL,
+    survey_id             VARCHAR(64) NOT NULL,
+    start_date            TIMESTAMPTZ,
+    end_date              TIMESTAMPTZ,
+    recorded_date         TIMESTAMPTZ,
+    distribution_channel  VARCHAR(64) NOT NULL,
+    user_language         VARCHAR(10) NOT NULL,
+    progress              INTEGER,
+    duration              INTEGER,
+    location_latitude     NUMERIC(20, 2),
+    location_longitude    NUMERIC(20, 2),
+    ip_address            VARCHAR(64),
+    record_id             VARCHAR(64),
+    status                VARCHAR(36),
+    finished              BOOLEAN,
+    id_value              VARCHAR(256),
+    country               VARCHAR(4),
+
+    batch_id             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id) -- ask end user about how they will query
+SORTKEY (etl_updated); -- ask end user about how they will query
+
+ALTER TABLE etl_reporting.{{ dim_table }} OWNER TO {{ default_owner }};
+
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ fact_table }} (
+    id                    VARCHAR(64) NOT NULL,
+    survey_id             VARCHAR(64) NOT NULL,
+    question_id           VARCHAR(64) NOT NULL,
+    answer                VARCHAR(MAX) NOT NULL,
+
+    batch_id             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id) -- ask end user about how they will query
+SORTKEY (etl_updated); -- ask end user about how they will query
+
+ALTER TABLE etl_reporting.{{ fact_table }} OWNER TO {{ default_owner }};

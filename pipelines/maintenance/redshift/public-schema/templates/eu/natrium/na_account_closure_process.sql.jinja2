@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.na_account_closure_process CASCADE;
+
+CREATE VIEW public.na_account_closure_process  AS
+SELECT
+    na.audit_rev_timestamp,
+    na.audit_operation,
+
+    na.id,
+    na.account_id,
+    na.user_id,
+    na.status,
+    na.legal_entity,
+    na.completed,
+    na.created,
+    na.updated,
+
+    na.etl_updated
+FROM etl_reporting.natrium_account_closure_process AS na
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.na_account_closure_process OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.na_account_closure_process TO {{ reader }};
+{%- endfor %}

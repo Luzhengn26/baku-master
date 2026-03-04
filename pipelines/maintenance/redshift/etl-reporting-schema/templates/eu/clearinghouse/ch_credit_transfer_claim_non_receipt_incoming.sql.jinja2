@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS etl_reporting.ch_credit_transfer_claim_non_receipt_incoming CASCADE;
+
+CREATE VIEW etl_reporting.ch_credit_transfer_claim_non_receipt_incoming AS
+SELECT
+    id,
+    bulk_id,
+    submission_date_time,
+    case_id,
+    original_message_id,
+    original_message_name_id,
+    original_creditor_bic,
+    original_debtor_bic,
+    original_instruction_id,
+    original_end_to_end_id,
+    original_transaction_id,
+    original_settlement_currency,
+    original_settlement_amount,
+    created,
+    updated,
+    original_settlement_date,
+    investigation_originator_bic,
+    expected_submission_date_time,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_claim_non_receipt_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ch_credit_transfer_claim_non_receipt_incoming OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_credit_transfer_claim_non_receipt_incoming TO {{ reader }};
+{%- endfor %}

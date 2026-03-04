@@ -1,0 +1,77 @@
+body {
+    font-family: 'Arial';
+}
+
+a {
+    font-weight: bolder;
+    color: #CB7C7A;
+}
+
+a:focus, a:hover {
+    font-weight: bolder;
+    color: #E5C3C7;
+}
+
+.logout {
+    font-weight: lighter !important;
+    color: #CB7C7A !important;
+}
+.logout:focus, .logout:hover {
+    font-weight: lighter !important;
+    color: #E5C3C7 !important;
+}
+
+em {
+    font-style: normal;
+    color: #48AC98;
+}
+th {
+    color: #48AC98;
+}
+
+pre {
+    border-left: 0.3rem solid #48AC98;
+}
+
+.Error {
+    color: #FF0000;
+    font-weight: bold;
+}
+
+.button-small {
+    color: #606c76;
+    background-color: #C8D7E5;
+    border-color: #C8D7E5;
+    font-size: .8rem;
+    height: 2rem;
+    line-height: 2rem;
+    letter-spacing: 0.1rem;
+    padding: 0 0;
+    min-width: 12rem;
+    max-width: 12rem;
+}
+
+@font-face {
+    font-family: 'Material Icons';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Material Icons'),
+         url('lib/google-material-icons/MaterialIcons-Regular.woff2');
+}
+
+.material-icons {
+    font-family: 'Material Icons';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    display: inline-block;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: normal;
+    word-wrap: normal;
+    white-space: nowrap;
+    direction: ltr;
+
+    -webkit-font-smoothing: antialiased;
+
+}

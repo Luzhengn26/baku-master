@@ -1,0 +1,132 @@
+/*
+contains some fields that didn't clearly fit into some category or source
+* card tokens from lr_cards
+* legal entity from carbonium
+* IBAN from carbonium
+* promo code from uranium
+*/
+
+INSERT INTO salesforce_exports.tmp_{{ table_name }}
+(
+    user_id,
+    MC_Token__pc,
+    MC_Token_2__pc,
+    MAE_Token__pc,
+    -- Legal_Entity__pc,
+    -- Account_Id__pc,
+    -- IBAN__pc,
+    Promocode__pc,
+    Is_Crypto_User__c,
+    IBAN_Migration_Timestamp__c,
+    Avg_90_days_Euro_balance__pc,
+    Balance_valid_from__pc,
+    Balance_valid_Until__pc,
+    Card_Amount_Euro_30_days__pc,
+    Card_Valid_from__pc,
+    Card_Valid_Until__pc,
+    HVC_Start_Date__pc,
+    HVC_End_Date__pc,
+    IS_HVC__pc,
+    Recently_Dropped__pc,
+    IsPAU__pc
+)
+WITH public_mastercard_tokens AS (
+    SELECT
+        user_id,
+        right(left(public_token, 14), 10) AS token,
+        row_number() OVER (
+            PARTITION BY c1.user_id
+            ORDER BY card_activated DESC
+        ) AS row_number
+    FROM etl_reporting.tellurium_cards AS c1
+    WHERE c1.card_type LIKE 'MASTERCARD%' AND card_activated IS NOT NULL
+), public_maestro_tokens AS (
+    SELECT
+        user_id,
+        right(left(public_token, 14), 10) AS token,
+        row_number() OVER (
+            PARTITION BY c1.user_id
+            ORDER BY card_activated DESC
+        ) AS row_number
+    FROM etl_reporting.tellurium_cards AS c1
+    WHERE c1.card_type LIKE 'MAESTRO%' AND card_activated IS NOT NULL
+), primary_accounts AS (
+    SELECT
+        ca.id AS account_id,
+        cua.user_id,
+        ca.legal_entity,
+        cae.external_id_type,
+        cae.external_id,
+        row_number() OVER (
+            PARTITION BY cua.user_id
+            ORDER BY ca.created DESC, cae.created DESC
+        ) AS row_number
+    FROM etl_reporting.carbonium_account AS ca
+    INNER JOIN etl_reporting.carbonium_user_account AS cua ON ca.id = cua.account_id
+    LEFT JOIN etl_reporting.cr_account_external_id AS cae ON ca.id = cae.account_id
+    WHERE ca.role = 'PRIMARY'
+), coupons AS (
+    SELECT
+        user_coupon.user_id,
+        coupon.code,
+        row_number() OVER (
+            PARTITION BY user_coupon.user_id
+            ORDER BY user_coupon.created DESC
+        ) AS row_number
+    FROM etl_reporting.uranium_user_coupon AS user_coupon
+    INNER JOIN etl_reporting.u_coupon AS coupon ON user_coupon.coupon_id = coupon.id
+    INNER JOIN u_campaign ON coupon.campaign_id = u_campaign.id
+    WHERE u_campaign.external = 0
+), iban_migration AS (
+    SELECT
+        mr.user_id,
+        to_char(ms.finished_at, 'YYYY-MM-DD') || 'T' || to_char(ms.finished_at, 'HH24:MI:SSZ') AS finished_at
+    FROM etl_reporting.cinnabar_migration_state AS ms
+    INNER JOIN etl_reporting.cinnabar_customer_migration AS cm ON ms.customer_migration_id = cm.id
+    INNER JOIN etl_reporting.cinnabar_migration_request AS mr ON cm.migration_request_id = mr.id
+    WHERE
+        ms.state = 'COMPLETED'
+        AND ms.outcome = 'SUCCESS'
+)
+
+SELECT
+    sf_batch.user_id                                          AS user_id,  -- noqa: AL09
+    coalesce(mc_token.token, '#N/A')                          AS MC_Token__pc,
+    coalesce(mc_token_2.token, '#N/A')                        AS MC_Token_2__pc,
+    coalesce(mae_token.token, '#N/A')                         AS MAE_Token__pc,
+    -- coalesce(primary_accounts.legal_entity, 'N/A')         AS Legal_Entity__pc,
+    -- coalesce(primary_accounts.account_id, '#N/A')          AS Account_Id__pc,
+    -- coalesce(CASE
+    --     WHEN primary_accounts.external_id_type = 'IBAN' THEN primary_accounts.external_id
+    --     ELSE '#N/A'
+    -- END, '#N/A')                                           AS IBAN__pc,
+    coalesce(coupons.code, 'N/A')                             AS Promocode__pc,
+    CASE
+        WHEN upper(crypto.account_status) = 'VERIFIED' THEN '1'
+        ELSE '0'
+    END                                                        AS Is_Crypto_User__c,
+    coalesce(iban_migration.finished_at, '#N/A')               AS IBAN_Migration_Timestamp__c,
+    coalesce(hvc.balance_eur_90d_avg, 0.0)::NUMERIC(20, 2)     AS Avg_90_days_Euro_balance__pc,
+    coalesce(hvc.balance_valid_from::TEXT, '#N/A')             AS Balance_valid_from__pc,
+    coalesce(hvc.balance_valid_until::TEXT, '#N/A')            AS Balance_valid_Until__pc,
+    coalesce(hvc.card_amount_eur_30d, 0.0)::NUMERIC(20, 2)     AS Card_Amount_Euro_30_days__pc,
+    coalesce(hvc.card_vol_valid_from::TEXT, '#N/A')            AS Card_Valid_from__pc,
+    coalesce(hvc.card_vol_valid_until::TEXT, '#N/A')           AS Card_Valid_Until__pc,
+    coalesce(hvc.hvc_start_date::TEXT, '#N/A')                 AS HVC_Start_Date__pc,
+    coalesce(hvc.hvc_end_date::TEXT, '#N/A')                   AS HVC_End_Date__pc,
+    hvc.is_hvc                                                 AS IS_HVC__pc,
+    hvc.recently_dropped                                       AS Recently_Dropped__pc,
+    -- afc_closures.afc_pau_flg                                AS IsPAU__pc
+    NULL                                                       AS IsPAU__pc
+FROM salesforce_exports.tmp_{{ batch_table }} AS sf_batch
+LEFT JOIN public_mastercard_tokens AS mc_token ON mc_token.user_id = sf_batch.user_id      AND mc_token.row_number = 1
+LEFT JOIN public_mastercard_tokens AS mc_token_2 ON mc_token_2.user_id = sf_batch.user_id  AND mc_token_2.row_number = 2
+LEFT JOIN public_maestro_tokens AS mae_token ON mae_token.user_id = sf_batch.user_id       AND mae_token.row_number = 1
+LEFT JOIN primary_accounts ON primary_accounts.user_id = sf_batch.user_id                  AND primary_accounts.row_number = 1 -- noqa: ST11
+LEFT JOIN coupons ON coupons.user_id = sf_batch.user_id                                    AND coupons.row_number = 1
+LEFT JOIN etl_reporting.magneton_crypto_user_account AS crypto ON crypto.user_id = sf_batch.user_id
+LEFT JOIN iban_migration AS iban_migration ON iban_migration.user_id = sf_batch.user_id
+LEFT JOIN dbt.mktg_crm_hvc AS hvc ON hvc.user_id = sf_batch.user_id;
+-- LEFT JOIN dbt.mktg_afc_closures AS afc_closures ON afc_closures.user_id = sf_batch.user_id;
+
+ANALYZE salesforce_exports.tmp_{{ table_name }};

@@ -1,0 +1,40 @@
+name: uranium_user_condition
+description: It's in baku2. This table shows each user's N26 coupon code condition
+  ID and the current status. Use it with uranium_condition to see more details by
+  joining with condition_id. It's unknown to connect to u_user_action table.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: User condition ID.
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account
+- name: condition_id
+  description: Condition ID. There are several conditions users must fulfill in order
+    to recieve N26 internal coupon code perks (cashback, welcome bonus, giveaway...etc).
+    It unknown how to connect to other uranium tables except uranium_conditions.
+- name: status
+  description: Only COMPLETED. This table only lists the completed conditions.
+- name: updated_at
+  description: ''
+- name: created_at
+  description: ''
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: batch_id
+  description: This column still needs a description
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

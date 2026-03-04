@@ -1,0 +1,58 @@
+DROP VIEW IF EXISTS public.modelo196_consolidado;
+
+CREATE VIEW public.modelo196_consolidado AS
+SELECT
+    idregistro,
+    -- nif_empresa,
+    tax_region,
+    tipocomunicacion,
+    ejercicio,
+    periodo,
+    -- nif_declarado,
+    -- nombre_declarado,
+    timestamppresentacion,
+    estadoenviolote,
+    csv_lote,
+    datosdeclarado_personalidad,
+    datosdeclarado_noresidencia_clavenoresidente,
+    datosdeclarado_excepcion,
+    -- datosdeclarado_direccioncomunicaciones_tipovia,
+    -- datosdeclarado_direccioncomunicaciones_nombrevia,
+    -- datosdeclarado_direccioncomunicaciones_tiponumeracion,
+    -- datosdeclarado_direccioncomunicaciones_numeroinmueble,
+    -- datosdeclarado_direccioncomunicaciones_municipionacional_codigo,
+    -- datosdeclarado_direccioncomunicaciones_municipionacional_codigoprovincia,
+    -- datosdeclarado_direccioncomunicaciones_municipionacional_codigopostal,
+    registrocuenta_clave,
+    registrocuenta_tipo,
+    registrocuenta_numtitulares,
+    registrocuenta_clavealta,
+    registrocuenta_fechacuenta_apertura,
+    registrocuenta_abandono,
+    -- registrocuenta_id_iban,
+    registrocuenta_moneda,
+    registrocuenta_porcentajeparticip,
+    registrocuenta_saldostotales_saldomedio4t,
+    registrocuenta_saldostotales_saldo31diciembre,
+    registrocuenta_saldostotales_totalabonos,
+    registrocuenta_saldostotales_totalcargos,
+    registrocuenta_rendmdinerarios_importe,
+    registrocuenta_rendmdinerarios_retencion_excepcion,
+    registrocuenta_rendmdinerarios_retencion_territorioespecial,
+    registrocuenta_rendmdinerarios_retencion_base,
+    registrocuenta_rendmdinerarios_retencion_importe,
+    registrocuenta_rendmespecie_importe,
+    registrocuenta_rendmespecie_ingcta_excepcion,
+    registrocuenta_rendmespecie_ingcta_territorioespecial,
+    registrocuenta_rendmespecie_ingcta_base,
+    registrocuenta_rendmespecie_ingcta_importe,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.modelo196_consolidado
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.modelo196_consolidado OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.modelo196_consolidado TO {{ reader }};
+{%- endfor %}

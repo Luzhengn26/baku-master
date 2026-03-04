@@ -1,0 +1,10 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT current.*
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_current AS current
+WHERE
+    current.audit_operation != 'D'
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

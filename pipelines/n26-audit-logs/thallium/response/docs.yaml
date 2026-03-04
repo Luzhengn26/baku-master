@@ -1,0 +1,35 @@
+name: thallium_response
+description: Contains info about responses received from KISTA.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the response.
+- name: created
+  description: Timestamp when the record was created.
+- name: updated
+  description: Timestamp when the record was updated.
+- name: request_id
+  description: Unique identifier of the request.
+- name: responded_at
+  description: Timestamp when we received the response.
+- name: error_code
+  description: Error code in case if the response has an error.
+- name: error_message
+  description: Error message in case if the response has an error.
+- name: file_name
+  description: The name of the response file.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: xml_response
+  description: XML payload of the response.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

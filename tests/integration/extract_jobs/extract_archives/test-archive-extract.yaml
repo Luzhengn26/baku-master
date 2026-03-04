@@ -1,0 +1,31 @@
+name: Test_Archive_Extract
+tags:
+  - Import
+  - S3
+description:
+  Blah.
+regions:
+  - local
+
+jobs:
+  extract-archive-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_other
+    destination:
+      type: service
+      service_name: baku_s3_another
+    catalog:
+      type: service
+      service_name: baku_db
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/Office_archive_\\d{6}.zip$"
+        match_type: regex
+        match_mode: all
+      output:
+        unpack_archive: true
+        data_level: level_3

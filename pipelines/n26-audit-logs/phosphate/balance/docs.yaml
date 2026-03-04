@@ -1,0 +1,43 @@
+name: phosphate_balance
+description: Table that keeps information about account balances, potential offloadable
+  amounts, and eligibility results.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: account_id
+  description: Foreign key referring to the account for which this balance exists
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was last updated
+- name: parameter_id
+  description: Foreign key referring to the parameter used for calculating balance
+    potential
+- name: value_date
+  description: Date that the balance refers to
+- name: partition_date
+  description: The date used for table partitioning
+- name: balance_amount
+  description: Actual balance amount in the account
+- name: balance_currency
+  description: Currency of the balance amount
+- name: potential_amount
+  description: Potential offloadable amount
+- name: potential_currency
+  description: Currency of the potential offloadable amount
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: eligibility_result
+  description: Result of the eligibility check for offloading as enum ( ELIGIBLE |
+    IS_NOT_SAVINGS_ACCOUNT | IS_PROTECTED_ACCOUNT_HOLDER | IS_IN_DUNNING | HAS_AFC_TAG
+    | NO_DATA_FOUND | NO_OFFLOADING_TNC | NOT_SUPPORTED_MARKET | ACCOUNT_NOT_OPEN
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

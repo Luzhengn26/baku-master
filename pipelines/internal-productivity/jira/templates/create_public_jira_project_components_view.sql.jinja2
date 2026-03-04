@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.jira_project_components CASCADE;
+CREATE OR REPLACE VIEW public.jira_project_components AS
+WITH latest_state AS (
+    SELECT
+        project_id,
+        MAX(snapshot_time) AS snapshot_time
+    FROM etl_reporting.jira_project_components_raw
+    GROUP BY 1
+)
+SELECT
+    t.snapshot_time,
+    t.component_id,
+    t.component_name,
+    t.project_id
+FROM etl_reporting.jira_project_components_raw AS t
+INNER JOIN latest_state
+    USING (project_id, snapshot_time)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.jira_project_components OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.jira_project_components TO {{ reader }};
+{%- endfor %}

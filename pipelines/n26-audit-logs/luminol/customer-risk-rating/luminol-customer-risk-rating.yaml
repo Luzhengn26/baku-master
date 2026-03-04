@@ -1,0 +1,175 @@
+name: Luminol_Customer_Risk_Rating
+schedule: 11-59/15 * * * *
+owner: palina.yerashenkava@external-n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Luminol
+description: Extract audit logs from Luminol and filter data from the "customer_risk_rating"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv-20240207153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Luminol_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)customer_risk_rating(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.crr_trigger
+        - row_data.scoring_time
+        - row_data.weighting_model_version
+        - row_data.risk_rating
+        - row_data.risk_category
+        - row_data.created
+        - row_data.updated
+        - row_data.market
+        - row_data.unnormalized_score
+        - row_data.request_id
+        - row_data.notes
+        - row_data.user_weightings
+        - row_data.feature_ratings
+        - row_data.rated_by
+        - row_data.raw_risk_ratings
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20240207153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_luminol_customer_risk_rating_20240207153030_table.sql.jinja2
+      - luminol_customer_risk_rating_audit_log.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: luminol_customer_risk_rating_20240207153030_audit_log
+        source_primary_keys:
+        - user_id
+        - scoring_time
+        view_schema: etl_reporting
+        view_name: luminol_customer_risk_rating
+        historical_view_schema: etl_reporting
+        historical_view_name: luminol_customer_risk_rating_audit_log
+        sortkeys:
+        - user_id
+        - audit_rev_timestamp
+        distkey: user_id
+  import-to-redshift-20240207153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240207153030
+    - transform-raw-to-csv-20240207153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: luminol_customer_risk_rating_20240207153030_audit_log
+      manifest_path: rdbms/Luminol_Customer_Risk_Rating/import-to-redshift-20240207153030/manifest
+      source_pipeline_name: Luminol_Customer_Risk_Rating
+      source_job_name: transform-raw-to-csv-20240207153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - crr_trigger
+      - scoring_time
+      - weighting_model_version
+      - risk_rating
+      - risk_category
+      - created
+      - updated
+      - market
+      - unnormalized_score
+      - request_id
+      - notes
+      - user_weightings
+      - feature_ratings
+      - rated_by
+      - raw_risk_ratings
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240207153030:
+    depends_on:
+    - create-table-20240207153030
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_luminol_customer_risk_rating_view.sql.jinja2
+      run_mode: on-change

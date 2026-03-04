@@ -1,0 +1,73 @@
+INSERT INTO ods.teleport_session_join (
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+    addr_remote,
+    cluster_name,
+    ei,
+    code,
+    login,
+    server_id,
+    server_hostname,
+    sid,
+    uid,
+    "time",  -- noqa: RF06
+    event,
+    username,
+    namespace,
+    kubernetes_cluster,
+    kubernetes_container_image,
+    kubernetes_container_name,
+    kubernetes_groups,
+    kubernetes_node_name,
+    kubernetes_pod_name,
+    kubernetes_pod_namespace,
+    kubernetes_users,
+    access_requests,
+    server_labels,
+    event_type,
+    event_namespace,
+    created_at
+)
+SELECT
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    TRIM(json_message.sid::VARCHAR) AS session_id,
+    json_message.time::DATE AS created_at_date,
+    TRIM(json_message."addr.remote"::VARCHAR) AS addr_remote, -- noqa: RF05
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.code::VARCHAR) AS code,
+    TRIM(json_message.login::VARCHAR) AS login,
+    TRIM(json_message.server_id::VARCHAR) AS server_id,
+    TRIM(json_message.server_hostname::VARCHAR) AS server_hostname,
+    TRIM(json_message.sid::VARCHAR) AS sid,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    json_message.time::TIMESTAMP AS time,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.user::VARCHAR) AS username,
+    TRIM(json_message.namespace::VARCHAR) AS namespace,
+    TRIM(json_message.kubernetes_cluster::VARCHAR) AS kubernetes_cluster,
+    TRIM(json_message.kubernetes_container_image::VARCHAR) AS kubernetes_container_image,
+    TRIM(json_message.kubernetes_container_name::VARCHAR) AS kubernetes_container_name,
+    REPLACE(REPLACE(TRIM(JSON_SERIALIZE(json_message.kubernetes_groups)::VARCHAR), '[', ''), ']', '') AS kubernetes_groups,
+    TRIM(json_message.kubernetes_node_name::VARCHAR) AS kubernetes_node_name,
+    TRIM(json_message.kubernetes_pod_name::VARCHAR) AS kubernetes_pod_name,
+    TRIM(json_message.kubernetes_pod_namespace::VARCHAR) AS kubernetes_pod_namespace,
+    REPLACE(REPLACE(TRIM(JSON_SERIALIZE(json_message.kubernetes_users)::VARCHAR), '[', ''), ']', '') AS kubernetes_users,
+    REPLACE(REPLACE(TRIM(JSON_SERIALIZE(json_message.access_requests)::VARCHAR), '[', ''), ']', '') AS access_requests,
+    REPLACE(REPLACE(TRIM(JSON_SERIALIZE(json_message.server_label)::VARCHAR), '[', ''), ']', '') AS server_labels,
+    TRIM(json_message.event::VARCHAR) AS event_type,
+    TRIM(json_message.namespace::VARCHAR) AS event_namespace,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm -- array unnesting
+) AS sq
+WHERE json_message.event = 'session.join';

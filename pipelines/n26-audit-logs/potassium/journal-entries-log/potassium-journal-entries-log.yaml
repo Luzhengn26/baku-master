@@ -1,0 +1,192 @@
+name: Potassium_Journal_Entries_Log
+schedule: 5-59/35 * * * *
+owner:
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Potassium
+description: Extract audit logs from Potassium and filter data from the "journal_entries_log" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1680m
+  memory: 545Mi
+jobs:
+  create-table-20251027130000:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_potassium_journal_entries_log_20251027130000_table.sql.jinja2
+        - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: potassium_journal_entries_log_20251027130000_audit_log
+        source_primary_keys:
+          - id
+        view_schema: etl_reporting
+        view_name: potassium_journal_entries_log
+        sortkeys: auto
+        diststyle: AUTO
+  create-public-view-20251027130000:
+    depends_on:
+    - create-table-20251027130000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_potassium_journal_entries_log_view.sql.jinja2
+      run_mode: on-change
+  transform-raw-to-csv-20251027130000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Potassium_Audit_Log_Dml_Shard_0
+      - Potassium_Audit_Log_Dml_Shard_1
+      - Potassium_Audit_Log_Dml_Shard_2
+      - Potassium_Audit_Log_Dml_Shard_3
+      - Potassium_Audit_Log_Dml_Shard_4
+      - Potassium_Audit_Log_Dml_Shard_5
+      - Potassium_Audit_Log_Dml_Shard_6
+      - Potassium_Audit_Log_Dml_Shard_7
+      - Potassium_Audit_Log_Dml_Shard_8
+      - Potassium_Audit_Log_Dml_Shard_9
+      - Potassium_Audit_Log_Dml_Shard_10
+      - Potassium_Audit_Log_Dml_Shard_11
+      - Potassium_Audit_Log_Dml_Shard_12
+      - Potassium_Audit_Log_Dml_Shard_13
+      - Potassium_Audit_Log_Dml_Shard_14
+      - Potassium_Audit_Log_Dml_Shard_15
+      - Potassium_Audit_Log_Dml_Shard_16
+      - Potassium_Audit_Log_Dml_Shard_17
+      - Potassium_Audit_Log_Dml_Shard_18
+      - Potassium_Audit_Log_Dml_Shard_19
+      - Potassium_Audit_Log_Dml_Shard_20
+      - Potassium_Audit_Log_Dml_Shard_21
+      - Potassium_Audit_Log_Dml_Shard_22
+      - Potassium_Audit_Log_Dml_Shard_23
+      - Potassium_Audit_Log_Dml_Shard_24
+      - Potassium_Audit_Log_Dml_Shard_25
+      - Potassium_Audit_Log_Dml_Shard_26
+      - Potassium_Audit_Log_Dml_Shard_27
+      - Potassium_Audit_Log_Dml_Shard_28
+      - Potassium_Audit_Log_Dml_Shard_29
+      - Potassium_Audit_Log_Dml_Shard_30
+      - Potassium_Audit_Log_Dml_Shard_31
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)journal_entries_log(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.value_date
+        - row_data.type
+        - row_data.booking_code
+        - row_data.legal_entity
+        - row_data.amount
+        - row_data.status
+        - row_data.product_id
+        - row_data.posted_at
+        - row_data.reverted_at
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251027130000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251027130000
+    - transform-raw-to-csv-20251027130000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: potassium_journal_entries_log_20251027130000_audit_log
+      manifest_path: rdbms/Potassium_Journal_Entries_Log/import-to-redshift/manifest
+      source_pipeline_name: Potassium_Journal_Entries_Log
+      source_job_name: transform-raw-to-csv-20251027130000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - value_date
+      - type
+      - booking_code
+      - legal_entity
+      - amount
+      - status
+      - product_id
+      - posted_at
+      - reverted_at
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

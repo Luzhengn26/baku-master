@@ -1,0 +1,33 @@
+name: taxadiene_person_tax_module_initiation
+description: Table that contains tax module initiations for a person. It contains both 
+  initiations for adults and kids will persist each successive initiations per person, e.g.
+  in case of them re-entering the tax module multiple times.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table (UUID)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: initiated_by
+  description: UUID of the logged in N26 user who initiated the tax module
+- name: person_id
+  description: UUID of the N26 person for whom the tax module was initiated
+- name: product_type
+  description: Product type for which the tax module was initiated (e.g. C4K/I4K)
+- name: initiated_at
+  description: Timestamp when the tax module was initiated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

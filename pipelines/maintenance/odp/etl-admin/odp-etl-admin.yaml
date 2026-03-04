@@ -1,0 +1,28 @@
+name: ODP_Etl_Admin_Maintenance
+tags:
+  - ODP
+  - Maintenance
+  - Etl_Admin
+description: Maintenance pipeline to configure admin schema and add relevant functions
+regions:
+  - fra
+jobs:
+  etl-admin-schema:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/create_etl_admin_schema.sql.jinja2
+
+  etl-admin-automation:
+    job_type: RunSqlJob
+    depends_on: [etl-admin-schema]
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/add_etl_admin_automation.sql.jinja2

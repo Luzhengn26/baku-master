@@ -1,0 +1,46 @@
+name: mktg_fb_ad_platform_import
+description: Table with all the data that comes in from the API call for FB (without
+  country but with placement and position) running in the Fargo microservice
+columns:
+- name: ad_id
+  description: Facebook ad id
+- name: publisher_platform
+  description: Platform published on (facebook/instagram)
+- name: platform_position
+  description: Position on the platform, for instance stories, feed or messages. The
+    specific naming for these can change over time if FB renames them.
+- name: date
+  description: Date
+- name: cost
+  description: Cost incurred
+- name: reach
+  description: Reach (unique people seen)
+- name: impressions
+  description: Total impressions served
+- name: frequency
+  description: How many times a unique person on average saw an impressions
+- name: clicks
+  description: Total amount of clicks
+- name: unique_clicks
+  description: Total amount of unique clicks (deduplicated for users)
+- name: quality_ranking
+  description: The quality ranking of the ad on this level of granularity for this
+    day
+- name: canvas_avg_view_time
+  description: Avg view time for canvas
+- name: video_play_actions
+  description: Amount of times a video is started playing
+- name: video_p25_watched_actions
+  description: Amount of times a video is watched 25%
+- name: video_p50_watched_actions
+  description: Amount of times a video is watched 50%
+- name: video_p75_watched_actions
+  description: Amount of times a video is watched 75%
+- name: video_p100_watched_actions
+  description: Amount of times a video is watched 100%
+- name: account_id
+  description: Account ID as per Meta's business manager
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

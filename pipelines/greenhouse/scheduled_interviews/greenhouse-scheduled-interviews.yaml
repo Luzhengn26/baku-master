@@ -1,0 +1,184 @@
+name: Greenhouse_Scheduled_Interviews
+schedule: "*/5 1,2 * * *"
+tags:
+  - Greenhouse
+  - Import
+  - S3
+description: Import 'org_2560.scheduled_interviews' from the Greenhouse Redshift BI connector
+regions:
+  - fra
+resources:
+  cpu: 1030m
+  memory: 351Mi
+jobs:
+  create-greenhouse-scheduled-interviews-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_greenhouse_scheduled_interviews_table.sql.jinja2
+        - ../greenhouse_current_status.sql.jinja2
+      template_variables:
+        table_name: greenhouse_scheduled_interviews_raw
+        sortkeys: none
+        diststyle: ALL
+        view_name: greenhouse_scheduled_interviews
+
+  extract-greenhouse-scheduled-interviews-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on:
+      - create-greenhouse-scheduled-interviews-table
+    source:
+      type: db
+      service_name: greenhouse_redshift
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: org_2560
+        source_table_name: scheduled_interviews
+        source_columns:
+          - id
+          - application_id
+          - interview_id
+          - status
+          - scheduled_by_id
+          - scheduled_at
+          - starts_at
+          - ends_at
+          - all_day_start_date
+          - all_day_end_date
+          - stage_name
+          - interview_name
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "0000000000001"
+        cancel_excluded_users: []
+        terminate_long_running_transactions: false
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-greenhouse-scheduled-interviews-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Greenhouse_Scheduled_Interviews
+      source_job_name:
+        - extract-greenhouse-scheduled-interviews-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - id
+          - application_id
+          - interview_id
+          - status
+          - scheduled_by_id
+          - scheduled_at
+          - starts_at
+          - ends_at
+          - all_day_start_date
+          - all_day_end_date
+          - stage_name
+          - interview_name
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - id
+          - application_id
+          - interview_id
+          - status
+          - scheduled_by_id
+          - scheduled_at
+          - starts_at
+          - ends_at
+          - all_day_start_date
+          - all_day_end_date
+          - stage_name
+          - interview_name
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: greenhouse_scheduled_interviews_raw
+      manifest_path: rdbms/Greenhouse_Scheduled_Interviews/import-to-redshift/manifest
+      source_pipeline_name: Greenhouse_Scheduled_Interviews
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - application_id
+        - interview_id
+        - status
+        - scheduled_by_id
+        - scheduled_at
+        - starts_at
+        - ends_at
+        - all_day_start_date
+        - all_day_end_date
+        - stage_name
+        - interview_name
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

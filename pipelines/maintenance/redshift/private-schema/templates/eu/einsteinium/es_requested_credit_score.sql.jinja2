@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS private.es_requested_credit_score CASCADE;
+
+CREATE VIEW private.es_requested_credit_score  AS
+SELECT
+    es.audit_rev_timestamp,
+    es.audit_operation,
+
+    es.credit_risk_request_id,
+    es.credit_score_user_id,
+    es.credit_score_score,
+    es.credit_score_provider,
+    es.credit_score_error,
+    es.credit_score_credit_bureau_score_date,
+    es.created,
+    es.updated,
+    es.credit_score_raw_score,
+
+    es.etl_updated
+FROM private.einsteinium_requested_credit_score AS es
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.es_requested_credit_score OWNER TO {{ default_owner }};

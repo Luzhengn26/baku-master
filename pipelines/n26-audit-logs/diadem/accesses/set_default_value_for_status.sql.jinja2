@@ -1,0 +1,4 @@
+-- The status column with default status = 'ACTIVE' was added on '2022-03-02 14:50:08',
+-- thus we will update all NULL records prior this timestamp
+UPDATE  {{ table_schema|default('ods', true) }}.{{ table_name }} SET status = 'ACTIVE'
+WHERE audit_rev_timestamp < timestamptz'2022-03-02 14:50:08' AND status IS NULL;

@@ -1,0 +1,48 @@
+name: borax_tax_transaction
+description: Interest surcharge related transactions that need to be booked as result
+  of WHT calculation
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: type
+  description: Tax transaction type (church, solidarity or wht)
+- name: transaction_ref
+  description: external reference from the transaction
+- name: amount
+  description: Amount of the transaction
+- name: processed
+  description: Boolean value indicating if transaction booking was processed
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: user_id
+  description: Unique identifier of the user
+- name: account_id
+  description: Unique identifier for the account
+- name: idempotency_key
+  description: Idempotency key that is used for the booking of the transaction.
+- name: initiated_at
+  description: Timestamp of when the tax transaction booking was initiated
+- name: church_tax_rate
+  description: Church tax rate
+- name: is_compensation
+  description: Indicates if transaction is compensation transaction
+- name: compensated_txn_idempotency_key
+  description: ''
+- name: source_batch_id
+  description: ''
+- name: batch_id
+  description: Unique identifier for the batch
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.luminol_initial_identity_scores CASCADE;
+
+CREATE VIEW public.luminol_initial_identity_scores AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    --score,
+    scoring_time,
+    created,
+    updated,
+    fraud_label,
+    model_version,
+    threshold,
+    score_source,
+    score_id,
+    etl_updated
+FROM etl_reporting.luminol_initial_identity_scores
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.luminol_initial_identity_scores OWNER TO {{ default_owner }};

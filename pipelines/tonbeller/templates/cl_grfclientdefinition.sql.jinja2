@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    id                              NUMERIC(32, 16),
+    institutsnr                     VARCHAR(256),
+    name                            VARCHAR(256),
+    description                     VARCHAR(256),
+    document_storage_path           VARCHAR(256),
+    db_storage_enabled              NUMERIC(32, 16),
+    success_email_address           VARCHAR(256),
+    failure_email_address           VARCHAR(256),
+    client_address_id               NUMERIC(32, 16),
+    officer_last_name               VARCHAR(256),
+    officer_first_name              VARCHAR(256),
+    officer_phone_number            VARCHAR(256),
+    officer_email_address           VARCHAR(256),
+    language_code                   VARCHAR(256),
+    tin                             VARCHAR(256),
+    tcc                             VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

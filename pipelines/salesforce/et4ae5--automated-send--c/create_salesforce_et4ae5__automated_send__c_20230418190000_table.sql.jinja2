@@ -1,0 +1,47 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(400),
+    OwnerId                                            VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(320),
+    CurrencyIsoCode                                    VARCHAR(12),
+    RecordTypeId                                       VARCHAR(72),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(72),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    et4ae5__EmailName__c                               VARCHAR(1020),
+    et4ae5__Data_Extension_Id__c                       VARCHAR(1000),
+    et4ae5__Data_Extension_Name__c                     VARCHAR(1020),
+    et4ae5__MemberId__c                                VARCHAR(80),
+    et4ae5__Person_Account_Lookup_Field__c             VARCHAR(1020),
+    et4ae5__Use_All_Subscribers_List__c                BOOLEAN,
+    et4ae5__EmailAssetId__c                            VARCHAR(40),
+    et4ae5__SubjectBlob__c                             VARCHAR(65535),
+    et4ae5__Preheader__c                               VARCHAR(1020),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

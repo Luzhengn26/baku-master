@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS siem.{{ table_name }} (
+  etl_updated       TIMESTAMPTZ NOT NULL,
+  id                BIGINT NOT NULL,
+  actor             TEXT,
+  event_name        TEXT,
+  event_type        TEXT,
+  tstamp            TIMESTAMP WITH TIME ZONE,
+  source            TEXT,
+  description       TEXT,
+  metabase_instance TEXT NOT NULL,
+  running_time      INTEGER,
+  result_rows       INTEGER,
+  executor_id       INTEGER,
+  native            BOOLEAN,
+  context           VARCHAR(256),
+  error             VARCHAR(65535),
+  card_id           INTEGER,
+  dashboard_id      INTEGER,
+  pulse_id          INTEGER,
+  database_id       INTEGER,
+  hash              VARCHAR(256),
+  to_export         BOOLEAN,
+  exported_at       TIMESTAMP,
+  PRIMARY KEY (metabase_instance, id)
+)
+DISTKEY (id)
+SORTKEY (etl_updated);
+ALTER TABLE siem.{{ table_name }} OWNER TO data_admin;

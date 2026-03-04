@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_max_alliance_ads_data CASCADE;
+
+CREATE VIEW public.gsheets_mktg_max_alliance_ads_data AS
+SELECT
+    provider,
+    campaign_tag,
+    placement_id,
+    placement,
+    ad_id,
+    ad,
+    creative_id,
+    creative,
+    date,
+    impressions,
+    clicks,
+    click_rate,
+    video_plays,
+    video_completions,
+    video_completions_rate,
+    vtr,
+    spend,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_max_alliance_ads_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_max_alliance_ads_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_max_alliance_ads_data TO {{ reader }};
+{% endfor %}

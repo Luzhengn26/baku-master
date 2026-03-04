@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS private.ca_credit_report_aud CASCADE;
+
+CREATE VIEW private.ca_credit_report_aud  AS
+SELECT
+    a.user_created,
+    a.user_id,
+    a.rev_timestamp,
+    a.end_timestamp,
+    a.provider,
+    a.rating,
+    a.purpose,
+    a.user_debt_sum,
+    b.merkmalcode,
+    b.merkmaldescription
+FROM private.ca_credit_score_aud AS a
+LEFT JOIN private.ca_credit_score_record_request_merkmal_aud AS b USING (user_id, rev_timestamp)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.ca_credit_report_aud OWNER TO {{ default_owner }};

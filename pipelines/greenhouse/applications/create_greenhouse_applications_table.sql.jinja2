@@ -1,0 +1,47 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                   BIGINT NOT NULL,
+    candidate_id                         BIGINT,
+    applied_at                           TIMESTAMP WITHOUT TIME ZONE,
+    status                               VARCHAR,
+    prospect                             BOOLEAN,
+    stage_id                             BIGINT,
+    source_id                            BIGINT,
+    referrer_id                          BIGINT,
+    rejected_at                          TIMESTAMP WITHOUT TIME ZONE,
+    rejected_by_id                       BIGINT,
+    rejection_reason_id                  BIGINT,
+    pipeline_percent                     DOUBLE PRECISION,
+    migrated                             BOOLEAN,
+    rejected_by                          VARCHAR,
+    stage_name                           VARCHAR,
+    job_post_id                          BIGINT,
+    prospect_pool                        VARCHAR(65535),
+    prospect_pool_stage                  VARCHAR(65535),
+    prospect_owner_id                    BIGINT,
+    created_at                           TIMESTAMP WITHOUT TIME ZONE,
+    updated_at                           TIMESTAMP WITHOUT TIME ZONE,
+    event_id                             BIGINT,
+    converted_prospect_application_id    BIGINT,
+    sent_demographic_questions           BOOLEAN,
+    recruiter_id                         BIGINT,
+    coordinator_id                       BIGINT,
+    recruiter                            VARCHAR,
+    coordinator                          VARCHAR,
+    batch_id                             TEXT,
+    etl_updated                          TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

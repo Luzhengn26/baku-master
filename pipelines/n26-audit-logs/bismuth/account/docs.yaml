@@ -1,0 +1,37 @@
+name: bismuth_account
+description: 'user accounts for insights domain, data inflow is carbonium.accountwithproduct kafka topic'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: account_id
+  description: 'account id'
+- name: created
+  description: 'created timestamp'
+- name: updated
+  description: 'updated timestamp'
+- name: account_type
+  description: 'insights account type'
+- name: currency
+  description: 'account currency'
+- name: user_ids
+  description: 'user ids associated with the account'
+- name: preferred_account
+  description: 'indicates if the account is the preferred account for the user'
+- name: opened_at
+  description: 'account opening timestamp'
+- name: status
+  description: 'insights account status'
+- name: product_id
+  description: 'account product id'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

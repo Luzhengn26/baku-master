@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_kyc_document CASCADE;
+
+CREATE VIEW etl_reporting.cmd_kyc_document AS
+SELECT
+    cmd_kyc_document.etl_updated,
+    cmd_kyc_document.id::VARCHAR(256) AS id,
+    cmd_kyc_document.user_id::VARCHAR(256) AS user_id,
+    cmd_user.user_created,
+    cmd_kyc_document.kyc_process_id::VARCHAR(256) AS kyc_process_id,
+    cmd_kyc_document.document_number::VARCHAR(256) AS document_number,
+    cmd_kyc_document.document_type::VARCHAR(256) AS document_type,
+    cmd_kyc_document.document_country::VARCHAR(256) AS document_country,
+    cmd_kyc_document.document_issuing_authority::VARCHAR(256) AS document_issuing_authority,
+    TO_DATE(TIMESTAMP 'epoch' + cmd_kyc_document.document_issuing_date / 1000 * INTERVAL '1 second', 'YYYY-MM-DD') AS document_issuing_date,
+    TO_DATE(TIMESTAMP 'epoch' + cmd_kyc_document.document_expiry_date / 1000 * INTERVAL '1 second', 'YYYY-MM-DD') AS document_expiry_date,
+    cmd_kyc_document.created,
+    (EXTRACT(EPOCH FROM cmd_kyc_document.updated) * 1000.0)::BIGINT AS updated,
+    SHA2(cmd_kyc_document.document_number || salt.hash_salt, 256) AS document_number_sha2
+FROM etl_reporting.customer_kycdocument AS cmd_kyc_document
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cmd_kyc_document.user_id = cmd_user.id
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_kyc_document OWNER TO {{ default_owner }};

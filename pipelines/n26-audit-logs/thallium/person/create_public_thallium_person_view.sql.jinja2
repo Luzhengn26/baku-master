@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.thallium_person CASCADE;
+
+CREATE VIEW public.thallium_person AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    request_id,
+    status,
+    --first_name,
+    --last_name,
+    --birth_date,
+    --street,
+    --house_number,
+    --additional_house_number,
+    --city,
+    --zip_code,
+    --address_supplement,
+    --country,
+    --invalid_data_message,
+    --tax_id,
+    response_error_code,
+    response_error_reason,
+    --church_tax_id,
+    --church_tax_percentage,
+    etl_updated
+FROM etl_reporting.thallium_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.thallium_person OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.thallium_person TO {{ reader }};
+{%- endfor %}

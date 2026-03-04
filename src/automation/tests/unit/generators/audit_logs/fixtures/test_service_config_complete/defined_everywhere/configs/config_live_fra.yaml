@@ -1,0 +1,31 @@
+services:
+  testdb_1_db:
+    type: db
+    host: testdb_1-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: testdb_1
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: TESTDB_1_USER
+        password_key: TESTDB_1_PASSWORD
+  testdb_2_db:
+    type: db
+    host: testdb_2-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: testdb_2
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: TESTDB_2_USER
+        password_key: TESTDB_2_PASSWORD
+  testdb_3_db:
+    type: db
+    host: testdb_3-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: testdb_3
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: TESTDB_3_USER
+        password_key: TESTDB_3_PASSWORD

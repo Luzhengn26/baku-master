@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public_depr.cinnamon_seasonal_campaign_tier CASCADE;
+
+CREATE VIEW public_depr.cinnamon_seasonal_campaign_tier AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    seasonal_campaign_segment_id,
+    tier,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting_depr.cinnamon_seasonal_campaign_tier
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.cinnamon_seasonal_campaign_tier OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.cinnamon_seasonal_campaign_tier TO {{ reader }};
+{%- endfor %}

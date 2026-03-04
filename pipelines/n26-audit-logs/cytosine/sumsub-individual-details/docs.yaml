@@ -1,0 +1,32 @@
+name: cytosine_sumsub_individual_details
+description: Stores Sumsub-specific details for each individual, such as applicant
+  id and inspection id.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: individual_id
+  description: ID of the individual this record belongs to, referencing the individuals
+    table
+- name: created
+  description: Timestamp when the Sumsub details record was created
+- name: updated
+  description: Timestamp when the Sumsub details record was last updated
+- name: external_user_id
+  description: UUID generated in Cytosine to avoid exposing the internal N26 user
+    ID to Sumsub
+- name: applicant_id
+  description: Identifier assigned by Sumsub to the applicant
+- name: inspection_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

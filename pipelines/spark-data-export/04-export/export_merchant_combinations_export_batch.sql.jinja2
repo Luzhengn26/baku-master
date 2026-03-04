@@ -1,0 +1,31 @@
+-- UNLOAD batches which aren't exported yet.
+UNLOAD ('
+    SELECT
+        CURRENT_DATE AS exported_at,
+        m.batch_id,
+        m.day,
+        m.merchant_a,
+        m.merchant_b,
+        m.num_users
+    FROM spark_data.merchant_combinations m
+    LEFT JOIN spark_data.exported_merchant_combinations_batches b USING (batch_id)
+    WHERE b.batch_id IS NULL
+')
+TO 's3://n26-live-fra-spark-data/merchant-combinations'
+IAM_ROLE 'arn:aws:iam::995043411658:role/machine-fra-live-baku-redshift_assume_role'
+FORMAT CSV
+PARTITION BY (exported_at, day, batch_id) INCLUDE
+HEADER
+DELIMITER AS ','
+GZIP
+ALLOWOVERWRITE
+PARALLEL OFF;
+
+-- Mark all batch_id's as exported.
+INSERT INTO spark_data.exported_merchant_combinations_batches
+SELECT DISTINCT
+    t.batch_id,
+    CURRENT_TIMESTAMP AS exported_at
+FROM spark_data.merchant_combinations AS t
+LEFT JOIN spark_data.exported_merchant_combinations_batches AS b USING (batch_id)
+WHERE b.batch_id IS NULL;

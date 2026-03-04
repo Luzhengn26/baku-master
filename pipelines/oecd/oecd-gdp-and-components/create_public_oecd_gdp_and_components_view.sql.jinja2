@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.oecd_gdp_and_components CASCADE;
+
+CREATE VIEW public.oecd_gdp_and_components AS
+SELECT
+    dataflow,
+    freq,
+    adjustment,
+    ref_area,
+    sector,
+    counterpart_sector,
+    transaction,
+    instr_asset,
+    activity,
+    expenditure,
+    unit_measure,
+    price_base,
+    transformation,
+    table_identifier,
+    time_period,
+    obs_value,
+    ref_year_price,
+    base_per,
+    conf_status,
+    decimals,
+    obs_status,
+    unit_mult,
+    currency,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.oecd_gdp_and_components
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oecd_gdp_and_components OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.oecd_gdp_and_components TO {{ reader }};
+{%- endfor %}

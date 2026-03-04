@@ -1,0 +1,165 @@
+name: Mambu_Client_Import
+schedule: 9-59/30 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+- Keep_Schedule
+description: Extract the Mambu client table from Mambu DMS Replica and copy it to
+  Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+  - fra
+resources:
+  cpu: 480m
+  memory: 237Mi
+jobs:
+  create-client-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - client.sql.jinja2
+      template_variables:
+        table_name: mmbr_client_raw
+        etl_reporting_view_name: mmbr_client
+        sortkeys: ['encoded_key', 'updated_etl', 'etl_updated']
+        distkey: encoded_key
+  extract-client:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-client-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: client
+        source_columns:
+        - ENCODEDKEY
+        - ASSIGNEDBRANCHKEY
+        - ASSIGNEDUSERKEY
+        - BIRTHDATE
+        - CREATIONDATE
+        - EMAILADDRESS
+        - FIRSTNAME
+        - MIDDLENAME
+        - GENDER
+        - GROUPLOANCYCLE
+        - HOMEPHONE
+        - ID
+        - LASTMODIFIEDDATE
+        - LASTNAME
+        - PROFILEPICTUREKEY
+        - PROFILESIGNATUREKEY
+        - LOANCYCLE
+        - MOBILEPHONE1
+        - MOBILEPHONE2
+        - NOTES
+        - MIGRATIONEVENTKEY
+        - ASSIGNEDCENTREKEY
+        - STATE
+        - APPROVEDDATE
+        - ACTIVATIONDATE
+        - CLOSEDDATE
+        - PORTALPREFERENCESKEY
+        - CLIENTROLEKEY
+        - PREFERREDLANGUAGE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 200000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-client-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-client
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_client_raw
+      manifest_path: rdbms/Mambu_Client_Import/manifest
+      source_pipeline_name: Mambu_Client_Import
+      source_job_name: extract-client
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - assigned_branch_key
+      - assigned_user_key
+      - birth_date
+      - creation_date
+      - email_address
+      - first_name
+      - middle_name
+      - gender
+      - grouploancycle
+      - home_phone
+      - id
+      - last_modified_date
+      - last_name
+      - profile_picture_key
+      - profile_signature_key
+      - loan_cycle
+      - mobile_phone1
+      - mobile_phone2
+      - notes
+      - migration_event_key
+      - assigned_centre_key
+      - state
+      - approved_date
+      - activation_date
+      - closed_date
+      - portal_preferences_key
+      - client_role_key
+      - preferred_language
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-client-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_client_view.sql.jinja2
+      run_mode: on-change

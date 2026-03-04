@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gsheets_finempower_kpi_targets CASCADE;
+
+CREATE VIEW public.gsheets_finempower_kpi_targets AS
+SELECT
+    -- id,
+    product,
+    start_date,
+    end_date,
+    kpi,
+    country,
+    metric,
+    etl_updated
+FROM etl_reporting.gsheets_finempower_kpi_targets
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_finempower_kpi_targets OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_finempower_kpi_targets TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_finempower_kpi_targets
+WHERE 1 = 0;

@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS {{ view_schema|default('public', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('public', true) }}.{{ view_name }} AS
+SELECT
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+    addr_remote,
+    cluster_name,
+    ei,
+    code,
+    login,
+    server_id,
+    initial_command,
+    server_hostname,
+    sid,
+    uid,
+    size,
+    proto,
+    namespace,
+    session_recording,
+    "time", -- noqa: RF06
+    event,
+    username,
+    kubernetes_cluster,
+    kubernetes_container_image,
+    kubernetes_container_name,
+    JSON_PARSE(REPLACE(REPLACE(REPLACE(kubernetes_groups, '"S":', ''), '{', ''), '}', '')) AS kubernetes_groups,
+    kubernetes_node_name,
+    kubernetes_pod_name,
+    kubernetes_pod_namespace,
+    JSON_PARSE(REPLACE(REPLACE(REPLACE(kubernetes_users, '"S":', ''), '{', ''), '}', '')) AS kubernetes_users,
+    JSON_PARSE(REPLACE(REPLACE(REPLACE(access_requests, '"S":', ''), '{', ''), '}', '')) AS access_requests,
+    server_labels,
+    event_type,
+    event_namespace,
+    created_at,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('public', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

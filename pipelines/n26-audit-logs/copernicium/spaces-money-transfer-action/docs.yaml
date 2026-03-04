@@ -1,0 +1,44 @@
+name: copernicium_spaces_money_transfer_action
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: rule_id
+  description: Unique identifier of a specific rule which was executed. This can be
+    used to join the table copernicium_automated_rule.
+- name: source_space_id
+  description: Indicates from which particular Space a Rule transfer was executed.
+    This can be used to join the Spaces table w_space. copernicium_spaces_money_transfer_action.source_space_id
+    = w_space.id
+- name: destination_space_id
+  description: Indicates to which particular Space a Rule transfer was executed. This
+    can be used to join the Spaces table w_space. copernicium_spaces_money_transfer_action.source_space_id
+    = w_space.id
+- name: amount
+  description: ''
+- name: created
+  description: Timestamp when this Spaces rule transfer was created.
+- name: reference_text
+  description: ''
+- name: updated
+  description: ''
+- name: currency
+  description: ''
+- name: source_account_id
+  description: ''
+- name: destination_account_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: amount_cents
+  description: Indicates how much money was transfered from source_space_id to destination_space_id.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

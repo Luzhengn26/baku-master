@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    vlgnr_overige_zkrhd         BIGINT,
+    nr_lnng                     BIGINT,
+    nr_verz_my                  BIGINT,
+    bedr_init_strtng_kntrkt     DECIMAL(19, 4),
+    bedr_zkrhd                  DECIMAL(19, 4),
+    dtm_ing_kntrkt              TIMESTAMP WITHOUT TIME ZONE,
+    eenmlge_strtng_kntrkt       DECIMAL(19, 4),
+    lptd_kntrkt                 BIGINT,
+    nr_pls                      VARCHAR(64),
+    nr_rek_inkssr               VARCHAR(64),
+    nr_blg_my                   BIGINT,
+    nr_lnngdl                   BIGINT,
+    kd_zkrhd                    BIGINT,
+    kd_zkrhd_oms                VARCHAR(64),
+    batch_id                    VARCHAR(256) NOT NULL,
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file             VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

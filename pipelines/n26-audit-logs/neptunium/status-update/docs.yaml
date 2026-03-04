@@ -1,0 +1,68 @@
+name: neptunium_status_update
+description: Stores incoming status updates
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: sepa_status_update_id
+  description: ID of the status update
+- name: original_debtor_bic
+  description: Debtor's BIC of the original transaction
+- name: original_sepa_instruction_id
+  description: SEPA instruction id of the original transaction
+- name: original_sepa_instruction_type
+  description: message type of the original transaction
+- name: original_sepa_transaction_id
+  description: SEPA transaction id of the original transaction
+- name: scl_processing_date
+  description: SEPA Clearer processing date. Date where it was processed by the clearer
+- name: status
+  description: Status of the status update processing
+- name: rejection_reason
+  description: Reason of why the status update was initiated
+- name: response_status
+  description: Status update response status
+- name: operation_id
+  description: Operation ID used for transfer confirmation identifying single transaction
+    in the batch. Often joinable with link_id or chain_id in various other transaction
+    tables
+- name: original_scl_processing_date
+  description: Original SEPA Clearer processing date. Date where the original transaction
+    was processed by the clearer
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: charge_fee
+  description: Boolean indicating if a fee was charged for the status update
+- name: inquery_created
+  description: Timestamp of when the original transaction request was created
+- name: investigation_result
+  description: Result of the investigation
+- name: processed_date
+  description: Date that the status update was processed
+- name: resolution_fee_amount
+  description: Amount of the fee resolution of the original transaction
+- name: resolution_fee_creditor_bic
+  description: BIC of the creditor for the fee resolution of the original transaction
+- name: resolution_fee_creditor_iban
+  description: IBAN of the creditor for the fee resolution of the original transaction
+- name: transaction_id
+  description: Transaction id of the original transaction
+- name: user_id
+  description: N26 user ID
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

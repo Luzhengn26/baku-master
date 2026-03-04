@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS etl_reporting.ad_booked_transactions CASCADE;
+
+CREATE VIEW etl_reporting.ad_booked_transactions  AS
+SELECT
+    ad.audit_rev_timestamp,
+    ad.audit_operation,
+
+    ad.id::VARCHAR(256),
+    ad.created,
+    ad.n26_received_time,
+    ad.card_id::VARCHAR(256),
+    ad.account_id::VARCHAR(256),
+    ad.link_id::VARCHAR(256),
+    -- ad.matching_key,
+    ad.transaction_type,
+    ad.billing_amount,
+    ad.aurum_hold_amount,
+    ad.updated,
+    ad.source_system,
+    -- ad.expired,
+    ad.limit_impact,
+    ad.transaction_category,
+
+    ad.etl_updated
+FROM etl_reporting.adamantium_booked_transactions AS ad
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ad_booked_transactions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ad_booked_transactions TO {{ reader }};
+{%- endfor %}

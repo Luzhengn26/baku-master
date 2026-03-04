@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    checkdate                       VARCHAR(256),
+    actiondate                      VARCHAR(256),
+    progname                        VARCHAR(256),
+    checktext1                      VARCHAR(256),
+    checktext2                      VARCHAR(256),
+    checktext3                      VARCHAR(256),
+    checkinfo                       VARCHAR(256),
+    count1                          NUMERIC(32, 16),
+    count2                          NUMERIC(32, 16),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

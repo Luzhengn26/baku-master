@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.au_transactions CASCADE;
+
+CREATE VIEW public.au_transactions  AS
+SELECT
+    au.audit_rev_timestamp,
+    au.audit_operation,
+
+    au.sequence,
+    au.created::TIMESTAMP WITHOUT TIME ZONE,
+    au.updated::TIMESTAMP WITHOUT TIME ZONE,
+    au.provider_id,
+    au.external_id::VARCHAR(256),
+    au.account_id,
+    au.amount * 100 AS amount_cents,
+    au.creator_id,
+    au.chain_id::VARCHAR(64),
+
+    au.etl_updated
+FROM etl_reporting.aurum_transactions AS au
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.au_transactions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.au_transactions TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,32 @@
+name: miglitol_communication_sent
+description: Contains the information about communications sent to the users within
+  their migration processes
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the row.
+- name: migration_id
+  description: Identifier of the migration. Used to join to miglitol_migration on
+    miglitol_migration.id = miglitol_communication_sent.migration_id.
+- name: type
+  description: Type of communication {INVITATION, REJECTION, REMINDER_FIRST, REMINDER_SECOND,
+    REMINDER_THIRD, REMINDER_FOURTH, TECHNICAL_ISSUE}
+- name: sent_at
+  description: timestamp when the communication for migration was actually sent
+- name: created
+  description: timestamp when the row was created in the backend database.
+- name: updated
+  description: timestamp when the row was updated in the backend database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,155 @@
+name: Awv_Reports_Import
+schedule: "15 2 * * *"
+owner: reporting.de@n26.com
+tags:
+  - Import
+  - S3
+  - Treasury
+description:
+  Import AWV Reports files from S3 to DWH from data uploads.
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-awv-reports-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../bank_current_status.sql.jinja2
+        - templates/create_awv_reports_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: awv_reports_raw
+        view_name: awv_reports
+        sortkeys: none
+        diststyle: ALL
+
+  extract-awv-reports-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/AWV_report/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-awv-reports-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-awv-reports-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Awv_Reports_Import
+      source_job_name:
+        - extract-awv-reports-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        include_source: true
+        source_type: rdbms
+        fields:
+          - id
+          - booking_date
+          - purpose_of_payment
+          - type
+          - ba
+          - country_code
+          - identifier
+          - amount_in_eur
+          - cancel
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - id
+          - booking_date
+          - purpose_of_payment
+          - type
+          - ba
+          - country_code
+          - identifier
+          - amount_in_eur
+          - cancel
+          - etl_source_file
+          - batch_id
+
+  import-awv-reports-files:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-awv-reports-table
+      - transform-awv-reports-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: awv_reports_raw
+      manifest_path: awv_reports/Awv_Reports_Import/import-to-redshift/manifest
+      source_pipeline_name: Awv_Reports_Import
+      source_job_name: transform-awv-reports-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'YYYY-MM-DD'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - booking_date
+        - purpose_of_payment
+        - type
+        - ba
+        - country_code
+        - identifier
+        - amount_in_eur
+        - cancel
+        - etl_source_file
+        - batch_id
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: false
+        encoding: utf8

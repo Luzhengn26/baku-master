@@ -1,0 +1,250 @@
+name: Marketing_Lifecycle_Push_Notifications
+owner:
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Marketing
+description: "Import files with push notifications that were exported from SMC directly to S3 by the Lifecycle team."
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_lifecycle_push_s3.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: mktg_lifecycle_push_s3_raw
+        view_schema: etl_reporting_depr
+        view_name: mktg_lifecycle_push_s3
+        sortkeys: ['user_id', 'datetimesend']
+        distkey: user_id
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: marketing_cloud_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*export/push/\\d{8}_push_export.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf16
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Marketing_Lifecycle_Push_Notifications
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        ignore_null_byte: true
+        fields:
+          - ContactKey
+          - user_id
+          - AppName
+          - MessageName
+          - MessageID
+          - Campaigns
+          - DeviceID
+          - DateTimeSend
+          - MessageOpened
+          - OpenDate
+          - TimeInApp
+          - Platform
+          - PlatformVersion
+          - MessageStatus
+          - ServiceResponse
+          - GeofenceName
+          - Template
+          - Format
+          - PageName
+          - PushJobID
+          - InboxMessageDownloaded
+          - InboxMessageOpened
+          - IosMediaUrl
+          - AndroidMediaUrl
+          - MediaAlt
+          - Device_CreatedDate
+          - Device_ModifiedDate
+          - Device_OptInDate
+          - Device_OptInMethodID
+          - Device_OptInStatusID
+          - Device_OptOutDate
+          - Device_OptOutMethodID
+          - Device_OptOutStatusID
+          - Device_Source
+          - Device_Status
+          - HardwareId
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - ContactKey
+          - user_id
+          - AppName
+          - MessageName
+          - MessageID
+          - Campaigns
+          - DeviceID
+          - DateTimeSend
+          - MessageOpened
+          - OpenDate
+          - TimeInApp
+          - Platform
+          - PlatformVersion
+          - MessageStatus
+          - ServiceResponse
+          - GeofenceName
+          - Template
+          - Format
+          - PageName
+          - PushJobID
+          - InboxMessageDownloaded
+          - InboxMessageOpened
+          - IosMediaUrl
+          - AndroidMediaUrl
+          - MediaAlt
+          - Device_CreatedDate
+          - Device_ModifiedDate
+          - Device_OptInDate
+          - Device_OptInMethodID
+          - Device_OptInStatusID
+          - Device_OptOutDate
+          - Device_OptOutMethodID
+          - Device_OptOutStatusID
+          - Device_Source
+          - Device_Status
+          - HardwareId
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: mktg_lifecycle_push_s3_raw
+      manifest_path: import/Marketing_Lifecycle_Push_Notifications/import-files-to-redshift/manifest
+      source_pipeline_name: Marketing_Lifecycle_Push_Notifications
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - ContactKey
+        - user_id
+        - AppName
+        - MessageName
+        - MessageID
+        - Campaigns
+        - DeviceID
+        - DateTimeSend
+        - MessageOpened
+        - OpenDate
+        - TimeInApp
+        - Platform
+        - PlatformVersion
+        - MessageStatus
+        - ServiceResponse
+        - GeofenceName
+        - Template
+        - Format
+        - PageName
+        - PushJobID
+        - InboxMessageDownloaded
+        - InboxMessageOpened
+        - IosMediaUrl
+        - AndroidMediaUrl
+        - MediaAlt
+        - Device_CreatedDate
+        - Device_ModifiedDate
+        - Device_OptInDate
+        - Device_OptInMethodID
+        - Device_OptInStatusID
+        - Device_OptOutDate
+        - Device_OptOutMethodID
+        - Device_OptOutStatusID
+        - Device_Source
+        - Device_Status
+        - HardwareId
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_lifecycle_push_s3_view.sql.jinja2
+      run_mode: on-change

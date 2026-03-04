@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    user_id,
+    scoring_time,
+    -- risk_category,
+    -- risk_rating,
+    created,
+    updated,
+    -- weighting_model_version,
+    edd_request_id,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

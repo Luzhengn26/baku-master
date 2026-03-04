@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public_depr.luminol_edd_lifecycle_eligible_user CASCADE;
+
+CREATE VIEW public_depr.luminol_edd_lifecycle_eligible_user AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    eligible_at,
+    created,
+    updated,
+    legal_entity_type_id,
+    etl_updated
+FROM etl_reporting_depr.luminol_edd_lifecycle_eligible_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.luminol_edd_lifecycle_eligible_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.luminol_edd_lifecycle_eligible_user TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public_depr.luminol_edd_lifecycle_eligible_user
+ORDER BY 1 LIMIT 0;

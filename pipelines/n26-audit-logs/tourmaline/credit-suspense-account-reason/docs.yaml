@@ -1,0 +1,34 @@
+name: tourmaline_credit_suspense_account_reason
+description: 'Serves as an enumeration table that records reasons for incoming returns
+  failures in the incoming return process. It provides failure reason descriptions
+  with foreign key references to the related incoming return records. Key Columns:
+  id, name For further details, please refer to the [documentation](https://docs.google.com/document/d/1NomLXJfkDXC3w6bvI2iu7JeiK6h9eC4LwXXa4EYmF5s/edit#heading=h.bwhcx0io1r3g).'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the credit suspense account reason enumeration
+    record.
+- name: created
+  description: The date and time when the return status record was created, this column
+    is primary required & maintained by the DBA team. No application logic is applied
+    to this column.
+- name: updated
+  description: The date and time when the return status record was last updated, this
+    column is primary required & maintained by the DBA team. No application logic
+    is applied to this column.
+- name: name
+  description: The name or description of the reason a return has been credited into
+    the suspense account.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

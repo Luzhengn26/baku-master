@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.sf_n26_case_verification CASCADE;
+
+CREATE VIEW public.sf_n26_case_verification AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_n26_case_verification__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    systemmodstamp,
+    case_id,
+    method,
+    success_id,
+    verification_questions_id,
+    contact_id,
+    etl_updated
+FROM etl_reporting.sf_n26_case_verification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_n26_case_verification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_n26_case_verification TO {{ reader }};
+{%- endfor %}

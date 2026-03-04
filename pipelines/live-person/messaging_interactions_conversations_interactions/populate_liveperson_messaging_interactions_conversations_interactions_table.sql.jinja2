@@ -1,0 +1,68 @@
+-- analyze landing table because it was truncated and populated in the previous steps
+ANALYZE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+-- insert into staging table exploded transfers
+INSERT INTO {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} (
+    conversation_id,
+    brand_id,
+
+    assigned_agent_id,
+    assigned_agent_full_name,
+    assigned_agent_login_name,
+    assigned_agent_nickname,
+    interaction_time_l,
+    interaction_time,
+    interactive_sequence,
+    dialog_id,
+
+    etl_source_file,
+    batch_id
+)
+SELECT
+    t.conversation_id,
+    t.brand_id,
+
+    TRIM(i.assignedAgentId::VARCHAR)                AS assigned_agent_id,
+    TRIM(i.assignedAgentFullName::VARCHAR)          AS assigned_agent_full_name,
+    TRIM(i.assignedAgentLoginName::VARCHAR)         AS assigned_agent_login_name,
+    TRIM(i.assignedAgentNickname::VARCHAR)          AS assigned_agent_nickname,
+    i.interactionTimeL::BIGINT                      AS interaction_time_l,
+    i.interactionTime::TIMESTAMP WITH TIME ZONE     AS interaction_time,
+    i.interactiveSequence::BIGINT                   AS interactive_sequence,
+    TRIM(i.dialogId::VARCHAR)                       AS dialog_id,
+
+    t.etl_source_file,
+    t.batch_id
+FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS t, t.interactions AS i;
+
+ANALYZE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};
+
+-- delete records from the target table which's more recent counterpart is present in the stg table
+DELETE
+FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+USING {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    TRUE
+    AND stg.conversation_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.conversation_id
+    AND stg.brand_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.brand_id
+    AND stg.interactive_sequence = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.interactive_sequence
+    AND stg.interaction_time_l > {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.interaction_time_l;
+
+-- insert into target table
+INSERT INTO {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+SELECT *
+FROM {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }} AS target
+        WHERE
+            TRUE
+            AND stg.conversation_id = target.conversation_id
+            AND stg.brand_id = target.brand_id
+            AND stg.interactive_sequence = target.interactive_sequence
+    )
+QUALIFY ROW_NUMBER() OVER (PARTITION BY conversation_id, brand_id, interactive_sequence ORDER BY interaction_time_l DESC) = 1;  -- noqa: LT14
+
+-- Truncate landing / staging table
+TRUNCATE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+TRUNCATE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};

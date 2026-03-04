@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                          VARCHAR(64),
+    created                     BIGINT ENCODE ZSTD,
+    updated                     BIGINT ENCODE ZSTD,
+    creditdraft_id              VARCHAR(64),
+    is_success                  BOOLEAN,
+    provider                    VARCHAR(256),
+    duration                    BIGINT ENCODE ZSTD,
+    loan                        NUMERIC(32, 16) ENCODE ZSTD,
+    loan_asked                  NUMERIC(32, 16) ENCODE ZSTD,
+    rate                        NUMERIC(32, 16) ENCODE ZSTD,
+    effective_rate              NUMERIC(32, 16) ENCODE ZSTD,
+    interest                    NUMERIC(32, 16) ENCODE ZSTD,
+    insurance_fee               NUMERIC(32, 16) ENCODE ZSTD,
+    instalment_amount           NUMERIC(32, 16) ENCODE ZSTD,
+    ekf_url                     VARCHAR(256) ENCODE ZSTD,
+    more_info_needed            BOOLEAN,
+    provider_custom_1           VARCHAR(256) ENCODE ZSTD,
+    provider_custom_2           VARCHAR(256) ENCODE ZSTD,
+    total_payout                NUMERIC(32, 16),
+    total_to_repay              NUMERIC(32, 16),
+    last_instalment_amount      NUMERIC(32, 16),
+    status                      VARCHAR(256) ENCODE ZSTD,
+    provider_approved           BIGINT ENCODE ZSTD,
+    selected                    BOOLEAN,
+    commission_fee              NUMERIC(32, 16),
+    additional_account_required BOOLEAN,
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (id, updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

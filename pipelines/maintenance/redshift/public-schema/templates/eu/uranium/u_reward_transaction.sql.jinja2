@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.u_reward_transaction CASCADE;
+
+CREATE VIEW public.u_reward_transaction  AS
+SELECT
+    id,
+    trace_id,
+    user_id,
+    user_created,
+    account_id,
+    reward_id,
+    reward_type,
+    amount_cents,
+    currency,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.u_reward_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_reward_transaction OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_reward_transaction TO {{ reader }};
+{%- endfor %}

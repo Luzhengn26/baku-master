@@ -1,0 +1,20 @@
+name: Unit_Test_Pipeline
+jobs:
+  import-to-redshift-20240920110000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - unit_test_pipeline_20240920110000_table.sql.jinja2
+      # - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: unit_test_pipeline_20240920110000_audit_log
+        view_schema: etl_reporting
+        view_name: unit_test_pipeline
+        source_primary_keys: ['account_id']
+        sortkeys: ['unit', 'test', "pipeline"]
+        distkey: unit

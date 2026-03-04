@@ -1,0 +1,65 @@
+/*
+-- Since this public view uses a UDF it's better to keep udf's close to view
+
+create function pb_transaction_embargo__reason_for_hit_filter(reason_for_hit character varying) returns character varying
+    stable
+    language plpythonu
+as
+$$
+  if not reason_for_hit:
+      return None
+
+  reason = reason_for_hit.split('-')[0].strip()
+  valid_reasons = (
+      'BannedBic',
+      'BannedIbanHit',
+      'CountryWatchList',
+      'First Name Hit',
+      'FTRIncomingPayerAddr',
+      'FTRIncomingPayerAddress',
+      'IncomingAmountTooBig',
+      'Info4C',
+      'Info4CExtended',
+      'Last Name Hit',
+      'Length Match Reject',
+      'MacauHit',
+      'Malformed Request',
+      'OutgoingAmountTooBig',
+      'OutgoingToBannedBank',
+      'PotentialTakeoverAtt',
+      'PotentialTakeoverAttempt',
+      'ReferenceTextHit',
+      'Unique Character Mat',
+      'Unique Character Match Reject'
+  )
+  if reason in valid_reasons:
+      return reason[:20]
+  else:
+      return 'Unknown'
+$$;
+
+grant execute on function pb_transaction_embargo__reason_for_hit_filter(varchar) to data_admin;
+*/
+
+DROP VIEW IF EXISTS public.pb_transaction_embargo CASCADE;
+
+CREATE VIEW public.pb_transaction_embargo AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    status,
+    outgoing,
+    message_type,
+    message_id,
+    immediately_rejected,
+    pb_transaction_embargo__reason_for_hit_filter(reason_for_hit) AS reason_for_hit
+FROM etl_reporting.pb_transaction_embargo
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pb_transaction_embargo OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pb_transaction_embargo TO {{ reader }};
+{%- endfor %}

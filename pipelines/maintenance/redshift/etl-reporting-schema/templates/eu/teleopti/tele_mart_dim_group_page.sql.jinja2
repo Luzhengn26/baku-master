@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_group_page CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_group_page AS
+SELECT
+    group_page_id,
+    LOWER(group_page_code) AS group_page_code,
+    group_page_name,
+    group_page_name_resource_key,
+    LOWER(group_code) AS group_code,
+    group_name,
+    group_is_custom,
+    business_unit_id,
+    LOWER(business_unit_code) AS business_unit_code,
+    business_unit_name,
+    datasource_id,
+    insert_date,
+    datasource_update_date,
+    group_id
+FROM etl_reporting.teleopti_dim_group_page
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_group_page OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_group_page TO {{ reader }};
+{%- endfor %}

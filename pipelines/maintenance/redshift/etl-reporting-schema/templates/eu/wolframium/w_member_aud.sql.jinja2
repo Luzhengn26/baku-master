@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.w_member_aud CASCADE;
+
+CREATE VIEW etl_reporting.w_member_aud AS
+SELECT
+    wolf.id,
+    wolf.audit_rev_timestamp AS rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(wolf.audit_rev_timestamp) OVER(PARTITION BY wolf.id ORDER BY wolf.audit_rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    wolf.space_id,
+    wolf.user_id,
+    cmd_user.user_created,
+    wolf.status,
+    wolf.role,
+    wolf.audit_operation AS operation
+FROM etl_reporting.wolframium_member_audit_log AS wolf
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON wolf.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.w_member_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.w_member_aud TO {{ reader }};
+{%- endfor %}

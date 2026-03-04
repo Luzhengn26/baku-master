@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.np_status_update CASCADE;
+
+CREATE VIEW etl_reporting.np_status_update  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.sepa_status_update_id,
+    np.original_debtor_bic,
+    np.original_sepa_instruction_id,
+    np.original_sepa_instruction_type,
+    np.original_sepa_transaction_id,
+    np.scl_processing_date,
+    np.status,
+    np.rejection_reason,
+    np.response_status,
+    np.operation_id,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_status_update AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.np_status_update OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.np_status_update TO {{ reader }};
+{%- endfor %}

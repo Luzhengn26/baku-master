@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.mktg_cashback_input CASCADE;
+
+CREATE VIEW public.mktg_cashback_input AS
+SELECT
+    cashback_campaign_name,
+    market,
+    eligibility_tier,
+    campaign_description,
+    campaign_start_date,
+    campaign_end_date,
+    marketing_source,
+    marketing_source_identifier,
+    first_eligibility_action,
+    first_eligibility_symbol,
+    first_eligibility_value,
+    second_eligibility_action,
+    second_eligibility_symbol,
+    second_eligibility_value,
+    transaction_start_date,
+    transaction_end_date,
+    payout_start_date,
+    payout_end_date,
+    max_payouts,
+    cashback_percentage,
+    max_cashback_value,
+    transaction_type,
+    wallet,
+    reference_text,
+    merchant_name,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_cashback_input
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_cashback_input OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_cashback_input TO {{ reader }};
+{% endfor %}

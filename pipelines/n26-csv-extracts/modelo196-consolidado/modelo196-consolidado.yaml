@@ -1,0 +1,269 @@
+name: Import_Modelo196_Consolidado_Data
+schedule: "0 0 1 1 *"
+owner: reporting.es@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table modelo196_consolidado from s3:/n26-etl/@data_uploads/reg_reporting/Modelo196/Consolidado/*.csv
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_modelo196_consolidado_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: modelo196_consolidado_raw
+        view_schema: etl_reporting
+        view_name: modelo196_consolidado
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/reg_reporting/Modelo196/Consolidado/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Modelo196_Consolidado_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - ﻿idregistro
+          - nif_empresa
+          - tax_region
+          - tipocomunicacion
+          - ejercicio
+          - periodo
+          - nif_declarado
+          - nombre_declarado
+          - timestamppresentacion
+          - estadoenviolote
+          - csv_lote
+          - datosdeclarado_personalidad
+          - datosdeclarado_noresidencia_clavenoresidente
+          - datosdeclarado_excepcion
+          - datosdeclarado_direccioncomunicaciones_tipovia
+          - datosdeclarado_direccioncomunicaciones_nombrevia
+          - datosdeclarado_direccioncomunicaciones_tiponumeracion
+          - datosdeclarado_direccioncomunicaciones_numeroinmueble
+          - datosdeclarado_direccioncomunicaciones_municipionacional_codigo
+          - datosdeclarado_direccioncomunicaciones_municipionacional_codigoprovincia
+          - datosdeclarado_direccioncomunicaciones_municipionacional_codigopostal
+          - registrocuenta_clave
+          - registrocuenta_tipo
+          - registrocuenta_numtitulares
+          - registrocuenta_clavealta
+          - registrocuenta_fechacuenta_apertura
+          - registrocuenta_abandono
+          - registrocuenta_id_iban
+          - registrocuenta_moneda
+          - registrocuenta_porcentajeparticip
+          - registrocuenta_saldostotales_saldomedio4t
+          - registrocuenta_saldostotales_saldo31diciembre
+          - registrocuenta_saldostotales_totalabonos
+          - registrocuenta_saldostotales_totalcargos
+          - registrocuenta_rendmdinerarios_importe
+          - registrocuenta_rendmdinerarios_retencion_excepcion
+          - registrocuenta_rendmdinerarios_retencion_territorioespecial
+          - registrocuenta_rendmdinerarios_retencion_base
+          - registrocuenta_rendmdinerarios_retencion_importe
+          - registrocuenta_rendmespecie_importe
+          - registrocuenta_rendmespecie_ingcta_excepcion
+          - registrocuenta_rendmespecie_ingcta_territorioespecial
+          - registrocuenta_rendmespecie_ingcta_base
+          - registrocuenta_rendmespecie_ingcta_importe
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - ﻿idregistro
+          - nif_empresa
+          - tax_region
+          - tipocomunicacion
+          - ejercicio
+          - periodo
+          - nif_declarado
+          - nombre_declarado
+          - timestamppresentacion
+          - estadoenviolote
+          - csv_lote
+          - datosdeclarado_personalidad
+          - datosdeclarado_noresidencia_clavenoresidente
+          - datosdeclarado_excepcion
+          - datosdeclarado_direccioncomunicaciones_tipovia
+          - datosdeclarado_direccioncomunicaciones_nombrevia
+          - datosdeclarado_direccioncomunicaciones_tiponumeracion
+          - datosdeclarado_direccioncomunicaciones_numeroinmueble
+          - datosdeclarado_direccioncomunicaciones_municipionacional_codigo
+          - datosdeclarado_direccioncomunicaciones_municipionacional_codigoprovincia
+          - datosdeclarado_direccioncomunicaciones_municipionacional_codigopostal
+          - registrocuenta_clave
+          - registrocuenta_tipo
+          - registrocuenta_numtitulares
+          - registrocuenta_clavealta
+          - registrocuenta_fechacuenta_apertura
+          - registrocuenta_abandono
+          - registrocuenta_id_iban
+          - registrocuenta_moneda
+          - registrocuenta_porcentajeparticip
+          - registrocuenta_saldostotales_saldomedio4t
+          - registrocuenta_saldostotales_saldo31diciembre
+          - registrocuenta_saldostotales_totalabonos
+          - registrocuenta_saldostotales_totalcargos
+          - registrocuenta_rendmdinerarios_importe
+          - registrocuenta_rendmdinerarios_retencion_excepcion
+          - registrocuenta_rendmdinerarios_retencion_territorioespecial
+          - registrocuenta_rendmdinerarios_retencion_base
+          - registrocuenta_rendmdinerarios_retencion_importe
+          - registrocuenta_rendmespecie_importe
+          - registrocuenta_rendmespecie_ingcta_excepcion
+          - registrocuenta_rendmespecie_ingcta_territorioespecial
+          - registrocuenta_rendmespecie_ingcta_base
+          - registrocuenta_rendmespecie_ingcta_importe
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: modelo196_consolidado_raw
+      manifest_path: Import_Modelo196_Consolidado_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Modelo196_Consolidado_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - ﻿idregistro
+        - nif_empresa
+        - tax_region
+        - tipocomunicacion
+        - ejercicio
+        - periodo
+        - nif_declarado
+        - nombre_declarado
+        - timestamppresentacion
+        - estadoenviolote
+        - csv_lote
+        - datosdeclarado_personalidad
+        - datosdeclarado_noresidencia_clavenoresidente
+        - datosdeclarado_excepcion
+        - datosdeclarado_direccioncomunicaciones_tipovia
+        - datosdeclarado_direccioncomunicaciones_nombrevia
+        - datosdeclarado_direccioncomunicaciones_tiponumeracion
+        - datosdeclarado_direccioncomunicaciones_numeroinmueble
+        - datosdeclarado_direccioncomunicaciones_municipionacional_codigo
+        - datosdeclarado_direccioncomunicaciones_municipionacional_codigoprovincia
+        - datosdeclarado_direccioncomunicaciones_municipionacional_codigopostal
+        - registrocuenta_clave
+        - registrocuenta_tipo
+        - registrocuenta_numtitulares
+        - registrocuenta_clavealta
+        - registrocuenta_fechacuenta_apertura
+        - registrocuenta_abandono
+        - registrocuenta_id_iban
+        - registrocuenta_moneda
+        - registrocuenta_porcentajeparticip
+        - registrocuenta_saldostotales_saldomedio4t
+        - registrocuenta_saldostotales_saldo31diciembre
+        - registrocuenta_saldostotales_totalabonos
+        - registrocuenta_saldostotales_totalcargos
+        - registrocuenta_rendmdinerarios_importe
+        - registrocuenta_rendmdinerarios_retencion_excepcion
+        - registrocuenta_rendmdinerarios_retencion_territorioespecial
+        - registrocuenta_rendmdinerarios_retencion_base
+        - registrocuenta_rendmdinerarios_retencion_importe
+        - registrocuenta_rendmespecie_importe
+        - registrocuenta_rendmespecie_ingcta_excepcion
+        - registrocuenta_rendmespecie_ingcta_territorioespecial
+        - registrocuenta_rendmespecie_ingcta_base
+        - registrocuenta_rendmespecie_ingcta_importe
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_modelo196_consolidado_view.sql.jinja2

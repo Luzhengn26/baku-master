@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.rn_export_operation CASCADE;
+
+CREATE VIEW etl_reporting.rn_export_operation  AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    user_id,
+    password_failed_count,
+    status,
+    notified_at
+FROM etl_reporting.radon_export_operation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.rn_export_operation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.rn_export_operation TO {{ reader }};
+{%- endfor %}

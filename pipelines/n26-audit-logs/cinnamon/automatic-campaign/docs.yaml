@@ -1,0 +1,59 @@
+name: cinnamon_automatic_campaign
+description: Holds information about automated reward campaigns such as their duration,
+  eligibility and enrollment. These campaigns are used by the Rewards engine built
+  in cinnamon to automate the reward issuance process.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: ''
+- name: description
+  description: Campaign description
+- name: campaign_start
+  description: Date in which the campaign will start being active
+- name: campaign_end
+  description: Date after which the campaign will no longer be active
+- name: enrollment
+  description: Enrollment type. Examples are "NONE" or "EXTERNAL". External means
+    it allows user enrollment request from external N26 services. None means the campaign
+    does not require user enrollment
+- name: enrollment_start
+  description: Date in which the user enrollments in the campaign will start being
+    allowed. This will be null in the case enrollment is NONE
+- name: enrollment_end
+  description: Date in which the user enrollments in the campaign will no longer be
+    allowed. This will be null in the case enrollment is NONE
+- name: eligibility
+  description: Configuration in a JSON format used to check the user eligibility to
+    be enrolled in the campaign. It can contain multiple criterias such as tier, product
+    purpose, user country, etc.
+- name: recognizer_type
+  description: ''
+- name: recognizer_config
+  description: ''
+- name: rewarder_type
+  description: ''
+- name: rewarder_config
+  description: ''
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: reward_duration
+  description: Period in which rewards will be issued to a user enrolled in a campaign
+    after its enrollment date. The value is expressed following ISO 8601 (example
+    "P12M")
+- name: automatic_campaign_id
+  description: Campaign id (UUID format)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.cytosine_sumsub_attempt_provider_details CASCADE;
+
+CREATE VIEW public.cytosine_sumsub_attempt_provider_details AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    verification_attempt_id,
+    created,
+    updated,
+    level_name,
+    video_uploaded,
+    etl_updated
+FROM etl_reporting.cytosine_sumsub_attempt_provider_details
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cytosine_sumsub_attempt_provider_details OWNER TO {{ default_owner }};

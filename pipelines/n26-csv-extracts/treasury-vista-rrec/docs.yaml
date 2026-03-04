@@ -1,0 +1,57 @@
+name: import_treasury_vista_rrec_data
+description: ''
+columns:
+- name: rrec2_underlying_exposure_identifier
+  description: 'Underlying Exposure Identifier'
+- name: rrec3_original_collateral_identifier
+  description: 'Original Collateral Identifier'
+- name: rrec4_new_collateral_identifier
+  description: 'New Collateral Identifier'
+- name: rrec5_collateral_type
+  description: 'Collateral Type'
+- name: rrec6_geographic_region___collateral
+  description: 'Geographic Region - Collateral'
+- name: rrec7_occupancy_type
+  description: 'Occupancy Type'
+- name: rrec8_lien
+  description: 'Lien'
+- name: rrec9_property_type
+  description: 'Property Type'
+- name: rrec10_energy_performance_certificate_value
+  description: 'Energy Performance Certificate Value'
+- name: rrec11_energy_performance_certificate_provider_name
+  description: 'Energy Performance Certificate Provider Name'
+- name: rrec12_current_loan_to_value
+  description: 'Current Loan-To-Value'
+- name: rrec13_current_valuation_amount
+  description: 'Current Valuation Amount'
+- name: rrec13_currency
+  description: 'Current Valuation Amount Currency'
+- name: rrec14_current_valuation_method
+  description: 'Current Valuation Method'
+- name: rrec15_current_valuation_date
+  description: 'Current Valuation Date'
+- name: rrec16_original_loan_to_value
+  description: 'Original Loan-To-Value'
+- name: rrec17_original_valuation_amount
+  description: 'Original Valuation Amount'
+- name: rrec17_currency
+  description: 'Original Valuation Amount Currency'
+- name: rrec18_original_valuation_method
+  description: 'Original Valuation Method'
+- name: rrec19_original_valuation_date
+  description: 'Original Valuation Date'
+- name: rrec20_date_of_sale
+  description: 'Date Of Sale'
+- name: rrec21_sale_price
+  description: 'Sale Price'
+- name: rrec21_currency
+  description: 'Sale Price Currency'
+- name: rrec23_guarantor_type
+  description: 'Guarantor Type'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH
+- name: etl_source_file
+  description: The source file path from which the data was imported.

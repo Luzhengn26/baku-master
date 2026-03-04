@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.product_product CASCADE;
+
+CREATE VIEW public.product_product AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    product_id,
+    valid_from,
+    valid_until,
+    country,
+    --name,
+    fixed_rate,
+    percentage_rate,
+    --n26_fee_iban,
+    --n26_fee_bank_name,
+    --n26_fee_partner_name,
+    --reference_text,
+    --reference_to_original_operation,
+    --created,
+    --updated,
+    --delay_before_overdue_in_ms,
+    refund_reference_to_original_operation,
+    --refund_reference_text,
+    --id,
+    membership_version,
+    --updated_at,
+    etl_updated
+FROM etl_reporting.product_product
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_product OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.product_product TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gsheets_write_off_manual_adjustments CASCADE;
+
+CREATE VIEW public.gsheets_write_off_manual_adjustments AS
+SELECT
+    label,
+    month,
+    user_id,
+    value,
+    unit,
+    description,
+    business_owner,
+    etl_updated
+FROM etl_reporting.gsheets_write_off_manual_adjustments
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_write_off_manual_adjustments OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_write_off_manual_adjustments TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_write_off_manual_adjustments
+ORDER BY 1 LIMIT 0;

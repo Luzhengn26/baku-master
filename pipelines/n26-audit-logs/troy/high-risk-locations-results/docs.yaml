@@ -1,0 +1,47 @@
+name: troy_high_risk_locations_results
+description: 'This table stores data for the results of querying the high risk locations
+  rules initiative in Troy. Documentation can be found here: https://number26-jira.atlassian.net/wiki/spaces/ProdTech/pages/2812412128/LCS+-+High+Risk+Locations'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier for users
+- name: high_risk_locations_rule_descriptor
+  description: Unique descriptor for the high risk locations rule
+- name: detection_date
+  description: Date of detection of the rule entry
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was last updated
+- name: published
+  description: Boolean to specify whether the entry has been published to respective
+    stakeholder or not
+- name: legal_entity
+  description: Legal entity that customer belongs to (associated with local banking
+    licenses/existence of IBANs)
+- name: tnc_country_group
+  description: Our standard T&C country grouping - Core, Greater Europe (GrE), Non-Euro
+    (NEuro) and Other. UK included in core for historic analysis and filtering. Avoids
+    lengthy CASE statements.
+- name: country_tnc
+  description: Terms and conditions country
+- name: nationality
+  description: Nationality of the user
+- name: country_of_residence
+  description: Country of residence of the user
+- name: most_frequent_country_last_6_months
+  description: Most frequent country that the customer successfully logged in from
+    in the last 6 months
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

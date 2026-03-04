@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.magneton_portfolio_transfer_assets CASCADE;
+
+CREATE VIEW public.magneton_portfolio_transfer_assets AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    transfer_id,
+    asset_code,
+    created,
+    updated,
+    num_shares,
+    partner_transfer_id,
+    --settlement_reference,
+    etl_updated
+FROM etl_reporting.magneton_portfolio_transfer_assets
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_portfolio_transfer_assets OWNER TO {{ default_owner }};

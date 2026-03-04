@@ -1,0 +1,3 @@
+UPDATE siem.{{ table_name }}
+SET to_export = 'f', exported_at = SYSDATE
+WHERE to_export = 't';

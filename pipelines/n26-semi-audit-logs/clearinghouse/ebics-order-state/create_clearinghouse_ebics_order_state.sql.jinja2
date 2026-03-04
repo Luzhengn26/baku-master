@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                       INT,
+    order_number                             VARCHAR(255),
+    channel                                  INT,
+    state                                    INT,
+    start_time                               TIMESTAMP WITHOUT TIME ZONE,
+    payment_type                             VARCHAR(255),
+    file_number                              VARCHAR(255),
+    sum_amount                               DECIMAL(19,2),
+    number_of_payments                       INT,
+    status                                   VARCHAR(255),
+    created                                  TIMESTAMP WITHOUT TIME ZONE,
+    updated                                  TIMESTAMP WITHOUT TIME ZONE,
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

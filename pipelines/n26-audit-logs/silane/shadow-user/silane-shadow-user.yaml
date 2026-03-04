@@ -1,0 +1,194 @@
+name: Silane_Shadow_User
+schedule: 1-59/15 * * * *
+owner: acquire-signup@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Silane
+- Midnight_Run_Required
+description: Extract audit logs from Silane and filter data from the "shadow_user"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 238Mi
+jobs:
+  create-table-20250918123629:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_silane_shadow_user_20250918123629_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: silane_shadow_user_20250918123629_audit_log
+        source_primary_keys:
+        - id
+        view_name: silane_shadow_user
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+
+  set-default-value:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20250918123629
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: once
+      sql_template_paths:
+        - set_default_value.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: silane_shadow_user_20250918123629_audit_log
+
+  transform-raw-to-csv-20250918123629:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Silane_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)shadow_user(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.user_id
+        - row_data.email
+        - row_data.country
+        - row_data.locale
+        - row_data.channel
+        - row_data.utm_source
+        - row_data.utm_medium
+        - row_data.created_at
+        - row_data.closure_group
+        - row_data.duplicate_user_id
+        - row_data.duplicate_user_type
+        - row_data.product_preference
+        - row_data.utm_click_id
+        - row_data.platform
+        - row_data.signup_device_token
+        - row_data.unlocked
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250918123629:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250918123629
+    - transform-raw-to-csv-20250918123629
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: silane_shadow_user_20250918123629_audit_log
+      manifest_path: rdbms/Silane_Shadow_User/import-to-redshift-20250918123629/manifest
+      source_pipeline_name: Silane_Shadow_User
+      source_job_name: transform-raw-to-csv-20250918123629
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - user_id
+      - email
+      - country
+      - locale
+      - channel
+      - utm_source
+      - utm_medium
+      - created_at
+      - closure_group
+      - duplicate_user_id
+      - duplicate_user_type
+      - product_preference
+      - utm_click_id
+      - platform
+      - signup_device_token
+      - unlocked
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250918123629:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250918123629
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_silane_shadow_user_view.sql.jinja2

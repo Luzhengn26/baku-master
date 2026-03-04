@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.te_flags CASCADE;
+
+CREATE VIEW public.te_flags  AS
+SELECT
+    te.audit_rev_timestamp,
+    te.audit_operation,
+
+    te.created,
+    te.updated,
+    te.card_id,
+    te.type,
+    te.enabled,
+    te.synced,
+
+    te.etl_updated
+FROM etl_reporting.tellurium_flags AS te
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.te_flags OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.te_flags TO {{ reader }};
+{%- endfor %}

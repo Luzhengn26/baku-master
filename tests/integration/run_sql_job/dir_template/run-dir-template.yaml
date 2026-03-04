@@ -1,0 +1,46 @@
+name: Baku_Test_Dir_Template_Query
+tags:
+  - Test
+description: Test if we can run a simple pipeline with directories as template in a RunSqlJob.
+default_active_state: true
+regions:
+  - local
+
+jobs:
+
+  run-all-queries-1:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      sql_template_paths:
+        - templates/*
+
+  run-all-queries-2:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      sql_template_paths:
+        - templates/*.sql.jinja2
+
+  run-all-queries-3:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      sql_template_paths:
+        - templates/query_one.sql.jinja2
+        - templates/query_two.sql.jinja2
+
+  run-all-queries-4:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      sql_template_paths:
+        - templates/query_one.sql.jinja2

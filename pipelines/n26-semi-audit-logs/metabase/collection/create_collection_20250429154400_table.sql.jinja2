@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER,
+    name                   VARCHAR(256),
+    description            VARCHAR(2048),
+    archived               BOOLEAN,
+    location               VARCHAR(256),
+    personal_owner_id      INTEGER,
+    slug                   VARCHAR(510),
+    namespace              VARCHAR(256),
+    authority_level        VARCHAR(256),
+    entity_id              VARCHAR(256),
+    created_at             TIMESTAMPTZ,
+    type                   VARCHAR(64),
+    is_sample              BOOLEAN,
+    archive_operation_id   CHAR(36),
+    archived_directly      BOOLEAN,
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(id)
+SORTKEY(id);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

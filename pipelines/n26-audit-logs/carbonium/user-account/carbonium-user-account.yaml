@@ -1,0 +1,191 @@
+name: Carbonium_User_Account
+schedule: 21-59/30 * * * *
+owner:
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Carbonium
+- SparkDataDep
+description: Extract audit logs from Carbonium and filter data from the "user_account" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- dev
+- live
+resources:
+  cpu: 580m
+  memory: 312Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Carbonium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)user_account(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.account_id
+        - row_data.created
+        - row_data.updated
+        - row_data.user_role
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_carbonium_user_account_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: carbonium_user_account_audit_log
+        sortkeys: ['user_id', 'audit_rev_timestamp']
+        distkey: user_id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status_materialized.sql.jinja2
+      - create_carbonium_user_account_audit_log_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: carbonium_user_account_audit_log
+        view_schema: etl_reporting
+        view_name: carbonium_user_account
+        historical_view_schema: etl_reporting
+        historical_view_name: carbonium_user_account_audit_log
+        source_primary_keys:
+          - user_id
+          - account_id
+        sortkeys:
+          - user_role
+          - user_id
+        distkey: user_id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: carbonium_user_account_audit_log
+      manifest_path: rdbms/Carbonium_User_Account/import-to-redshift/manifest
+      source_pipeline_name: Carbonium_User_Account
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - account_id
+      - created
+      - updated
+      - user_role
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-views
+      - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+          - ods.carbonium_user_account_latest_update_mv
+          - etl_reporting.carbonium_user_account_mv
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_carbonium_user_account_view.sql.jinja2

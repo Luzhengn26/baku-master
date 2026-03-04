@@ -1,0 +1,128 @@
+name: Dutch_Mortgages_Import_Bo_Rekeningbeheer_Aanvullende_Boeking_L_Data
+schedule: 0 9 * * *
+owner: mark.vandergeer@n26.com
+tags:
+- Import
+- S3
+- CSV
+- Dutch_Mortgage
+description: Import delimiter separated files to bo_account_management_supplementary_booking_l
+regions:
+  - fra
+resources:
+  cpu: 530m
+  memory: 237Mi
+jobs:
+  create-bo-account-management-supplementary-booking-l-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../csv_extracts_current_status.sql.jinja2
+      - create_bo_account_management_supplementary_booking_l_table.sql.jinja2
+      template_variables:
+        table_name: bo_account_management_supplementary_booking_l_raw
+        view_name: bo_account_management_supplementary_booking_l
+  transform-bo-account-management-supplementary-booking-l-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+      - extract-dm-archive-files
+      source_file_filter: .*/N26_BO_Rekeningbeheer_aanvullende_boeking_l_\d{8}.csv$
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ;
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        escapechar: "\\"
+        quoting: 0
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        fields:
+        - nr_rel_bkng
+        - kd_srt_rek
+        - kd_srt_bkng
+        - nr_bnk_gro_begnstgde
+        - nr_lnng_bestm
+        - nr_lnngdl_bestm
+        - nr_pls_bestm
+        - toel_bestm_bkng
+        - batch_id
+        - etl_source_file
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-bo-account-management-supplementary-booking-l-table
+    - transform-bo-account-management-supplementary-booking-l-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bo_account_management_supplementary_booking_l_raw
+      manifest_path: bo_account_management_supplementary_booking_l/Dutch_Mortgages_Import_Bo_Rekeningbeheer_Aanvullende_Boeking_L_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Bo_Rekeningbeheer_Aanvullende_Boeking_L_Data
+      source_job_name: transform-bo-account-management-supplementary-booking-l-reports
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - nr_rel_bkng
+      - kd_srt_rek
+      - kd_srt_bkng
+      - nr_bnk_gro_begnstgde
+      - nr_lnng_bestm
+      - nr_lnngdl_bestm
+      - nr_pls_bestm
+      - toel_bestm_bkng
+      - batch_id
+      - etl_source_file
+      input:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-bo-account-management-supplementary-booking-l-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_bo_account_management_supplementary_booking_l_view.sql.jinja2
+      run_mode: on-change

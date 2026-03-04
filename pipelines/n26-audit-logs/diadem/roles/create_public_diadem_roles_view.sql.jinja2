@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.diadem_roles CASCADE;
+
+CREATE VIEW public.diadem_roles AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    role_name,
+    description,
+    application_id,
+    is_privileged,
+    environment,
+    region,
+    draft_id,
+    status,
+    etl_updated
+FROM etl_reporting.diadem_roles
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diadem_roles OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.diadem_roles TO {{ reader }};
+{%- endfor %}

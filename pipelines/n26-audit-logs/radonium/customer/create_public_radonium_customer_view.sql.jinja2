@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.radonium_customer CASCADE;
+
+CREATE VIEW public.radonium_customer AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    --primary_account_id,
+    legal_entity,
+    opened_at,
+    closed_at,
+    --secondary_account_ids,
+    is_kyc_completed,
+    is_high_risk_customer,
+    state,
+    expired_data_types,
+    --next_event_at,
+    --sequence_number,
+    buffer_period_passed,
+    lifecycle_rule_id,
+    --retention_period_event_outdated,
+    account_ids,
+    etl_updated
+FROM etl_reporting.radonium_customer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.radonium_customer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.radonium_customer TO {{ reader }};
+{%- endfor %}

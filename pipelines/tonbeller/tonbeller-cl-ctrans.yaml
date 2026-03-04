@@ -1,0 +1,356 @@
+name: Tonbeller_CL_CTRANS_Import
+schedule: "45 18 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller CTRANS table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 237Mi
+jobs:
+  create-cl-ctrans-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_ctrans.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_ctrans_raw
+        view_name: tonbeller_cl_ctrans
+
+  extract-cl-ctrans:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-ctrans-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: CTRANS
+        source_columns:
+        - INSTITUTSNR
+        - KD_KUNDNR
+        - KT_GESCHART
+        - KT_KTONR
+        - KT_GESCHNR
+        - KT_WAEISO
+        - BUCHDAT
+        - GESCHNR_TRANSAKT
+        - VALUTADAT
+        - TXTSCHL
+        - PRN
+        - FK_WAEISO
+        - BETRAGSOLL
+        - BETRAGHABEN
+        - FILIAL_ID
+        - GEGENLAND
+        - GEGENLANDTEXT
+        - GEGENKTO
+        - GEGENBLZ
+        - GEGENNAME
+        - VW1
+        - VW2
+        - VW3
+        - VW4
+        - BARJN
+        - TR_KZE_01
+        - TR_KZE_02
+        - TR_KZE_03
+        - TR_KZE_04
+        - TR_KZE_05
+        - TR_KZE_06
+        - TR_KZE_07
+        - TR_KZE_08
+        - TR_KZE_09
+        - TR_KZE_10
+        - TR_KZE_11
+        - TR_KZE_12
+        - TR_KZE_13
+        - TR_KZE_14
+        - TR_KZE_15
+        - TR_KZE_16
+        - TR_KZE_17
+        - TR_KZE_18
+        - TR_KZE_19
+        - TR_KZE_20
+        - TR_KZE_21
+        - TR_KZE_22
+        - TR_KZE_23
+        - TR_KZE_24
+        - BETRWAE
+        - LIEFERDAT
+        - ZW_KONTO_JN
+        - TR_ALIAS
+        - TR_FUNDSTELLE
+        - TR_TREFFERPROZ
+        - TR_NCCT_LAND
+        - TR_EMPLNO
+        - TRANSTIMESTAMP
+        - CONTRA_CUSTNO
+        - ANALYTICAL_TRANS_CODE
+        - EARLY_LIQUIDATION_FLAG
+        - CONTRA_EMPLNO
+        - CONTRA_ACC_OWNER_FLAG
+        - OWNER_EMPLNO
+        - VORSYSTEM
+        - VW_EXT
+        - HISTVON
+        - HISTBIS
+        - TA_KUERZEL
+        - VFA_LFD_NR
+        - KOMMENTAR
+        - BETRKT
+        - TR_SP_01
+        - TR_SP_02
+        - TR_SP_03
+        - TR_SP_04
+        - TR_SP_05
+        - TR_SP_06
+        - TR_SP_07
+        - TR_SP_08
+        - TR_SP_09
+        - TR_SP_10
+        - TR_SP_11
+        - TR_SP_12
+        - TR_SP_13
+        - TR_SP_14
+        - TR_SP_15
+        - TR_SP_16
+        - TR_SP_17
+        - TR_SP_18
+        - TR_SP_19
+        - TR_SP_20
+        - TR_SP_21
+        - TR_SP_22
+        - TR_SP_23
+        - TR_SP_24
+        - TR_SP_25
+        - TR_SP_26
+        - TR_SP_27
+        - TR_SP_28
+        - TR_SP_29
+        - TR_SP_30
+        - TR_SP_31
+        - TR_SP_32
+        - TR_SP_33
+        - TR_SP_34
+        - TR_SP_35
+        - TR_SP_36
+        - TR_SP_37
+        - TR_SP_38
+        - TR_SP_39
+        - TR_SP_40
+        - TR_SP_41
+        - TR_SP_42
+        - TR_SP_43
+        - TR_SP_44
+        - TR_SP_45
+        - TR_SP_46
+        - TR_SP_47
+        - TR_SP_48
+        - TR_NP_01
+        - TR_NP_02
+        - TR_NP_03
+        - TR_NP_04
+        - TR_NP_05
+        - TR_NP_06
+        - TR_NP_07
+        - TR_NP_08
+        - TR_NP_09
+        - TR_NP_10
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-ctrans-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-ctrans
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_ctrans_raw
+      manifest_path: rdbms/Tonbeller_CL_CTRANS_Import/manifest
+      source_pipeline_name: Tonbeller_CL_CTRANS_Import
+      source_job_name: extract-cl-ctrans
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - institutsnr
+        - kd_kundnr
+        - kt_geschart
+        - kt_ktonr
+        - kt_geschnr
+        - kt_waeiso
+        - buchdat
+        - geschnr_transakt
+        - valutadat
+        - txtschl
+        - prn
+        - fk_waeiso
+        - betragsoll
+        - betraghaben
+        - filial_id
+        - gegenland
+        - gegenlandtext
+        - gegenkto
+        - gegenblz
+        - gegenname
+        - vw1
+        - vw2
+        - vw3
+        - vw4
+        - barjn
+        - tr_kze_01
+        - tr_kze_02
+        - tr_kze_03
+        - tr_kze_04
+        - tr_kze_05
+        - tr_kze_06
+        - tr_kze_07
+        - tr_kze_08
+        - tr_kze_09
+        - tr_kze_10
+        - tr_kze_11
+        - tr_kze_12
+        - tr_kze_13
+        - tr_kze_14
+        - tr_kze_15
+        - tr_kze_16
+        - tr_kze_17
+        - tr_kze_18
+        - tr_kze_19
+        - tr_kze_20
+        - tr_kze_21
+        - tr_kze_22
+        - tr_kze_23
+        - tr_kze_24
+        - betrwae
+        - lieferdat
+        - zw_konto_jn
+        - tr_alias
+        - tr_fundstelle
+        - tr_trefferproz
+        - tr_ncct_land
+        - tr_emplno
+        - transtimestamp
+        - contra_custno
+        - analytical_trans_code
+        - early_liquidation_flag
+        - contra_emplno
+        - contra_acc_owner_flag
+        - owner_emplno
+        - vorsystem
+        - vw_ext
+        - histvon
+        - histbis
+        - ta_kuerzel
+        - vfa_lfd_nr
+        - kommentar
+        - betrkt
+        - tr_sp_01
+        - tr_sp_02
+        - tr_sp_03
+        - tr_sp_04
+        - tr_sp_05
+        - tr_sp_06
+        - tr_sp_07
+        - tr_sp_08
+        - tr_sp_09
+        - tr_sp_10
+        - tr_sp_11
+        - tr_sp_12
+        - tr_sp_13
+        - tr_sp_14
+        - tr_sp_15
+        - tr_sp_16
+        - tr_sp_17
+        - tr_sp_18
+        - tr_sp_19
+        - tr_sp_20
+        - tr_sp_21
+        - tr_sp_22
+        - tr_sp_23
+        - tr_sp_24
+        - tr_sp_25
+        - tr_sp_26
+        - tr_sp_27
+        - tr_sp_28
+        - tr_sp_29
+        - tr_sp_30
+        - tr_sp_31
+        - tr_sp_32
+        - tr_sp_33
+        - tr_sp_34
+        - tr_sp_35
+        - tr_sp_36
+        - tr_sp_37
+        - tr_sp_38
+        - tr_sp_39
+        - tr_sp_40
+        - tr_sp_41
+        - tr_sp_42
+        - tr_sp_43
+        - tr_sp_44
+        - tr_sp_45
+        - tr_sp_46
+        - tr_sp_47
+        - tr_sp_48
+        - tr_np_01
+        - tr_np_02
+        - tr_np_03
+        - tr_np_04
+        - tr_np_05
+        - tr_np_06
+        - tr_np_07
+        - tr_np_08
+        - tr_np_09
+        - tr_np_10
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

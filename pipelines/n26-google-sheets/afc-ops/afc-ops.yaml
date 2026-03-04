@@ -1,0 +1,137 @@
+name: Import_Afc_Ops_Data
+schedule: "0 */5 * * *"
+owner: caner.bulut@n26.com
+tags:
+  - Import
+  - S3
+  - Google_Sheets
+  - afc_ops
+description: Extract google sheet data from sheet_id -> 1wnBhVPb1EgyrA4_SG4k3Cvn4x6YG-Msk5xWJcq5lF44 and tab_name -> afc_ops.
+regions:
+  - fra
+
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1wnBhVPb1EgyrA4_SG4k3Cvn4x6YG-Msk5xWJcq5lF44 # example sheet_id (https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit#gid=0)
+        tab_name: afc_ops
+        tab_columns:
+          - ds
+          - business_line_alias
+          - country_iban
+          - channel
+          - forecast
+          - pre_kyc_forecast
+          - kycc_forecast
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_afc_ops_table.sql.jinja2
+        - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_afc_ops_raw
+        view_schema: etl_reporting
+        view_name: gsheets_afc_ops
+        sortkeys: ['snapshot_time']
+        diststyle: AUTO
+        
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_gsheets_afc_ops_view.sql.jinja2
+
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-gsheets-data
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_afc_ops_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Afc_Ops_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - snapshot_time
+        - ds
+        - business_line_alias
+        - country_iban
+        - channel
+        - forecast
+        - pre_kyc_forecast
+        - kycc_forecast
+        - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ","
+        quotechar: '"'
+        nullchar: ""
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_afc_ops_raw
+        snapshot_limit: 10

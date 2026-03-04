@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.wolframium_activity_log CASCADE;
+
+CREATE VIEW public.wolframium_activity_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    activity_type,
+    space_id,
+    initiator_user_id,
+    initiator_role,
+    --metadata,
+    --updated,
+    etl_updated
+FROM etl_reporting.wolframium_activity_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wolframium_activity_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.wolframium_activity_log TO {{ reader }};
+{%- endfor %}

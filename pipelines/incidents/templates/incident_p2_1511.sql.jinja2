@@ -1,0 +1,77 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1511';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users as (
+    SELECT DISTINCT user_id
+    FROM public.cr_user_account
+    WHERE account_id in (
+      'dbc6d0f7-8100-44da-aa72-9de8e267574b',
+      '8ce8b33b-f8a8-4d32-a9c0-759d16fd26fe',
+      '26914b0a-ed26-4ed1-b13c-009e3e99f30f',
+      'd4487d8d-9f7e-4aab-b0c6-ff3e5df59cd2',
+      '40d7a7e9-60af-42ce-b2fd-c9f956a703f9',
+      'd0354b49-361e-45e6-9486-6949bae76b3e',
+      '3b850241-1fb1-45b3-8ebb-1b3e703b099e',
+      'bff0844b-080b-462b-8418-01a4d561aaaa',
+      '0132c594-7b26-47c6-9aff-d32444efff59',
+      '29178d76-e2aa-44f4-9eeb-d928726e54ac',
+      '06739277-7b3e-4f91-9449-72602d21fa30',
+      'ece8715c-4f50-447c-8a85-46197592d90d',
+      '4e5f0db0-ab35-47dc-ad12-e64f992b42bd',
+      '8b1e5da9-27b3-453f-8295-b37d113ca75e',
+      'b14d9ad4-4ff4-4a31-97a0-932fb69af6a6',
+      'cc45ef37-0e9c-4d99-bb8b-160eb6e65234',
+      '53a9836f-c81b-4c48-8f58-d3929d1edbcd',
+      'a5bb3256-a82a-48a4-915d-b09cdc696831',
+      '0d2e5cfc-9296-44ed-8219-99cbc0f194e8',
+      '069518dd-ab51-4e18-ade3-931712684183',
+      '33ce53e6-aeb9-4836-9eb0-38635471f9c0',
+      '9e03de42-bf54-4098-92ef-6dc2532ea855',
+      '9c932324-8567-4b10-80e3-1a4ad8c9b38d',
+      '2370582c-6055-4b70-ab59-518dbd383875',
+      '2536fd9d-36bc-479a-aed9-b917f9d86b04',
+      '246c47f1-4271-4aa9-a940-6b174b9d6fbb',
+      '2ffed6a0-7e22-42ef-b212-d2bb914b251a',
+      '1f3b1537-1bac-42ff-a1a9-1d87815a8fcc',
+      'e149b9f8-2279-479a-8cf6-94016a038c5e',
+      '8979a38e-a65a-4f35-af41-20c54dad30ce',
+      '04d1fe3a-aad3-4610-af9b-7d964bc6a8dd',
+      'b9c4ba80-5516-454a-b7ae-33f07d337026',
+      'c107e914-f063-470c-9463-1cb664e91207',
+      'f2480ab4-48a1-4ce6-b51e-bc1010280b0f',
+      '5019a2e9-e1e5-4384-a9b4-c156eea5cac6',
+      'c51e1457-3169-4262-8493-6366f065e903',
+      'ece8715c-4f50-447c-8a85-46197592d90d',
+      'ecfcf7f0-3cb3-40ab-847c-bed4aa5d39b3',
+      '43cf8bc1-9eb7-4bc4-83d5-03c9106bd6aa',
+      'c4745e3f-d179-4fc7-93cf-e16053ec72ed',
+      'f1711145-3b8e-4658-bd6f-aeaf08944acd',
+      'e67e67b5-5da8-4378-ad3a-6221e786ade0',
+      '69b0d670-2f6f-447d-be9d-0d21c4f003ec',
+      '19f7ebb5-5fd1-4a37-986c-3579f5fb2509',
+      '85009658-05a2-43f3-af33-ae999dbc5efc',
+      '29e7fb1e-7351-4132-86b9-5da8f499ef79',
+      '5f202332-76c6-4d7b-bfb0-868fbaa0f7d2',
+      '8b4e7dfe-37b3-4267-9e70-6c75b1c3a029',
+      '396f7a3c-3356-4770-8ec2-08058551525d',
+      '5e586f8e-c921-482c-9fc4-85871c4ea5ee',
+      '5783edeb-86aa-45b0-a69e-cdc9cc5f2ca8',
+      'e5576cc3-2b00-4d04-9053-04030c9cd042'
+    )
+  )
+  SELECT
+    '2021-06-30' :: DATE AS incident_start,
+    '2021-07-01' :: DATE AS incident_end,
+    '1511' AS incident_id,
+    2 AS incident_type,
+    u.user_id,
+    'query' AS source,
+    CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+  LEFT JOIN etl_reporting.{{ table_name }} i
+         ON i.user_id = u.user_id
+         AND i.incident_id = '1511'
+  WHERE i.user_id IS NULL;

@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.silicon_answer CASCADE;
+
+CREATE VIEW public.silicon_answer AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    survey_id,
+    step_id,
+    platform,
+    locale,
+    app_version,
+    created,
+    updated,
+    option_id,
+    text,
+    step_type,
+    -- kycc_date,
+    tier,
+    tnc_country,
+    submission_id,
+    extra_metadata,
+    kycc_age,
+    --user_id,
+    etl_updated
+FROM etl_reporting.silicon_answer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_answer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.silicon_answer TO {{ reader }};
+{%- endfor %}

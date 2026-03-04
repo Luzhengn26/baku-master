@@ -1,0 +1,33 @@
+name: simendan_travel_contracts
+description: This table stores information about travel eSim contracts with N26 customers.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to identify a contract
+- name: user_id
+  description: N26 user ID
+- name: contract_flow_type
+  description: Type of contract flow e.g. ESIM_TRAVEL
+- name: plan_offering_id
+  description: ''
+- name: status
+  description: Status of the contract e.g. PENDING, SIGNED
+- name: created
+  description: Timestamp for when a travel_contract was created (db technical field)
+- name: updated
+  description: Timestamp for when a travel_contract was updated (db technical field)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: travel_plan_offering_id
+  description: Id of the travel plan offering the contract is for
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

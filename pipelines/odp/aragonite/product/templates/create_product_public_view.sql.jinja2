@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    product_id,
+    created,
+    updated,
+    product_category,
+    product_purpose,
+    product_group,
+    product_ownership,
+    product_classification_type,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

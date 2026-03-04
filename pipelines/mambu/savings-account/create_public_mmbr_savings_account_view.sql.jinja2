@@ -1,0 +1,52 @@
+DROP VIEW IF EXISTS public.mmbr_savings_account CASCADE;
+CREATE VIEW public.mmbr_savings_account AS
+SELECT
+    etl_updated,
+    encoded_key,
+    account_holder_key,
+    account_holder_type,
+    account_state,
+    account_type,
+    accrued_interest,
+    balance,
+    closed_date,
+    creation_date,
+    approved_date,
+    activation_date,
+    last_account_appraisal_date,
+    last_interest_calculation_date,
+    last_interest_stored_date,
+    last_modified_date,
+    maturity_date,
+    max_withdrawal_amount,
+    product_type_key,
+    recommended_deposit_amount,
+    target_amount,
+    overdraft_interest_accrued,
+    overdraft_amount,
+    interest_due,
+    fees_due,
+    overdraft_limit,
+    overdraft_expiry_date,
+    allow_overdraft,
+    locked_balance,
+    interest_payment_point,
+    withholding_tax_source_key,
+    last_overdraft_interest_review_date,
+    line_of_credit_key,
+    interest_settings_key,
+    overdraft_interest_settings_key,
+    locked_date,
+    currency_code,
+    last_set_to_arrears_date,
+    assigned_branch_key,
+    id,
+    updated_etl
+FROM etl_reporting.mmbr_savings_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_savings_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_savings_account TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.valium_chat_access_token CASCADE;
+
+CREATE VIEW public.valium_chat_access_token AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    chat_certification_id,
+    used_at,
+    expires,
+    app_version,
+    device_pairing_status,
+    device_token,
+    --user_ip,
+    --user_location_city_name,
+    --user_location_country_name,
+    --user_location_latitude,
+    --user_location_longitude,
+    etl_updated
+FROM etl_reporting.valium_chat_access_token
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.valium_chat_access_token OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.valium_chat_access_token TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.valium_chat_access_token
+ORDER BY 1 LIMIT 0;

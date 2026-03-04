@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.gsc_page_rank CASCADE;
+CREATE OR REPLACE VIEW public.gsc_page_rank AS
+WITH last_state AS (
+    SELECT
+        date,
+        query,
+        page,
+        country,
+        device,
+        MAX(etl_source_file) AS etl_source_file
+    FROM etl_reporting.gsc_page_rank
+    GROUP BY date, query, page, country, device
+)
+SELECT
+    t.date,
+    t.query,
+    t.page,
+    t.country,
+    t.device,
+    t.clicks,
+    t.ctr,
+    t.impressions,
+    t.average_position,
+    t.date_updated,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.gsc_page_rank AS t
+INNER JOIN last_state
+    USING (date, query, page, country, device, etl_source_file)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsc_page_rank OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsc_page_rank TO {{ reader }};
+{%- endfor %}

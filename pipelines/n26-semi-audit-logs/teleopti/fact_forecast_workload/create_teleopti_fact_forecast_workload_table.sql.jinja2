@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date_id                                    INTEGER,
+    interval_id                                INTEGER                  NOT NULL,
+    start_time                                 TIMESTAMP                NOT NULL,
+    workload_id                                INTEGER                  NOT NULL,
+    scenario_id                                INTEGER                  NOT NULL,
+    end_time                                   TIMESTAMP,
+    skill_id                                   INTEGER,
+    forecasted_calls                           NUMERIC(19, 2),
+    forecasted_emails                          NUMERIC(19, 2),
+    forecasted_backoffice_tasks                NUMERIC(19, 2),
+    forecasted_campaign_calls                  NUMERIC(19, 2),
+    forecasted_calls_excl_campaign             NUMERIC(19, 2),
+    forecasted_talk_time_s                     NUMERIC(19, 2),
+    forecasted_campaign_talk_time_s            NUMERIC(19, 2),
+    forecasted_talk_time_excl_campaign_s       NUMERIC(19, 2),
+    forecasted_after_call_work_s               NUMERIC(19, 2),
+    forecasted_campaign_after_call_work_s      NUMERIC(19, 2),
+    forecasted_after_call_work_excl_campaign_s NUMERIC(19, 2),
+    forecasted_handling_time_s                 NUMERIC(19, 2),
+    forecasted_campaign_handling_time_s        NUMERIC(19, 2),
+    forecasted_handling_time_excl_campaign_s   NUMERIC(19, 2),
+    period_length_min                          NUMERIC(19, 2),
+    business_unit_id                           INTEGER,
+    datasource_id                              INTEGER,
+    insert_date                                TIMESTAMP,
+    update_date                                TIMESTAMP,
+    datasource_update_date                     TIMESTAMP,
+
+    batch_id                                   TEXT,
+    etl_updated                                TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (interval_id)
+SORTKEY (interval_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

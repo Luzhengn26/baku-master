@@ -1,0 +1,32 @@
+{% for suffix in ["landing","current"] %}
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }}_{{ suffix }} (
+    id                                      VARCHAR(36),
+    accountId                               VARCHAR(36),
+    transactionType                         VARCHAR(256),
+    matcher                                 VARCHAR(4000),
+    record_extraction_timestamp             TIMESTAMP WITH TIME ZONE,
+
+    batch_id                                VARCHAR(36) NOT NULL,
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+COMPOUND SORTKEY (id)
+ENCODE AUTO;
+
+ALTER TABLE ods.{{ table_name }}_{{ suffix }} OWNER TO {{ default_owner }};
+{% endfor %}
+
+DROP VIEW IF EXISTS {{ view_schema }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    accountId,
+    transactionType,
+    matcher,
+    record_extraction_timestamp,
+    batch_id,
+    etl_updated
+FROM ods.{{ table_name }}_current
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema }}.{{ view_name }} OWNER TO {{ default_owner }};

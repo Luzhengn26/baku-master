@@ -1,0 +1,178 @@
+name: Import_Cash26_Viafintech_Data
+owner: nivedhitha.rajasekaran@n26.com
+schedule: "*/30 11-16 * * *"
+tags:
+  - Import
+  - S3
+  - CSV
+  - cash26_viafintech
+description: Import delimiter separated files for table cash26_viafintech from s3:/n26-etl/@data_uploads/cash26_viafintech/*.csv
+regions:
+  - fra
+resources:
+  cpu: 590m
+  memory: 264Mi
+jobs:
+  create-cash26-viafintech-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_cash26_viafintech_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cash26_viafintech_raw
+        view_schema: etl_reporting
+        view_name: cash26_viafintech
+        sortkeys: auto
+        distkey: customer_id
+
+  extract-cash26-viafintech-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/cash26_viafintech/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-cash26-viafintech-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-cash26-viafintech-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Cash26_Viafintech_Data
+      source_job_name:
+        - extract-cash26-viafintech-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - pay_date
+          - pay_time
+          - transaction_id
+          - reference_id
+          - customer_id
+          - amount
+          - currency
+          - type
+          - invoiced_amount
+          - invoiced_state
+          - fee
+          - created_at
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - pay_date
+          - pay_time
+          - transaction_id
+          - reference_id
+          - customer_id
+          - amount
+          - currency
+          - type
+          - invoiced_amount
+          - invoiced_state
+          - fee
+          - created_at
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-cash26-viafintech-table
+      - transform-cash26-viafintech-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cash26_viafintech_raw
+      manifest_path: Import_Cash26_Viafintech_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Cash26_Viafintech_Data
+      source_job_name: transform-cash26-viafintech-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - pay_date
+        - pay_time
+        - transaction_id
+        - reference_id
+        - customer_id
+        - amount
+        - currency
+        - type
+        - invoiced_amount
+        - invoiced_state
+        - fee
+        - created_at
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-cash26-viafintech-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_cash26_viafintech_view.sql.jinja2

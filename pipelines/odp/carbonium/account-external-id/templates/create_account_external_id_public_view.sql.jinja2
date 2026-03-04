@@ -1,0 +1,13 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    account_id,
+    external_id,
+    external_id_type,
+    created,
+    updated,
+    active,
+    assigned_at,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

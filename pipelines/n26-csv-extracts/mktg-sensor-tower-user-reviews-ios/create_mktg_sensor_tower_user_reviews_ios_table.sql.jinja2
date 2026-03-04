@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                VARCHAR(4000),
+    date              DATE,
+    rating            INTEGER,
+    country           VARCHAR(256),
+    username          VARCHAR(256),
+    title             VARCHAR(256),
+    version           VARCHAR(256),
+    tags              VARCHAR(256),
+    content           VARCHAR(65535),
+    sentiment         VARCHAR(256),
+    detected_language VARCHAR(256),
+    app_id            VARCHAR(256),
+    batch_id          VARCHAR(36) NOT NULL,
+    etl_updated       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file   VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

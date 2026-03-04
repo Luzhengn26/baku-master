@@ -1,0 +1,76 @@
+name: Redshift_Sys_Query_History
+schedule: 0 */12 * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Maintenance
+description: Pipeline persist system tables of Provisioned cluster
+regions:
+- fra
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 7200
+environments:
+- live
+resources:
+  cpu: 520m
+  memory: 214Mi
+jobs:
+  create-sys-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_query_history.sql.jinja2
+      template_variables:
+        default_cluster_name: provisioned
+
+  upsert-to-sys-table:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_query_history
+        fetch_column: start_time
+        column_list:
+        - user_id
+        - query_id
+        - query_label
+        - transaction_id
+        - session_id
+        - database_name
+        - query_type
+        - status
+        - result_cache_hit
+        - start_time
+        - end_time
+        - elapsed_time
+        - queue_time
+        - execution_time
+        - error_message
+        - returned_rows
+        - returned_bytes
+        - query_text
+        - redshift_version
+        - usage_limit
+        - compute_type
+        - compile_time
+        - planning_time
+        - lock_wait_time
+        - service_class_id
+        - service_class_name
+        - query_priority
+        - short_query_accelerated
+        - user_query_hash
+        - generic_query_hash
+        - query_hash_version
+        - username
+        - result_cache_query_id

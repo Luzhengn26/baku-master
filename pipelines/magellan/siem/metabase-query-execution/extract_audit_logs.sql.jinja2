@@ -1,0 +1,73 @@
+-- noqa
+INSERT INTO siem.{{ table_name }}(
+    etl_updated,
+    id,
+    actor,
+    event_name,
+    event_type,
+    tstamp,
+    source,
+    description,
+    metabase_instance,
+    running_time,
+    result_rows,
+    executor_id,
+    native,
+    context,
+    error,
+    card_id,
+    dashboard_id,
+    pulse_id,
+    database_id,
+    hash,
+    to_export
+)
+SELECT
+    qe.etl_updated,
+    qe.id,
+    u.email AS actor,
+    'query-execution' AS event_name,
+    'view' AS event_type,
+    qe.started_at AS "timestamp",
+    '' AS source,
+    '' AS description,
+    qe.source_instance,
+    qe.running_time,
+    qe.result_rows,
+    qe.executor_id,
+    qe.native,
+    qe.context,
+    qe.error,
+    qe.card_id,
+    qe.dashboard_id,
+    qe.pulse_id,
+    qe.database_id,
+    qe.hash,
+    false AS to_export
+FROM etl_reporting.metabase_query_execution AS qe
+LEFT JOIN (
+    SELECT
+        metabase_instance,
+        max(id) AS max_id
+    FROM siem.{{ table_name }}
+    GROUP BY metabase_instance
+) AS b ON qe.source_instance = b.metabase_instance
+LEFT JOIN etl_reporting.metabase_core_user AS u
+    ON qe.source_instance = u.source_instance AND qe.executor_id = u.id
+WHERE (b.max_id IS null OR qe.id > b.max_id);
+
+UPDATE siem.{{ table_name }}
+SET to_export = true
+FROM (
+    SELECT
+        metabase_instance,
+        id
+    FROM siem.{{ table_name }}
+    WHERE exported_at IS null
+    ORDER BY etl_updated ASC -- noqa: disable=PRS
+    LIMIT {{ max_batch_size }}
+) AS batch
+WHERE
+    batch.metabase_instance = {{ table_name }}.metabase_instance
+    AND batch.id = {{ table_name }}.id
+    AND {{ table_name }}.exported_at IS null;

@@ -1,0 +1,118 @@
+name: ODP_Consumercredit_Questionnaire
+schedule: 8-59/15 * * * *
+owner:
+tags:
+  - Import
+  - N26_Semi_Audit_Log
+  - RDBMS
+  - Consumercredit
+  - ODP
+description: Extract semi audit logs from Consumercredit and filter data from the "questionnaire" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 570m
+  memory: 209Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_consumercredit
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_consumercredit_questionnaire_table.sql.jinja2
+      template_variables:
+        table_schema: consumercredit
+        table_name: questionnaire
+        source_pkeys:
+          - id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_consumercredit
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_questionnaire_private_view.sql.jinja2
+        - templates/create_questionnaire_public_view.sql.jinja2
+      template_variables:
+        table_schema: consumercredit
+        table_name: questionnaire
+        private_schema: consumercredit_private
+        public_schema: consumercredit_public
+        view_name: questionnaire
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: odp_consumercredit
+    params:
+      schema_name: consumercredit
+      table_name: questionnaire
+      source_pipeline_name: Consumercredit_Questionnaire
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 50
+      max_records_per_batch: 200000
+      write_mode: merge
+      sort_column: updated
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - id
+        - user_id
+        - country_code
+        - maiden_name
+        - french_birth_department
+        - civil_status
+        - dependants
+        - housing_type
+        - has_real_estate
+        - move_in_date
+        - is_car_owner
+        - is_main_earner
+        - occupation
+        - occupation_sector
+        - contract_type
+        - employment_start_date
+        - retirement_start_date
+        - business_start_date
+        - residence_end_date
+        - net_income
+        - child_support
+        - other_incomes
+        - rent
+        - mortgage
+        - rent_and_mortgage
+        - support_expenses
+        - insurance_and_savings
+        - leisure_and_entertainment
+        - debt_expenses
+        - alimony
+        - other_expenses
+        - created
+        - updated
+        - completed
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

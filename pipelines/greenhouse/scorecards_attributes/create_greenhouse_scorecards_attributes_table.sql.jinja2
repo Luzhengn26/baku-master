@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    scorecard_id          BIGINT,
+    attribute_id          BIGINT,
+    rating                VARCHAR,
+    notes                 VARCHAR(65535),
+    created_at            TIMESTAMP WITHOUT TIME ZONE,
+    updated_at            TIMESTAMP WITHOUT TIME ZONE,
+    attribute_name        VARCHAR,
+    attribute_category    VARCHAR,
+    batch_id              TEXT,
+    etl_updated           TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

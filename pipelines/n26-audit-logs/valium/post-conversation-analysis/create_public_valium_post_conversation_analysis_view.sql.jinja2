@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.valium_post_conversation_analysis CASCADE;
+
+CREATE VIEW public.valium_post_conversation_analysis AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    conversation_id,
+    created,
+    updated,
+    language,
+    --description,
+    severity,
+    resolved,
+    sentiment,
+    model_version,
+    --topic,
+    --segment,
+    analysis_type,
+    etl_updated
+FROM etl_reporting.valium_post_conversation_analysis
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.valium_post_conversation_analysis OWNER TO {{ default_owner }};

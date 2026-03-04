@@ -1,0 +1,120 @@
+name: ODP_Argentum_Completed_Transaction
+schedule: 8-59/15 * * * *
+owner:
+tags:
+  - Import
+  - RDBMS
+  - ODP
+  - N26_Semi_Audit_Log
+  - Argentum
+description: Extract from Argentum "completed_transaction" table and load into ODP.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 490m
+  memory: 211Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_argentum
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_argentum_completed_transaction_table.sql.jinja2
+      template_variables:
+        table_schema: argentum
+        table_name: completed_transaction
+        source_pkeys:
+          - id
+        source_event_ts_column: created
+
+  create-table-partitions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: odp_argentum
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: argentum
+        table_name: completed_transaction
+        partition_column: created
+        partition_premake: 12
+        partition_start: '2019-10-01'
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table-partitions]
+    database:
+      service_name: odp_argentum
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_completed_transaction_private_view.sql.jinja2
+        - templates/create_completed_transaction_public_view.sql.jinja2
+      template_variables:
+        table_schema: argentum
+        table_name: completed_transaction
+        private_schema: argentum_private
+        public_schema: argentum_public
+        view_name: completed_transaction
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - create-table-partitions
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: odp_argentum
+    params:
+      schema_name: argentum
+      table_name: completed_transaction
+      source_pipeline_name: Argentum_Completed_Transaction
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 50
+      max_records_per_batch: 200000
+      write_mode: merge
+      sort_column: updated
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - id
+        - created
+        - updated
+        - user_id
+        - transfer_id
+        - account_id
+        - account_role
+        - amount
+        - currency
+        - reference_text
+        - type
+        - partner_iban
+        - partner_bic
+        - original_created
+        - original_updated
+        - transfer_details
+        - is_custom_reference_text
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS etl_reporting.lz_event CASCADE;
+
+CREATE VIEW etl_reporting.lz_event  AS
+SELECT
+    lz.audit_rev_timestamp,
+    lz.audit_operation,
+
+    lz.id,
+    lz.created,
+    lz.recorded_at,
+    lz.type,
+    lz.subject,
+    lz.object,
+    lz.extra::VARCHAR(65535),
+
+    lz.etl_updated
+FROM etl_reporting.leibniz_event AS lz
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lz_event OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lz_event TO {{ reader }};
+{%- endfor %}

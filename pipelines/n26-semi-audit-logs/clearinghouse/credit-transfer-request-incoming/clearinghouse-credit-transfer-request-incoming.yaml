@@ -1,0 +1,185 @@
+name: Clearinghouse_Credit_Transfer_Request_Incoming
+tags:
+- Import
+- MySQL
+- N26_Semi_Audit_Log
+- Clearinghouse
+description: Extract the CreditTransferRequestIncoming table from Clearinghouse db
+  and copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-table-20240325163000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_clearinghouse_credit_transfer_request_incoming_20240325163000.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: clearinghouse_credit_transfer_request_incoming_20240325163000_semi_audit_log
+        view_schema: etl_reporting
+        view_name: clearinghouse_credit_transfer_request_incoming
+        source_primary_keys:
+        - id
+  create-public-view-20240325163000:
+    depends_on:
+    - create-table-20240325163000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_clearinghouse_credit_transfer_request_incoming_view.sql.jinja2
+  extract-data-20240325163000:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-table-20240325163000
+    source:
+      type: db
+      service_name: clearinghouse_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: ClearingHouse
+        source_table_name: CreditTransferRequestIncoming
+        source_columns:
+        - id
+        - amount
+        - clearerBic
+        - created
+        - creditorBic
+        - creditorIban
+        - creditorName
+        - currency
+        - debitorBic
+        - debitorIban
+        - debitorName
+        - endToEndId
+        - fileCycleNumber
+        - fileRef
+        - instructingAgent
+        - purposeCode
+        - referenceText
+        - settlementDate
+        - submissionDateTime
+        - instructionId
+        - msgId
+        - transactionId
+        - updated
+        - case when isSentToNeptunium is true then 'true' when isSentToNeptunium is
+          false then 'false' end AS isSentToNeptunium
+        - expectedSubmissionDateTime
+        - bulkId
+        - ultimateCreditorBic
+        - ultimateCreditorName
+        - ultimateDebtorBic
+        - ultimateDebtorName
+        - creditorAddress
+        - creditorAddressLine1
+        - creditorAddressLine2
+        - creditorCountry
+        - debtorAddress
+        - debtorAddressLine1
+        - debtorAddressLine2
+        - debtorCountry
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1274486400000
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+        escapechar: null
+  import-to-redshift-20240325163000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-data-20240325163000
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: clearinghouse_credit_transfer_request_incoming_20240325163000_semi_audit_log
+      manifest_path: rdbms/Clearinghouse_Credit_Transfer_Request_Incoming/manifest
+      source_pipeline_name: Clearinghouse_Credit_Transfer_Request_Incoming
+      source_job_name: extract-data-20240325163000
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - amount
+      - clearer_bic
+      - created
+      - creditor_bic
+      - creditor_iban
+      - creditor_name
+      - currency
+      - debitor_bic
+      - debitor_iban
+      - debitor_name
+      - end_to_end_id
+      - file_cycle_number
+      - file_ref
+      - instructing_agent
+      - purpose_code
+      - reference_text
+      - settlement_date
+      - submission_date_time
+      - instruction_id
+      - msg_id
+      - transaction_id
+      - updated
+      - is_sent_to_neptunium
+      - expected_submission_date_time
+      - bulk_id
+      - ultimate_creditor_bic
+      - ultimate_creditor_name
+      - ultimate_debtor_bic
+      - ultimate_debtor_name
+      - creditor_address
+      - creditor_address_line_1
+      - creditor_address_line_2
+      - creditor_country
+      - debtor_address
+      - debtor_address_line_1
+      - debtor_address_line_2
+      - debtor_country
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\N"
+        header: false
+        encoding: UTF8
+        compression: GZIP

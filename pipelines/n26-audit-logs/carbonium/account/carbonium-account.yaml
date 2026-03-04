@@ -1,0 +1,252 @@
+name: Carbonium_Account
+schedule: 1-59/10 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Carbonium
+description: Extract audit logs from Carbonium and filter data from the "account"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 238Mi
+jobs:
+  create-semi-audit-log-view-deprecated: # TODO: remove once AE create a DBT model. Ref: https://chat.google.com/room/AAAA14n6rC0/vcdfTeuWSm4/ZLytOKGPOXA?cls=10
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_carbonium_account_semi_audit_log_depr_view.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name_v1: carbonium_account_semi_audit_log    # deprecated table
+        table_name_v2: carbonium_account_20240424155000_semi_audit_log   # deprecated table (v2)
+        historical_view_schema: etl_reporting_depr
+        historical_view_name: carbonium_account_semi_audit_log
+  create-table-20250218170339:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_carbonium_account_20250218170339_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: carbonium_account_20250218170339_audit_log
+        sortkeys:
+          - id
+          - audit_rev_timestamp
+        distkey: id
+  create-views-20250218170339:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250218170339
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status_materialized.sql.jinja2
+      - create_carbonium_account_audit_log_view.sql.jinja2
+      - create_carbonium_account_compatibility_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: carbonium_account_20250218170339_audit_log
+        view_schema: etl_reporting
+        view_name: carbonium_account_v2
+        comp_view_schema: etl_reporting
+        comp_view_name: carbonium_account
+        historical_view_schema: etl_reporting
+        historical_view_name: carbonium_account_audit_log
+        source_primary_keys:
+        - id
+        sortkeys:
+        - legal_entity
+        - status
+        - id
+        distkey: id
+  transform-raw-to-csv-20250218170339:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Carbonium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)account(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.type
+        - row_data.legal_entity
+        - row_data.currency
+        - row_data.status
+        - row_data.created
+        - row_data.updated
+        - row_data.role
+        - row_data.closed_at
+        - row_data.opened_at
+        - row_data.profile_id
+        - row_data.product_id
+        - row_data.previous_states
+        - row_data.closure_type
+        - row_data.ledger_key
+        - row_data.is_internal
+        - row_data.technical_overdraft_account_id
+        - row_data.business_id
+        - row_data.parent_account_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250218170339:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250218170339
+    - transform-raw-to-csv-20250218170339
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: carbonium_account_20250218170339_audit_log
+      manifest_path: rdbms/Carbonium_Account/import-to-redshift-20250218170339/manifest
+      source_pipeline_name: Carbonium_Account
+      source_job_name: transform-raw-to-csv-20250218170339
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - type
+      - legal_entity
+      - currency
+      - status
+      - created
+      - updated
+      - role
+      - closed_at
+      - opened_at
+      - profile_id
+      - product_id
+      - previous_states
+      - closure_type
+      - ledger_key
+      - is_internal
+      - technical_overdraft_account_id
+      - business_id
+      - parent_account_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  refresh-materialized-view-20250218170339:
+    job_type: RunSqlJob
+    depends_on:
+    - create-views-20250218170339
+    - import-to-redshift-20250218170339
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+        - ods.carbonium_account_v2_latest_update_mv
+        - etl_reporting.carbonium_account_v2_mv
+  create-public-view-20250218170339:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250218170339
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_carbonium_account_view.sql.jinja2
+  create-public-audit-log-view-20250218170339:
+    depends_on:
+    - create-table-20250218170339
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_carbonium_account_audit_log_view.sql.jinja2
+      run_mode: on-change
+  create-comp-public-view-20250218170339:
+    depends_on:
+    - create-table-20250218170339
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_carbonium_account_compatibility_view.sql.jinja2
+      run_mode: on-change

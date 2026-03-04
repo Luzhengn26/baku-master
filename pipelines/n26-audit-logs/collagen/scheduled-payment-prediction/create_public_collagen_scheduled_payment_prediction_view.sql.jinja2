@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.collagen_scheduled_payment_prediction CASCADE;
+
+CREATE VIEW public.collagen_scheduled_payment_prediction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    year_month,
+    created,
+    updated,
+    predicted_execution_date,
+    predicted_amount,
+    predicted_frequency,
+    currency,
+    account_id,
+    --creditor_name,
+    link_id,
+    status,
+    type,
+    is_blocked,
+    scheduled_payment_id,
+    etl_updated
+FROM etl_reporting.collagen_scheduled_payment_prediction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.collagen_scheduled_payment_prediction OWNER TO {{ default_owner }};

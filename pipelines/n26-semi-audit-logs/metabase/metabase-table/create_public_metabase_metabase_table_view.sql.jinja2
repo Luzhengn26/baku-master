@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.metabase_metabase_table CASCADE;
+
+CREATE VIEW public.metabase_metabase_table AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    created_at,
+    updated_at,
+    name,
+    description,
+    entity_type,
+    active,
+    db_id,
+    display_name,
+    visibility_type,
+    schema,
+    points_of_interest,
+    caveats,
+    show_in_getting_started,
+    field_order,
+    initial_sync_status
+FROM etl_reporting.metabase_metabase_table
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_metabase_table OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_metabase_table TO {{ reader }};
+{%- endfor %}

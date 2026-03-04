@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS etl_reporting.te_cards CASCADE;
+
+CREATE VIEW etl_reporting.te_cards  AS
+SELECT
+    te.audit_rev_timestamp,
+    te.audit_operation,
+
+    te.id,
+    te.created,
+    te.user_id::VARCHAR(256),
+    cmd_user.user_created,
+    te.account_id::VARCHAR(256),
+    te.card_type,
+    te.card_design,
+    te.card_country,
+    te.bin_range,
+    te.replaced_card_id::VARCHAR(256),
+    te.replacement_reason,
+    te.order_id,
+    te.delivery_method,
+    te.embossed_name,
+    te.updated,
+    te.pin_set,
+    te.status,
+    te.card_activated,
+    te.is_digital,
+
+    te.etl_updated
+FROM etl_reporting.tellurium_cards AS te
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON te.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.te_cards OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.te_cards TO {{ reader }};
+{%- endfor %}

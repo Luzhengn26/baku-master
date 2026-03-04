@@ -1,0 +1,61 @@
+name: mica_credit_payment
+description: This table stores information about one directional credit payments.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Payment unique id (UUID format)
+- name: user_id
+  description: The id of the user to who's account the payment has to be performed.
+    May be an owner or a member of the account
+- name: account_id
+  description: Internal id of N26 account which has to be credited
+- name: account_status
+  description: Status of the account at the moment of transfer
+- name: account_type
+  description: Type of the account (CURRENT, SAVINGS, LOAN)
+- name: account_iban
+  description: IBAN of the account if exists
+- name: account_bic
+  description: BIC of the account if exists
+- name: amount
+  description: Amount that has to be credited
+- name: reference_text
+  description: ''
+- name: booking_code
+  description: Booking code used for ledger entries
+- name: initiator
+  description: Identification of a product (service) which initiated the payment (DASH26)
+- name: status
+  description: The payment status (CREATED, DENIED, SUCCEEDED, FAILED). Final status
+    should be either SUCCEEDED, FAILED or DENIED
+- name: failure_reason
+  description: Failure reason in case payment has failed (TRANSFER_FAILED, COMPLIANCE_CHECK_FAILED)
+- name: failure_details
+  description: Additional details about the failure
+- name: metadata
+  description: ''
+- name: year_month
+  description: ''
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: link_id
+  description: ''
+- name: is_preferred_account
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: first_day_of_the_month
+  description: Date of when the payment was created, used for partitioning
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

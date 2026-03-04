@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gsheets_revenue_uplift_results CASCADE;
+
+CREATE VIEW public.gsheets_revenue_uplift_results AS
+SELECT
+    variable,
+    variable_definition,
+    coefficient,
+    highly_significant,
+    model_version,
+    variable_type,
+    feature_category,
+    etl_updated
+FROM etl_reporting.gsheets_revenue_uplift_results
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_revenue_uplift_results OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_revenue_uplift_results TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_revenue_uplift_results
+WHERE 1 = 0;

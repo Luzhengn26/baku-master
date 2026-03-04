@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    lfd_nr                          NUMERIC(32, 16),
+    institutsnr                     VARCHAR(256),
+    rang                            NUMERIC(32, 16),
+    kurztext                        VARCHAR(256),
+    langtext                        VARCHAR(256),
+    erfasser                        VARCHAR(256),
+    erfdattime                      VARCHAR(256),
+    histvon                         VARCHAR(256),
+    histbis                         VARCHAR(256),
+    loescher                        VARCHAR(256),
+    hist_kz                         VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (HISTBIS);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

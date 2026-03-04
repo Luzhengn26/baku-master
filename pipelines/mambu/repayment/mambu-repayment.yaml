@@ -1,0 +1,158 @@
+name: Mambu_Repayment_Import
+schedule: 28 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu repayment table from Mambu DMS Replica and copy it
+  to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 470m
+  memory: 238Mi
+jobs:
+  create-repayment-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - repayment.sql.jinja2
+      template_variables:
+        table_name: mmbr_repayment_raw
+        etl_reporting_view_name: mmbr_repayment
+        sortkeys: ['encoded_key', 'updated_etl', 'etl_updated']
+        distkey: encoded_key
+  extract-repayment:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-repayment-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: repayment
+        source_columns:
+        - ENCODEDKEY
+        - ASSIGNEDBRANCHKEY
+        - ASSIGNEDUSERKEY
+        - DUEDATE
+        - INTERESTDUE
+        - INTERESTPAID
+        - LASTPAIDDATE
+        - LASTPENALTYAPPLIEDDATE
+        - NOTES
+        - PARENTACCOUNTKEY
+        - PRINCIPALDUE
+        - PRINCIPALPAID
+        - REPAIDDATE
+        - STATE
+        - ASSIGNEDCENTREKEY
+        - FEESDUE
+        - FEESPAID
+        - PENALTYDUE
+        - PENALTYPAID
+        - TAXINTERESTDUE
+        - TAXINTERESTPAID
+        - TAXFEESDUE
+        - TAXFEESPAID
+        - TAXPENALTYDUE
+        - TAXPENALTYPAID
+        - ORGANIZATIONCOMMISSIONDUE
+        - FUNDERSINTERESTDUE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 50000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-repayment-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-repayment
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_repayment_raw
+      manifest_path: rdbms/Mambu_Repayment_Import/manifest
+      source_pipeline_name: Mambu_Repayment_Import
+      source_job_name: extract-repayment
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - assigned_branch_key
+      - assigned_user_key
+      - due_date
+      - interest_due
+      - interest_paid
+      - last_paid_date
+      - last_penalty_applied_date
+      - notes
+      - parent_account_key
+      - principal_due
+      - principal_paid
+      - repaid_date
+      - state
+      - assigned_centre_key
+      - fees_due
+      - fees_paid
+      - penalty_due
+      - penalty_paid
+      - tax_interest_due
+      - tax_interest_paid
+      - tax_fees_due
+      - tax_fees_paid
+      - tax_penalty_due
+      - tax_penalty_paid
+      - organization_commission_due
+      - funders_interest_due
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-repayment-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_repayment_view.sql.jinja2
+      run_mode: on-change

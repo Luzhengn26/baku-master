@@ -1,0 +1,283 @@
+name: Import_Mktg_Khoros_Ads_Data_Data
+schedule: "0 */5 * * *"
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_khoros_ads_data
+description: Import delimiter separated files for table mktg_khoros_ads_data from s3:/n26-etl/@data_services/fargo/khoros/khoros_ads_data/*.tsv
+regions:
+  - fra
+resources:
+  cpu: 1260m
+  memory: 264Mi
+jobs:
+  create-mktg-khoros-ads-data-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_etl_reporting_mktg_khoros_ads_data_view.sql.jinja2
+        - create_mktg_khoros_ads_data_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        sortkeys: auto
+        diststyle: AUTO
+        table_name: mktg_khoros_ads_data_raw
+        view_schema: etl_reporting
+        view_name: mktg_khoros_ads_data
+
+  extract-mktg-khoros-ads-data-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/khoros/khoros_ads_data/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-khoros-ads-data-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-khoros-ads-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Khoros_Ads_Data_Data
+      source_job_name:
+        - extract-mktg-khoros-ads-data-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - channel
+          - image_link
+          - link
+          - labels
+          - plan
+          - ad_id
+          - ad_name
+          - ad_account
+          - ad_account_currency
+          - ad_set_id
+          - ad_set
+          - ad_created_date
+          - delivery_start_date
+          - ad_set_end_date
+          - ad_set_start_date
+          - status
+          - buying_type
+          - ad_text
+          - ad_title
+          - ad_campaign_id
+          - ad_campaign
+          - objective
+          - optimization_goal
+          - budget
+          - social_account
+          - budget_type
+          - platform
+          - position
+          - device
+          - ad_clicks_all
+          - ad_comments
+          - ad_engagement
+          - ad_impressions
+          - ad_link_clicks
+          - ad_media_engagements
+          - ad_reactions
+          - ad_saves
+          - ad_shares
+          - ad_video_plays
+          - ad_video_views_10s
+          - ad_video_views_10s_cost
+          - ad_video_views_3s
+          - ad_video_views_3s_cost
+          - page_engagement_rate_from_ads
+          - page_engagement_from_ads
+          - page_likes
+          - spend
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - channel
+          - image_link
+          - link
+          - labels
+          - plan
+          - ad_id
+          - ad_name
+          - ad_account
+          - ad_account_currency
+          - ad_set_id
+          - ad_set
+          - ad_created_date
+          - delivery_start_date
+          - ad_set_end_date
+          - ad_set_start_date
+          - status
+          - buying_type
+          - ad_text
+          - ad_title
+          - ad_campaign_id
+          - ad_campaign
+          - objective
+          - optimization_goal
+          - budget
+          - social_account
+          - budget_type
+          - platform
+          - position
+          - device
+          - ad_clicks_all
+          - ad_comments
+          - ad_engagement
+          - ad_impressions
+          - ad_link_clicks
+          - ad_media_engagements
+          - ad_reactions
+          - ad_saves
+          - ad_shares
+          - ad_video_plays
+          - ad_video_views_10s
+          - ad_video_views_10s_cost
+          - ad_video_views_3s
+          - ad_video_views_3s_cost
+          - page_engagement_rate_from_ads
+          - page_engagement_from_ads
+          - page_likes
+          - spend
+          - batch_id
+          - etl_source_file
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-mktg-khoros-ads-data-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_khoros_ads_data_view.sql.jinja2
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-khoros-ads-data-table
+      - transform-mktg-khoros-ads-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_khoros_ads_data_raw
+      manifest_path: mktg_khoros_ads_data_raw/Import_Mktg_Khoros_Ads_Data_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Khoros_Ads_Data_Data
+      source_job_name: transform-mktg-khoros-ads-data-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - channel
+          - image_link
+          - link
+          - labels
+          - plan
+          - ad_id
+          - ad_name
+          - ad_account
+          - ad_account_currency
+          - ad_set_id
+          - ad_set
+          - ad_created_date
+          - delivery_start_date
+          - ad_set_end_date
+          - ad_set_start_date
+          - status
+          - buying_type
+          - ad_text
+          - ad_title
+          - ad_campaign_id
+          - ad_campaign
+          - objective
+          - optimization_goal
+          - budget
+          - social_account
+          - budget_type
+          - platform
+          - position
+          - device
+          - ad_clicks_all
+          - ad_comments
+          - ad_engagement
+          - ad_impressions
+          - ad_link_clicks
+          - ad_media_engagements
+          - ad_reactions
+          - ad_saves
+          - ad_shares
+          - ad_video_plays
+          - ad_video_views_10s
+          - ad_video_views_10s_cost
+          - ad_video_views_3s
+          - ad_video_views_3s_cost
+          - page_engagement_rate_from_ads
+          - page_engagement_from_ads
+          - page_likes
+          - spend
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.panama_beta_scores CASCADE;
+
+CREATE VIEW public.panama_beta_scores AS
+SELECT
+    id,
+    user_id,
+    score,
+    created,
+    model_id,
+    features_id,
+    batch_id,
+    etl_updated,
+    etl_source_file,
+    score_calib,
+    -- metadata,
+    observation_end,
+    metadata_cooldown
+FROM etl_reporting.panama_beta_scores
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.panama_beta_scores OWNER TO {{ default_owner }};

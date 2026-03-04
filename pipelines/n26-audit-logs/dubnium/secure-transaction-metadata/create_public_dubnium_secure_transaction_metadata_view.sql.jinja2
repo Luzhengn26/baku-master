@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.dubnium_secure_transaction_metadata CASCADE;
+
+CREATE VIEW public.dubnium_secure_transaction_metadata AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    partition_date,
+    transaction_id,
+    key,
+    value,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.dubnium_secure_transaction_metadata
+WHERE key NOT IN ('cardholder_ip', 'risk_probability')
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dubnium_secure_transaction_metadata OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dubnium_secure_transaction_metadata TO {{ reader }};
+{%- endfor %}

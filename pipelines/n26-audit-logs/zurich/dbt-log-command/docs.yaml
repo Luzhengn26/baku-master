@@ -1,0 +1,58 @@
+name: zurich_dbt_log_command
+description: View containing log_id, full dbt command as well as parameters separately.
+  Can be joined to other tables containing dbt logs, using log_id.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: log_id
+  description: log_id is a UUID that can be joined to zurich_dbt_logs_raw and zurich_dbt_logs_v2.
+- name: full_command
+  description: full dbt command that was invoked.
+- name: dbt_debug
+  description: debug flag.
+- name: partial_parse
+  description: partial_parse flag.
+- name: cmd
+  description: cmd value.
+- name: dbt_select
+  description: select parameter.
+- name: dbt_tag
+  description: tag that was run, if any.
+- name: resource_type
+  description: resource_type restriction, if any.
+- name: dbt_vars
+  description: vars parameter.
+- name: exclude
+  description: excluded nodes, if any.
+- name: full_refresh
+  description: full_refresh flag
+- name: threads
+  description: number of threads run.
+- name: dev_schema
+  description: true if dev_schema parameter was selected.
+- name: dbt_target
+  description: target of query. see tasks_flow.py for more details.
+- name: store_failures
+  description: store_failures. Default is True.
+- name: updated
+  description: updated timestamp.
+- name: created
+  description: timestamp when row is inserted on zurich DB.
+- name: macro
+  description: macro name, if any.
+- name: is_master_branch
+  description: a boolean indicating if the run was executed on the master branch.
+- name: is_local
+  description: a boolean indicating if the run was executed locally
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

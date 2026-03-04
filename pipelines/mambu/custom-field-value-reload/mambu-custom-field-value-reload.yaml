@@ -1,0 +1,69 @@
+name: Mambu_Custom_Field_Value_Reload
+schedule: 55 */2 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Reload customfieldvalue for IN-1731
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 227Mi
+jobs:
+  create-custom-field-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - temp_custom_field_value_reload.sql.jinja2
+      template_variables:
+        table_name: mmbr_custom_field_value_reload
+        sortkeys: ['encoded_key', 'updated_etl', 'etl_updated']
+        distkey: encoded_key
+  import-custom-field-value-reload:
+    job_type: CopyFileToRedshiftJob
+    depends_on: []
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_custom_field_value_reload
+      manifest_path: rdbms/Mambu_Custom_Field_Value_Reload/manifest
+      source_pipeline_name: Mambu_Custom_Field_Value_Import
+      source_job_name: extract-custom-field-value
+      max_files_per_batch: 1000
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - custom_field_key
+      - index_in_list
+      - parent_key
+      - value
+      - linked_entity_key_value
+      - amount
+      - custom_field_set_group_index
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

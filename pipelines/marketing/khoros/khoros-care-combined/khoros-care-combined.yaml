@@ -1,0 +1,292 @@
+name: Khoros_Care_Combined
+schedule: 15 * * * *
+tags:
+  - Import
+  - API
+  - Khoros
+  - Analytics
+  - CSV
+description: "Import 'Raw Combined Export' from Khoros Care"
+active_deadline_seconds: 18000  # 300 minutes
+pipeline_lock_time_minutes: 179
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 251Mi
+jobs:
+  extract-khoros-care-combined:
+    job_type: ExtractKhorosCareReportJob
+    skip_job: False
+    depends_on: []
+    source:
+      type: service
+      service_name: khoros_care
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_name: combined
+        default_fetch_start: 1687910400000  # 28 June 2023 00:00:00 KhorosCare launch date
+        max_batch_hours: 240                # 10 days
+        latency_minutes: 5                  # 5 minutes lag
+        report_parameters:
+          reportMetrics:
+            - TYPE
+            - CONVERSATION_ID
+            - UNIQUE_ID
+            - CONVERSATION_WORK_QUEUE
+            - CONVERSATION_PRIORITY
+            - STATUS
+            - PUBLISHED_DATE
+            - CREATED_DATE
+            - CLOSED_DATE
+            - ASSIGNEE_AUTHOR
+            - ASSIGNEE_AUTHOR_DISPLAY_ID
+            - ASSIGNEE_AUTHOR_EMAIL
+            - ASSIGNEE_TEAM
+            - AUTHOR_UUID
+            - SOURCE
+            - AUTHOR_TAGS
+            - AUTHOR_AUTO_TAG_TAGS
+            - AUTHOR_MANUAL_TAG_TAGS
+            - CONVERSATION_TAGS_OR_POST_TAGS
+            - CONVERSATION_TAGS_OR_POST_TAGS_AUTO_ASSIGNED
+            - CONVERSATION_TAGS_OR_POST_TAGS_MANUALLY_ASSIGNED
+            - SENTIMENT
+            - LANGUAGES
+            - CONTENT
+            - TOTAL_POSTS_ORDER_IN_CONVO
+            - TOTAL_POSTS_POST_ORDER
+            - TOTAL_RESPONSES_RESPONSE_ORDER
+            - PRIVATE_POST
+            - CONVERSATION_RESPONSE_HANDLE_TIME
+            - AVERAGE_TAR_MINUTES
+            - RECEIVED_DURING_BUSINESS_HOURS
+            - LSW_CONVERSATION_LINK
+            - SURVEY_TYPE
+            - SURVEY_RESPONSE
+            - SURVEY_COMMENTS
+            - SURVEY_SENT_TIME
+            - SURVEY_COMPLETED_TIME
+            - SURVEY_PRIMARY_RESPONDER_ON_CASE
+            - DATE_CLAIMED
+            - CLOSE_NOTES
+            - EXTERNAL_ID
+            - AGENT_ACTIVITIES_COMBINED_RESPONDER_RHT
+            - AGENT_ACTIVITIES_COMBINED_ASSISTANT_RHT
+            - AGENT_ACTIVITIES_COMBINED_APPROVER_RHT
+            - AGENT_ACTIVITIES_COMBINED_EXPERT_RHT
+            - AGENT_ACTIVITIES_COMBINED_TOTAL_WCHT
+            - AGENT_ACTIVITIES_COMBINED_CLOSER_WCHT
+            - AGENT_ACTIVITIES_COMBINED_OTHER_WCHT
+            - WORK_QUEUE_AT_TIME_OF_EVENT
+            - TOTAL_IN_PROGRESS_TIME
+      output:
+        data_level: level_3
+
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_khoros_care_combined_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_khoros_care_combined_raw
+        view_schema: etl_reporting
+        view_name: mktg_khoros_care_combined
+        sortkeys: auto
+        diststyle: AUTO
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_khoros_care_combined_view.sql.jinja2
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-khoros-care-combined
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Khoros_Care_Combined
+      source_job_name:
+        - extract-khoros-care-combined
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - "Type"
+          - "Conversation ID"
+          - "Unique ID"
+          - "Conversation Work Queue"
+          - "Conversation Priority"
+          - "Status"
+          - "Published Date"
+          - "Created Date"
+          - "Closed Date"
+          - "Assignee:Authoring User"
+          - "Assignee:Authoring User ID"
+          - "Assignee:Authoring User Email"
+          - "Assignee:Authoring User Team"
+          - "Author UUID"
+          - "Source"
+          - "Author Tags"
+          - "Author Auto Tags"
+          - "Author Manual Tags"
+          - "Conversation/Post Tags"
+          - "Conversation/Post Auto Tags"
+          - "Conversation/Post Manual Tags"
+          - "Sentiment"
+          - "Languages"
+          - "Content"
+          - "Total Posts:Order in Conversation"
+          - "Total Incoming Posts:Post Order"
+          - "Total Responses:Response Order"
+          - "Post"
+          - "Conversation:Response Handle Time (min)"
+          - "Average TAR (min)"
+          - "Received During Business Hours"
+          - "LSW Conversation Link"
+          - "Survey Type"
+          - "Survey Response"
+          - "Survey Comments"
+          - "Survey Sent Time"
+          - "Survey Completed Time"
+          - "Survey Primary Responder"
+          - "Date Claimed or Assigned"
+          - "Close Notes"
+          - "External ID"
+          - "Conversation:Response HT - Responding Agent(s) (min)"
+          - "Conversation:Response HT - Assisting Agent(s) (min)"
+          - "Conversation:Response HT - Approving Agent(s) (min)"
+          - "Conversation:Response HT - Expert(s) (min)"
+          - "Total Conversation Close or Wrap HT (min)"
+          - "Conversation Wrap or Close HT - Closing Agent (min)"
+          - "Conversation Wrap or Close HT - Other Handlers (min)"
+          - "Work Queue at Time of Event"
+          - "Total In Progress Time (min)"
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_khoros_care_combined_raw
+      manifest_path: import/Khoros_Care_Combined/import-files-to-redshift/manifest
+      source_pipeline_name: Khoros_Care_Combined
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - type
+        - conversation_id
+        - unique_id
+        - conversation_work_queue
+        - conversation_priority
+        - status
+        - published_date
+        - created_date
+        - closed_date
+        - assignee_author
+        - assignee_author_display_id
+        - assignee_author_email
+        - assignee_team
+        - author_uuid
+        - source
+        - author_tags
+        - author_auto_tag_tags
+        - author_manual_tag_tags
+        - conversation_tags_or_post_tags
+        - conversation_tags_or_post_tags_auto_assigned
+        - conversation_tags_or_post_tags_manually_assigned
+        - sentiment
+        - languages
+        - content
+        - total_posts_order_in_convo
+        - total_posts_post_order
+        - total_responses_response_order
+        - private_post
+        - conversation_response_handle_time
+        - average_tar_minutes
+        - received_during_business_hours
+        - lsw_conversation_link
+        - survey_type
+        - survey_response
+        - survey_comments
+        - survey_sent_time
+        - survey_completed_time
+        - survey_primary_responder_on_case
+        - date_claimed
+        - close_notes
+        - external_id
+        - agent_activities_combined_responder_rht
+        - agent_activities_combined_assistant_rht
+        - agent_activities_combined_approver_rht
+        - agent_activities_combined_expert_rht
+        - agent_activities_combined_total_wcht
+        - agent_activities_combined_closer_wcht
+        - agent_activities_combined_other_wcht
+        - work_queue_at_time_of_event
+        - total_in_progress_time
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

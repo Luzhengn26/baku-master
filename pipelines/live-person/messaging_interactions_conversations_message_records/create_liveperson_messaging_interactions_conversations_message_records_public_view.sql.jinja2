@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.liveperson_messaging_interactions_conversations_message_records CASCADE;
+
+CREATE VIEW public.liveperson_messaging_interactions_conversations_message_records AS
+SELECT
+    conversation_id,
+    brand_id,
+    type,
+    message_id,
+    audience,
+    seq,
+    dialog_id,
+    participant_id,
+    source,
+    "time",  -- noqa: RF06
+    time_l,
+    integration_source,
+    sent_by,
+    etl_source_file,
+    -- message_text
+    context_data,
+    batch_id,
+    etl_updated
+FROM etl_reporting.liveperson_messaging_interactions_conversations_message_records
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.liveperson_messaging_interactions_conversations_message_records OWNER TO {{ default_owner }};

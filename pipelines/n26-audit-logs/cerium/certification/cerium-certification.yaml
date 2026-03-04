@@ -1,0 +1,183 @@
+name: Cerium_Certification
+schedule: 10 */2 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Cerium
+description: Extract audit logs from Cerium and filter data from the "certification"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- dev
+- live
+resources:
+  cpu: 1930m
+  memory: 470Mi
+jobs:
+  create-table-20231219090350:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_cerium_certification_20231219090350_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cerium_certification_20231219090350_audit_log
+        source_primary_keys:
+        - id
+        view_name: cerium_certification
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20231219090350:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Cerium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2021-07-21
+      - extract-postgresql-table-restored-2022-04-12-bis
+      - extract-postgresql-table-restored-2022-10-12
+      source_file_filter: (\_\_|public/)certification(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms/v2
+      destination_schema: rdbms/v2
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.public_id
+        - row_data.n26_user_id
+        - row_data.category
+        - row_data.push_message
+        - row_data.type
+        - row_data.payload
+        - row_data.callback
+        - row_data.ttl_in_seconds
+        - row_data.created
+        - row_data.updated
+        - row_data.process
+        - row_data.nonce
+        - row_data.initiatingdevicetoken
+        - row_data.devicecheckeligibility
+        - row_data.confirming_device_token
+        - row_data.push_title
+        - row_data.account_id
+        - row_data.substitution_variables
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20231219090350:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20231219090350
+    - transform-raw-to-csv-20231219090350
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cerium_certification_20231219090350_audit_log
+      manifest_path: rdbms/Cerium_Certification/import-to-redshift-20231219090350/manifest
+      source_pipeline_name: Cerium_Certification
+      source_job_name: transform-raw-to-csv-20231219090350
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - public_id
+      - n26_user_id
+      - category
+      - push_message
+      - type
+      - payload
+      - callback
+      - ttl_in_seconds
+      - created
+      - updated
+      - process
+      - nonce
+      - initiatingdevicetoken
+      - devicecheckeligibility
+      - confirming_device_token
+      - push_title
+      - account_id
+      - substitution_variables
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20231219090350:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20231219090350
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_cerium_certification_view.sql.jinja2

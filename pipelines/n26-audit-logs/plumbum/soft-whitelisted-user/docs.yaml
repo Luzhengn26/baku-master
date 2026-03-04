@@ -1,0 +1,34 @@
+name: plumbum_soft_whitelisted_user
+description: Records for users who are soft whitelisted for a specific embargo reason
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely
+- name: created
+  description: When row was generated
+- name: updated
+  description: When row was updated
+- name: user_id
+  description: Customer's user_id
+- name: expiration_time
+  description: Shows when the soft whitelisting will be expired
+- name: reason_for_hit_id
+  description: The ID of the reason for the soft whitelisting hit. Joins to the plumbum_reason_for_hit
+    table via the id column
+- name: embargo_reason
+  description: Reason for the soft whitelisting hit
+- name: manually_insert
+  description: Whether the whitelisting was inserted manually
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

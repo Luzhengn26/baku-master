@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.cyanogen_user_account CASCADE;
+
+CREATE VIEW public.cyanogen_user_account AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    user_id,
+    created,
+    updated,
+    is_owner,
+    is_user_removed,
+    account_status,
+    is_internal,
+    currency,
+    account_legal_entity,
+    etl_updated
+FROM etl_reporting.cyanogen_user_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cyanogen_user_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cyanogen_user_account TO {{ reader }};
+{%- endfor %}

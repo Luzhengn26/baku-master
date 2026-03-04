@@ -1,0 +1,18 @@
+-- Create queue if it doesn't exist yet.
+CREATE TABLE IF NOT EXISTS salesforce_exports.{{ queue_name }} (
+    etl_updated         TIMESTAMP WITH TIME ZONE NOT NULL,
+    user_id             TEXT,
+    update_timestamp    TIMESTAMP WITH TIME ZONE,
+    table_name          TEXT
+)
+DISTKEY(user_id)
+SORTKEY(user_id, etl_updated, table_name);
+
+ALTER TABLE salesforce_exports.{{ queue_name }} OWNER TO {{ default_owner }};
+
+-- Create temporary table to collect updates and switch to final
+-- table so we avoid concurrency problems with other pipelines.
+CREATE TABLE IF NOT EXISTS salesforce_exports.{{ tmp_queue_name }} (LIKE salesforce_exports.{{ queue_name }} INCLUDING DEFAULTS);
+
+-- Reset queue on every run.
+TRUNCATE salesforce_exports.{{ tmp_queue_name }};

@@ -1,0 +1,42 @@
+name: Redshift_Table_Integrity_Metrics
+tags:
+  - Maintenance
+description: Collect integrity metrics for Redshift tables. Metrics include duplicate PKs and NULL counts
+regions:
+  - fra
+
+jobs:
+  setup-integrity-procedure:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - setup_redshift_integrity_checker.sql.jinja2
+
+  collect-integrity-metrics:
+    job_type: RunSqlJob
+    depends_on: [setup-integrity-procedure]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - collect_integrity_metrics.sql.jinja2
+      template_variables:
+        tables_to_check:
+          - etl_reporting.mmbr_activity_raw
+          - etl_reporting.mmbr_address_raw
+          - etl_reporting.mmbr_branch_raw
+          - etl_reporting.mmbr_client_raw
+          - etl_reporting.mmbr_custom_field_raw
+          - etl_reporting.mmbr_custom_field_value
+          - etl_reporting.mmbr_disbursement_details_raw
+          - etl_reporting.mmbr_field_change_item_raw
+          - etl_reporting.mmbr_gl_account_raw
+          - etl_reporting.mmbr_gl_journal_entry
+          - etl_reporting.o_customer_login_attempt
+          - etl_reporting.tc_open_banking_request
+          - etl_reporting.fv_open_banking_request

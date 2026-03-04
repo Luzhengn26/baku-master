@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.chlorophyll_triggered_rules CASCADE;
+
+CREATE VIEW public.chlorophyll_triggered_rules AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    rule_id,
+    login_id,
+    user_id,
+    trigger_reason,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.chlorophyll_triggered_rules
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chlorophyll_triggered_rules OWNER TO {{ default_owner }};

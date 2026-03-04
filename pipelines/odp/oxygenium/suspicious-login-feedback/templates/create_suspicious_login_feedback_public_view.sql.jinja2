@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    login_id,
+    user_id,
+    feedback_status_id,
+    login_timestamp,
+    submission_timestamp,
+    submission_ip_address,
+    created,
+    updated,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

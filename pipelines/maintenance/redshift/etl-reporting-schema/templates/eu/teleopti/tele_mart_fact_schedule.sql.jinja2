@@ -1,0 +1,55 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_fact_schedule CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_fact_schedule AS
+SELECT
+    fs.shift_startdate_local_id,
+    fs.schedule_date_id,
+    fs.person_id,
+    fs.interval_id,
+    fs.activity_starttime,
+    fs.scenario_id,
+    fs.activity_id,
+    fs.absence_id,
+    fs.activity_startdate_id,
+    fs.activity_enddate_id,
+    fs.activity_endtime,
+    fs.shift_startdate_id,
+    fs.shift_starttime,
+    fs.shift_enddate_id,
+    fs.shift_endtime,
+    fs.shift_startinterval_id,
+    fs.shift_endinterval_id,
+    fs.shift_category_id,
+    fs.shift_length_id,
+    fs.scheduled_time_m,
+    fs.scheduled_time_absence_m,
+    fs.scheduled_time_activity_m,
+    fs.scheduled_contract_time_m,
+    fs.scheduled_contract_time_activity_m,
+    fs.scheduled_contract_time_absence_m,
+    fs.scheduled_work_time_m,
+    fs.scheduled_work_time_activity_m,
+    fs.scheduled_work_time_absence_m,
+    fs.scheduled_over_time_m,
+    fs.scheduled_ready_time_m,
+    fs.scheduled_paid_time_m,
+    fs.scheduled_paid_time_activity_m,
+    fs.scheduled_paid_time_absence_m,
+    fs.business_unit_id,
+    fs.datasource_id,
+    fs.insert_date,
+    fs.update_date,
+    fs.datasource_update_date,
+    fs.overtime_id,
+    fs.planned_overtime_m,
+    LOWER(dp.person_code) AS person_code
+FROM etl_reporting.teleopti_fact_schedule AS fs
+INNER JOIN etl_reporting.teleopti_dim_person AS dp
+    ON fs.person_id = dp.person_id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_fact_schedule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_fact_schedule TO {{ reader }};
+{%- endfor %}

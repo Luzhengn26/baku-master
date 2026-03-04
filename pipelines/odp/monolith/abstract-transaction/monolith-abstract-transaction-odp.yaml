@@ -1,0 +1,487 @@
+name: ODP_Monolith_Abstract_Transaction
+tags:
+  - Import
+  - MySQL
+  - Monolith
+  - LiveReplica
+  - ODP
+description: Extract abstract_transaction table from S3 and copy it to Aurora ODP.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 530m
+  memory: 195Mi
+jobs:
+  extract-data:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: monolith_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: Number26ServiceV01
+        source_table_name: AbstractTransaction
+        source_columns:
+          - discriminator
+          - id
+          - created
+          - updated
+          - approved
+          - confirmed
+          - description
+          - failed
+          - initiated
+          - title
+          - type
+          - visibleTS
+          - amount
+          - currencyCode
+          - linkId
+          - newAmount
+          - oldAmount
+          - recurring
+          - acquirerFee
+          - issuerFee
+          - mcc
+          - mccGroup
+          - merchantCity
+          - merchantCountry
+          - merchantId
+          - merchantName
+          - responseCode
+          - terminalId
+          - transactionSource
+          - transactionTs
+          - uniqueTransactionId
+          - deduplicationId
+          - bankTransferTypeText
+          - n26Iban
+          - partnerAccountBan
+          - partnerAccountIsSepa
+          - partnerBankName
+          - partnerBcn
+          - partnerBic
+          - partnerIban
+          - partnerName
+          - referenceText
+          - transactionId
+          - userAccepted
+          - userCancelled
+          - userCertified
+          - referenceToOriginalOperation
+          - fromStausCode
+          - toStatusCode
+          - account_id
+          - card_id
+          - tan_id
+          - user_id
+          - partnerEmail
+          - partnerPhone
+          - p2pToken
+          - expired
+          - transTerminal
+          - barcode
+          - processId
+          - status
+          - redeemed
+          - exchangeRate
+          - originalAmount
+          - originalCurrency
+          - userSmartCategory
+          - mandateSignatureDate
+          - mandateId
+          - creditorIdentifier
+          - creditorName
+          - bankBalanceImpact
+          - availableBalanceImpact
+          - clearedTS
+          - authorizationCode
+          - originalAuthMessage
+          - originalOnlineMessage
+          - sepaPurposeCode
+          - pkid
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1413468973604
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+        escapechar: "\\"
+
+  create-table-202308091100:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_monolith
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_monolith_abstract_transaction_table_202308091100.sql.jinja2
+      template_variables:
+        table_schema: monolith
+        table_name: abstract_transaction_202308091100
+        source_event_ts_column: created
+
+  create-table-partitions-202308091100:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-202308091100
+    database:
+      service_name: odp_monolith
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: monolith
+        table_name: abstract_transaction_202308091100
+        partition_column: created
+        partition_interval: daily
+        partition_epoch: milliseconds
+        partition_premake: 90
+        partition_start: '2014-10-01'
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table-partitions-202308091100]
+    database:
+      service_name: odp_monolith
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_abstract_transaction_private_view.sql.jinja2
+        - templates/create_abstract_transaction_public_view.sql.jinja2
+        - templates/create_ugly_transaction_private_view.sql.jinja2
+      template_variables:
+        table_schema: monolith
+        table_name: abstract_transaction_202308091100
+        private_schema: monolith_private
+        public_schema: monolith_public
+        view_name: abstract_transaction
+        derived_view_name: ugly_transaction
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: ODP_Monolith_Abstract_Transaction
+      source_job_name:
+        - extract-data
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 100000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: ""
+        ignore_null_byte: true
+        fields:
+          - discriminator
+          - id
+          - created
+          - updated
+          - approved
+          - confirmed
+          - description
+          - failed
+          - initiated
+          - title
+          - type
+          - visiblets
+          - amount
+          - currencycode
+          - linkid
+          - newamount
+          - oldamount
+          - recurring
+          - acquirerfee
+          - issuerfee
+          - mcc
+          - mccgroup
+          - merchantcity
+          - merchantcountry
+          - merchantid
+          - merchantname
+          - responsecode
+          - terminalid
+          - transactionsource
+          - transactionts
+          - uniquetransactionid
+          - deduplicationid
+          - banktransfertypetext
+          - n26iban
+          - partneraccountban
+          - partneraccountissepa
+          - partnerbankname
+          - partnerbcn
+          - partnerbic
+          - partneriban
+          - partnername
+          - referencetext
+          - transactionid
+          - useraccepted
+          - usercancelled
+          - usercertified
+          - referencetooriginaloperation
+          - fromstauscode
+          - tostatuscode
+          - account_id
+          - card_id
+          - tan_id
+          - user_id
+          - partneremail
+          - partnerphone
+          - p2ptoken
+          - expired
+          - transterminal
+          - barcode
+          - processid
+          - status
+          - redeemed
+          - exchangerate
+          - originalamount
+          - originalcurrency
+          - usersmartcategory
+          - mandatesignaturedate
+          - mandateid
+          - creditoridentifier
+          - creditorname
+          - bankbalanceimpact
+          - availablebalanceimpact
+          - clearedts
+          - authorizationcode
+          - originalauthmessage
+          - originalonlinemessage
+          - sepapurposecode
+          - pkid
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - discriminator
+          - id
+          - created
+          - updated
+          - approved
+          - confirmed
+          - description
+          - failed
+          - initiated
+          - title
+          - type
+          - visiblets
+          - amount
+          - currencycode
+          - linkid
+          - newamount
+          - oldamount
+          - recurring
+          - acquirerfee
+          - issuerfee
+          - mcc
+          - mccgroup
+          - merchantcity
+          - merchantcountry
+          - merchantid
+          - merchantname
+          - responsecode
+          - terminalid
+          - transactionsource
+          - transactionts
+          - uniquetransactionid
+          - deduplicationid
+          - banktransfertypetext
+          - n26iban
+          - partneraccountban
+          - partneraccountissepa
+          - partnerbankname
+          - partnerbcn
+          - partnerbic
+          - partneriban
+          - partnername
+          - referencetext
+          - transactionid
+          - useraccepted
+          - usercancelled
+          - usercertified
+          - referencetooriginaloperation
+          - fromstauscode
+          - tostatuscode
+          - account_id
+          - card_id
+          - tan_id
+          - user_id
+          - partneremail
+          - partnerphone
+          - p2ptoken
+          - expired
+          - transterminal
+          - barcode
+          - processid
+          - status
+          - redeemed
+          - exchangerate
+          - originalamount
+          - originalcurrency
+          - usersmartcategory
+          - mandatesignaturedate
+          - mandateid
+          - creditoridentifier
+          - creditorname
+          - bankbalanceimpact
+          - availablebalanceimpact
+          - clearedts
+          - authorizationcode
+          - originalauthmessage
+          - originalonlinemessage
+          - sepapurposecode
+          - pkid
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  import-to-odp-202308091100:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-202308091100
+      - create-table-partitions-202308091100
+      - transform-raw-to-csv
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: odp_monolith
+    params:
+      schema_name: monolith
+      table_name: abstract_transaction_202308091100
+      source_pipeline_name: ODP_Monolith_Abstract_Transaction
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 40
+      max_records_per_batch: 10000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - discriminator
+        - id
+        - created
+        - updated
+        - approved
+        - confirmed
+        - description
+        - failed
+        - initiated
+        - title
+        - type
+        - visiblets
+        - amount
+        - currencycode
+        - linkid
+        - newamount
+        - oldamount
+        - recurring
+        - acquirerfee
+        - issuerfee
+        - mcc
+        - mccgroup
+        - merchantcity
+        - merchantcountry
+        - merchantid
+        - merchantname
+        - responsecode
+        - terminalid
+        - transactionsource
+        - transactionts
+        - uniquetransactionid
+        - deduplicationid
+        - banktransfertypetext
+        - n26iban
+        - partneraccountban
+        - partneraccountissepa
+        - partnerbankname
+        - partnerbcn
+        - partnerbic
+        - partneriban
+        - partnername
+        - referencetext
+        - transactionid
+        - useraccepted
+        - usercancelled
+        - usercertified
+        - referencetooriginaloperation
+        - fromstauscode
+        - tostatuscode
+        - account_id
+        - card_id
+        - tan_id
+        - user_id
+        - partneremail
+        - partnerphone
+        - p2ptoken
+        - expired
+        - transterminal
+        - barcode
+        - processid
+        - status
+        - redeemed
+        - exchangerate
+        - originalamount
+        - originalcurrency
+        - usersmartcategory
+        - mandatesignaturedate
+        - mandateid
+        - creditoridentifier
+        - creditorname
+        - bankbalanceimpact
+        - availablebalanceimpact
+        - clearedts
+        - authorizationcode
+        - originalauthmessage
+        - originalonlinemessage
+        - sepapurposecode
+        - pkid
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        nullchar: ""

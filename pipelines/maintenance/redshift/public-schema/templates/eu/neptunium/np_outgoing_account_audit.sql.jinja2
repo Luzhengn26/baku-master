@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.np_outgoing_account_audit CASCADE;
+
+CREATE VIEW public.np_outgoing_account_audit  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.account_id,
+    np.user_id,
+    np.currency,
+    np.status,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_outgoing_account_audit AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.np_outgoing_account_audit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.np_outgoing_account_audit TO {{ reader }};
+{%- endfor %}

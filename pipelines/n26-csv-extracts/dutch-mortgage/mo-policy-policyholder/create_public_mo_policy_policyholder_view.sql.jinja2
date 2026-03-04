@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.mo_policy_policyholder CASCADE;
+
+CREATE VIEW public.mo_policy_policyholder AS
+SELECT
+    asset_security_identifier,
+    loannumber,
+    applicationindexnumber,
+    person_identifier,
+    number,
+    etl_updated
+FROM etl_reporting.mo_policy_policyholder
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_policy_policyholder OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_policy_policyholder TO {{ reader }};
+{%- endfor %}

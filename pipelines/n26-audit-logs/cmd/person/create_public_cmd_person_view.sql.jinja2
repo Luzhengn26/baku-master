@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.cmd_person CASCADE;
+
+CREATE VIEW public.cmd_person AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    type,
+    legal_entity,
+    tnc_country,
+    --name,
+    etl_updated
+FROM etl_reporting.cmd_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_person OWNER TO {{ default_owner }};

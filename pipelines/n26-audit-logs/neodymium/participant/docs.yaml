@@ -1,0 +1,44 @@
+name: neodymium_participant
+description: Contains information regarding the participants(creditor,creditor rep,
+  customer, customer rep) belongs to the claim
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ''
+- name: address
+  description: ''
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a table
+- name: type
+  description: Type of the participant
+- name: name
+  description: ''
+- name: is_paying
+  description: Indicate which party the payment should go.
+- name: customer_id
+  description: ''
+- name: birth_date
+  description: ''
+- name: iban
+  description: ''
+- name: garnishment_id
+  description: Foreign key to garnishment table
+- name: address_id
+  description: ''
+- name: garnishment_entity_type
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

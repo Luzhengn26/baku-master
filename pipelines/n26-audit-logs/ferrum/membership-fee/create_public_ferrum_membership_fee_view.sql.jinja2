@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.ferrum_membership_fee CASCADE;
+
+CREATE VIEW public.ferrum_membership_fee AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_membership_id,
+    user_id,
+    amount,
+    base_amount,
+    currency,
+    membership_tier,
+    charge_period,
+    is_active,
+    created,
+    updated,
+    billing_term_id
+FROM etl_reporting.ferrum_membership_fee
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ferrum_membership_fee OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.ferrum_membership_fee TO {{ reader }};
+{%- endfor %}

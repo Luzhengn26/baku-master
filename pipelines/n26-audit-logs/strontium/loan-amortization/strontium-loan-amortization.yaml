@@ -1,0 +1,177 @@
+name: Strontium_Loan_Amortization
+schedule: 25 15 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Strontium
+description: Extract audit logs from Strontium and filter data from the "loan_amortization"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 3190m
+  memory: 458Mi
+jobs:
+  create-table-20250813094504:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_strontium_loan_amortization_20250813094504_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: strontium_loan_amortization_20250813094504_audit_log
+        source_primary_keys:
+        - id
+        view_name: strontium_loan_amortization
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20250813094504:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Strontium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)loan_amortization(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.user_id
+        - row_data.loan_id
+        - row_data.amount_to_amortize
+        - row_data.amortized_amount
+        - row_data.account_type
+        - row_data.status
+        - row_data.started_date
+        - row_data.completed_date
+        - row_data.created
+        - row_data.updated
+        - row_data.transaction_id
+        - row_data.product_id
+        - row_data.retries
+        - row_data.credit_account_status
+        - row_data.instalment_number
+        - row_data.total_pending_amount
+        - row_data.charged_amount
+        - row_data.account_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250813094504:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250813094504
+    - transform-raw-to-csv-20250813094504
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: strontium_loan_amortization_20250813094504_audit_log
+      manifest_path: rdbms/Strontium_Loan_Amortization/import-to-redshift-20250813094504/manifest
+      source_pipeline_name: Strontium_Loan_Amortization
+      source_job_name: transform-raw-to-csv-20250813094504
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - user_id
+      - loan_id
+      - amount_to_amortize
+      - amortized_amount
+      - account_type
+      - status
+      - started_date
+      - completed_date
+      - created
+      - updated
+      - transaction_id
+      - product_id
+      - retries
+      - credit_account_status
+      - instalment_number
+      - total_pending_amount
+      - charged_amount
+      - account_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250813094504:
+    depends_on:
+    - create-table-20250813094504
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_strontium_loan_amortization_view.sql.jinja2
+      run_mode: on-change

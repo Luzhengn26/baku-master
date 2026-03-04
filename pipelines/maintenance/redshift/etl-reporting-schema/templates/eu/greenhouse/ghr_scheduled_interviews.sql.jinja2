@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_scheduled_interviews CASCADE;
+
+CREATE VIEW etl_reporting.ghr_scheduled_interviews AS
+SELECT
+    id,
+    application_id,
+    interview_id,
+    status,
+    scheduled_by_id,
+    scheduled_at,
+    starts_at,
+    ends_at,
+    all_day_start_date,
+    all_day_end_date,
+    stage_name,
+    interview_name,
+    etl_updated
+FROM etl_reporting.greenhouse_scheduled_interviews
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_scheduled_interviews OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_scheduled_interviews TO {{ reader }};
+{%- endfor %}

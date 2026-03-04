@@ -1,0 +1,42 @@
+name: braze_users_canvas_experimentstep_conversion
+description: This event occurs when a user convert for a Canvas experiment step.
+columns:
+- name: id
+  description: (required, string) Globally unique ID for this event
+- name: user_id
+  description: (required, string) Braze user ID of the user who performed this event
+- name: external_user_id
+  description: (optional, string) External ID of the user
+- name: app_id
+  description: (optional, string) API ID of the app on which this event occurred
+- name: time
+  description: (required, int) UNIX timestamp at which the event happened
+- name: canvas_id
+  description: (optional, string) API ID of the Canvas this event belongs to
+- name: canvas_name
+  description: (optional, string) Name of the Canvas
+- name: canvas_variation_id
+  description: (optional, string) API ID of the Canvas variation this event belongs
+    to
+- name: canvas_variation_name
+  description: (optional, string) Name of the Canvas variation this user received
+- name: canvas_step_id
+  description: (optional, string) API ID of the Canvas step this event belongs to
+- name: canvas_step_name
+  description: (optional, string) Name of the Canvas step
+- name: experiment_step_id
+  description: (optional, string) API ID of the experiment step this event belongs
+    to
+- name: experiment_split_id
+  description: (optional, string) API ID of the experiment split the user enrolled
+    in
+- name: experiment_split_name
+  description: (optional, string) Name of the experiment split
+- name: conversion_behavior_index
+  description: (optional, int) Index of the conversion behavior
+- name: conversion_behavior
+  description: (optional, string) JSON-encoded string describing the conversion behavior
+- name: batch_id
+  description: Unique ID of the batch processed by Baku to update the table
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

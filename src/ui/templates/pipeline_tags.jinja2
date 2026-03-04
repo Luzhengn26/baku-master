@@ -1,0 +1,3 @@
+{% for tag in pipeline.tags %}
+<a class="button button-small" href="{{ url_for('catalog_page', tags=[tag | lower]) }}">{{ tag }}</a>
+{% endfor %}

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.si_report CASCADE;
+
+CREATE VIEW etl_reporting.si_report  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id,
+    si.created,
+    si.updated,
+    si.type::VARCHAR(256),
+    si.status::VARCHAR(256),
+    si.location,
+    si.digest::VARCHAR(256),
+    si.file_cycle::NUMERIC(2, 0),
+    si.file_ref::VARCHAR(256),
+    si.file_date,
+    si.admission_date,
+
+    si.etl_updated
+FROM etl_reporting.silicium_report AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.si_report OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.si_report TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS etl_reporting.np_outgoing_claim_of_non_receipt CASCADE;
+
+CREATE VIEW etl_reporting.np_outgoing_claim_of_non_receipt  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.original_transaction_id,
+    np.status,
+    np.investigation_result,
+    np.processed_date,
+    np.user_id,
+    np.inquery_created,
+    np.charge_fee,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_outgoing_claim_of_non_receipt AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.np_outgoing_claim_of_non_receipt OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.np_outgoing_claim_of_non_receipt TO {{ reader }};
+{%- endfor %}

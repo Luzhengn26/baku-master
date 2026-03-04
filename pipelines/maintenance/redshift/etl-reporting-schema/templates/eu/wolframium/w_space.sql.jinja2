@@ -1,0 +1,56 @@
+DROP VIEW IF EXISTS etl_reporting.w_space CASCADE;
+
+CREATE VIEW etl_reporting.w_space  AS
+SELECT
+    space.id,
+    space.created,
+    space.updated,
+    member.user_id::VARCHAR(256),
+    cmd_user.user_created,
+    space.account_id::VARCHAR(256),
+    space.space_name,
+    space.image_id::VARCHAR(256),
+    space.is_primary,
+    space.status::VARCHAR(256),
+    space.time_bucket,
+    space.is_locked,
+    NULL AS is_hidden_from_balance,
+    space.external_id,
+    space.external_id_type::VARCHAR(256),
+
+    space.etl_updated
+FROM etl_reporting.wolframium_space AS space
+LEFT JOIN etl_reporting.wolframium_member AS member
+    ON space.id = member.space_id
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON member.user_id = cmd_user.id
+WHERE space.created > '2023-06-12'
+UNION ALL
+SELECT
+    depr.id,
+    depr.created,
+    depr.updated,
+    depr.user_id,
+    depr.user_created,
+    depr.account_id,
+    depr.space_name,
+    depr.image_id,
+    depr.is_primary,
+    depr.status,
+    depr.time_bucket,
+    depr.is_locked,
+    depr.is_hidden_from_balance,
+    depr.external_id,
+    depr.external_id_type,
+
+    depr.etl_updated
+FROM etl_reporting_depr.w_space AS depr
+WHERE depr.created <= '2023-06-12'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.w_space OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.w_space TO {{ reader }};
+{%- endfor %}

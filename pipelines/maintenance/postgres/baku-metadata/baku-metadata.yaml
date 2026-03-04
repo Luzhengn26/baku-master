@@ -1,0 +1,21 @@
+name: Baku_Metadata
+tags:
+  - Reschedule
+  - Maintenance
+description: DEPRECATED Maintain (part) of the baku_metadata schema.
+allow_parallel_pipelines: false
+regions:
+  - fra
+
+jobs:
+  create-status-codes:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_status_codes.sql.jinja2
+        - templates/create_pipeline_execution_queue.sql.jinja2
+        - templates/create_job_error_helper_function.sql.jinja2

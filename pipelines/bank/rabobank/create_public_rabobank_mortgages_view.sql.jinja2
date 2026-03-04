@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.rabobank_mortgages CASCADE;
+
+CREATE VIEW public.rabobank_mortgages AS
+SELECT
+    pool_cut_off_date,
+    loan_identifier,
+    borrower_identifier,
+    property_identifier,
+    borrower_type,
+    loan_origination_date,
+    date_of_loan_maturity,
+    loan_currency_denomination,
+    current_balance,
+    lien,
+    occupancy_type,
+    valuation_amount,
+    original_valuation_type,
+    valuation_date,
+    current_loan_to_value,
+    current_valuation_amount,
+    current_valuation_date,
+    indexed_foreclosure_value,
+    account_status,
+    number_months_in_arrears
+
+FROM etl_reporting.rabobank_mortgages
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.rabobank_mortgages OWNER TO {{ default_owner }};

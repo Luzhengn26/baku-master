@@ -1,0 +1,40 @@
+DROP VIEW IF EXISTS public.hollandium_outgoing_payment CASCADE;
+
+CREATE VIEW public.hollandium_outgoing_payment AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    account_id,
+    consumer_issuer_token_id,
+    ideal_transaction_id,
+    amount,
+    currency,
+    status,
+    failure_reason,
+    source,
+    payload_uri,
+    --return_url,
+    beneficiary_bic,
+    originator_bic,
+    --description,
+    expiration,
+    --remittance_info,
+    end_to_end_id,
+    created,
+    updated,
+    initiated,
+    legal_entity,
+    tnc_country,
+    registration_action,
+    preselected_iban_identifier,
+    etl_updated
+FROM etl_reporting.hollandium_outgoing_payment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.hollandium_outgoing_payment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.hollandium_outgoing_payment TO {{ reader }};
+{%- endfor %}

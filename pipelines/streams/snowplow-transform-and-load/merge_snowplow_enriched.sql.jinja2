@@ -1,0 +1,61 @@
+/*
+    Lock landing table to prevent two instances of the merge job to run side by side in extreme cases.
+*/
+LOCK {{ schema_name }}.{{ landing_table }};
+
+/*
+    The following constant:
+        SYSDATE - 90
+    is to limit scan of the whole gigantic snowplow_enriched table.
+
+    When Redshift if provided a constant, it's able to utilize zone maps
+    to reduce IO by not accessing blocks that don't qualify the constant
+    predicate.
+
+    More on: https://aws.amazon.com/blogs/big-data/amazon-redshift-engineerings-advanced-table-design-playbook-compound-and-interleaved-sort-keys/
+*/
+
+/* Remove stale rows from destination table */
+DELETE --noqa: PRS
+FROM {{ schema_name }}.{{ current_table }}
+USING {{ schema_name }}.{{ landing_table }} AS landing
+WHERE
+    landing.event_id = {{ current_table }}.event_id
+    AND landing.collector_tstamp > {{ current_table }}.collector_tstamp
+    /* backstop to only consider rows that are not older than 90 days */
+    AND {{ current_table }}.collector_tstamp > SYSDATE - 90
+    AND landing.collector_tstamp > SYSDATE - 90
+    /*
+        DWH-4928, ensures records that got updated and sent again by the producer are ignored.
+        This way, we don't delete their counterpart in the current table.
+        Adding 1 hour to make sure we're not adding records that would in later query fall out
+        of the merge window.
+
+        DWHSD-578, allows to pass the rows with dvce_tstamp is NULL
+        (particularly when the app_id='mobile-attribution').
+    */
+    AND (landing.dvce_tstamp > SYSDATE - 90 + INTERVAL '1 hour' OR landing.dvce_tstamp IS NULL);
+
+
+/* Insert latest state into destination table */
+INSERT INTO {{ schema_name }}.{{ current_table }}
+SELECT *
+FROM {{ schema_name }}.{{ landing_table }} AS landing
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM {{ schema_name }}.{{ current_table }} AS current
+        WHERE
+            landing.event_id = current.event_id
+            AND current.collector_tstamp > SYSDATE - 90
+    )
+    /* backstop to only consider rows that are not older than 90 days */
+    AND landing.collector_tstamp > SYSDATE - 90
+    /*
+        Same condition as in the delete statement where is ensured older records don't get deleted
+        In the Insert part, it ensures that the records with dvce_tstamp older than 90 days are not inserted
+     */
+    AND (landing.dvce_tstamp > SYSDATE - 90 + INTERVAL '1 hour' OR landing.dvce_tstamp IS NULL)
+QUALIFY ROW_NUMBER() OVER (PARTITION BY event_id ORDER BY collector_tstamp DESC) = 1; -- noqa: LT14
+
+ANALYZE {{ schema_name }}.{{ current_table }};

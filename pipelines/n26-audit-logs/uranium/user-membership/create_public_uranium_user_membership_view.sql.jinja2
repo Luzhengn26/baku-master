@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.uranium_user_membership CASCADE;
+
+CREATE VIEW public.uranium_user_membership AS
+SELECT
+    id,
+    user_id,
+    membership_id,
+    country,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_user_membership
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_user_membership OWNER TO {{ default_owner }};

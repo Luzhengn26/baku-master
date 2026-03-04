@@ -1,0 +1,53 @@
+DROP VIEW IF EXISTS etl_reporting.wd_personal_data_snapshot CASCADE;
+
+CREATE VIEW etl_reporting.wd_personal_data_snapshot AS
+SELECT
+    curr.employee_id,
+    curr.etl_updated AS fetched_at,
+    curr.etl_updated,
+    curr.worker,
+    curr.first_name,
+    curr.middle_name,
+    curr.last_name,
+    curr.nationality,
+    curr.birth_date,
+    curr.gender,
+    curr.marital_status,
+    curr.home_address_country,
+    curr.home_address_region,
+    curr.home_address_city,
+    curr.home_address_state,
+    curr.home_email,
+    curr.work_email,
+    NULL AS original_response_bigint
+FROM private.workday_personal_data_snapshot AS curr
+WHERE curr.etl_updated >= '2023-12-05 13:12:07'
+UNION ALL
+SELECT
+    depr.employee_id,
+    depr.fetched_at,
+    depr.etl_updated,
+    depr.worker,
+    depr.first_name,
+    depr.middle_name,
+    depr.last_name,
+    depr.nationality,
+    depr.birth_date,
+    depr.gender,
+    depr.marital_status,
+    depr.home_address_country,
+    depr.home_address_region,
+    depr.home_address_city,
+    depr.home_address_state,
+    depr.home_email,
+    depr.work_email,
+    depr.original_response_bigint
+FROM private_depr.wd_personal_data_snapshot AS depr
+WHERE depr.etl_updated < '2023-12-05 13:12:07'
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.wd_personal_data_snapshot OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.wd_personal_data_snapshot TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.metabase_pulse_card CASCADE;
+
+CREATE VIEW public.metabase_pulse_card AS
+SELECT
+    etl_updated,
+    source_instance,
+    pulse_id,
+    card_id,
+    position,
+    include_csv,
+    include_xls,
+    dashboard_card_id,
+    entity_id,
+    format_rows,
+    pivot_results
+FROM etl_reporting.metabase_pulse_card
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_pulse_card OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_pulse_card TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.ag_transaction_details CASCADE;
+
+CREATE VIEW etl_reporting.ag_transaction_details  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.argentum_transaction_details.' AS _WARNING,
+    atd.id,
+    atd.created::TIMESTAMP AS created,
+    atd.updated::TIMESTAMP AS updated,
+    atd.partition_timestamp::TIMESTAMP AS partition_timestamp,
+    atd.user_id,
+    cmd_user.user_created,
+    atd.transfer_id,
+    atd.account_id,
+    atd.account_role,
+    (atd.amount*100)::BIGINT AS amount_cents,
+    atd.currency,
+    atd.type,
+    atd.partner_bic,
+    atd.state,
+    atd.is_custom_reference_text,
+    atd.etl_updated
+FROM etl_reporting.argentum_transaction_details AS atd
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON atd.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ag_transaction_details OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ag_transaction_details TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,57 @@
+name: CMD_Audit_Log_Dml
+schedule: "5-59/15 * * * *"
+owner:
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - CMD
+description: Extract entire dml audit log from CMD service DB
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+environments:
+  - dev
+  - live
+  - staging
+resources:
+  cpu: 540m
+  memory: 231Mi
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLAuditLogJob
+    depends_on: []
+    source:
+      type: db
+      service_name: cmd_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_4
+        source_schema_name: auditing
+        source_table_name: audit_log_dml
+        source_columns:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+        batch_size: 600000
+        source_latency_interval_seconds: 600
+        terminate_long_running_transactions: true
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys:
+          - tbl_schema
+          - tbl_name

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.cr_account CASCADE;
+
+CREATE OR REPLACE VIEW public.cr_account AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    type,
+    legal_entity,
+    currency,
+    status,
+    account_role,
+    opened_at,
+    closed_at
+FROM etl_reporting.cr_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cr_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cr_account TO {{ reader }};
+{%- endfor %}

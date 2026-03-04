@@ -1,0 +1,304 @@
+name: MPTS_TXE_TX_Report
+schedule: "25 */4 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MPTS
+  - S3
+  - CSV
+description: "Import of MPTS TXE TX report files pre-processed by Borium. More details about the schema can be found here: https://docs.google.com/spreadsheets/d/1v-75uFCPiAARJY6CF8eV4GQ32S_re-ElM94UZOZ6Ikg/edit#gid=259930073"
+allow_parallel_pipelines: false
+pipeline_lock_time_minutes: 120
+regions:
+  - fra
+resources:
+  cpu: 1930m
+  memory: 376Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_mpts_txe_tx_report_table.sql.jinja2
+      template_variables:
+        table_name: mpts_txe_tx_report_raw
+        view_name: mpts_txe_tx_report
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: borium_reports_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*TXE_N26_((\\d{4})(0[1-9]|1[012])(0[1-9]|[12][0-9]|3[01]))_(\\d{3})(_FIX_(\\d{2}))?_TX.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: MPTS_TXE_TX_Report
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 30
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: false
+        nullchar: ""
+        quotechar: '"'
+        quoting: 3 # csv.QUOTE_NONE
+        source_type: rdbms
+        include_source: true
+        fields:
+          - record_type_id
+          - log_id
+          - transaction_date
+          - rrn
+          - transaction_code
+          - terminal_type
+          - terminal_id
+          - merchant_name
+          - merchant_location
+          - merchant_country_code
+          - mcc
+          - mcc_description
+          - pan
+          - card_expiry_date
+          - full_account_number
+          - transaction_description
+          - transaction_amount_in_billing_currency
+          - transaction_sign
+          - posting_status
+          - authentication_code
+          - response_code
+          - fee_amount
+          - fee_sign
+          - orginal_log_id
+          - source_currency
+          - transaction_amount_in_source_currency
+          - interchange_fee
+          - interchange_fee_sign
+          - additional_amount_type
+          - additional_amount_currency
+          - additional_amount
+          - processing_code
+          - point_of_service_entry_mode
+          - card_sequence_number
+          - function_code
+          - message_reason_code
+          - transaction_life_cycle_id
+          - matching_indicator
+          - chip_data
+          - online_offline_indicator
+          - ecommerce_security_level_indicator
+          - mastercard_mapping_service_account_number
+          - wallet_identifier
+          - data_record
+          - transaction_fee_amount
+          - ipm_message_number
+          - ipm_file_id
+          - acquirer_reference_data
+          - original_reconciliation_amount
+          - reconciliation_conversion_rate
+          - original_cardholder_billing_amount
+          - cardholder_billing_conversion_rate
+          - curency_of_settlement_amount
+          - currency_of_cardholder_billing_amount
+          - token_requestor_id
+          - directory_server_transaction_id
+          - accountholder_authentication_value
+          - program_protocol
+          - authorization_record_id
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: false
+        fields:
+          - record_type_id
+          - log_id
+          - transaction_date
+          - rrn
+          - transaction_code
+          - terminal_type
+          - terminal_id
+          - merchant_name
+          - merchant_location
+          - merchant_country_code
+          - mcc
+          - mcc_description
+          - pan
+          - card_expiry_date
+          - full_account_number
+          - transaction_description
+          - transaction_amount_in_billing_currency
+          - transaction_sign
+          - posting_status
+          - authentication_code
+          - response_code
+          - fee_amount
+          - fee_sign
+          - orginal_log_id
+          - source_currency
+          - transaction_amount_in_source_currency
+          - interchange_fee
+          - interchange_fee_sign
+          - additional_amount_type
+          - additional_amount_currency
+          - additional_amount
+          - processing_code
+          - point_of_service_entry_mode
+          - card_sequence_number
+          - function_code
+          - message_reason_code
+          - transaction_life_cycle_id
+          - matching_indicator
+          - chip_data
+          - online_offline_indicator
+          - ecommerce_security_level_indicator
+          - mastercard_mapping_service_account_number
+          - wallet_identifier
+          - data_record
+          - transaction_fee_amount
+          - ipm_message_number
+          - ipm_file_id
+          - acquirer_reference_data
+          - original_reconciliation_amount
+          - reconciliation_conversion_rate
+          - original_cardholder_billing_amount
+          - cardholder_billing_conversion_rate
+          - curency_of_settlement_amount
+          - currency_of_cardholder_billing_amount
+          - token_requestor_id
+          - directory_server_transaction_id
+          - accountholder_authentication_value
+          - program_protocol
+          - authorization_record_id
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mpts_txe_tx_report_raw
+      manifest_path: import/MPTS_TXE_TX_Report/import-files-to-redshift/manifest
+      source_pipeline_name: MPTS_TXE_TX_Report
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - record_type_id
+        - log_id
+        - transaction_date
+        - rrn
+        - transaction_code
+        - terminal_type
+        - terminal_id
+        - merchant_name
+        - merchant_location
+        - merchant_country_code
+        - mcc
+        - mcc_description
+        - pan
+        - card_expiry_date
+        - full_account_number
+        - transaction_description
+        - transaction_amount_in_billing_currency
+        - transaction_sign
+        - posting_status
+        - authentication_code
+        - response_code
+        - fee_amount
+        - fee_sign
+        - orginal_log_id
+        - source_currency
+        - transaction_amount_in_source_currency
+        - interchange_fee
+        - interchange_fee_sign
+        - additional_amount_type
+        - additional_amount_currency
+        - additional_amount
+        - processing_code
+        - point_of_service_entry_mode
+        - card_sequence_number
+        - function_code
+        - message_reason_code
+        - transaction_life_cycle_id
+        - matching_indicator
+        - chip_data
+        - online_offline_indicator
+        - ecommerce_security_level_indicator
+        - mastercard_mapping_service_account_number
+        - wallet_identifier
+        - data_record
+        - transaction_fee_amount
+        - ipm_message_number
+        - ipm_file_id
+        - acquirer_reference_data
+        - original_reconciliation_amount
+        - reconciliation_conversion_rate
+        - original_cardholder_billing_amount
+        - cardholder_billing_conversion_rate
+        - curency_of_settlement_amount
+        - currency_of_cardholder_billing_amount
+        - token_requestor_id
+        - directory_server_transaction_id
+        - accountholder_authentication_value
+        - program_protocol
+        - authorization_record_id
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

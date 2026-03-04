@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.sf_case_evaluation_category;
+
+CREATE OR REPLACE VIEW public.sf_case_evaluation_category
+AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_caseevaluationcategory__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS warning,
+    id,
+    created_date,
+    last_modified_date,
+    CASE WHEN active_c = true THEN 'true' WHEN active_c = false THEN 'false' ELSE '' END AS active,
+    channel_c AS channel,
+    created_by_id,
+    is_deleted AS is_delete,
+    last_modified_by_id,
+    name AS category_name,
+    order_c::varchar(3) AS category_order
+FROM etl_reporting.salesforce_caseevaluationcategory__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_case_evaluation_category OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_case_evaluation_category TO {{ reader }};
+{%- endfor %}

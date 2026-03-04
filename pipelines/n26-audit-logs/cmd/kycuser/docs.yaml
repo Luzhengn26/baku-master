@@ -1,0 +1,49 @@
+name: customer_kycuser
+description: Some KYC details (only nationality and gender) for the last user KYC
+  attempt for each user. Unique on user.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: ''
+- name: kyc_process_id
+  description: Unique id for the kyc_process. Join this field on id in the customer_kyc_process
+    table
+- name: first_name
+  description: ''
+- name: last_name
+  description: ''
+- name: birth_place
+  description: ''
+- name: birth_date
+  description: ''
+- name: nationality
+  description: User nationality
+- name: gender
+  description: User Gender
+- name: created_old
+  description: ''
+- name: updated_old
+  description: ''
+- name: zip_url
+  description: ''
+- name: pdf_url
+  description: ''
+- name: created
+  description: Record created timestamp
+- name: updated
+  description: Record updated timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: birth_date_trunc
+  description: Year of birth for user
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_ab_testing CASCADE;
+CREATE OR REPLACE VIEW public_depr.mktg_lifecycle_ab_testing AS
+
+WITH rn AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY campaign_name, treatment, user_id, user_created, date_campaign
+            ORDER BY etl_updated DESC
+        ) AS row_num
+    FROM etl_reporting_depr.mktg_lifecycle_ab_testing
+)
+
+SELECT
+    campaign_name,
+    treatment,
+    user_id,
+    user_created,
+    date_campaign,
+    date_import,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM rn
+WHERE row_num = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_ab_testing OWNER TO {{ default_owner }};

@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.magneton_ftt_rates CASCADE;
+
+CREATE VIEW public.magneton_ftt_rates AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    isin,
+    created,
+    updated,
+    type,
+    rate,
+    etl_updated
+FROM etl_reporting.magneton_ftt_rates
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_ftt_rates OWNER TO {{ default_owner }};

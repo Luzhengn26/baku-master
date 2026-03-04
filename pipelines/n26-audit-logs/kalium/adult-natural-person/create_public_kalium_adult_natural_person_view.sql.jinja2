@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.kalium_adult_natural_person CASCADE;
+
+CREATE VIEW public.kalium_adult_natural_person AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    --first_name,
+    --last_name,
+    --birth_date,
+    --birth_place,
+    --birth_country,
+    --legal_sex,
+    --primary_citizenship,
+    --additional_citizenships,
+    --title,
+    --personal_id_number,
+    etl_updated
+FROM etl_reporting.kalium_adult_natural_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_adult_natural_person OWNER TO {{ default_owner }};

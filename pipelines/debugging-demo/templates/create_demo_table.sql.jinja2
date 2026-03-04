@@ -1,0 +1,18 @@
+-- sqlfluff:dialect:athena
+-- noqa: disable=all
+CREATE TABLE IF NOT EXISTS {{ database_name }}.{{ table_name }} (
+    _c1 string,
+    _c2 string,
+    _c3 string,
+    _c4foo string,
+    batch_id string
+)
+PARTITIONED BY (_c1)
+LOCATION 's3://{{ bucket_name }}/{{ path_name }}/{{ table_name }}'
+TBLPROPERTIES (
+  'table_type'='ICEBERG',
+  'format'='parquet',
+  'write_compression'='snappy',
+  'optimize_rewrite_delete_file_threshold'='10'
+)
+-- noqa: enable=all

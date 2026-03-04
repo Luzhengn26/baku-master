@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS sys.svl_statementtext_all;
+
+CREATE VIEW sys.svl_statementtext_all AS
+SELECT
+    h.userid,
+    h.xid,
+    h.pid,
+    h.label,
+    h.starttime,
+    h.endtime,
+    h.sequence,
+    h.type,
+    h.text
+FROM sys.svl_statementtext_hist AS h
+
+UNION ALL
+
+SELECT DISTINCT
+    ss.userid,
+    ss.xid,
+    ss.pid,
+    ss.label::varchar(320),
+    ss.starttime,
+    ss.endtime,
+    ss.sequence,
+    ss.type::varchar(10),
+    ss.text::varchar(200)
+FROM svl_statementtext AS ss
+LEFT JOIN sys.svl_statementtext_hist AS h
+    USING(xid, sequence, starttime)
+WHERE h.userid IS NULL;
+
+ALTER TABLE sys.svl_statementtext_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.svl_statementtext_all TO GROUP admins;

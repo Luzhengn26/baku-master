@@ -1,0 +1,172 @@
+name: Simendan_Plan
+schedule: 28-59/30 * * * *
+owner: telco-nano@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Simendan
+description: Extract audit logs from Simendan and filter data from the "plan" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 237Mi
+jobs:
+  create-table-20251110082434:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_simendan_plan_20251110082434_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: simendan_plan_20251110082434_audit_log
+        view_schema: etl_reporting
+        view_name: simendan_plan
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20251110082434:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Simendan_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)plan(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.external_id
+        - row_data.status
+        - row_data.plan_offering_id
+        - row_data.esim_id
+        - row_data.created
+        - row_data.updated
+        - row_data.account_id
+        - row_data.purchased_at
+        - row_data.cancellation_status
+        - row_data.cancellation_requested_at
+        - row_data.cancellation_at
+        - row_data.scheduled_cancellation_at
+        - row_data.cancellation_initiator
+        - row_data.cancelled_at
+        - row_data.replaced_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251110082434:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251110082434
+    - transform-raw-to-csv-20251110082434
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: simendan_plan_20251110082434_audit_log
+      manifest_path: rdbms/Simendan_Plan/import-to-redshift-20251110082434/manifest
+      source_pipeline_name: Simendan_Plan
+      source_job_name: transform-raw-to-csv-20251110082434
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - external_id
+      - status
+      - plan_offering_id
+      - esim_id
+      - created
+      - updated
+      - account_id
+      - purchased_at
+      - cancellation_status
+      - cancellation_requested_at
+      - cancellation_at
+      - scheduled_cancellation_at
+      - cancellation_initiator
+      - cancelled_at
+      - replaced_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20251110082434:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251110082434
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_simendan_plan_view.sql.jinja2

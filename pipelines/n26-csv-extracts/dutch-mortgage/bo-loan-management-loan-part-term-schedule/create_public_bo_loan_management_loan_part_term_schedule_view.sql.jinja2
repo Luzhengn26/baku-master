@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.bo_loan_management_loan_part_term_schedule CASCADE;
+
+CREATE VIEW public.bo_loan_management_loan_part_term_schedule AS
+SELECT
+    nr_lnng,
+    nr_lnngdl,
+    dtm_trmn_va,
+    bedr_trmn,
+    dtm_eind_trmn,
+    ind_hndmtg_opgevrd,
+    tssn_rsltt_pt,
+    fktr_lv_bkjr,
+    bedr_extra_afls,
+    bedr_schldrst_lnngdl,
+    bedr_nulde_trmn,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.bo_loan_management_loan_part_term_schedule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_loan_management_loan_part_term_schedule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_loan_management_loan_part_term_schedule TO {{ reader }};
+{%- endfor %}

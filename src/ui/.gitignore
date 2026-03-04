@@ -1,0 +1,7 @@
+env/
+venv/
+
+configs/credentials*
+!configs/credentials_example.yaml
+
+!requirements*.txt

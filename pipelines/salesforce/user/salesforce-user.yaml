@@ -1,0 +1,1008 @@
+name: Salesforce_User
+schedule: 48 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "user" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 255Mi
+jobs:
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: user
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20250611134922:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_User
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.Username
+        - row_data.LastName
+        - row_data.FirstName
+        - row_data.MiddleName
+        - row_data.Suffix
+        - row_data.Name
+        - row_data.CompanyName
+        - row_data.Division
+        - row_data.Department
+        - row_data.Title
+        - row_data.Street
+        - row_data.City
+        - row_data.State
+        - row_data.PostalCode
+        - row_data.Country
+        - row_data.Latitude
+        - row_data.Longitude
+        - row_data.GeocodeAccuracy
+        - row_data.Email
+        - row_data.EmailPreferencesAutoBcc
+        - row_data.EmailPreferencesAutoBccStayInTouch
+        - row_data.EmailPreferencesStayInTouchReminder
+        - row_data.SenderEmail
+        - row_data.SenderName
+        - row_data.Signature
+        - row_data.StayInTouchSubject
+        - row_data.StayInTouchSignature
+        - row_data.StayInTouchNote
+        - row_data.Phone
+        - row_data.Fax
+        - row_data.MobilePhone
+        - row_data.Alias
+        - row_data.CommunityNickname
+        - row_data.BadgeText
+        - row_data.IsActive
+        - row_data.TimeZoneSidKey
+        - row_data.UserRoleId
+        - row_data.LocaleSidKey
+        - row_data.ReceivesInfoEmails
+        - row_data.ReceivesAdminInfoEmails
+        - row_data.EmailEncodingKey
+        - row_data.DefaultCurrencyIsoCode
+        - row_data.CurrencyIsoCode
+        - row_data.ProfileId
+        - row_data.UserType
+        - row_data.StartDay
+        - row_data.EndDay
+        - row_data.LanguageLocaleKey
+        - row_data.EmployeeNumber
+        - row_data.DelegatedApproverId
+        - row_data.ManagerId
+        - row_data.LastLoginDate
+        - row_data.LastPasswordChangeDate
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.PasswordExpirationDate
+        - row_data.NumberOfFailedLogins
+        - row_data.SuAccessExpirationDate
+        - row_data.OfflineTrialExpirationDate
+        - row_data.OfflinePdaTrialExpirationDate
+        - row_data.UserPermissionsMarketingUser
+        - row_data.UserPermissionsOfflineUser
+        - row_data.UserPermissionsAvantgoUser
+        - row_data.UserPermissionsCallCenterAutoLogin
+        - row_data.UserPermissionsSFContentUser
+        - row_data.UserPermissionsKnowledgeUser
+        - row_data.UserPermissionsInteractionUser
+        - row_data.UserPermissionsSupportUser
+        - row_data.UserPermissionsLiveAgentUser
+        - row_data.UserPermissionsChatterAnswersUser
+        - row_data.ForecastEnabled
+        - row_data.UserPreferencesActivityRemindersPopup
+        - row_data.UserPreferencesEventRemindersCheckboxDefault
+        - row_data.UserPreferencesTaskRemindersCheckboxDefault
+        - row_data.UserPreferencesReminderSoundOff
+        - row_data.UserPreferencesDisableAllFeedsEmail
+        - row_data.UserPreferencesDisableFollowersEmail
+        - row_data.UserPreferencesDisableProfilePostEmail
+        - row_data.UserPreferencesDisableChangeCommentEmail
+        - row_data.UserPreferencesDisableLaterCommentEmail
+        - row_data.UserPreferencesDisProfPostCommentEmail
+        - row_data.UserPreferencesApexPagesDeveloperMode
+        - row_data.UserPreferencesReceiveNoNotificationsAsApprover
+        - row_data.UserPreferencesReceiveNotificationsAsDelegatedApprover
+        - row_data.UserPreferencesHideCSNGetChatterMobileTask
+        - row_data.UserPreferencesDisableMentionsPostEmail
+        - row_data.UserPreferencesDisMentionsCommentEmail
+        - row_data.UserPreferencesHideCSNDesktopTask
+        - row_data.UserPreferencesHideChatterOnboardingSplash
+        - row_data.UserPreferencesHideSecondChatterOnboardingSplash
+        - row_data.UserPreferencesDisCommentAfterLikeEmail
+        - row_data.UserPreferencesDisableLikeEmail
+        - row_data.UserPreferencesSortFeedByComment
+        - row_data.UserPreferencesDisableMessageEmail
+        - row_data.UserPreferencesHideLegacyRetirementModal
+        - row_data.UserPreferencesDisableBookmarkEmail
+        - row_data.UserPreferencesDisableSharePostEmail
+        - row_data.UserPreferencesEnableAutoSubForFeeds
+        - row_data.UserPreferencesDisableFileShareNotificationsForApi
+        - row_data.UserPreferencesShowTitleToExternalUsers
+        - row_data.UserPreferencesShowManagerToExternalUsers
+        - row_data.UserPreferencesShowEmailToExternalUsers
+        - row_data.UserPreferencesShowWorkPhoneToExternalUsers
+        - row_data.UserPreferencesShowMobilePhoneToExternalUsers
+        - row_data.UserPreferencesShowFaxToExternalUsers
+        - row_data.UserPreferencesShowStreetAddressToExternalUsers
+        - row_data.UserPreferencesShowCityToExternalUsers
+        - row_data.UserPreferencesShowStateToExternalUsers
+        - row_data.UserPreferencesShowPostalCodeToExternalUsers
+        - row_data.UserPreferencesShowCountryToExternalUsers
+        - row_data.UserPreferencesShowProfilePicToGuestUsers
+        - row_data.UserPreferencesShowTitleToGuestUsers
+        - row_data.UserPreferencesShowCityToGuestUsers
+        - row_data.UserPreferencesShowStateToGuestUsers
+        - row_data.UserPreferencesShowPostalCodeToGuestUsers
+        - row_data.UserPreferencesShowCountryToGuestUsers
+        - row_data.UserPreferencesHideInvoicesRedirectConfirmation
+        - row_data.UserPreferencesHideStatementsRedirectConfirmation
+        - row_data.UserPreferencesHideS1BrowserUI
+        - row_data.UserPreferencesDisableEndorsementEmail
+        - row_data.UserPreferencesPathAssistantCollapsed
+        - row_data.UserPreferencesCacheDiagnostics
+        - row_data.UserPreferencesShowEmailToGuestUsers
+        - row_data.UserPreferencesShowManagerToGuestUsers
+        - row_data.UserPreferencesShowWorkPhoneToGuestUsers
+        - row_data.UserPreferencesShowMobilePhoneToGuestUsers
+        - row_data.UserPreferencesShowFaxToGuestUsers
+        - row_data.UserPreferencesShowStreetAddressToGuestUsers
+        - row_data.UserPreferencesLightningExperiencePreferred
+        - row_data.UserPreferencesPreviewLightning
+        - row_data.UserPreferencesHideEndUserOnboardingAssistantModal
+        - row_data.UserPreferencesHideLightningMigrationModal
+        - row_data.UserPreferencesHideSfxWelcomeMat
+        - row_data.UserPreferencesHideBiggerPhotoCallout
+        - row_data.UserPreferencesGlobalNavBarWTShown
+        - row_data.UserPreferencesGlobalNavGridMenuWTShown
+        - row_data.UserPreferencesCreateLEXAppsWTShown
+        - row_data.UserPreferencesFavoritesWTShown
+        - row_data.UserPreferencesRecordHomeSectionCollapseWTShown
+        - row_data.UserPreferencesRecordHomeReservedWTShown
+        - row_data.UserPreferencesFavoritesShowTopFavorites
+        - row_data.UserPreferencesExcludeMailAppAttachments
+        - row_data.UserPreferencesSuppressTaskSFXReminders
+        - row_data.UserPreferencesSuppressEventSFXReminders
+        - row_data.UserPreferencesPreviewCustomTheme
+        - row_data.UserPreferencesHasCelebrationBadge
+        - row_data.UserPreferencesUserDebugModePref
+        - row_data.UserPreferencesSRHOverrideActivities
+        - row_data.UserPreferencesNewLightningReportRunPageEnabled
+        - row_data.UserPreferencesReverseOpenActivitiesView
+        - row_data.UserPreferencesNativeEmailClient
+        - row_data.UserPreferencesHideBrowseProductRedirectConfirmation
+        - row_data.UserPreferencesHideOnlineSalesAppWelcomeMat
+        - row_data.ContactId
+        - row_data.AccountId
+        - row_data.CallCenterId
+        - row_data.Extension
+        - row_data.FederationIdentifier
+        - row_data.AboutMe
+        - row_data.FullPhotoUrl
+        - row_data.SmallPhotoUrl
+        - row_data.IsExtIndicatorVisible
+        - row_data.OutOfOfficeMessage
+        - row_data.MediumPhotoUrl
+        - row_data.DigestFrequency
+        - row_data.DefaultGroupNotificationFrequency
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.BannerPhotoUrl
+        - row_data.SmallBannerPhotoUrl
+        - row_data.MediumBannerPhotoUrl
+        - row_data.IsProfilePhotoActive
+        - row_data.IndividualId
+        - row_data.natterbox__Natterbox_Password__c
+        - row_data.natterbox__Natterbox_Username__c
+        - row_data.et4ae5__Default_ET_Page__c
+        - row_data.et4ae5__Default_MID__c
+        - row_data.et4ae5__ExactTargetForAppExchangeAdmin__c
+        - row_data.et4ae5__ExactTargetForAppExchangeUser__c
+        - row_data.et4ae5__ExactTargetUsername__c
+        - row_data.et4ae5__ExactTarget_OAuth_Token__c
+        - row_data.et4ae5__ValidExactTargetAdmin__c
+        - row_data.et4ae5__ValidExactTargetUser__c
+        - row_data.Active_for_cases__c
+        - row_data.Languages__c
+        - row_data.Number_of_Open_Cases__c
+        - row_data.Open_cases_limit__c
+        - row_data.ProfileName__c
+        - row_data.N26_RR_NoCases__c
+        - row_data.nbavs__SIP_Extension__c
+        - row_data.Teamlead__c
+        - row_data.NVMContactWorld__MostRecentCallEventTimestamp__c
+        - row_data.NVMContactWorld__MostRecentCallIsActive__c
+        - row_data.NVMContactWorld__MostRecentCall__c
+        - row_data.NVMContactWorld__NVM_Agent_Id__c
+        - row_data.NVMContactWorld__NotesCollapsed__c
+        - row_data.Power_of_One__c
+        - row_data.Market__c
+        - row_data.RBR_User__c
+        - row_data.Company__c
+        - row_data.LiveChatName__c
+        - row_data.Team__c
+        - row_data.CASESAFEUserID__c
+        - row_data.Site__c
+        - row_data.nbavs__GMT_Offset__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  create-table-20250611134922:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../salesforce_121_views.sql.jinja2
+      - create_salesforce_user_20250611134922_table.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_user_20250611134922
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_name: salesforce_user
+        view_schema: etl_reporting
+        view_aliases:
+        - name: Id
+          alias: id
+        - name: Username
+          alias: username
+        - name: LastName
+          alias: last_name
+        - name: FirstName
+          alias: first_name
+        - name: MiddleName
+          alias: middle_name
+        - name: Suffix
+          alias: suffix
+        - name: Name
+          alias: name
+        - name: CompanyName
+          alias: company_name
+        - name: Division
+          alias: division
+        - name: Department
+          alias: department
+        - name: Title
+          alias: title
+        - name: Street
+          alias: street
+        - name: City
+          alias: city
+        - name: State
+          alias: state
+        - name: PostalCode
+          alias: postal_code
+        - name: Country
+          alias: country
+        - name: Latitude
+          alias: latitude
+        - name: Longitude
+          alias: longitude
+        - name: GeocodeAccuracy
+          alias: geocode_accuracy
+        - name: Email
+          alias: email
+        - name: EmailPreferencesAutoBcc
+          alias: email_preferences_auto_bcc
+        - name: EmailPreferencesAutoBccStayInTouch
+          alias: email_preferences_auto_bcc_stay_in_touch
+        - name: EmailPreferencesStayInTouchReminder
+          alias: email_preferences_stay_in_touch_reminder
+        - name: SenderEmail
+          alias: sender_email
+        - name: SenderName
+          alias: sender_name
+        - name: Signature
+          alias: signature
+        - name: StayInTouchSubject
+          alias: stay_in_touch_subject
+        - name: StayInTouchSignature
+          alias: stay_in_touch_signature
+        - name: StayInTouchNote
+          alias: stay_in_touch_note
+        - name: Phone
+          alias: phone
+        - name: Fax
+          alias: fax
+        - name: MobilePhone
+          alias: mobile_phone
+        - name: Alias
+          alias: alias
+        - name: CommunityNickname
+          alias: community_nickname
+        - name: BadgeText
+          alias: badge_text
+        - name: IsActive
+          alias: is_active
+        - name: TimeZoneSidKey
+          alias: time_zone_sid_key
+        - name: UserRoleId
+          alias: user_role_id
+        - name: LocaleSidKey
+          alias: locale_sid_key
+        - name: ReceivesInfoEmails
+          alias: receives_info_emails
+        - name: ReceivesAdminInfoEmails
+          alias: receives_admin_info_emails
+        - name: EmailEncodingKey
+          alias: email_encoding_key
+        - name: DefaultCurrencyIsoCode
+          alias: default_currency_iso_code
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: ProfileId
+          alias: profile_id
+        - name: UserType
+          alias: user_type
+        - name: StartDay
+          alias: start_day
+        - name: EndDay
+          alias: end_day
+        - name: LanguageLocaleKey
+          alias: language_locale_key
+        - name: EmployeeNumber
+          alias: employee_number
+        - name: DelegatedApproverId
+          alias: delegated_approver_id
+        - name: ManagerId
+          alias: manager_id
+        - name: LastLoginDate
+          alias: last_login_date
+        - name: LastPasswordChangeDate
+          alias: last_password_change_date
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: PasswordExpirationDate
+          alias: password_expiration_date
+        - name: NumberOfFailedLogins
+          alias: number_of_failed_logins
+        - name: SuAccessExpirationDate
+          alias: su_access_expiration_date
+        - name: OfflineTrialExpirationDate
+          alias: offline_trial_expiration_date
+        - name: OfflinePdaTrialExpirationDate
+          alias: offline_pda_trial_expiration_date
+        - name: UserPermissionsMarketingUser
+          alias: user_permissions_marketing_user
+        - name: UserPermissionsOfflineUser
+          alias: user_permissions_offline_user
+        - name: UserPermissionsAvantgoUser
+          alias: user_permissions_avantgo_user
+        - name: UserPermissionsCallCenterAutoLogin
+          alias: user_permissions_call_center_auto_login
+        - name: UserPermissionsSFContentUser
+          alias: user_permissions_sf_content_user
+        - name: UserPermissionsKnowledgeUser
+          alias: user_permissions_knowledge_user
+        - name: UserPermissionsInteractionUser
+          alias: user_permissions_interaction_user
+        - name: UserPermissionsSupportUser
+          alias: user_permissions_support_user
+        - name: UserPermissionsLiveAgentUser
+          alias: user_permissions_live_agent_user
+        - name: UserPermissionsChatterAnswersUser
+          alias: user_permissions_chatter_answers_user
+        - name: ForecastEnabled
+          alias: forecast_enabled
+        - name: UserPreferencesActivityRemindersPopup
+          alias: user_preferences_activity_reminders_popup
+        - name: UserPreferencesEventRemindersCheckboxDefault
+          alias: user_preferences_event_reminders_checkbox_default
+        - name: UserPreferencesTaskRemindersCheckboxDefault
+          alias: user_preferences_task_reminders_checkbox_default
+        - name: UserPreferencesReminderSoundOff
+          alias: user_preferences_reminder_sound_off
+        - name: UserPreferencesDisableAllFeedsEmail
+          alias: user_preferences_disable_all_feeds_email
+        - name: UserPreferencesDisableFollowersEmail
+          alias: user_preferences_disable_followers_email
+        - name: UserPreferencesDisableProfilePostEmail
+          alias: user_preferences_disable_profile_post_email
+        - name: UserPreferencesDisableChangeCommentEmail
+          alias: user_preferences_disable_change_comment_email
+        - name: UserPreferencesDisableLaterCommentEmail
+          alias: user_preferences_disable_later_comment_email
+        - name: UserPreferencesDisProfPostCommentEmail
+          alias: user_preferences_dis_prof_post_comment_email
+        - name: UserPreferencesApexPagesDeveloperMode
+          alias: user_preferences_apex_pages_developer_mode
+        - name: UserPreferencesReceiveNoNotificationsAsApprover
+          alias: user_preferences_receive_no_notifications_as_approver
+        - name: UserPreferencesReceiveNotificationsAsDelegatedApprover
+          alias: user_preferences_receive_notifications_as_delegated_approver
+        - name: UserPreferencesHideCSNGetChatterMobileTask
+          alias: user_preferences_hide_csn_get_chatter_mobile_task
+        - name: UserPreferencesDisableMentionsPostEmail
+          alias: user_preferences_disable_mentions_post_email
+        - name: UserPreferencesDisMentionsCommentEmail
+          alias: user_preferences_dis_mentions_comment_email
+        - name: UserPreferencesHideCSNDesktopTask
+          alias: user_preferences_hide_csn_desktop_task
+        - name: UserPreferencesHideChatterOnboardingSplash
+          alias: user_preferences_hide_chatter_onboarding_splash
+        - name: UserPreferencesHideSecondChatterOnboardingSplash
+          alias: user_preferences_hide_second_chatter_onboarding_splash
+        - name: UserPreferencesDisCommentAfterLikeEmail
+          alias: user_preferences_dis_comment_after_like_email
+        - name: UserPreferencesDisableLikeEmail
+          alias: user_preferences_disable_like_email
+        - name: UserPreferencesSortFeedByComment
+          alias: user_preferences_sort_feed_by_comment
+        - name: UserPreferencesDisableMessageEmail
+          alias: user_preferences_disable_message_email
+        - name: UserPreferencesHideLegacyRetirementModal
+          alias: user_preferences_hide_legacy_retirement_modal
+        - name: UserPreferencesDisableBookmarkEmail
+          alias: user_preferences_disable_bookmark_email
+        - name: UserPreferencesDisableSharePostEmail
+          alias: user_preferences_disable_share_post_email
+        - name: UserPreferencesEnableAutoSubForFeeds
+          alias: user_preferences_enable_auto_sub_for_feeds
+        - name: UserPreferencesDisableFileShareNotificationsForApi
+          alias: user_preferences_disable_file_share_notifications_for_api
+        - name: UserPreferencesShowTitleToExternalUsers
+          alias: user_preferences_show_title_to_external_users
+        - name: UserPreferencesShowManagerToExternalUsers
+          alias: user_preferences_show_manager_to_external_users
+        - name: UserPreferencesShowEmailToExternalUsers
+          alias: user_preferences_show_email_to_external_users
+        - name: UserPreferencesShowWorkPhoneToExternalUsers
+          alias: user_preferences_show_work_phone_to_external_users
+        - name: UserPreferencesShowMobilePhoneToExternalUsers
+          alias: user_preferences_show_mobile_phone_to_external_users
+        - name: UserPreferencesShowFaxToExternalUsers
+          alias: user_preferences_show_fax_to_external_users
+        - name: UserPreferencesShowStreetAddressToExternalUsers
+          alias: user_preferences_show_street_address_to_external_users
+        - name: UserPreferencesShowCityToExternalUsers
+          alias: user_preferences_show_city_to_external_users
+        - name: UserPreferencesShowStateToExternalUsers
+          alias: user_preferences_show_state_to_external_users
+        - name: UserPreferencesShowPostalCodeToExternalUsers
+          alias: user_preferences_show_postal_code_to_external_users
+        - name: UserPreferencesShowCountryToExternalUsers
+          alias: user_preferences_show_country_to_external_users
+        - name: UserPreferencesShowProfilePicToGuestUsers
+          alias: user_preferences_show_profile_pic_to_guest_users
+        - name: UserPreferencesShowTitleToGuestUsers
+          alias: user_preferences_show_title_to_guest_users
+        - name: UserPreferencesShowCityToGuestUsers
+          alias: user_preferences_show_city_to_guest_users
+        - name: UserPreferencesShowStateToGuestUsers
+          alias: user_preferences_show_state_to_guest_users
+        - name: UserPreferencesShowPostalCodeToGuestUsers
+          alias: user_preferences_show_postal_code_to_guest_users
+        - name: UserPreferencesShowCountryToGuestUsers
+          alias: user_preferences_show_country_to_guest_users
+        - name: UserPreferencesHideInvoicesRedirectConfirmation
+          alias: user_preferences_hide_invoices_redirect_confirmation
+        - name: UserPreferencesHideStatementsRedirectConfirmation
+          alias: user_preferences_hide_statements_redirect_confirmation
+        - name: UserPreferencesHideS1BrowserUI
+          alias: user_preferences_hide_s1_browser_ui
+        - name: UserPreferencesDisableEndorsementEmail
+          alias: user_preferences_disable_endorsement_email
+        - name: UserPreferencesPathAssistantCollapsed
+          alias: user_preferences_path_assistant_collapsed
+        - name: UserPreferencesCacheDiagnostics
+          alias: user_preferences_cache_diagnostics
+        - name: UserPreferencesShowEmailToGuestUsers
+          alias: user_preferences_show_email_to_guest_users
+        - name: UserPreferencesShowManagerToGuestUsers
+          alias: user_preferences_show_manager_to_guest_users
+        - name: UserPreferencesShowWorkPhoneToGuestUsers
+          alias: user_preferences_show_work_phone_to_guest_users
+        - name: UserPreferencesShowMobilePhoneToGuestUsers
+          alias: user_preferences_show_mobile_phone_to_guest_users
+        - name: UserPreferencesShowFaxToGuestUsers
+          alias: user_preferences_show_fax_to_guest_users
+        - name: UserPreferencesShowStreetAddressToGuestUsers
+          alias: user_preferences_show_street_address_to_guest_users
+        - name: UserPreferencesLightningExperiencePreferred
+          alias: user_preferences_lightning_experience_preferred
+        - name: UserPreferencesPreviewLightning
+          alias: user_preferences_preview_lightning
+        - name: UserPreferencesHideEndUserOnboardingAssistantModal
+          alias: user_preferences_hide_end_user_onboarding_assistant_modal
+        - name: UserPreferencesHideLightningMigrationModal
+          alias: user_preferences_hide_lightning_migration_modal
+        - name: UserPreferencesHideSfxWelcomeMat
+          alias: user_preferences_hide_sfx_welcome_mat
+        - name: UserPreferencesHideBiggerPhotoCallout
+          alias: user_preferences_hide_bigger_photo_callout
+        - name: UserPreferencesGlobalNavBarWTShown
+          alias: user_preferences_global_nav_bar_wt_shown
+        - name: UserPreferencesGlobalNavGridMenuWTShown
+          alias: user_preferences_global_nav_grid_menu_wt_shown
+        - name: UserPreferencesCreateLEXAppsWTShown
+          alias: user_preferences_create_lex_apps_wt_shown
+        - name: UserPreferencesFavoritesWTShown
+          alias: user_preferences_favorites_wt_shown
+        - name: UserPreferencesRecordHomeSectionCollapseWTShown
+          alias: user_preferences_record_home_section_collapse_wt_shown
+        - name: UserPreferencesRecordHomeReservedWTShown
+          alias: user_preferences_record_home_reserved_wt_shown
+        - name: UserPreferencesFavoritesShowTopFavorites
+          alias: user_preferences_favorites_show_top_favorites
+        - name: UserPreferencesExcludeMailAppAttachments
+          alias: user_preferences_exclude_mail_app_attachments
+        - name: UserPreferencesSuppressTaskSFXReminders
+          alias: user_preferences_suppress_task_sfx_reminders
+        - name: UserPreferencesSuppressEventSFXReminders
+          alias: user_preferences_suppress_event_sfx_reminders
+        - name: UserPreferencesPreviewCustomTheme
+          alias: user_preferences_preview_custom_theme
+        - name: UserPreferencesHasCelebrationBadge
+          alias: user_preferences_has_celebration_badge
+        - name: UserPreferencesUserDebugModePref
+          alias: user_preferences_user_debug_mode_pref
+        - name: UserPreferencesSRHOverrideActivities
+          alias: user_preferences_srh_override_activities
+        - name: UserPreferencesNewLightningReportRunPageEnabled
+          alias: user_preferences_new_lightning_report_run_page_enabled
+        - name: UserPreferencesReverseOpenActivitiesView
+          alias: user_preferences_reverse_open_activities_view
+        - name: UserPreferencesNativeEmailClient
+          alias: user_preferences_native_email_client
+        - name: UserPreferencesHideBrowseProductRedirectConfirmation
+          alias: user_preferences_hide_browse_product_redirect_confirmation
+        - name: UserPreferencesHideOnlineSalesAppWelcomeMat
+          alias: user_preferences_hide_online_sales_app_welcome_mat
+        - name: ContactId
+          alias: contact_id
+        - name: AccountId
+          alias: account_id
+        - name: CallCenterId
+          alias: call_center_id
+        - name: Extension
+          alias: extension
+        - name: FederationIdentifier
+          alias: federation_identifier
+        - name: AboutMe
+          alias: about_me
+        - name: FullPhotoUrl
+          alias: full_photo_url
+        - name: SmallPhotoUrl
+          alias: small_photo_url
+        - name: IsExtIndicatorVisible
+          alias: is_ext_indicator_visible
+        - name: OutOfOfficeMessage
+          alias: out_of_office_message
+        - name: MediumPhotoUrl
+          alias: medium_photo_url
+        - name: DigestFrequency
+          alias: digest_frequency
+        - name: DefaultGroupNotificationFrequency
+          alias: default_group_notification_frequency
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: BannerPhotoUrl
+          alias: banner_photo_url
+        - name: SmallBannerPhotoUrl
+          alias: small_banner_photo_url
+        - name: MediumBannerPhotoUrl
+          alias: medium_banner_photo_url
+        - name: IsProfilePhotoActive
+          alias: is_profile_photo_active
+        - name: IndividualId
+          alias: individual_id
+        - name: natterbox__Natterbox_Password__c
+          alias: natterbox_natterbox_password_c
+        - name: natterbox__Natterbox_Username__c
+          alias: natterbox_natterbox_username_c
+        - name: et4ae5__Default_ET_Page__c
+          alias: et4ae5_default_et_page_c
+        - name: et4ae5__Default_MID__c
+          alias: et4ae5_default_mid_c
+        - name: et4ae5__ExactTargetForAppExchangeAdmin__c
+          alias: et4ae5_exact_target_for_app_exchange_admin_c
+        - name: et4ae5__ExactTargetForAppExchangeUser__c
+          alias: et4ae5_exact_target_for_app_exchange_user_c
+        - name: et4ae5__ExactTargetUsername__c
+          alias: et4ae5_exact_target_username_c
+        - name: et4ae5__ExactTarget_OAuth_Token__c
+          alias: et4ae5_exact_target_o_auth_token_c
+        - name: et4ae5__ValidExactTargetAdmin__c
+          alias: et4ae5_valid_exact_target_admin_c
+        - name: et4ae5__ValidExactTargetUser__c
+          alias: et4ae5_valid_exact_target_user_c
+        - name: Active_for_cases__c
+          alias: active_for_cases_c
+        - name: Languages__c
+          alias: languages_c
+        - name: Number_of_Open_Cases__c
+          alias: number_of_open_cases_c
+        - name: Open_cases_limit__c
+          alias: open_cases_limit_c
+        - name: ProfileName__c
+          alias: profile_name_c
+        - name: N26_RR_NoCases__c
+          alias: n26_rr_no_cases_c
+        - name: nbavs__SIP_Extension__c
+          alias: nbavs_sip_extension_c
+        - name: Teamlead__c
+          alias: teamlead_c
+        - name: NVMContactWorld__MostRecentCallEventTimestamp__c
+          alias: nvm_contact_world_most_recent_call_event_timestamp_c
+        - name: NVMContactWorld__MostRecentCallIsActive__c
+          alias: nvm_contact_world_most_recent_call_is_active_c
+        - name: NVMContactWorld__MostRecentCall__c
+          alias: nvm_contact_world_most_recent_call_c
+        - name: NVMContactWorld__NVM_Agent_Id__c
+          alias: nvm_contact_world_nvm_agent_id_c
+        - name: NVMContactWorld__NotesCollapsed__c
+          alias: nvm_contact_world_notes_collapsed_c
+        - name: Power_of_One__c
+          alias: power_of_one_c
+        - name: Market__c
+          alias: market_c
+        - name: RBR_User__c
+          alias: rbr_user_c
+        - name: Company__c
+          alias: company_c
+        - name: LiveChatName__c
+          alias: live_chat_name_c
+        - name: Team__c
+          alias: team_c
+        - name: CASESAFEUserID__c
+          alias: casesafe_user_id_c
+        - name: Site__c
+          alias: site_c
+        - name: nbavs__GMT_Offset__c
+          alias: nbavs_gmt_offset_c
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  import-to-redshift-20250611134922:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250611134922
+    - transform-raw-to-csv-20250611134922
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_user_20250611134922_landing
+      manifest_path: salesforce/Salesforce_User/import-to-redshift-20250611134922/manifest
+      source_pipeline_name: Salesforce_User
+      source_job_name: transform-raw-to-csv-20250611134922
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - Username
+      - LastName
+      - FirstName
+      - MiddleName
+      - Suffix
+      - Name
+      - CompanyName
+      - Division
+      - Department
+      - Title
+      - Street
+      - City
+      - State
+      - PostalCode
+      - Country
+      - Latitude
+      - Longitude
+      - GeocodeAccuracy
+      - Email
+      - EmailPreferencesAutoBcc
+      - EmailPreferencesAutoBccStayInTouch
+      - EmailPreferencesStayInTouchReminder
+      - SenderEmail
+      - SenderName
+      - Signature
+      - StayInTouchSubject
+      - StayInTouchSignature
+      - StayInTouchNote
+      - Phone
+      - Fax
+      - MobilePhone
+      - Alias
+      - CommunityNickname
+      - BadgeText
+      - IsActive
+      - TimeZoneSidKey
+      - UserRoleId
+      - LocaleSidKey
+      - ReceivesInfoEmails
+      - ReceivesAdminInfoEmails
+      - EmailEncodingKey
+      - DefaultCurrencyIsoCode
+      - CurrencyIsoCode
+      - ProfileId
+      - UserType
+      - StartDay
+      - EndDay
+      - LanguageLocaleKey
+      - EmployeeNumber
+      - DelegatedApproverId
+      - ManagerId
+      - LastLoginDate
+      - LastPasswordChangeDate
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - PasswordExpirationDate
+      - NumberOfFailedLogins
+      - SuAccessExpirationDate
+      - OfflineTrialExpirationDate
+      - OfflinePdaTrialExpirationDate
+      - UserPermissionsMarketingUser
+      - UserPermissionsOfflineUser
+      - UserPermissionsAvantgoUser
+      - UserPermissionsCallCenterAutoLogin
+      - UserPermissionsSFContentUser
+      - UserPermissionsKnowledgeUser
+      - UserPermissionsInteractionUser
+      - UserPermissionsSupportUser
+      - UserPermissionsLiveAgentUser
+      - UserPermissionsChatterAnswersUser
+      - ForecastEnabled
+      - UserPreferencesActivityRemindersPopup
+      - UserPreferencesEventRemindersCheckboxDefault
+      - UserPreferencesTaskRemindersCheckboxDefault
+      - UserPreferencesReminderSoundOff
+      - UserPreferencesDisableAllFeedsEmail
+      - UserPreferencesDisableFollowersEmail
+      - UserPreferencesDisableProfilePostEmail
+      - UserPreferencesDisableChangeCommentEmail
+      - UserPreferencesDisableLaterCommentEmail
+      - UserPreferencesDisProfPostCommentEmail
+      - UserPreferencesApexPagesDeveloperMode
+      - UserPreferencesReceiveNoNotificationsAsApprover
+      - UserPreferencesReceiveNotificationsAsDelegatedApprover
+      - UserPreferencesHideCSNGetChatterMobileTask
+      - UserPreferencesDisableMentionsPostEmail
+      - UserPreferencesDisMentionsCommentEmail
+      - UserPreferencesHideCSNDesktopTask
+      - UserPreferencesHideChatterOnboardingSplash
+      - UserPreferencesHideSecondChatterOnboardingSplash
+      - UserPreferencesDisCommentAfterLikeEmail
+      - UserPreferencesDisableLikeEmail
+      - UserPreferencesSortFeedByComment
+      - UserPreferencesDisableMessageEmail
+      - UserPreferencesHideLegacyRetirementModal
+      - UserPreferencesDisableBookmarkEmail
+      - UserPreferencesDisableSharePostEmail
+      - UserPreferencesEnableAutoSubForFeeds
+      - UserPreferencesDisableFileShareNotificationsForApi
+      - UserPreferencesShowTitleToExternalUsers
+      - UserPreferencesShowManagerToExternalUsers
+      - UserPreferencesShowEmailToExternalUsers
+      - UserPreferencesShowWorkPhoneToExternalUsers
+      - UserPreferencesShowMobilePhoneToExternalUsers
+      - UserPreferencesShowFaxToExternalUsers
+      - UserPreferencesShowStreetAddressToExternalUsers
+      - UserPreferencesShowCityToExternalUsers
+      - UserPreferencesShowStateToExternalUsers
+      - UserPreferencesShowPostalCodeToExternalUsers
+      - UserPreferencesShowCountryToExternalUsers
+      - UserPreferencesShowProfilePicToGuestUsers
+      - UserPreferencesShowTitleToGuestUsers
+      - UserPreferencesShowCityToGuestUsers
+      - UserPreferencesShowStateToGuestUsers
+      - UserPreferencesShowPostalCodeToGuestUsers
+      - UserPreferencesShowCountryToGuestUsers
+      - UserPreferencesHideInvoicesRedirectConfirmation
+      - UserPreferencesHideStatementsRedirectConfirmation
+      - UserPreferencesHideS1BrowserUI
+      - UserPreferencesDisableEndorsementEmail
+      - UserPreferencesPathAssistantCollapsed
+      - UserPreferencesCacheDiagnostics
+      - UserPreferencesShowEmailToGuestUsers
+      - UserPreferencesShowManagerToGuestUsers
+      - UserPreferencesShowWorkPhoneToGuestUsers
+      - UserPreferencesShowMobilePhoneToGuestUsers
+      - UserPreferencesShowFaxToGuestUsers
+      - UserPreferencesShowStreetAddressToGuestUsers
+      - UserPreferencesLightningExperiencePreferred
+      - UserPreferencesPreviewLightning
+      - UserPreferencesHideEndUserOnboardingAssistantModal
+      - UserPreferencesHideLightningMigrationModal
+      - UserPreferencesHideSfxWelcomeMat
+      - UserPreferencesHideBiggerPhotoCallout
+      - UserPreferencesGlobalNavBarWTShown
+      - UserPreferencesGlobalNavGridMenuWTShown
+      - UserPreferencesCreateLEXAppsWTShown
+      - UserPreferencesFavoritesWTShown
+      - UserPreferencesRecordHomeSectionCollapseWTShown
+      - UserPreferencesRecordHomeReservedWTShown
+      - UserPreferencesFavoritesShowTopFavorites
+      - UserPreferencesExcludeMailAppAttachments
+      - UserPreferencesSuppressTaskSFXReminders
+      - UserPreferencesSuppressEventSFXReminders
+      - UserPreferencesPreviewCustomTheme
+      - UserPreferencesHasCelebrationBadge
+      - UserPreferencesUserDebugModePref
+      - UserPreferencesSRHOverrideActivities
+      - UserPreferencesNewLightningReportRunPageEnabled
+      - UserPreferencesReverseOpenActivitiesView
+      - UserPreferencesNativeEmailClient
+      - UserPreferencesHideBrowseProductRedirectConfirmation
+      - UserPreferencesHideOnlineSalesAppWelcomeMat
+      - ContactId
+      - AccountId
+      - CallCenterId
+      - Extension
+      - FederationIdentifier
+      - AboutMe
+      - FullPhotoUrl
+      - SmallPhotoUrl
+      - IsExtIndicatorVisible
+      - OutOfOfficeMessage
+      - MediumPhotoUrl
+      - DigestFrequency
+      - DefaultGroupNotificationFrequency
+      - LastViewedDate
+      - LastReferencedDate
+      - BannerPhotoUrl
+      - SmallBannerPhotoUrl
+      - MediumBannerPhotoUrl
+      - IsProfilePhotoActive
+      - IndividualId
+      - natterbox__Natterbox_Password__c
+      - natterbox__Natterbox_Username__c
+      - et4ae5__Default_ET_Page__c
+      - et4ae5__Default_MID__c
+      - et4ae5__ExactTargetForAppExchangeAdmin__c
+      - et4ae5__ExactTargetForAppExchangeUser__c
+      - et4ae5__ExactTargetUsername__c
+      - et4ae5__ExactTarget_OAuth_Token__c
+      - et4ae5__ValidExactTargetAdmin__c
+      - et4ae5__ValidExactTargetUser__c
+      - Active_for_cases__c
+      - Languages__c
+      - Number_of_Open_Cases__c
+      - Open_cases_limit__c
+      - ProfileName__c
+      - N26_RR_NoCases__c
+      - nbavs__SIP_Extension__c
+      - Teamlead__c
+      - NVMContactWorld__MostRecentCallEventTimestamp__c
+      - NVMContactWorld__MostRecentCallIsActive__c
+      - NVMContactWorld__MostRecentCall__c
+      - NVMContactWorld__NVM_Agent_Id__c
+      - NVMContactWorld__NotesCollapsed__c
+      - Power_of_One__c
+      - Market__c
+      - RBR_User__c
+      - Company__c
+      - LiveChatName__c
+      - Team__c
+      - CASESAFEUserID__c
+      - Site__c
+      - nbavs__GMT_Offset__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20250611134922:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20250611134922
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_user_20250611134922
+        primary_keys:
+        - Id
+        fetch_column: systemmodstamp
+  create-public-view-20250611134922:
+    depends_on:
+    - create-table-20250611134922
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_user_view.sql.jinja2
+      run_mode: on-change

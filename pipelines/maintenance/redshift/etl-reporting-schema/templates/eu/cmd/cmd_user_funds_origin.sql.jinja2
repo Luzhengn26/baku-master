@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_funds_origin CASCADE;
+
+CREATE VIEW etl_reporting.cmd_user_funds_origin AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    funds_origin,
+    batch_id,
+    etl_updated
+FROM etl_reporting.customer_user_funds_origin
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_funds_origin OWNER TO {{ default_owner }};
+
+{% for reader in etl_reporting_view_readers %}
+GRANT SELECT ON etl_reporting.cmd_user_funds_origin TO {{ reader }};
+{%- endfor %}

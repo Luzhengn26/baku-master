@@ -1,0 +1,80 @@
+name: neptunium_outgoing_credit_return
+description: Table contains information about outgoing SEPA credit returns
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: payment_created
+  description: Timestamp when the payment was created
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: operation_id
+  description: Operation ID used for transfer confirmation identifying single transaction
+    in the batch. Often joinable with link_id or chain_id in various other transaction
+    tables
+- name: sepa_return_id
+  description: ID used to identify the SEPA return
+- name: settlement_date
+  description: settlement date of the SEPA operation
+- name: batch_ref
+  description: Used for accounting reconciliation to identify a bulk/batch message
+    that is sent/received from an external clearer
+- name: original_transaction_id
+  description: ID of the original SEPA transaction
+- name: original_settlement_date
+  description: Original settlement date of the SEPA operation
+- name: amount
+  description: Amount of the outgoing credit
+- name: creditor_name
+  description: Name of the creditor
+- name: creditor_iban
+  description: Iban of the creditor
+- name: creditor_bic
+  description: Bic of the creditor
+- name: debtor_iban
+  description: Iban of the debtor
+- name: debtor_bic
+  description: Bic of the debtor
+- name: debtor_name
+  description: Name of the debtor
+- name: reference_text
+  description: Reference text of the outgoing credit
+- name: reason
+  description: Reason for the return of the outgoing credit
+- name: status
+  description: Status of the return processing
+- name: original_credit_id
+  description: ID of the original outgoing credit
+- name: rejection_reason
+  description: Reason of why the operation was rejected (e.g ACCOUNT_CLOSED)
+- name: compliance_validated_date_time
+  description: Timestamp when compliance validation took place
+- name: returned_amount
+  description: Amount that was returned
+- name: clearer_created_datetime
+  description: Date and time of when the operation was created by the clearer.
+- name: redirected_account_id
+  description: ID of the account to which the return was redirected
+- name: redirected_debtor_iban
+  description: ''
+- name: member_ids
+  description: User ids of account
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: redirected_debtor_bic
+  description: Bic of the debtor to which the return was redirected
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

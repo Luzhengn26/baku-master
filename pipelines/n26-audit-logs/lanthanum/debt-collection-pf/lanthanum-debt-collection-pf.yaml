@@ -1,0 +1,240 @@
+name: Lanthanum_Debt_Collection_Pf
+schedule: 15 20 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Lanthanum
+description: Extract audit logs from Lanthanum and filter data from the "debt_collection_pf"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 129Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Lanthanum_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)debt_collection_pf(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.collection_id
+        - row_data.status
+        - row_data.merchant
+        - row_data.account_number
+        - row_data.account_type
+        - row_data.user_id
+        - row_data.card_order_date
+        - row_data.card_activation_date
+        - row_data.reason
+        - row_data.currency
+        - row_data.total_amount_due
+        - row_data.interest_rate
+        - row_data.contract_date_account
+        - row_data.contract_date_product
+        - row_data.arrears_start_date
+        - row_data.termination_date
+        - row_data.gender
+        - row_data.last_name
+        - row_data.first_name
+        - row_data.birth_date
+        - row_data.addr_street
+        - row_data.addr_country
+        - row_data.addr_zip
+        - row_data.addr_city
+        - row_data.mobile_phone_nr
+        - row_data.email_address
+        - row_data.insolvency_status
+        - row_data.mobile_phone
+        - row_data.date_mobile
+        - row_data.subscription
+        - row_data.overdraft_fees
+        - row_data.cash26_fees
+        - row_data.ddr_fees
+        - row_data.express_card_reorder_fees
+        - row_data.fairuse_fees
+        - row_data.fxatm_fees
+        - row_data.n26_smart_fees
+        - row_data.n26_you_fees
+        - row_data.n26_metal_fees
+        - row_data.n26_business_smart_fees
+        - row_data.n26_business_you_fees
+        - row_data.n26_business_metal_fees
+        - row_data.flex_fees
+        - row_data.dunningnotifs_fees
+        - row_data.amount_overdraft_cancelled
+        - row_data.amount_miscellaneous
+        - row_data.created_at
+        - row_data.updated_at
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_lanthanum_debt_collection_pf_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: lanthanum_debt_collection_pf_audit_log
+        view_schema: etl_reporting
+        view_name: lanthanum_debt_collection_pf
+        source_primary_keys:
+        - collection_id
+        - account_number
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: collection_id
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_lanthanum_debt_collection_pf_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: lanthanum_debt_collection_pf_audit_log
+      manifest_path: rdbms/Lanthanum_Debt_Collection_Pf/import-to-redshift/manifest
+      source_pipeline_name: Lanthanum_Debt_Collection_Pf
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - collection_id
+      - status
+      - merchant
+      - account_number
+      - account_type
+      - user_id
+      - card_order_date
+      - card_activation_date
+      - reason
+      - currency
+      - total_amount_due
+      - interest_rate
+      - contract_date_account
+      - contract_date_product
+      - arrears_start_date
+      - termination_date
+      - gender
+      - last_name
+      - first_name
+      - birth_date
+      - addr_street
+      - addr_country
+      - addr_zip
+      - addr_city
+      - mobile_phone_nr
+      - email_address
+      - insolvency_status
+      - mobile_phone
+      - date_mobile
+      - subscription
+      - overdraft_fees
+      - cash26_fees
+      - ddr_fees
+      - express_card_reorder_fees
+      - fairuse_fees
+      - fxatm_fees
+      - n26_smart_fees
+      - n26_you_fees
+      - n26_metal_fees
+      - n26_business_smart_fees
+      - n26_business_you_fees
+      - n26_business_metal_fees
+      - flex_fees
+      - dunningnotifs_fees
+      - amount_overdraft_cancelled
+      - amount_miscellaneous
+      - created_at
+      - updated_at
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

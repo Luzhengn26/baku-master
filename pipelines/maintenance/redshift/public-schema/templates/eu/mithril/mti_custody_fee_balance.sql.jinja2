@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.mti_custody_fee_balance CASCADE;
+
+CREATE VIEW public.mti_custody_fee_balance  AS
+SELECT
+    mt.audit_rev_timestamp,
+    mt.audit_operation,
+
+    mt.id,
+    mt.user_id,
+    mt.balance_date,
+    mt.balance_in_cents,
+    mt.created,
+    mt.updated,
+
+    mt.etl_updated
+FROM etl_reporting.mithril_custody_fee_balance AS mt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mti_custody_fee_balance OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mti_custody_fee_balance TO {{ reader }};
+{%- endfor %}

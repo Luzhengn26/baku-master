@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.oganesson_payment_initiation CASCADE;
+
+CREATE VIEW public.oganesson_payment_initiation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    initiator,
+    channel,
+    -- originator,
+    -- beneficiary,
+    amount,
+    currency,
+    -- reference_text,
+    created,
+    updated,
+    status,
+
+    reachable_channels,
+    vop_id,
+    etl_updated
+FROM etl_reporting.oganesson_payment_initiation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oganesson_payment_initiation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.oganesson_payment_initiation TO {{ reader }};
+{%- endfor %}

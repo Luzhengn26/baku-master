@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.diamond_primary_core_account CASCADE;
+
+CREATE VIEW public.diamond_primary_core_account AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    account_id,
+    legal_entity,
+    core_account_status,
+    product_purpose,
+    created,
+    updated,
+    primary_account_updated_at,
+    etl_updated
+FROM etl_reporting.diamond_primary_core_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diamond_primary_core_account OWNER TO {{ default_owner }};

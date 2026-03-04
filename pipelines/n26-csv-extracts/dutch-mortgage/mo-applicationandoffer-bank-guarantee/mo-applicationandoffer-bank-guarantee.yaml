@@ -1,0 +1,156 @@
+name: Dutch_Mortgages_Import_Mo_Aanvraagenofferte_Bankgarantie_Data
+schedule: "32 9 * * *"
+owner: mark.vandergeer@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Dutch_Mortgage
+description: Import delimiter separated files to mo_applicationandoffer_bank_guarantee
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 237Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mo_applicationandoffer_bank_guarantee_table.sql.jinja2
+        - ../../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mo_applicationandoffer_bank_guarantee_raw
+        view_schema: etl_reporting
+        view_name: mo_applicationandoffer_bank_guarantee
+
+  transform-file-20241023155000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+        - extract-dm-archive-files
+      source_file_filter: '.*/N26_MO_AanvraagEnOfferte_bankgarantie_\d{8}.csv$'
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - administrationcosts
+          - applicationindexnumber
+          - closingcosts
+          - currentguaranteedeclarationdeleted
+          - dateissued
+          - datereceivingdeed
+          - guaranteeamount
+          - guaranteenumber
+          - interestmethod
+          - interestpercentage
+          - interestreferencedate
+          - interesttechnicalname
+          - interestversionnumber
+          - loanamount
+          - loaninteresttype
+          - loannumber
+          - realestate_ofkaid
+          - referencedate
+          - termamount
+          - totalcosts
+          - validityenddate
+          - batch_id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-file-20241023155000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mo_applicationandoffer_bank_guarantee_raw
+      manifest_path: mo_applicationandoffer_bank_guarantee/Dutch_Mortgages_Import_Mo_Aanvraagenofferte_Bankgarantie_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Mo_Aanvraagenofferte_Bankgarantie_Data
+      source_job_name: transform-file-20241023155000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - administrationcosts
+        - applicationindexnumber
+        - closingcosts
+        - currentguaranteedeclarationdeleted
+        - dateissued
+        - datereceivingdeed
+        - guaranteeamount
+        - guaranteenumber
+        - interestmethod
+        - interestpercentage
+        - interestreferencedate
+        - interesttechnicalname
+        - interestversionnumber
+        - loanamount
+        - loaninteresttype
+        - loannumber
+        - realestate_ofkaid
+        - referencedate
+        - termamount
+        - totalcosts
+        - validityenddate
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_mo_applicationandoffer_bank_guarantee_view.sql.jinja2
+      run_mode: on-change

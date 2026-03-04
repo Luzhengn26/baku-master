@@ -1,0 +1,160 @@
+name: Astatium_Cards_Iceberg
+schedule: 10,30,50 * * * *
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Astatium
+- Iceberg
+description: Extract audit logs from Astatium and filter data from the "cards" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 313Mi
+jobs:
+  create-athena-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_astatium_cards_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: astatium_cards
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_columns:
+          - month(audit_rev_timestamp)
+
+  create-materialized-view:
+    depends_on:
+      - create-athena-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - ../../audit_log_iceberg_current_status_materialized.sql.jinja2
+      run_mode: on-change
+      template_variables:
+        table_schema: lakehouse_ods
+        table_name: astatium_cards
+        view_schema: etl_reporting
+        view_name: astatium_cards
+        source_primary_keys:
+          - card_id
+        sortkeys:
+          - card_id
+          - audit_rev_timestamp
+        mv_distkey: card_id
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Astatium_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+        - extract-postgresql-table-lower-bound-2023-09-26
+      source_file_filter: (\_\_|public/)cards(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data.card_id
+          - row_data.account_id
+          - row_data.created
+          - row_data.updated
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-iceberg:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+    - create-athena-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: astatium_cards
+      source_pipeline_name: Astatium_Cards_Iceberg
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 50
+      max_records_per_batch: 10000000
+      input:
+        format: csv
+        delimiter: "\t"
+      output:
+        rename_columns: True
+        fields:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - card_id
+        - account_id
+        - created
+        - updated
+        - batch_id
+
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-iceberg
+      - create-materialized-view
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+          - ods.lakehouse_astatium_cards_latest_update_mv
+          - etl_reporting.lakehouse_astatium_cards_mv

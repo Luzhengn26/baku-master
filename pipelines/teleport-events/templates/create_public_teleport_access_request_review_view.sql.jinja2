@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS {{ view_schema|default('public', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('public', true) }}.{{ view_name }} AS
+SELECT
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+    cluster_name,
+    proposed_state,
+    ei,
+    code,
+    expires,
+    reviewer,
+    state,
+    id,
+    uid,
+    "time", -- noqa: RF06
+    event,
+    reason,
+    max_duration,
+    event_type,
+    event_namespace,
+    created_at,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('public', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

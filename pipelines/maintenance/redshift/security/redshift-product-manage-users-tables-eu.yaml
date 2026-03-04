@@ -1,0 +1,144 @@
+name: Manage_Metabase_Product_User_Permissions
+schedule: 0 * * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Maintenance
+- Permissions
+- Product
+- type:security
+- team:datagovernance
+- jira:dam
+description: Manage Metabase Product user access on tables
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 214Mi
+jobs:
+  manage-permissions:
+    job_type: RedshiftManageTablesAccessJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_product
+    params:
+      dry_run: false
+      consumer_cluster: true
+      table_mapping:
+        mb_prod_identity:
+          identity_type: USER
+          tables:
+          - etl_reporting.ad_booked_transactions
+          - etl_reporting.ad_card_settings
+          - etl_reporting.ad_transaction_requests
+          - etl_reporting.adamantium_booked_transactions
+          - etl_reporting.adamantium_card_settings
+          - etl_reporting.adamantium_transaction_requests
+          - etl_reporting.cmd_kyc_user
+          - etl_reporting.customer_kycuser
+          - etl_reporting.dubnium_secure_transaction
+          - etl_reporting.dubnium_secure_transaction_metadata
+          - etl_reporting.initial_identity_score_enriched_data
+          - etl_reporting.kalium_processes_audit_log
+          - etl_reporting.msc_secure_transaction
+          - etl_reporting.msc_secure_transaction_metadata
+          - etl_reporting.snowplow_enriched
+        mb_product_france_gm_so:
+          identity_type: USER
+          tables:
+          - dbt_pii.mktg_qualtrics_lapsers_pii
+          - dbt_pii.mktg_qualtrics_never_active_pii
+          - dbt_pii.mktg_qualtrics_nps_pii
+          - etl_reporting.taxadiene_business_user_additional_information
+          - etl_reporting.zirconium_transaction
+          - etl_reporting.zr_transaction
+        mb_product_shared_comm:
+          identity_type: USER
+          tables:
+          - etl_reporting.silicon_free_text_answer
+        mba_platform__pm_pii_reader:
+          identity_type: USER
+          tables:
+          - dbt_pii.dc_chargebacks
+          - dbt_pii.dc_credit
+          - dbt_pii.dc_devices
+          - dbt_pii.dc_exclusions
+          - dbt_pii.dc_fees
+          - dbt_pii.dc_handover_data
+          - dbt_pii.dc_handover_file
+          - dbt_pii.dc_membership_exclusions
+          - dbt_pii.dc_overdraft
+          - dbt_pii.dc_post_closure
+          - dbt_pii.dc_post_closure_txn
+          - dbt_pii.dc_sources
+          - dbt_pii.dc_subtractions
+          - dbt_pii.dc_user_exclusions
+          - dbt_pii.dc_userdata
+          - dbt_pii.dc_users
+          - etl_reporting.protectedaccounts_protected_account_audit_log
+        mba_product__allianz_support_eng:
+          identity_type: USER
+          tables:
+          - dbt_pii.allianz_insurances_pii
+          - etl_reporting.allianz_insurances
+          - etl_reporting.allianz_insurances_view
+          - etl_reporting.lp_followup
+          - etl_reporting.lp_user_allianz_insurance
+          - etl_reporting.lp_user_product
+          - etl_reporting.product_followup
+          - etl_reporting.product_userallianzinsurance
+        mba_product__cards_team:
+          identity_type: USER
+          tables:
+          - etl_reporting.ad_transaction_requests
+          - etl_reporting.adamantium_transaction_requests
+          - etl_reporting.dubnium_secure_transaction_metadata
+          - etl_reporting.msc_secure_transaction_metadata
+        mba_product__recon_and_vendor_ops:
+          identity_type: USER
+          tables:
+          - dbt_pii.evaluee_pii
+          - etl_reporting.bank_account_statement
+          - etl_reporting.buba_account_statement_ntsbdeb1
+          - etl_reporting.buba_account_statement_ntsbdebb
+          - etl_reporting.carbonium_account_external_id
+          - etl_reporting.ch_credit_transfer_cancellation_response_incoming
+          - etl_reporting.ch_credit_transfer_cancellation_response_outgoing
+          - etl_reporting.ch_credit_transfer_request_incoming
+          - etl_reporting.ch_credit_transfer_request_outgoing
+          - etl_reporting.ch_direct_debit_cancellation_request_incoming
+          - etl_reporting.ch_direct_debit_negative_response
+          - etl_reporting.ch_direct_debit_request_incoming
+          - etl_reporting.ch_direct_debit_reversal_incoming
+          - etl_reporting.ch_operation_submission_error
+          - etl_reporting.cinnabar_migration_request
+          - etl_reporting.cinnabar_migration_state
+          - etl_reporting.clearinghouse_credit_transfer_cancellation_response_incoming
+          - etl_reporting.clearinghouse_credit_transfer_cancellation_response_outgoing
+          - etl_reporting.clearinghouse_credit_transfer_request_incoming
+          - etl_reporting.clearinghouse_credit_transfer_request_outgoing
+          - etl_reporting.clearinghouse_direct_debit_cancellation_request_incoming
+          - etl_reporting.clearinghouse_direct_debit_negative_response
+          - etl_reporting.clearinghouse_direct_debit_request_incoming
+          - etl_reporting.clearinghouse_direct_debit_reversal_incoming
+          - etl_reporting.clearinghouse_operation_submission_error
+          - etl_reporting.hopper_evaluee
+          - etl_reporting.lp_user_product
+          - etl_reporting.mmbr_gl_journal_entry
+          - etl_reporting.mmbr_loan_transaction
+          - etl_reporting.mpts_txe_cb_report
+          - etl_reporting.mpts_txe_ct_report
+          - etl_reporting.mpts_txe_fc_report
+          - etl_reporting.mpts_txe_tx_report
+          - etl_reporting.neptunium_incoming_credit
+          - etl_reporting.np_incoming_credit
+          - etl_reporting.pr_task
+          - etl_reporting.praseodymium_task
+          - etl_reporting.salesforce_back_office_ticket__c
+          - etl_reporting.salesforce_case
+          - etl_reporting.sf_back_office_ticket
+          - etl_reporting.sf_case
+          - etl_reporting.si_payment
+          - etl_reporting.silicium_payment
+          - etl_reporting.zirconium_transaction
+          - etl_reporting.zr_transaction

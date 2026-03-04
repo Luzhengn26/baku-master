@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.au_bank_balances_log CASCADE;
+
+CREATE VIEW public.au_bank_balances_log  AS
+SELECT
+    au.audit_rev_timestamp,
+    au.audit_operation,
+
+    au.id,
+    au.created::TIMESTAMP WITHOUT TIME ZONE,
+    au.account_id,
+    au.transaction_sequence,
+    au.bank_balance * 100 AS bank_balance_cents,
+
+    au.etl_updated
+FROM etl_reporting.aurum_bank_balances_log AS au
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.au_bank_balances_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.au_bank_balances_log TO {{ reader }};
+{%- endfor %}

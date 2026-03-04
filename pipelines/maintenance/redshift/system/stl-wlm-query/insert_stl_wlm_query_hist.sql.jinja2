@@ -1,0 +1,24 @@
+INSERT INTO sys.stl_wlm_query_hist
+SELECT
+    stl_wlm_query.userid,
+    stl_wlm_query.xid,
+    stl_wlm_query.task,
+    stl_wlm_query.query,
+    stl_wlm_query.service_class,
+    stl_wlm_query.slot_count,
+    stl_wlm_query.service_class_start_time,
+    stl_wlm_query.queue_start_time,
+    stl_wlm_query.queue_end_time,
+    stl_wlm_query.total_queue_time,
+    stl_wlm_query.exec_start_time,
+    stl_wlm_query.exec_end_time,
+    stl_wlm_query.total_exec_time,
+    stl_wlm_query.service_class_end_time,
+    stl_wlm_query.final_state,
+    stl_wlm_query.est_peak_mem,
+    stl_wlm_query.query_priority,
+    stl_wlm_query.service_class_name
+FROM stl_wlm_query
+LEFT JOIN sys.stl_wlm_query_hist AS h
+    USING (query, service_class)
+WHERE h.userid IS NULL;

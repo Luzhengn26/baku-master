@@ -1,0 +1,190 @@
+name: Carbonium_Account_Iceberg
+schedule: 1-59/10 * * * *
+owner: ""
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Carbonium
+- Iceberg
+description: Extract audit logs from Carbonium and filter data from the "account"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 211Mi
+jobs:
+  create-athena-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_carbonium_account_iceberg_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: carbonium_account_audit_log
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_column: id
+
+  create-materialized-view:
+    depends_on:
+      - create-athena-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - ../../audit_log_iceberg_current_status_materialized.sql.jinja2
+      run_mode: on-change
+      template_variables:
+        table_schema: lakehouse_ods
+        table_name: carbonium_account_audit_log
+        view_schema: etl_reporting
+        view_name: carbonium_account
+        source_primary_keys:
+          - id
+        sortkeys:
+          - id
+          - audit_rev_timestamp
+        mv_distkey: id
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Carbonium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)account(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 1000
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.type
+        - row_data.legal_entity
+        - row_data.currency
+        - row_data.status
+        - row_data.created
+        - row_data.updated
+        - row_data.role
+        - row_data.closed_at
+        - row_data.opened_at
+        - row_data.profile_id
+        - row_data.product_id
+        - row_data.previous_states
+        - row_data.closure_type
+        - row_data.ledger_key
+        - row_data.is_internal
+        - row_data.technical_overdraft_account_id
+        - row_data.business_id
+        - row_data.parent_account_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-iceberg:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+    - create-athena-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: carbonium_account_audit_log
+      source_pipeline_name: Carbonium_Account_Iceberg
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 20
+      max_records_per_batch: 10000000
+      input:
+        format: csv
+        delimiter: "\t"
+      output:
+        rename_columns: True
+        fields:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - type
+        - legal_entity
+        - currency
+        - status
+        - created
+        - updated
+        - role
+        - closed_at
+        - opened_at
+        - profile_id
+        - product_id
+        - previous_states
+        - closure_type
+        - ledger_key
+        - is_internal
+        - technical_overdraft_account_id
+        - business_id
+        - parent_account_id
+        - batch_id
+
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-iceberg
+    - create-materialized-view
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+        - ods.lakehouse_carbonium_account_audit_log_mv
+        - etl_reporting.lakehouse_carbonium_account_mv

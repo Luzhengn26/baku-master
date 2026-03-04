@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.cbs_account_overdraft CASCADE;
+
+CREATE VIEW public.cbs_account_overdraft AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    -- account_number,
+    max_overdraft,
+    note,
+    -- user_id,
+    updated,
+    created,
+    updated_etl,
+    -- _user_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.cbs_account_overdraft
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_account_overdraft OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_account_overdraft TO {{ reader }};
+{%- endfor %}

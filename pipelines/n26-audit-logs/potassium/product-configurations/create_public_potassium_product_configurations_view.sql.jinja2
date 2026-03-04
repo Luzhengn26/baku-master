@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.potassium_product_configurations CASCADE;
+
+CREATE VIEW public.potassium_product_configurations AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    created,
+    updated,
+    product_identifier,
+    product_definition,
+    product_version,
+    whitelisted_at,
+    etl_updated
+FROM etl_reporting.potassium_product_configurations
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.potassium_product_configurations OWNER TO {{ default_owner }};

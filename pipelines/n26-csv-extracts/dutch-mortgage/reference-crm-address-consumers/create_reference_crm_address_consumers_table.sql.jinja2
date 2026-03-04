@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    nr_pers             BIGINT,
+    kd_adrs             VARCHAR(4),
+    dtm_invr_adrs       TIMESTAMP WITHOUT TIME ZONE,
+    adrs_email          VARCHAR(128),
+    str                 VARCHAR(32),
+    hsnr                VARCHAR(16),
+    pstkd               VARCHAR(16),
+    wnplts              VARCHAR(32),
+    kd_lnd              VARCHAR(4),
+    nr_tel              VARCHAR(32),
+    nr_tel_fax          VARCHAR(32),
+    nr_tel_wrk          VARCHAR(32),
+    dtm_ing_adrs        TIMESTAMP WITHOUT TIME ZONE,
+    dtm_eind_adrs       TIMESTAMP WITHOUT TIME ZONE,
+    kd_vrkr_verzndwze   VARCHAR(256),
+    batch_id            VARCHAR(256) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file     VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

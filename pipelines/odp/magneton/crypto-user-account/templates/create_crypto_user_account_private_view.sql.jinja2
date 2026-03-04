@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    user_id,
+    account_status,
+    partner_user_id,
+    created,
+    updated,
+    submitted_date,
+    verified_date,
+    blocked_date,
+    blacklisted_date,
+    account_level_id,
+    account_level_key,
+    account_purpose,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WHERE audit_operation != 'D';

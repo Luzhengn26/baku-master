@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.plutonium_experiments_result CASCADE;
+
+CREATE VIEW public.plutonium_experiments_result AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    user_id,
+    experiment_name,
+    experiment_outcome,
+    user_in_control_group,
+
+    etl_updated
+FROM etl_reporting.plutonium_experiments_result
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.plutonium_experiments_result OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.plutonium_experiments_result TO {{ reader }};
+{%- endfor %}

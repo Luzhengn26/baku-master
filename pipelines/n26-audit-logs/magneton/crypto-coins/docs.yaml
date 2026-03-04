@@ -1,0 +1,30 @@
+name: magneton_crypto_coins
+description: This table contains the crypto coins (assets) allowed to be traded in
+  n26.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: coin_id
+  description: Primary key of the table and id of the crypto asset
+- name: coin_code
+  description: Code to represent the crypto asset
+- name: coin_name
+  description: Complete name of the crypto asset
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: coin_type
+  description: Type of crypto asset (COIN, TOKEN, etc.)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,55 @@
+DROP VIEW IF EXISTS public.clearinghouse_credit_transfer_request_incoming CASCADE;
+
+CREATE VIEW public.clearinghouse_credit_transfer_request_incoming AS
+SELECT
+    id,
+    amount,
+    --clearer_bic,
+    created,
+    --creditor_bic,
+    --creditor_iban,
+    --creditor_name,
+    currency,
+    --debitor_bic,
+    --debitor_iban,
+    --debitor_name,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    instructing_agent,
+    purpose_code,
+    --reference_text,
+    settlement_date,
+    submission_date_time,
+    instruction_id,
+    msg_id,
+    transaction_id,
+    updated,
+    --is_sent_to_neptunium,
+    expected_submission_date_time,
+    bulk_id,
+    --ultimate_creditor_bic,
+    --ultimate_creditor_name,
+    --ultimate_debtor_bic,
+    --ultimate_debtor_name,
+    --creditor_address,
+    --creditor_address_line_1,
+    --creditor_address_line_2,
+    --creditor_country,
+    --debtor_address,
+    --debtor_address_line_1,
+    --debtor_address_line_2,
+    --debtor_country,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_request_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.clearinghouse_credit_transfer_request_incoming OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.clearinghouse_credit_transfer_request_incoming TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.clearinghouse_credit_transfer_request_incoming
+ORDER BY 1 LIMIT 0;

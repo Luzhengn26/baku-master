@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.oecd_unemployment_rate CASCADE;
+
+CREATE VIEW public.oecd_unemployment_rate AS
+SELECT
+    dataflow,
+    ref_area,
+    measure,
+    unit_measure,
+    transformation,
+    adjustment,
+    sex,
+    age,
+    activity,
+    freq,
+    time_period,
+    obs_value,
+    base_per,
+    obs_status,
+    unit_mult,
+    decimals,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.oecd_unemployment_rate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oecd_unemployment_rate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.oecd_unemployment_rate TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,205 @@
+name: Mambu_Savings_Account_Import
+schedule: 4-59/15 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu savings account table from Mambu DMS Replica and copy
+  it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 1000m
+  memory: 324Mi
+jobs:
+  create-savings-account-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - savings_account.sql.jinja2
+      - create_etl_reporting_mmbr_savings_account_aud_view.sql.jinja2
+      template_variables:
+        table_name: mmbr_savings_account_raw
+        etl_reporting_view_name: mmbr_savings_account_aud
+        sortkeys: ['encoded_key', 'updated_etl', 'etl_updated']
+        distkey: encoded_key
+  extract-savings-account:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-savings-account-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: savingsaccount
+        source_columns:
+        - ENCODEDKEY
+        - ACCOUNTHOLDERKEY
+        - ACCOUNTHOLDERTYPE
+        - ACCOUNTSTATE
+        - ACCOUNTTYPE
+        - ACCRUEDINTEREST
+        - ASSIGNEDBRANCHKEY
+        - ASSIGNEDUSERKEY
+        - BALANCE
+        - CLOSEDDATE
+        - CREATIONDATE
+        - APPROVEDDATE
+        - ACTIVATIONDATE
+        - ID
+        - LASTACCOUNTAPPRAISALDATE
+        - LASTINTERESTCALCULATIONDATE
+        - LASTINTERESTSTOREDDATE
+        - LASTMODIFIEDDATE
+        - MATURITYDATE
+        - MAXWIDTHDRAWLAMOUNT
+        - NAME
+        - PRODUCTTYPEKEY
+        - RECOMMENDEDDEPOSITAMOUNT
+        - TARGETAMOUNT
+        - MIGRATIONEVENTKEY
+        - ASSIGNEDCENTREKEY
+        - OVERDRAFTINTERESTACCRUED
+        - OVERDRAFTAMOUNT
+        - INTERESTDUE
+        - FEESDUE
+        - OVERDRAFTLIMIT
+        - OVERDRAFTEXPIRYDATE
+        - ALLOWOVERDRAFT
+        - LOCKEDBALANCE
+        - INTERESTPAYMENTPOINT
+        - WITHHOLDINGTAXSOURCEKEY
+        - LASTOVERDRAFTINTERESTREVIEWDATE
+        - LINEOFCREDITKEY
+        - INTERESTSETTINGSKEY
+        - OVERDRAFTINTERESTSETTINGSKEY
+        - LOCKEDDATE
+        - CURRENCYCODE
+        - LASTSETTOARREARSDATE
+        - HOLDBALANCE
+        - TECHNICALOVERDRAFTAMOUNT
+        - TECHNICALOVERDRAFTINTERESTACCRUED
+        - TECHNICALINTERESTDUE
+        - BLOCKEDBALANCE
+        - FORWARDAVAILABLEBALANCE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 10000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-savings-account-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-savings-account
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_savings_account_raw
+      manifest_path: rdbms/Mambu_Savings_Account_Import/manifest
+      source_pipeline_name: Mambu_Savings_Account_Import
+      source_job_name: extract-savings-account
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - account_holder_key
+      - account_holder_type
+      - account_state
+      - account_type
+      - accrued_interest
+      - assigned_branch_key
+      - assigned_user_key
+      - balance
+      - closed_date
+      - creation_date
+      - approved_date
+      - activation_date
+      - id
+      - last_account_appraisal_date
+      - last_interest_calculation_date
+      - last_interest_stored_date
+      - last_modified_date
+      - maturity_date
+      - max_withdrawal_amount
+      - name
+      - product_type_key
+      - recommended_deposit_amount
+      - target_amount
+      - migration_event_key
+      - assigned_centre_key
+      - overdraft_interest_accrued
+      - overdraft_amount
+      - interest_due
+      - fees_due
+      - overdraft_limit
+      - overdraft_expiry_date
+      - allow_overdraft
+      - locked_balance
+      - interest_payment_point
+      - withholding_tax_source_key
+      - last_overdraft_interest_review_date
+      - line_of_credit_key
+      - interest_settings_key
+      - overdraft_interest_settings_key
+      - locked_date
+      - currency_code
+      - last_set_to_arrears_date
+      - hold_balance
+      - technical_overdraft_amount
+      - technical_overdraft_interest_accrued
+      - technical_interest_due
+      - blocked_balance
+      - forward_available_balance
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-savings-account-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_savings_account_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.dwh_mktg_outbrain CASCADE;
+CREATE VIEW public.dwh_mktg_outbrain AS
+SELECT
+    date_dd,
+    country,
+    cost_without_vat_nn,
+    impressions_nn,
+    clicks_nn,
+    ctr_nn,
+    created_dd,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.dwh_mktg_outbrain
+WHERE etl_updated = (SELECT MAX(etl_updated) FROM etl_reporting.dwh_mktg_outbrain )
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_mktg_outbrain OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.dwh_mktg_outbrain TO {{ reader }};
+{% endfor %}

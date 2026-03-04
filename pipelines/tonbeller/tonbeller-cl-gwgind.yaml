@@ -1,0 +1,160 @@
+name: Tonbeller_CL_GWGIND_Import
+schedule: "53 */12 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWGIND table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 520m
+  memory: 224Mi
+jobs:
+  create-cl-gwgind-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwgind.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwgind_raw
+        view_name: tonbeller_cl_gwgind
+
+  extract-cl-gwgind:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwgind-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWGIND
+        source_columns:
+        - INSTITUTSNR
+        - INDIZID
+        - GUELTAB
+        - GUELTBIS
+        - BEZ
+        - BASIS
+        - PRGNAME
+        - SCORE
+        - ERFASSER
+        - ERFDATTIME
+        - PRUEFER
+        - PRFDATTIME
+        - KOMMENTAR
+        - VIERAP_KZ
+        - HST
+        - AKTION
+        - MAILADRESSEN
+        - HISTVON
+        - HISTBIS
+        - GEPRUEFT_JN
+        - LOESCHER
+        - HIST_KZ
+        - ORGEINHEIT
+        - AUFF_TYP
+        - ANWEND_KZ
+        - RB_INM_LFD_NR
+        - RB_BWZ_LFD_NR
+        - RIK_KUERZEL
+        - RIK_GEPRUEFT_JN
+        - HDA_LFD_NR
+        - PST_LFD_NR
+        - TYP
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwgind-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwgind
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwgind_raw
+      manifest_path: rdbms/Tonbeller_CL_GWGIND_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWGIND_Import
+      source_job_name: extract-cl-gwgind
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - institutsnr
+        - indizid
+        - gueltab
+        - gueltbis
+        - bez
+        - basis
+        - prgname
+        - score
+        - erfasser
+        - erfdattime
+        - pruefer
+        - prfdattime
+        - kommentar
+        - vierap_kz
+        - hst
+        - aktion
+        - mailadressen
+        - histvon
+        - histbis
+        - geprueft_jn
+        - loescher
+        - hist_kz
+        - orgeinheit
+        - auff_typ
+        - anwend_kz
+        - rb_inm_lfd_nr
+        - rb_bwz_lfd_nr
+        - rik_kuerzel
+        - rik_geprueft_jn
+        - hda_lfd_nr
+        - pst_lfd_nr
+        - typ
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

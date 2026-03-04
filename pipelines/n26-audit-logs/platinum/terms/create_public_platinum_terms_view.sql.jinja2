@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.platinum_terms CASCADE;
+
+CREATE VIEW public.platinum_terms AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    version,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.platinum_terms
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.platinum_terms OWNER TO {{ default_owner }};

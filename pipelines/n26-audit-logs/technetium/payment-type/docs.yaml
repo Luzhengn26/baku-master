@@ -1,0 +1,26 @@
+name: technetium_payment_type
+description: Applicable payment types (e.g. SEPA, FPS).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Lookup ID used in the technetium_initiated_payment.payment_type_id
+    field.
+- name: value
+  description: Name of the payment type (e.g. SEPA, FPS).
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

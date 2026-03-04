@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.cbs_booking CASCADE;
+
+CREATE VIEW public.cbs_booking AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    transaction_id,
+    action_id,
+    type,
+    amount,
+    note,
+    initiated_ts,
+    processed_ts,
+    failed_ts,
+    accrual_status,
+    accrual_date,
+    error_message,
+    error_code,
+    currency,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.cbs_booking
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_booking OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_booking TO {{ reader }};
+{%- endfor %}

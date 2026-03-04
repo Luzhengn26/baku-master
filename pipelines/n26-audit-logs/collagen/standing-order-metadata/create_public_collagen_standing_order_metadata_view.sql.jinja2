@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.collagen_standing_order_metadata CASCADE;
+
+CREATE VIEW public.collagen_standing_order_metadata AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    amount,
+    currency,
+    execution_date,
+    --creditor_name,
+    debtor_id,
+    debtor_account_id,
+    -- reference_text,
+    payment_id,
+    frequency,
+    rule_id,
+    start_date,
+    end_date,
+    created,
+    updated,
+    visible_to_users,
+    --creditor_iban,
+    --rejection_reason,
+    sepa_channel,
+    next_execution_date,
+    etl_updated
+FROM etl_reporting.collagen_standing_order_metadata
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.collagen_standing_order_metadata OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.collagen_standing_order_metadata TO {{ reader }};
+{%- endfor %}

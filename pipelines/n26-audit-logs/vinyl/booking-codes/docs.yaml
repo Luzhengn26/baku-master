@@ -1,0 +1,29 @@
+name: vinyl_booking_codes
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: configuration_id
+  description: 'Primary key of the table. UUID identifying the booking code configuration.'
+- name: created
+  description: 'Timestamp when the record was created in DB'
+- name: updated
+  description: 'Timestamp when the record was last updated in DB'
+- name: booking_code_type
+  description: 'Type of the booking code, e.g., DEPOSIT_ACCOUNT, JOURNAL_ENTRY'
+- name: booking_code_name
+  description: 'Name of the booking code'
+- name: booking_code_data
+  description: 'JSON data containing the booking code configuration'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

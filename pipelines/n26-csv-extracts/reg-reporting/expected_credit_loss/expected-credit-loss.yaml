@@ -1,0 +1,220 @@
+name: Import_Expected_Credit_Loss_Data
+schedule: "25 10 * * *"
+owner: reporting.de@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - expected_credit_loss
+description: Import delimiter separated files for table expected_credit_loss from s3://n26-etl/@data_uploads/reg_reporting/risk_provision/*.csv
+regions:
+  - fra
+
+resources:
+  cpu: 520m
+  memory: 229Mi
+jobs:
+  create-expected-credit-loss-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_expected_credit_loss_table.sql.jinja2
+        - create_etl_reporting_expected_credit_loss_view.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: expected_credit_loss_raw
+        view_schema: etl_reporting
+        view_name: expected_credit_loss
+        view_readers:
+          - zurich_service_writer
+        sortkeys: none
+        diststyle: ALL
+
+  extract-expected-credit-loss-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/risk_provision/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf-8-sig
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-expected-credit-loss-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-expected-credit-loss-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Expected_Credit_Loss_Data
+      source_job_name:
+        - extract-expected-credit-loss-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - report_date
+          - calc_date
+          - instrument_id
+          - user_id
+          - legal_entity
+          - country
+          - on_balance_ead
+          - off_balance_eod
+          - maturity_date
+          - initial_pd
+          - current_rating
+          - pd
+          - lgd
+          - current_limit
+          - stage
+          - ecl_on
+          - ecl_off
+          - dpd
+          - ccf
+          - is_ifrs
+          - instrument_type
+          - instrument
+          - product_flag
+          - isoffbalance
+          - fbsfi
+          - imsfi
+          - pfsfi
+          - tpdfi
+          - risgr
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - report_date
+          - calc_date
+          - instrument_id
+          - user_id
+          - legal_entity
+          - country
+          - on_balance_ead
+          - off_balance_eod
+          - maturity_date
+          - initial_pd
+          - current_rating
+          - pd
+          - lgd
+          - current_limit
+          - stage
+          - ecl_on
+          - ecl_off
+          - dpd
+          - ccf
+          - is_ifrs
+          - instrument_type
+          - instrument
+          - product_flag
+          - isoffbalance
+          - fbsfi
+          - imsfi
+          - pfsfi
+          - tpdfi
+          - risgr
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-expected-credit-loss-table
+      - transform-expected-credit-loss-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: expected_credit_loss_raw
+      manifest_path: expected_credit_loss/Import_Expected_Credit_Loss_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Expected_Credit_Loss_Data
+      source_job_name: transform-expected-credit-loss-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - report_date
+        - calc_date
+        - instrument_id
+        - user_id
+        - legal_entity
+        - country
+        - on_balance_ead
+        - off_balance_eod
+        - maturity_date
+        - initial_pd
+        - current_rating
+        - pd
+        - lgd
+        - current_limit
+        - stage
+        - ecl_on
+        - ecl_off
+        - dpd
+        - ccf
+        - is_ifrs
+        - instrument_type
+        - instrument
+        - product_flag
+        - isoffbalance
+        - fbsfi
+        - imsfi
+        - pfsfi
+        - tpdfi
+        - risgr
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP

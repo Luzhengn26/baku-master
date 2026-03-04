@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER,
+    hash                   TEXT,
+    started_at             TIMESTAMP WITH TIME ZONE,
+    running_time           INTEGER,
+    result_rows            INTEGER,
+    native                 BOOLEAN,
+    context                TEXT,
+    error                  TEXT,
+    executor_id            INTEGER,
+    card_id                INTEGER,
+    dashboard_id           INTEGER,
+    pulse_id               INTEGER,
+    database_id            INTEGER,
+    cache_hit              BOOLEAN,
+    action_id              INTEGER,
+    is_sandboxed           BOOLEAN,
+    embedding_client       VARCHAR(254),
+    embedding_version      VARCHAR(254),
+    parameterized          BOOLEAN,
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(id)
+SORTKEY(started_at);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.ca_credit_score_aud CASCADE;
+
+CREATE VIEW public.ca_credit_score_aud AS
+SELECT
+    'WARNING! This table is deprecated! Please, consider using private.californium_credit_score_audit_log instead.' AS _WARNING,
+    ca.user_id,
+    cmd_user.user_created,
+    ca.audit_rev_timestamp AS rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(ca.audit_rev_timestamp) OVER(PARTITION BY ca.user_id ORDER BY ca.audit_rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    ca.provider,
+    FROM_HEX(
+        LEFT(
+            SHA2(
+                REGEXP_REPLACE(
+                    REGEXP_REPLACE(
+                        LOWER(
+                            ca.rating
+                        ),
+                        '[[:blank:],[:space:],[:cntrl:],+]+',
+                        ''
+                    ),
+                    '^[0]',
+                    '49'
+                )
+                || salt.hash_salt,
+                256
+            ),
+            16
+        )
+    )::BIGINT AS rating_bigint,
+    ca.purpose
+FROM private.californium_credit_score_audit_log AS ca
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ca.user_id = cmd_user.id
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ca_credit_score_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ca_credit_score_aud TO {{ reader }};
+{%- endfor %}

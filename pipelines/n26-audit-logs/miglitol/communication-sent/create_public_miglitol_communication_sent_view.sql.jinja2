@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.miglitol_communication_sent CASCADE;
+
+CREATE VIEW public.miglitol_communication_sent AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    migration_id,
+    type,
+    sent_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.miglitol_communication_sent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.miglitol_communication_sent OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.miglitol_communication_sent TO {{ reader }};
+{%- endfor %}

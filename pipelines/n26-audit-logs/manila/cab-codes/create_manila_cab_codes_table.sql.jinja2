@@ -1,0 +1,49 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    id                       BIGINT,
+    created                  TIMESTAMPTZ,
+    cab_codes_files_id       BIGINT,
+    date_of_activation       DATE,
+    date_of_cancellation     DATE,
+    cab_municipality_literal VARCHAR(100),
+    cin_abi_code_cc          INTEGER,
+    cin_abi_code             VARCHAR(20),
+    cin_cab_localita_cc      BIGINT,
+    cab_localita             VARCHAR(20),
+    cin_cab_localita         VARCHAR(20),
+    zip_code                 VARCHAR(20),
+    province_initials        VARCHAR(20),
+    province_name            VARCHAR(100),
+    zip_province_initials    VARCHAR(100),
+    bic                      VARCHAR(20),
+    abi_code                 VARCHAR(20),
+    cab_code                 VARCHAR(20),
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+{% endfor %}

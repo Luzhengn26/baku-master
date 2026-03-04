@@ -1,0 +1,186 @@
+name: ODP_Stannum_Fixed_Term_Plan
+tags:
+  - Import
+  - RDBMS
+  - ODP
+  - N26_Audit_Log
+  - N26_Old_Audit_Log
+  - Stannum
+owner:
+description: Extract audit logs from Stannum and filter data from the "fixed_term_plan" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Stannum_Fixed_Term_Plan
+      source_job_name:
+        - extract-postgresql-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - schema_name
+          - table_name
+          - relid
+          - session_user_name
+          - action_tstamp_tx
+          - action_tstamp_stm
+          - action_tstamp_clk
+          - transaction_id
+          - application_name
+          - client_addr
+          - client_port
+          - action
+          - changed_fields
+          - statement_only
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - action_tstamp_stm
+          - action
+          - row_data.id
+          - row_data.customer_id
+          - row_data.deposit_id
+          - row_data.offer_id
+          - row_data.order_id
+          - row_data.name
+          - row_data.status
+          - row_data.bank_id
+          - row_data.deposit_amount
+          - row_data.interest_rate
+          - row_data.months
+          - row_data.answers
+          - row_data.tan
+          - row_data.user_certification_date
+          - row_data.activation_date
+          - row_data.starting_date
+          - row_data.end_date
+          - row_data.letter_to_yourself
+          - row_data.version
+          - row_data.created
+          - row_data.updated
+          - row_data.payout_transaction_id
+          - row_data.country
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_stannum
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_stannum_fixed_term_plan_table.sql.jinja2
+      template_variables:
+        table_schema: stannum
+        table_name: fixed_term_plan
+        source_pkeys:
+          - id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_stannum
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_fixed_term_plan_private_view.sql.jinja2
+        - templates/create_fixed_term_plan_public_view.sql.jinja2
+      template_variables:
+        table_schema: stannum
+        table_name: fixed_term_plan
+        private_schema: stannum_private
+        public_schema: stannum_public
+        view_name: fixed_term_plan
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_stannum
+    params:
+      schema_name: stannum
+      table_name: fixed_term_plan
+      source_pipeline_name: ODP_Stannum_Fixed_Term_Plan
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 200000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: audit_rev_timestamp
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - id
+        - customer_id
+        - deposit_id
+        - offer_id
+        - order_id
+        - name
+        - status
+        - bank_id
+        - deposit_amount
+        - interest_rate
+        - months
+        - answers
+        - tan
+        - user_certification_date
+        - activation_date
+        - starting_date
+        - end_date
+        - letter_to_yourself
+        - version
+        - created
+        - updated
+        - payout_transaction_id
+        - country
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

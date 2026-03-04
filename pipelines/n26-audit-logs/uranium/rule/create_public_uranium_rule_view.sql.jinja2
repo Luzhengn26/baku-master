@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.uranium_rule CASCADE;
+
+CREATE VIEW public.uranium_rule AS
+SELECT
+    id,
+    campaign_id,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_rule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_rule OWNER TO {{ default_owner }};

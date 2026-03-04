@@ -1,0 +1,36 @@
+name: simendan_invoice
+description: This table stores information about invoices for local eSim plans received
+  by our external service provider.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to identify an invoice
+- name: amount
+  description: Amount of the invoice
+- name: user_id
+  description: N26 user ID
+- name: external_id
+  description: Unique ID to identify an invoice from the external provider
+- name: created
+  description: Timestamp for when an invoice was created (db technical field)
+- name: updated
+  description: Timestamp for when an invoice was updated (db technical field)
+- name: period_start
+  description: Start date of the invoice period
+- name: pdf_link
+  description: Link to download the invoice PDF
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: external_number
+  description: External number of the invoice
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,7 @@
+/*
+Truncate landing table after merging is complete.
+IMPORTANT: Make sure transaction_scope key in the merge job is set to "sql_template"
+so merge pattern work is persisted.
+*/
+
+TRUNCATE TABLE {{ table_schema|default('ods', true) }}.{{ table_name }}_landing;

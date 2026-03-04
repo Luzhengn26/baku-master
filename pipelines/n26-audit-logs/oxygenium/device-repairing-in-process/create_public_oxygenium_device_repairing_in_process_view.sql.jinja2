@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS public.oxygenium_device_repairing_in_process CASCADE;
+
+CREATE VIEW public.oxygenium_device_repairing_in_process AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oxygenium_device_repairing_in_process
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_device_repairing_in_process OWNER TO {{ default_owner }};

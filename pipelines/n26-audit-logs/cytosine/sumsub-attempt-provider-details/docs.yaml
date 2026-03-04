@@ -1,0 +1,29 @@
+name: cytosine_sumsub_attempt_provider_details
+description: Stores sumsub-specific details for each verification attempt, such as
+  level and video upload status.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: verification_attempt_id
+  description: ID of the related verification attempt, referencing the verification_attempts
+    table
+- name: created
+  description: Timestamp when the provider details record was created
+- name: updated
+  description: Timestamp when the provider details record was last updated
+- name: level_name
+  description: verification level used in the attempt
+- name: video_uploaded
+  description: Boolean indicating if the video call was already uploaded
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

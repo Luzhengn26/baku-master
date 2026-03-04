@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.bristol_name_change_log CASCADE;
+
+CREATE VIEW public.bristol_name_change_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    assessment_id,
+    instance,
+    entity_type,
+    entity_id,
+    results_prefix,
+    checks_passed,
+    original_name,
+    display_name,
+    etl_updated
+FROM etl_reporting.bristol_name_change_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bristol_name_change_log OWNER TO {{ default_owner }};

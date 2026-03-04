@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.limonene_marketing_data CASCADE;
+
+CREATE VIEW public.limonene_marketing_data AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    year_month,
+    id,
+    created,
+    updated,
+    device_token,
+    marketing_params,
+    created_at,
+    etl_updated
+FROM etl_reporting.limonene_marketing_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.limonene_marketing_data OWNER TO {{ default_owner }};

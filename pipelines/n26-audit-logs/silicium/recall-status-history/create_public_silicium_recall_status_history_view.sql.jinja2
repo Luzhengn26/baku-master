@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.silicium_recall_status_history CASCADE;
+
+CREATE VIEW public.silicium_recall_status_history AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    recall_id,
+    status,
+    updated
+FROM etl_reporting.silicium_recall_status_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_recall_status_history OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.silicium_recall_status_history TO {{ reader }};
+{%- endfor %}

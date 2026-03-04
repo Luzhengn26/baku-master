@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }};
+
+/*
+Siena marks the actually deleted rows by setting a deletion timestamp into the 'internal_deleted' column.
+All non-deleted rows contain NULL in the internal deleted.
+Hence, in the current state view we filter out not only the duplicates (old versions of the row),
+but also all deleted rows by 't.internal_deleted is NULL'
+*/
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH last_update AS (
+    SELECT
+        {{ source_primary_keys | join(', ') }},
+        max({{ sort_column|default('updated', true) }}) AS latest_update
+    FROM {{ table_schema|default('ods', true) }}.{{ current_table_name }}
+    GROUP BY {{ source_primary_keys | join(', ') }}
+)
+SELECT t.*
+FROM {{ table_schema|default('ods', true) }}.{{ current_table_name }} AS t
+INNER JOIN last_update AS u USING ({{ source_primary_keys | join(', ') }})
+WHERE
+    u.latest_update = t.{{ sort_column|default('updated', true) }}
+    AND t.internal_deleted IS NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

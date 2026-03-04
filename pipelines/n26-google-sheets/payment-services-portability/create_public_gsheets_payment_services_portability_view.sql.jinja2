@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.gsheets_payment_services_portability CASCADE;
+
+CREATE VIEW public.gsheets_payment_services_portability AS
+SELECT
+    year,
+    -- quarter,
+    quarter_start,
+    role,
+    outcome,
+    status,
+    value,
+    etl_updated
+FROM etl_reporting.gsheets_payment_services_portability
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_payment_services_portability OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_payment_services_portability TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_payment_services_portability 
+ORDER BY year, quarter_start, role, outcome, status, value, etl_updated
+LIMIT 0;

@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS  sys.svl_query_queue_info_hist (
+    database                 VARCHAR(256),
+    query                    INTEGER        ENCODE AZ64,
+    xid                      BIGINT         ENCODE AZ64,
+    userid                   INTEGER        ENCODE AZ64,
+    querytxt                 VARCHAR(256),
+    queue_start_time         TIMESTAMP      ENCODE AZ64,
+    exec_start_time          TIMESTAMP      ENCODE AZ64,
+    service_class            INTEGER        ENCODE AZ64,
+    slots                    INTEGER        ENCODE AZ64,
+    queue_elapsed            BIGINT         ENCODE AZ64,
+    exec_elapsed             BIGINT         ENCODE AZ64,
+    wlm_total_elapsed        BIGINT         ENCODE AZ64,
+    commit_queue_elapsed     BIGINT         ENCODE AZ64,
+    commit_exec_time         BIGINT         ENCODE AZ64
+)
+DISTKEY (query)
+SORTKEY (query, xid, queue_start_time);
+
+ALTER TABLE sys.svl_query_queue_info_hist OWNER TO {{ default_owner }};

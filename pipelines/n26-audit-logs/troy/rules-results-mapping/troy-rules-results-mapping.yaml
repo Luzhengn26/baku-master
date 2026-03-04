@@ -1,0 +1,166 @@
+name: Troy_Rules_Results_Mapping
+schedule: 33 */4 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Troy
+description: Extract audit logs from Troy and filter data from the "rules_results_mapping"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 7060m
+  memory: 468Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Troy_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)rules_results_mapping(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.login_id
+        - row_data.rule_id
+        - row_data.result
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_troy_rules_results_mapping_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status_materialized.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: troy_rules_results_mapping_20230126153030_audit_log
+        source_primary_keys:
+        - login_id
+        - rule_id
+        - created
+        view_schema: etl_reporting
+        view_name: troy_rules_results_mapping
+        truncate: true
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: login_id
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: troy_rules_results_mapping_20230126153030_audit_log
+      manifest_path: rdbms/Troy_Rules_Results_Mapping/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Troy_Rules_Results_Mapping
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 1000
+      max_records_per_batch: 40000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - login_id
+      - rule_id
+      - result
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20230126153030:
+    depends_on:
+    - create-table-20230126153030
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_troy_rules_results_mapping_view.sql.jinja2
+      run_mode: on-change
+
+  refresh-materialized-view-20230126153030:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230126153030
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+        - ods.troy_rules_results_mapping_latest_update_mv
+        - etl_reporting.troy_rules_results_mapping_mv

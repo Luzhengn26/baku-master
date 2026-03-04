@@ -1,0 +1,336 @@
+name: Salesforce_Emailmessage
+schedule: 49 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "emailmessage" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 510m
+  memory: 294Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_emailmessage_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_emailmessage_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting
+        view_name: salesforce_emailmessage
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: ParentId
+          alias: parent_id
+        - name: ActivityId
+          alias: activity_id
+        - name: CreatedById
+          alias: created_by_id
+        - name: CreatedDate
+          alias: created_date
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: TextBody
+          alias: text_body
+        - name: HtmlBody
+          alias: html_body
+        - name: Headers
+          alias: headers
+        - name: Subject
+          alias: subject
+        - name: FromName
+          alias: from_name
+        - name: FromAddress
+          alias: from_address
+        - name: ValidatedFromAddress
+          alias: validated_from_address
+        - name: ToAddress
+          alias: to_address
+        - name: CcAddress
+          alias: cc_address
+        - name: BccAddress
+          alias: bcc_address
+        - name: Incoming
+          alias: incoming
+        - name: HasAttachment
+          alias: has_attachment
+        - name: Status
+          alias: status
+        - name: MessageDate
+          alias: message_date
+        - name: IsDeleted
+          alias: is_deleted
+        - name: ReplyToEmailMessageId
+          alias: reply_to_email_message_id
+        - name: IsPrivateDraft
+          alias: is_private_draft
+        - name: IsExternallyVisible
+          alias: is_externally_visible
+        - name: MessageIdentifier
+          alias: message_identifier
+        - name: ThreadIdentifier
+          alias: thread_identifier
+        - name: IsClientManaged
+          alias: is_client_managed
+        - name: IsTracked
+          alias: is_tracked
+        - name: IsOpened
+          alias: is_opened
+        - name: FirstOpenedDate
+          alias: first_opened_date
+        - name: LastOpenedDate
+          alias: last_opened_date
+        - name: IsBounced
+          alias: is_bounced
+        - name: EmailTemplateId
+          alias: email_template_id
+        - name: Is_Senior_Agent__c
+          alias: is_senior_agent_c
+        - name: ContentType__c
+          alias: content_type_c
+        - name: CreatedAt__c
+          alias: created_at_c
+        - name: MessageId__c
+          alias: message_id_c
+        - name: SecureInboxSenderType__c
+          alias: secure_inbox_sender_type_c
+        - name: IsSecureInboxMessage__c
+          alias: is_secure_inbox_message_c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: emailmessage
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Emailmessage
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.ParentId
+        - row_data.ActivityId
+        - row_data.CreatedById
+        - row_data.CreatedDate
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.TextBody
+        - row_data.HtmlBody
+        - row_data.Headers
+        - row_data.Subject
+        - row_data.FromName
+        - row_data.FromAddress
+        - row_data.ValidatedFromAddress
+        - row_data.ToAddress
+        - row_data.CcAddress
+        - row_data.BccAddress
+        - row_data.Incoming
+        - row_data.HasAttachment
+        - row_data.Status
+        - row_data.MessageDate
+        - row_data.IsDeleted
+        - row_data.ReplyToEmailMessageId
+        - row_data.IsPrivateDraft
+        - row_data.IsExternallyVisible
+        - row_data.MessageIdentifier
+        - row_data.ThreadIdentifier
+        - row_data.IsClientManaged
+        - row_data.IsTracked
+        - row_data.IsOpened
+        - row_data.FirstOpenedDate
+        - row_data.LastOpenedDate
+        - row_data.IsBounced
+        - row_data.EmailTemplateId
+        - row_data.Is_Senior_Agent__c
+        - row_data.ContentType__c
+        - row_data.CreatedAt__c
+        - row_data.MessageId__c
+        - row_data.SecureInboxSenderType__c
+        - row_data.IsSecureInboxMessage__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_emailmessage_20230418190000_landing
+      manifest_path: salesforce/Salesforce_Emailmessage/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_Emailmessage
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - ParentId
+      - ActivityId
+      - CreatedById
+      - CreatedDate
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - TextBody
+      - HtmlBody
+      - Headers
+      - Subject
+      - FromName
+      - FromAddress
+      - ValidatedFromAddress
+      - ToAddress
+      - CcAddress
+      - BccAddress
+      - Incoming
+      - HasAttachment
+      - Status
+      - MessageDate
+      - IsDeleted
+      - ReplyToEmailMessageId
+      - IsPrivateDraft
+      - IsExternallyVisible
+      - MessageIdentifier
+      - ThreadIdentifier
+      - IsClientManaged
+      - IsTracked
+      - IsOpened
+      - FirstOpenedDate
+      - LastOpenedDate
+      - IsBounced
+      - EmailTemplateId
+      - Is_Senior_Agent__c
+      - ContentType__c
+      - CreatedAt__c
+      - MessageId__c
+      - SecureInboxSenderType__c
+      - IsSecureInboxMessage__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_emailmessage_20230418190000
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_salesforce_emailmessage_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    payment_id,
+    year_month,
+    payment_flow,
+    compliance_check,
+    result,
+    failure_detail,
+    failure_reason,
+    created,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

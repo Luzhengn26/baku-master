@@ -1,0 +1,63 @@
+name: Redshift_Vacuum_Weekend
+schedule: 0 20 * * 0,5,6
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Run VACUUM and ANALYZE for all schemas for the whole day on weekends.
+active_deadline_seconds: 86340  # 1439 minutes, almost 24 hours
+pipeline_lock_time_minutes: 1439
+regions:
+  - fra
+
+resources:
+  cpu: 470m
+  memory: 214Mi
+jobs:
+  run-vacuum:
+    job_type: RedshiftVacuumJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      boost: true
+      vacuum_type: FULL
+      schemas:
+        - admin
+        - credit_risk_playground
+        - data_science_playground
+        - dbt
+        - dbt_bank_pii
+        - dbt_intermediate
+        - dbt_pii
+        - dbt_regulatory_reporting
+        - dbt_regulatory_reporting_pii
+        - dbt_snapshots
+        - dbt_staging
+        - dbt_statutory_reporting_pii
+        - dbt_tcs
+        - dbt_teleperformance
+        - dbt_webhelp
+        - dev_dbt
+        - etl_reporting
+        - etl_reporting_depr
+        - geneva
+        - geneva_pii
+        - geneva_statutory_reporting_pii
+        - maintenance
+        - marketing_cloud_exports
+        - metabase
+        - ods
+        - ods_depr
+        - private
+        - private_depr
+        - public
+        - public_depr
+        - salesforce_exports
+        - siem
+        - spark_data
+        - sys
+        - zurich_bank_pii
+        - zurich_intermediate
+        - zurich_pii
+        - zurich_regulatory_reporting_pii
+        - zurich_staging

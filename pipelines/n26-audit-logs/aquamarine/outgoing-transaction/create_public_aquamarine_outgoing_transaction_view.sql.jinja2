@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.aquamarine_outgoing_transaction CASCADE;
+
+CREATE VIEW public.aquamarine_outgoing_transaction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    created,
+    updated,
+    partition_date,
+    transaction_type,
+    id,
+    transaction_id,
+    transaction_reference,
+    outgoing_transaction_bulk_id,
+    sepa_clearer_rejection_id,
+    amount,
+    transaction_data_version,
+    --transaction_data,
+    etl_updated
+FROM etl_reporting.aquamarine_outgoing_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aquamarine_outgoing_transaction OWNER TO {{ default_owner }};

@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.argentum_transaction_details CASCADE;
+
+CREATE VIEW public.argentum_transaction_details AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    partition_timestamp,
+    user_id,
+    transfer_id,
+    account_id,
+    account_role,
+    amount,
+    currency,
+    --reference_text,
+    type,
+    --partner_iban,
+    --partner_bic,
+    state,
+    --transfer_details,
+    --is_custom_reference_text,
+    value_date,
+    etl_updated
+FROM etl_reporting.argentum_transaction_details
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.argentum_transaction_details OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.argentum_transaction_details TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.argentum_transaction_details
+ORDER BY 1 LIMIT 0;

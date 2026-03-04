@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cerium_pin_migration CASCADE;
+
+CREATE VIEW public.cerium_pin_migration AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    pin_id,
+    status,
+
+    etl_updated
+FROM etl_reporting.cerium_pin_migration
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cerium_pin_migration OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cerium_pin_migration TO {{ reader }};
+{%- endfor %}

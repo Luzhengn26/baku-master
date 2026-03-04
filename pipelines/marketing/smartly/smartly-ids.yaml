@@ -1,0 +1,230 @@
+name: Marketing_Smartly_Ids
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Marketing
+  - Deprecated
+description: "Import view from Smartly with facebook and smartly IDs to create a dimension table"
+regions:
+  - fra
+
+resources:
+  cpu: 1160m
+  memory: 234Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_smartly_ids_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting_depr
+        table_name: dwh_mktg_smartly_ids
+        sortkeys: ['campaign_name', 'ad_set_name', 'ad_name']
+        distkey: ad_facebook_id
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/fargo/s2s/smartly/\\d{4}/\\d{2}/\\d{2}/dwh_mktg_smartly_ids_\\d{4}_\\d{2}_\\d{2}_\\d{2}_\\d{2}.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Marketing_Smartly_Ids
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - ad_facebook_id
+          - campaign_name
+          - ad_set_name
+          - ad_name
+          - campaign_facebook_id
+          - ad_set_facebook_id
+          - campaign_smartly_id
+          - ad_set_smartly_id
+          - ad_smartly_id
+          - campaign_bid_type
+          - campaign_created_time
+          - campaign_facebook_objective
+          - ad_set_created_time
+          - ad_set_bid_type
+          - ad_created_time
+          - ad_type
+          - audience_name
+          - audience_code
+          - included_custom_audiences
+          - min_age
+          - max_age
+          - interests
+          - device_platforms
+          - genders
+          - creative_name
+          - creative_id
+          - creative_code
+          - call_to_action_type
+          - asset_kind
+          - headline
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - ad_facebook_id
+          - campaign_name
+          - ad_set_name
+          - ad_name
+          - campaign_facebook_id
+          - ad_set_facebook_id
+          - campaign_smartly_id
+          - ad_set_smartly_id
+          - ad_smartly_id
+          - campaign_bid_type
+          - campaign_created_time
+          - campaign_facebook_objective
+          - ad_set_created_time
+          - ad_set_bid_type
+          - ad_created_time
+          - ad_type
+          - audience_name
+          - audience_code
+          - included_custom_audiences
+          - min_age
+          - max_age
+          - interests
+          - device_platforms
+          - genders
+          - creative_name
+          - creative_id
+          - creative_code
+          - call_to_action_type
+          - asset_kind
+          - headline
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: dwh_mktg_smartly_ids
+      manifest_path: import/Marketing_Smartly_Ids/import-files-to-redshift/manifest
+      source_pipeline_name: Marketing_Smartly_Ids
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - ad_facebook_id
+        - campaign_name
+        - ad_set_name
+        - ad_name
+        - campaign_facebook_id
+        - ad_set_facebook_id
+        - campaign_smartly_id
+        - ad_set_smartly_id
+        - ad_smartly_id
+        - campaign_bid_type
+        - campaign_created_time
+        - campaign_facebook_objective
+        - ad_set_created_time
+        - ad_set_bid_type
+        - ad_created_time
+        - ad_type
+        - audience_name
+        - audience_code
+        - included_custom_audiences
+        - min_age
+        - max_age
+        - interests
+        - device_platforms
+        - genders
+        - creative_name
+        - creative_id
+        - creative_code
+        - call_to_action_type
+        - asset_kind
+        - headline
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_dwh_mktg_smartly_ids_view.sql.jinja2

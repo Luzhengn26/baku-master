@@ -1,0 +1,54 @@
+name: metabase_collection
+description: This table contains saved on all Metabase instances and relative metadata.
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: name
+  description: Name of the collection as it appears in Metabase
+- name: description
+  description: Description of the collection as it appears in Metabase (if applicable)
+- name: archived
+  description: Boolean value indicating whether the collection is archived or not
+- name: location
+  description: Directory-structure path of ancestor Collections. e.g. "/1/2/" means
+    our Parent is Collection 2, and their parent is Collection 1
+- name: personal_owner_id
+  description: If set, this Collection is a personal Collection, for exclusive use
+    of the User with this ID
+- name: slug
+  description: Sluggified version of the Collection name. Used only for display purposes
+    in URL; not unique or indexed
+- name: namespace
+  description: The namespace (hierarchy) this Collection belongs to. NULL means the
+    Collection is in the default namespace
+- name: authority_level
+  description: The authority level of this Collection, which determines who can see
+    it and its contents.
+- name: entity_id
+  description: ID of the entity this Collection is associated with
+- name: created_at
+  description: ''
+- name: type
+  description: ''
+- name: is_sample
+  description: Whether this Collection is part of the sample dataset that comes with
+    Metabase
+- name: archive_operation_id
+  description: If this Collection is archived, the ID of the operation that archived
+    it
+- name: archived_directly
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: collection_type
+  description: The type of this Collection, which determines how it behaves in certain
+    edge cases
+- name: color
+  description: HEX color code for the collection
+- name: is_archived_directly
+  description: Whether this Collection was archived directly, or indirectly because
+    an ancestor collection was archived
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

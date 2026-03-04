@@ -1,0 +1,44 @@
+name: gadolinium_chargeback_request
+description: Details of a chargeback request initiated by an N26 user for a transaction
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: The user id for the user who initiated the chargeback request/owns
+    the request
+- name: process_id
+  description: unique identifier of the corresponding process instance in camunda
+- name: state
+  description: The current state of this chargeback request
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in table
+- name: transaction_id
+  description: The transaction id of the transaction which was disputed
+- name: link_id
+  description: The link id of the transaction which was disputed
+- name: bo_ticket
+  description: The Back Office Ticket number supplied by salesforce. (THIS COLUMN
+    IS NOT USED ANYMORE)
+- name: type
+  description: The type of the chargeback request
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: card_id
+  description: The card id of the card from which tx was made
+- name: payload
+  description: The answers captured from the customer in a jsonb format (THIS COLUMN
+    IS NOT USED ANYMORE)
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

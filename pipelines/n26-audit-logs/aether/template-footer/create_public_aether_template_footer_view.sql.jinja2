@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.aether_template_footer CASCADE;
+
+CREATE VIEW public.aether_template_footer AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    market_type,
+    version,
+    metadata,
+    created_by,
+    created,
+    updated,
+    template_type,
+    etl_updated
+FROM etl_reporting.aether_template_footer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aether_template_footer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.aether_template_footer TO {{ reader }};
+{%- endfor %}

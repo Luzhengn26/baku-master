@@ -1,0 +1,42 @@
+name: acetate_price_alert_notification
+description: This table contains the information about price alert notifications triggered
+  by the investments platform. It contains details such as the asset id and the prices
+  used for calculating the alert info.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID of the price alert notification
+- name: year_month
+  description: Year and month the notification was sent in date format
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: notified_at
+  description: Timestamp the notification was sent to the user
+- name: user_id
+  description: N26 user id
+- name: asset_id
+  description: Asset id for which the notification was triggered
+- name: percentage_variation
+  description: Variation in asset price for the given duration
+- name: reference_price
+  description: The price of the asset that was used to calculate the variation as
+    a reference
+- name: current_price
+  description: The current price of the asset at the time of notification
+- name: direction
+  description: Direction of variation [UP is increase, DOWN is decrease]
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

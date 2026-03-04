@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.casein_investment_plan_execution_failure CASCADE;
+
+CREATE VIEW public.casein_investment_plan_execution_failure AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    execution_id,
+    created,
+    updated,
+    reason,
+    retry_count,
+    etl_updated
+FROM etl_reporting.casein_investment_plan_execution_failure
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.casein_investment_plan_execution_failure OWNER TO {{ default_owner }};

@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    last_debit         VARCHAR(4000),
+    closed_at          VARCHAR(4000),
+    user_id            VARCHAR(4000),
+    iban               VARCHAR(4000),
+    calculated_balance VARCHAR(4000),
+    derecognised       VARCHAR(4000),
+    batch_id           VARCHAR(36) NOT NULL,
+    etl_updated        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file    VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_application_question_answers CASCADE;
+
+CREATE VIEW etl_reporting.ghr_application_question_answers AS
+SELECT
+    job_post_id,
+    application_id,
+    question,
+    answer,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_application_question_answers
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_application_question_answers OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_application_question_answers TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS sys.sys_users (
+    user_id         INTEGER,
+    user_name       VARCHAR(128),
+    cluster_name    VARCHAR(10) {{ '' if default_cluster_name| default(none) is none else "DEFAULT '" ~ default_cluster_name ~ "'" }}
+)
+DISTKEY (user_id)
+SORTKEY (cluster_name, user_id)
+ENCODE AUTO;
+
+ALTER TABLE sys.sys_users OWNER TO {{ default_owner }};

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.polonium_user_preferences CASCADE;
+
+CREATE VIEW public.polonium_user_preferences AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    financial_home_order,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.polonium_user_preferences
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.polonium_user_preferences OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.polonium_user_preferences TO {{ reader }};
+{%- endfor %}

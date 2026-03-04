@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS private.ca_credit_score_record_request_merkmal_aud CASCADE;
+
+CREATE VIEW private.ca_credit_score_record_request_merkmal_aud  AS
+
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to private.californium_credit_score_record_request_merkmal_audit_log.' AS _WARNING,
+    user_id,
+    provider,
+    rev_timestamp,
+    etl_updated,
+    merkmalcode,
+    merkmaldescription,
+    merkmal,
+    reaction_type
+FROM private.californium_credit_score_record_request_merkmal_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.ca_credit_score_record_request_merkmal_aud OWNER TO {{ default_owner }};

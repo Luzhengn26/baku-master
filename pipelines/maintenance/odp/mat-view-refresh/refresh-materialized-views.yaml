@@ -1,0 +1,41 @@
+name: ODP_Refresh_Materialized_Views
+tags:
+  - Refresh
+  - RDBMS
+  - ODP
+  - Deprecated
+description: Refresh ODP materialized views
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+jobs:
+  refresh-cmd-address-aud-materialized-view:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_cmd
+    params:
+      run_mode: always
+      sql_template_paths:
+      - templates/refresh_materialized_view.sql.jinja2
+      template_variables:
+        view_schema: cmd_private
+        view_name: address_aud
+
+  refresh-cmd-userpreferences-aud-materialized-view:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_cmd
+    params:
+      run_mode: always
+      sql_template_paths:
+      - templates/refresh_materialized_view.sql.jinja2
+      template_variables:
+        view_schema: cmd_private
+        view_name: userpreferences_aud

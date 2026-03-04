@@ -1,0 +1,138 @@
+name: Monolith_Card
+tags:
+  - Import
+  - MySQL
+  - Monolith
+  - LiveReplica
+description: Extract card table from the Monolith's live replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 500m
+  memory: 185Mi
+jobs:
+  create-card-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_monolith_card_table.sql.jinja2
+        - ../monolith_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: monolith_card
+        view_schema: etl_reporting
+        view_name: monolith_card
+
+  extract-card:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: monolith_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: Number26ServiceV01
+        source_table_name: Card
+        source_columns:
+          - id
+          - user_id
+          - created
+          - updated
+          - publicToken
+          - status
+          - cardActivated
+          - cardType
+          - pinDefined
+          - exceetActualDeliveryDate
+          - "case when exceetExpressCardDelivery is true then 'true' when exceetExpressCardDelivery is false then 'false' end AS exceetExpressCardDelivery"
+          - exceetCardStatus
+          - exceetExpectedDeliveryDate
+          - "case when exceetExpressCardDeliveryEmailSent is true then 'true' when exceetExpressCardDeliveryEmailSent is false then 'false' end AS exceetExpressCardDeliveryEmailSent"
+          - exceetExpressCardDeliveryTrackingId
+          - cardProduct
+          - replacedCard_id
+          - cardDesign
+          - account_id
+          - orderId
+        batch_size: 1000000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1388530800000
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+        escapechar: "\\"
+
+  import-card-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-card
+      - create-card-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: monolith_card
+      manifest_path: rdbms/Monolith_Card/manifest
+      source_pipeline_name: Monolith_Card
+      source_job_name: extract-card
+      max_files_per_batch: 1000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - id
+        - user_id
+        - created
+        - updated
+        - publicToken
+        - status
+        - cardActivated
+        - cardType
+        - pinDefined
+        - exceetActualDeliveryDate
+        - exceetExpressCardDelivery
+        - exceetCardStatus
+        - exceetExpectedDeliveryDate
+        - exceetExpressCardDeliveryEmailSent
+        - exceetExpressCardDeliveryTrackingId
+        - cardProduct
+        - replacedCard_id
+        - cardDesign
+        - account_id
+        - orderId
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: \\\\N

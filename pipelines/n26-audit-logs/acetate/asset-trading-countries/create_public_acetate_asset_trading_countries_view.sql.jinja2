@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.acetate_asset_trading_countries CASCADE;
+
+CREATE VIEW public.acetate_asset_trading_countries AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    asset_id,
+    country,
+    created,
+    updated,
+    internal_trading_status,
+    partner_trading_status,
+    etl_updated
+FROM etl_reporting.acetate_asset_trading_countries
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.acetate_asset_trading_countries OWNER TO {{ default_owner }};

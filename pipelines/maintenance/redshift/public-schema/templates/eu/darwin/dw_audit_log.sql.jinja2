@@ -1,0 +1,13 @@
+DROP VIEW IF EXISTS public.dw_audit_log CASCADE;
+CREATE VIEW public.dw_audit_log AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    recorded_at,
+    type,
+    action
+FROM etl_reporting.darwin_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dw_audit_log OWNER TO {{ default_owner }};

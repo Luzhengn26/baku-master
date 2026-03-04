@@ -1,0 +1,196 @@
+name: Import_Oecd_House_Price_Indicators
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - OECD
+description: Import Analytical house prices indicators OECD dataset.
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 264Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_oecd_house_price_indicators_table.sql.jinja2
+        - ../create_oecd_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oecd_house_price_indicators
+        view_schema: etl_reporting
+        view_name: oecd_house_price_indicators
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-source-files-quarterly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES,1.0/.Q.RPI+HPI_YDH+HPI_RPI+RHP+HPI.IX?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-anually:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES%40DF_HOUSE_PRICES,1.0/.A.RPI+HPI_YDH+HPI_RPI+RHP+HPI.IX?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files-quarterly
+      - extract-source-files-anually
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Oecd_House_Price_Indicators
+      source_job_name:
+        - extract-source-files-quarterly
+        - extract-source-files-anually
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - dataflow
+          - ref_area
+          - freq
+          - measure
+          - unit_measure
+          - time_period
+          - obs_value
+          - obs_status
+          - unit_mult
+          - adjustment
+          - decimals
+          - base_per
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - dataflow
+          - ref_area
+          - freq
+          - measure
+          - unit_measure
+          - time_period
+          - obs_value
+          - obs_status
+          - unit_mult
+          - adjustment
+          - decimals
+          - base_per
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: oecd_house_price_indicators
+      manifest_path: import_oecd_house_price_indicators/import_oecd_house_price_indicators/import-to-redshift/manifest
+      source_pipeline_name: Import_Oecd_House_Price_Indicators
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - dataflow
+        - ref_area
+        - freq
+        - measure
+        - unit_measure
+        - time_period
+        - obs_value
+        - obs_status
+        - unit_mult
+        - adjustment
+        - decimals
+        - base_per
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_oecd_house_price_indicators_view.sql.jinja2

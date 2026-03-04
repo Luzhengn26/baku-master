@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_financial_information CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_user_financial_information AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    asset_size,
+    monthly_revenue,
+    income_source,
+    employment_status,
+    income_range,
+    is_tax_resident,
+    batch_id,
+    etl_updated
+FROM etl_reporting.customer_user_financial_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_financial_information OWNER TO {{ default_owner }};

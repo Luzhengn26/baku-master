@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.gsheets_{{ table_name }} CASCADE;
+
+CREATE VIEW public.gsheets_{{ table_name }} AS
+SELECT
+    {%- for col in tab_columns %}
+    -- {{ col }},
+    {%- endfor %}
+    etl_updated
+FROM etl_reporting.gsheets_{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_{{ table_name }} OWNER TO {% raw %}{{ default_owner }}{% endraw %};
+
+{% raw %}{% for reader in view_readers|default(default_view_readers, true) %}{% endraw %}
+GRANT SELECT ON public.gsheets_{{ table_name }} TO {% raw %}{{ reader }}{% endraw %};
+{% raw %}{% endfor %}{% endraw %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_{{ table_name }}
+WHERE 1 = 0;

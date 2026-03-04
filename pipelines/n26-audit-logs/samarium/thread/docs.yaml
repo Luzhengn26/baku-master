@@ -1,0 +1,37 @@
+name: samarium_thread
+description: Links Secure Inbox messages to their respective threads. Can be joined
+  with other user tables through user_created and user_id
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: customer_id
+  description: Customer id
+- name: short_id
+  description: Human-readable string of 7 chars, used if a user wants to quickly reference
+    a thread
+- name: title
+  description: Title of the thread
+- name: updated
+  description: ''
+- name: last_message_id
+  description: The last message's id in the thread
+- name: read
+  description: Indicates whether the thread is deleted (true, false)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: user_id
+  description: Customer's user_id
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

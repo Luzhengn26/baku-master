@@ -1,0 +1,53 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time                   TIMESTAMP NOT NULL,
+    is_affiliate                    VARCHAR(256) ENCODE ZSTD NOT NULL,
+    creator                         VARCHAR(256) ENCODE ZSTD NOT NULL,
+    tag_type                        VARCHAR(256) ENCODE ZSTD,
+    fields                          VARCHAR(256) ENCODE ZSTD,
+    campaign_nickname               VARCHAR(256) ENCODE ZSTD,
+    campaign_name                   VARCHAR(256) ENCODE ZSTD,
+    ad_group_or_set_name            VARCHAR(256) ENCODE ZSTD,
+    audience                        VARCHAR(256) ENCODE ZSTD,
+    age                             VARCHAR(256) ENCODE ZSTD,
+    sex                             VARCHAR(256) ENCODE ZSTD,
+    country                         VARCHAR(256) ENCODE ZSTD,
+    language                        VARCHAR(256) ENCODE ZSTD,
+    funnel_step                     VARCHAR(256) ENCODE ZSTD,
+    objective                       VARCHAR(256) ENCODE ZSTD,
+    optimization_goal               VARCHAR(256) ENCODE ZSTD,
+    tactic                          VARCHAR(256) ENCODE ZSTD,
+    device                          VARCHAR(256) ENCODE ZSTD,
+    business_line                   VARCHAR(256) ENCODE ZSTD,
+    product                         VARCHAR(256) ENCODE ZSTD,
+    feature                         VARCHAR(256) ENCODE ZSTD,
+    experiment                      VARCHAR(256) ENCODE ZSTD,
+    landing_page                    VARCHAR(256) ENCODE ZSTD,
+    placement_group                 VARCHAR(256) ENCODE ZSTD,
+    placement                       VARCHAR(256) ENCODE ZSTD,
+    platform_placement              VARCHAR(256) ENCODE ZSTD,
+    ad_type                         VARCHAR(256) ENCODE ZSTD,
+    adcopy                          VARCHAR(256) ENCODE ZSTD,
+    creative_name                   VARCHAR(256) ENCODE ZSTD,
+    campaign_tag                    VARCHAR(256) ENCODE ZSTD,
+    aggregated_key                  VARCHAR(256) ENCODE ZSTD,
+    campaign_id                     VARCHAR(256) ENCODE ZSTD,
+    affiliate_ad_id                 VARCHAR(256) ENCODE ZSTD,
+    affiliate_landing_page_fallback VARCHAR(256) ENCODE ZSTD,
+    batch_id                        VARCHAR(256) NOT NULL,
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,38 @@
+name: copernicium_user_account
+description: This table stores account information of the users
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ''
+- name: account_id
+  description: Id of the account
+- name: user_id
+  description: Id of the user who is the member of the account
+- name: created
+  description: Timestamp when the record was created
+- name: updated
+  description: Timestamp when the record was updated
+- name: is_owner
+  description: Boolean field indicating if the user is an owner of the account
+- name: is_user_removed
+  description: Boolean field indicating if this member user has been removed from
+    this account
+- name: account_status
+  description: Status of the account (CREATED, OPEN, CLOSED, SEIZED)
+- name: is_internal
+  description: Boolean field indicating if this account is internal
+- name: currency
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

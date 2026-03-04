@@ -1,0 +1,41 @@
+{% extends "base.jinja2" %}
+
+{% block title %}
+{{ pipeline.name }}
+{% endblock %}
+
+{% block nav %}
+<span class="title">{{ pipeline.name }}</span>
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+{% if messages %}
+  {% for msg in messages %}
+    <blockquote><span class="{{ msg['type'] }}">{{ msg['type'] }}</span>: {{ msg['msg'] }}</blockquote>
+  {% endfor %}
+{% endif %}
+</div>
+
+<div class="row">
+    <div class="column column-80">
+        {% include "pipeline_tags.jinja2" %}
+        <p>{{ pipeline.description | urlize(1024, target='_blank')}}</p>
+    </div>
+    <div class="column colum-20">
+        <div class="pipeline-status">
+            {% include "pipeline_is_active.jinja2" %}
+            {% include "pipeline_is_locked.jinja2" %}
+            {% include "pipeline_status.jinja2" %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="column column-100">
+        <div id="pipeline-graph">{{ graph }}</div>
+    </div>
+</div>
+
+{% endblock %}

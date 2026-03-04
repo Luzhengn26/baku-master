@@ -1,0 +1,139 @@
+name: Mambu_User_Import
+schedule: 45 8,16 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu user table from Mambu DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 238Mi
+jobs:
+  create-user-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - user.sql.jinja2
+      template_variables:
+        table_name: mmbr_user_raw
+        etl_reporting_view_name: mmbr_user
+        sortkeys: none
+        diststyle: ALL
+  extract-user:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-user-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: user
+        source_columns:
+        - ENCODEDKEY
+        - ASSIGNEDBRANCHKEY
+        - CREATIONDATE
+        - ID
+        - LANGUAGE
+        - LASTLOGGEDINDATE
+        - FAILEDLOGINSCOUNT
+        - LASTMODIFIEDDATE
+        - LASTPASSWORDRESETDATE
+        - PERMISSIONS_ENCODEDKEY_OID
+        - USERNAME
+        - USERPREFERENCESKEY
+        - convert(TWOFACTORAUTHENTICATION, decimal(1))
+        - convert(ISADMINISTRATOR, decimal(1))
+        - convert(ISTELLER, decimal(1))
+        - convert(ISCREDITOFFICER, decimal(1))
+        - convert(ISSUPPORT, decimal(1))
+        - USERSTATE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-user-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-user
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_user_raw
+      manifest_path: rdbms/Mambu_User_Import/manifest
+      source_pipeline_name: Mambu_User_Import
+      source_job_name: extract-user
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - assigned_branch_key
+      - creation_date
+      - id
+      - language
+      - last_logged_in_date
+      - failed_logins_count
+      - last_modified_date
+      - last_password_reset_date
+      - permissions_encoded_key_oid
+      - user_name
+      - user_preferences_key
+      - two_factor_authentication
+      - is_administrator
+      - is_teller
+      - is_credit_officer
+      - is_support
+      - user_state
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-user-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_user_view.sql.jinja2
+      run_mode: on-change

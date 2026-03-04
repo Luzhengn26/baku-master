@@ -1,0 +1,232 @@
+name: Khoros_Care_Incoming_Post
+schedule: 15 */2 * * *
+tags:
+  - Import
+  - API
+  - Khoros
+  - Analytics
+  - CSV
+description: "Import 'Raw Incoming Post Export' from Khoros Care"
+active_deadline_seconds: 18000  # 300 minutes
+pipeline_lock_time_minutes: 59
+regions:
+  - fra
+resources:
+  cpu: 470m
+  memory: 246Mi
+jobs:
+  extract-khoros-care-incoming-post:
+    job_type: ExtractKhorosCareReportJob
+    skip_job: False
+    depends_on: []
+    source:
+      type: service
+      service_name: khoros_care
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_name: incoming_post
+        default_fetch_start: 1687910400000  # 28 June 2023 00:00:00 KhorosCare launch date
+        max_batch_hours: 240                # 10 days
+        latency_minutes: 5                  # 5 minutes lag
+        report_parameters:
+          reportMetrics:
+            - CONVERSATION_ID
+            - CONVERSATION_WORK_QUEUE
+            - CONVERSATION_PRIORITY
+            - POST_PROVIDER
+            - EXTERNAL_POST_ID
+            - DATE_POST_PUBLISHED
+            - DATE_POST_RECEIVED
+            - AUTHOR_HANDLE
+            - EXTERNAL_AUTHOR_HANDLE_ID
+            - AUTHOR_UUID
+            - ALL_AUTHOR_TAGS
+            - AUTHOR_AUTO_TAG_TAGS
+            - AUTHOR_MANUAL_TAG_TAGS
+            - POST_TYPE
+            - POST_CONTENT
+            - POST_ORDER
+            - POST_LANGUAGE
+            - POST_LOCATION
+            - POST_SENTIMENT
+            - ALL_POST_TAGS
+            - LSW_CONVERSATION_LINK
+            - RECEIVED_DURING_BUSINESS_HOURS
+            - POST_SOURCE_TAG
+            - POST_PERMALINK
+            - AUTO_TAG_NUM_TAGS
+            - AUTO_TAG_TAGS
+            - MANUAL_TAG_NUM_TAGS
+            - MANUAL_TAG_TAGS
+            - UNIQUE_ID
+            - WORK_QUEUE_AT_TIME_OF_EVENT
+      output:
+        data_level: level_3
+
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_khoros_care_incoming_post_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_khoros_care_incoming_post_raw
+        view_schema: etl_reporting
+        view_name: mktg_khoros_care_incoming_post
+        sortkeys: none
+        diststyle: ALL
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_khoros_care_incoming_post_view.sql.jinja2
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-khoros-care-incoming-post
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Khoros_Care_Incoming_Post
+      source_job_name:
+        - extract-khoros-care-incoming-post
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - "Conversation ID"
+          - "Conversation Work Queue"
+          - "Conversation Priority"
+          - "Post Provider"
+          - "External Post ID"
+          - "Date Post Published"
+          - "Date Post Received"
+          - "Author Handle"
+          - "External Author Handle ID"
+          - "Author UUID"
+          - "All Author Tags"
+          - "Author Auto Tags"
+          - "Author Manual Tags"
+          - "Post Type"
+          - "Post Content"
+          - "Post Order"
+          - "Post Language"
+          - "Post Location"
+          - "Post Sentiment"
+          - "All Post Tags"
+          - "LSW Conversation Link"
+          - "Received During Business Hours"
+          - "Post Source Tag"
+          - "Post Permalink"
+          - "# of Auto Tags"
+          - "Auto Tags"
+          - "# of Manual Tags"
+          - "Manual Tags"
+          - "Unique ID"
+          - "Work Queue at Time of Event"
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_khoros_care_incoming_post_raw
+      manifest_path: import/Khoros_Care_Incoming_Post/import-files-to-redshift/manifest
+      source_pipeline_name: Khoros_Care_Incoming_Post
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - conversation_id
+        - conversation_work_queue
+        - conversation_priority
+        - post_provider
+        - external_post_id
+        - date_post_published
+        - date_post_received
+        - author_handle
+        - external_author_handle_id
+        - author_uuid
+        - all_author_tags
+        - author_auto_tag_tags
+        - author_manual_tag_tags
+        - post_type
+        - post_content
+        - post_order
+        - post_language
+        - post_location
+        - post_sentiment
+        - all_post_tags
+        - lsw_conversation_link
+        - received_during_business_hours
+        - post_source_tag
+        - post_permalink
+        - auto_tag_num_tags
+        - auto_tag_tags
+        - manual_tag_num_tags
+        - manual_tag_tags
+        - unique_id
+        - work_queue_at_time_of_event
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

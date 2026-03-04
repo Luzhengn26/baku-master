@@ -1,0 +1,28 @@
+name: Unit_Test_Pipeline
+jobs:
+  create-table-20230829230710:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      do_not_matter: true
+
+  create-table-20231231235900:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      do_not_matter: true
+
+  create-private-view-20230829230710:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20230829230710
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_private_unit_test_view.sql.jinja2

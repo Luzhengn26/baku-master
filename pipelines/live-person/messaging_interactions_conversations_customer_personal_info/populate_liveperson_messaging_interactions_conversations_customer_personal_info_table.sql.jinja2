@@ -1,0 +1,130 @@
+-- analyze landing table because it was truncated and populated in the previous steps
+ANALYZE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+-- insert into staging table exploded messages
+/*
+CONTEXT: sdes_events contains list of events with different types.
+We need to extract only PERSONAL_INFO and CUSTOMER_INFO events and put them into separate columns.
+Because duplicates information we only need the first event of each type.
+
+Example:
+
+[
+    {
+      "personalInfo": {
+        "serverTimeStamp": "1713855506843",
+        "originalTimeStamp": 1713855506843,
+        "personalInfo": {
+          "name": ...,
+          "surname": ....,
+          "language": "fr",
+          "contacts": []
+        }
+      },
+      "serverTimeStamp": "1713855506843",
+      "sdeType": "PERSONAL_INFO"
+    },
+    {
+      "customerInfo": {
+        "serverTimeStamp": "1712213168546",
+        "originalTimeStamp": 1712213168546,
+        "customerInfo": {
+          "customerType": "standard",
+          "customerId": ....,
+          "accountName": "EU",
+          "companyBranch": "FRA"
+        }
+      },
+      "serverTimeStamp": "1712213168546",
+      "sdeType": "CUSTOMER_INFO"
+    },
+    .....
+]
+
+*/
+
+INSERT INTO {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} (
+    conversation_id,
+    brand_id,
+    name,
+    surname,
+    language,
+    contacts,
+    customer_type,
+    customer_id,
+    account_name,
+    company_branch,
+    batch_id,
+    etl_source_file
+)
+-- noqa: disable=RF01,RF02,AL09
+WITH personal_info_batch AS (
+    SELECT
+        t.conversation_id,
+        t.brand_id,
+        events.personalInfo.personalInfo.name::VARCHAR AS name,
+        events.personalInfo.personalInfo.surname::VARCHAR AS surname,
+        events.personalInfo.personalInfo.language::VARCHAR AS language,
+        events.personalInfo.personalInfo.contacts AS contacts,
+        t.batch_id,
+        t.etl_source_file
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS t,
+        t.sdes_events AS events
+    WHERE
+        events IS NOT NULL
+        AND events.sdeType = 'PERSONAL_INFO'
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.conversation_id, t.brand_id) = 1
+),
+customer_info_batch AS (
+    SELECT
+        t.conversation_id,
+        t.brand_id,
+        events.customerInfo.customerInfo.customerType::VARCHAR AS customer_type,
+        events.customerInfo.customerInfo.customerId::VARCHAR AS customer_id,
+        events.customerInfo.customerInfo.accountName::VARCHAR AS account_name,
+        events.customerInfo.customerInfo.companyBranch::VARCHAR AS company_branch
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS t,
+        t.sdes_events AS events
+    WHERE
+        events IS NOT NULL
+        AND events.sdeType = 'CUSTOMER_INFO'
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY t.conversation_id, t.brand_id) = 1
+)
+SELECT
+    pib.conversation_id,
+    pib.brand_id,
+    pib.name,
+    pib.surname,
+    pib.language,
+    pib.contacts,
+    cib.customer_type,
+    cib.customer_id,
+    cib.account_name,
+    cib.company_branch,
+    pib.batch_id,
+    pib.etl_source_file
+FROM personal_info_batch AS pib
+INNER JOIN customer_info_batch AS cib ON
+    cib.conversation_id = pib.conversation_id
+    AND cib.brand_id = pib.brand_id;
+
+ANALYZE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};
+
+-- insert into target table
+INSERT INTO {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+SELECT *
+FROM {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }} AS target
+        WHERE
+            TRUE
+            AND stg.conversation_id = target.conversation_id
+            AND stg.brand_id = target.brand_id
+            AND target.etl_updated > SYSDATE - 90
+    )
+QUALIFY ROW_NUMBER() OVER (PARTITION BY conversation_id, brand_id) = 1;  -- noqa: RF06, LT14
+
+-- Truncate landing / staging table
+TRUNCATE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+TRUNCATE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};

@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    date                                                    VARCHAR(128),
+    campaign_id                                             VARCHAR(64),
+    adgroup_id                                              VARCHAR(64),
+    adgroup_name                                            VARCHAR(128),
+    keyword_id                                              VARCHAR(64),
+    keyword                                                 VARCHAR(128),
+    match_type                                              VARCHAR(64),
+    status                                                  VARCHAR(64),
+    impressions                                             VARCHAR(64),
+    taps                                                    VARCHAR(64),
+    installs                                                VARCHAR(64),
+    new_downloads                                           VARCHAR(64),
+    redownloads                                             VARCHAR(64),
+    lat_on_installs                                         VARCHAR(64),
+    lat_off_installs                                        VARCHAR(64),
+    cost                                                    VARCHAR(64),
+    cpc_bid                                                 VARCHAR(64),
+    batch_id                                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                         VARCHAR(256),
+    etl_updated                                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.jira_project_versions CASCADE;
+CREATE OR REPLACE VIEW public.jira_project_versions AS
+WITH latest_state AS (
+    SELECT
+        project_id,
+        MAX(snapshot_time) AS snapshot_time
+    FROM etl_reporting.jira_project_versions_raw
+    GROUP BY 1
+)
+SELECT
+    t.snapshot_time,
+    t.project_version_id,
+    t.project_version_name,
+    t.project_id,
+    t.start_date,
+    t.release_date,
+    t.released
+FROM etl_reporting.jira_project_versions_raw AS t
+INNER JOIN latest_state
+    USING (project_id, snapshot_time)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.jira_project_versions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.jira_project_versions TO {{ reader }};
+{%- endfor %}

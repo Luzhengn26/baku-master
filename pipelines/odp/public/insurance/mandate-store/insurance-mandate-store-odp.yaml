@@ -1,0 +1,204 @@
+name: ODP_Insurance_Mandate_Store
+tags:
+  - Insurance
+  - GDPR
+  - ODP
+description: Import 'public.ins_mandate_store' from Redshift
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    on_failure: warning
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_insurance_mandate_store_table.sql.jinja2
+      template_variables:
+        table_schema: public
+        table_name: ins_mandate_store
+        source_pkeys:
+          - id
+
+  extract-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: redshift_dwh
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: ins_mandate_store
+        source_columns:
+          - id
+          - mandate_id
+          - payload_renewal_period_in_month
+          - payload_clark_id
+          - entity_id
+          - payload_plan_ident
+          - payload_payment_interval
+          - payload_amount_unit
+          - payload_contract_started_at
+          - payload_id
+          - payload_provider_ident
+          - payload_categoriy_ident
+          - mandate_type
+          - actor
+          - entity
+          - payload_amount
+          - created_at
+          - updated_at
+          - payload_contract_ended_at
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: updated_at
+        fetch_column_type: timestamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: "'2010-01-01 00:00:00+00'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: ODP_Insurance_Mandate_Store
+      source_job_name:
+        - extract-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - id
+          - mandate_id
+          - payload_renewal_period_in_month
+          - payload_clark_id
+          - entity_id
+          - payload_plan_ident
+          - payload_payment_interval
+          - payload_amount_unit
+          - payload_contract_started_at
+          - payload_id
+          - payload_provider_ident
+          - payload_categoriy_ident
+          - mandate_type
+          - actor
+          - entity
+          - payload_amount
+          - created_at
+          - updated_at
+          - payload_contract_ended_at
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - id
+          - mandate_id
+          - payload_renewal_period_in_month
+          - payload_clark_id
+          - entity_id
+          - payload_plan_ident
+          - payload_payment_interval
+          - payload_amount_unit
+          - payload_contract_started_at
+          - payload_id
+          - payload_provider_ident
+          - payload_categoriy_ident
+          - mandate_type
+          - actor
+          - entity
+          - payload_amount
+          - created_at
+          - updated_at
+          - payload_contract_ended_at
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_master
+    params:
+      schema_name: public
+      table_name: ins_mandate_store
+      source_pipeline_name: ODP_Insurance_Mandate_Store
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - id
+        - mandate_id
+        - payload_renewal_period_in_month
+        - payload_clark_id
+        - entity_id
+        - payload_plan_ident
+        - payload_payment_interval
+        - payload_amount_unit
+        - payload_contract_started_at
+        - payload_id
+        - payload_provider_ident
+        - payload_categoriy_ident
+        - mandate_type
+        - actor
+        - entity
+        - payload_amount
+        - created_at
+        - updated_at
+        - payload_contract_ended_at
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

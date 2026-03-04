@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.cerium_device CASCADE;
+
+CREATE VIEW public.cerium_device AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    n26_device_id,
+    n26_user_id,
+    --public_key,
+    --private_key_passphrase,
+    status,
+    created,
+    updated,
+    key_type,
+    initial_paired_on,
+    repaired_on,
+    verified,
+    device_token
+FROM etl_reporting.cerium_device
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cerium_device OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cerium_device TO {{ reader }};
+{%- endfor %}

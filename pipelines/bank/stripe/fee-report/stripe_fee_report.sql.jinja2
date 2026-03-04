@@ -1,0 +1,49 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    balance_debited_at            TEXT,
+    balance_transaction_id        TEXT,
+    incurred_at                   TEXT,
+    event_type                    TEXT,
+    charge_id                     TEXT,
+    refund_id                     TEXT,
+    dispute_id                    TEXT,
+    card_brand                    TEXT,
+    card_funding                  TEXT,
+    card_country                  TEXT,
+    card_present                  TEXT,
+    fee_category                  TEXT,
+    fee_name                      TEXT,
+    fee_currency                  TEXT,
+    plan_name                     TEXT,
+    additional_explanation        TEXT,
+    variable_rate                 NUMERIC(16, 7),
+    fixed_per_item_amount         NUMERIC(16, 7),
+    variable_volume_amount        NUMERIC(16, 7),
+    fixed_per_item_count          INTEGER,
+    min_amount                    NUMERIC(16, 7),
+    max_amount                    NUMERIC(16, 7),
+    subtotal_amount               NUMERIC(16, 7),
+    tax_rate                      NUMERIC(16, 7),
+    tax_amount                    NUMERIC(16, 7),
+    total_amount                  NUMERIC(16, 7),
+    fx_rate                       NUMERIC(16, 7),
+    billing_currency              TEXT,
+    billing_amount                NUMERIC(16, 7),
+    fee_id                        TEXT,
+    batch_id                      TEXT,
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

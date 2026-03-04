@@ -1,0 +1,99 @@
+name: tinstone_card_orders
+description: 'Source of truth for card orders. Since the following dates the card
+  orders can be found here: - May 2023 additional card orders from a space - March
+  2024 all additional card orders - Dec 2024 free metal card orders and freelancer
+  cards orders - Soon (end of Jan 2025) card reorders Everything else is in Product
+  service (lp_card_order). Be mindful of the difference between card order and card.
+  - **Card order**: the request for a card. This request can fail, or be delayed,
+  so not all card orders end up always and immediately with a card being issued. -
+  **Card**: the issued card, i.e. created on MPE/Mastercard. Once there is a card
+  associated with the order, the card order is considered completed (successfully
+  processed). Source of truth for cards is tellurium (te_cards). Some columns of tinstone_card_orders
+  are the same as in te_cards (e.g. card_type, card_country etc ...). Of course, what
+  was requested (card order) should match what was actually issued (card). However,
+  if you are interested in issued cards properties please use te_cards; if you are
+  interested in card order properties, use tinstone_card_orders. The two tables can
+  be linked by order_id.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ''
+- name: order_id
+  description: The unique identifier of a card order. Once the order has been successfully
+    processed (see status), it can be used to find the associated cardId (te_cards.id),
+    by linking te_cards.order_id.
+- name: user_id
+  description: The unique identifier of the user who made the order.
+- name: account_id
+  description: The unique identifier of the account associated with the card. This
+    could be the primary account, a space or anything else that has an accountId (can
+    be joined to carbonium for details on the account). Please note that cards can
+    be relinked to other accounts, after the order. In this table, it's recorded only
+    the account from which the card order was initially made.
+- name: card_type
+  description: The requested card_type, it should be the same as te_cards.card_type
+    (the actual card_type issued).
+- name: card_country
+  description: The requested card_country, it should be the same as te_cards.card_country
+    (the actual card_country issued).
+- name: card_design
+  description: The requested card_design, it should be the same as te_cards.card_design
+    (the actual card_design issued).
+- name: is_virtual
+  description: Indicates if the requested card is virtual (true) or not (false), it
+    should be the same as te_cards.is_virtual.
+- name: delivery_method
+  description: The delivery (aka shipping) method chosen, it can be STANDARD or EXPRESS.
+    It only applies to physical cards, therefore it's null if the card is virtual.
+- name: status
+  description: The status of the order, it can be PENDING or PROCESSED. An order is
+    PROCESSED when the card has been issued (i.e. created on MPE/Mastercard), only
+    at that point there is a cardId associated with the order. There can be delays
+    and failures between the card order and the card issuing, so some card orders
+    don't have an associated cardId and they are in PENDING status.
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: fee_request_id
+  description: Identifies the request made to Gravitonium to charge a fee, links to
+    gt_charge.id. It is populated only on PROCESSED orders, as the fee is collected
+    only if the card is successfully issued. Source of truth for fee charges is gravitonium,
+    if the fee is not present there, it means that the fee charge request was not
+    successfully processed.
+- name: embossed_name
+  description: The name embossed on the card. Please note that this is a sensitive
+    field, and should be handled accordingly.
+- name: created_at
+  description: Timestamp for when the card order was created. Please note that it
+    is generally different from when the actual card was issued (te_cards.created).
+- name: fee_override_unscaled
+  description: If present, it indicates that the default fee for the card order was
+    overridden, and this is the new fee to be charged, in unscaled format (i.e. if
+    the fee is 1.50 EUR, this field will contain 150). If null, it means that the
+    default fee applies.
+- name: ordered_by
+  description: The source who made the order, it can be DASH26 or USER.
+- name: to_be_replaced_card_id
+  description: If it's a reorder, indicates the card that's going to be replaced,
+    otherwise it's null.
+- name: replacement_reason
+  description: If it's a reorder, indicates the reason for replacing the card, it
+    can be one of LOST, STOLEN, BROKEN, EXPIRED, CHARGEBACK, OTHER. If it's not a
+    reorder, it's null.
+- name: order_reason
+  description: The reason for the order, it can be ADDITIONAL_CARD, FREELANCER, UPGRADE_TO_METAL,
+    REORDER.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,14 @@
+name: import_cpd_aml_daily_deposits_2026_data
+description: 'Imports CPD AML daily deposits data for 2026 from a Google Sheet.'
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: user_or_account_id
+  description: 'The unique identifier for the user or account associated with the CPD AML transaction.'
+- name: cpd_aml_transaction_date
+  description: 'The date when the CPD AML transaction occurred.'
+- name: cpd_customer_balance
+  description: 'The customer balance amount at the time of CPD AML.'
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS etl_reporting.sc_user_signature_status CASCADE;
+
+CREATE VIEW etl_reporting.sc_user_signature_status  AS
+SELECT
+    sc.audit_rev_timestamp,
+    sc.audit_operation,
+
+    sc.id,
+    sc.created,
+    sc.updated,
+    sc.user_id,
+    sc.signature_status,
+    sc.user_agent,
+    sc.country,
+    sc.action,
+    sc.signature_version,
+    sc.last_known_error,
+
+    sc.etl_updated
+FROM etl_reporting.scandium_user_signature_status AS sc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sc_user_signature_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sc_user_signature_status TO {{ reader }};
+{%- endfor %}

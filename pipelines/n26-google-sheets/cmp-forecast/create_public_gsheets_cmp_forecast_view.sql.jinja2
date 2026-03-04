@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.gsheets_cmp_forecast CASCADE;
+
+CREATE VIEW public.gsheets_cmp_forecast AS
+SELECT
+    ds,
+    market,
+    source,
+    case_complexity,
+    reason,
+    forecast,
+    etl_updated
+FROM etl_reporting.gsheets_cmp_forecast
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_cmp_forecast OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_cmp_forecast TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_cmp_forecast
+WHERE 1 = 0;

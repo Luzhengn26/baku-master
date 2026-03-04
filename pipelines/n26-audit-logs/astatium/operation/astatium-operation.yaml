@@ -1,0 +1,315 @@
+name: Astatium_Operation
+schedule: 3-59/10 * * * *
+owner: card-transactions-team@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Astatium
+- Sensitive
+- SparkDataDep
+description: Extract audit logs from Astatium and filter data from the "operation"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 7200
+regions:
+- fra
+environments:
+- dev
+- staging
+- live
+resources:
+  cpu: 1500m
+  memory: 500Mi
+jobs:
+  create-table-20251201104126:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_astatium_operation_20251201104126_table.sql.jinja2
+      - ../../audit_log_mp_current_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: astatium_operation_20251201104126_audit_log
+        table_name_suffixes:
+        - landing
+        - current
+        view_schema: etl_reporting
+        view_name: astatium_operation
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20251201104126:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Astatium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table-restored-2021-05-11
+      - extract-postgresql-table-restored-2021-07-26-bis
+      - extract-postgresql-table-restored-2021-10-19
+      - extract-postgresql-table-restored-2021-11-15
+      - extract-postgresql-table-restored-2023-03-15
+      - extract-postgresql-table-2022-01-03
+      - extract-postgresql-table-2023-04-04
+      - extract-postgresql-table-main
+      - extract-postgresql-table-main-continuous
+      - extract-postgresql-table-lower-bound-2023-09-26
+      source_file_filter: (\_\_|public/)operation(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.partition_timestamp
+        - row_data.card_id
+        - row_data.account_id
+        - row_data.card_user_id
+        - row_data.story_id
+        - row_data.story_first_operation_timestamp
+        - row_data.deduplication_key
+        - row_data.matching_key
+        - row_data.transaction_type
+        - row_data.transaction_category
+        - row_data.entry_mode
+        - row_data.response_code
+        - row_data.wallet
+        - row_data.original_amount
+        - row_data.original_currency
+        - row_data.booking_amount
+        - row_data.booking_currency
+        - row_data.exchange_rate
+        - row_data.network
+        - row_data.mcc
+        - row_data.merchant_name
+        - row_data.merchant_country
+        - row_data.merchant_city
+        - row_data.arn
+        - row_data.terminal_id
+        - row_data.finality
+        - row_data.approval_code
+        - row_data.fees
+        - row_data.signed_hold_impact
+        - row_data.signed_settlement_impact
+        - row_data.transaction_initiated_timestamp
+        - row_data.transaction_initiated_timestamp_network
+        - row_data.transaction_initiated_timestamp_merchant
+        - row_data.settlement_date
+        - row_data.created
+        - row_data.updated
+        - row_data.retrieval_reference_number
+        - row_data.banknet_reference
+        - row_data.ecommerce_category
+        - row_data.rejection_reason
+        - row_data.processing_type
+        - row_data.additional_information
+        - row_data.sca_status
+        - row_data.cashback_amount
+        - row_data.cashback_currency
+        - row_data.match_status
+        - row_data.terminal_authentication_capability
+        - row_data.card_holder_authentication_method
+        - row_data.online_indicator
+        - row_data.fraud_score
+        - row_data.fraud_score_reason_code
+        - row_data.authentication_external_id
+        - row_data.authorization_record_id
+        - row_data.acquiring_institution_id
+        - row_data.transaction_condition
+        - row_data.acquirer_country
+        - row_data.lifecycle_id
+        - row_data.ecommerce_security_level_indicator
+        - row_data.payment_account_reference
+        - row_data.cvc2_verification_result
+        - row_data.pin_verification_result
+        - row_data.token_number
+        - row_data.aav_leading_indicator
+        - row_data.merchant_id
+        - row_data.transaction_region
+        - row_data.log_id
+        - row_data.is_second_presentment
+        - row_data.scoring_status
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251201104126:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251201104126
+    - transform-raw-to-csv-20251201104126
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: astatium_operation_20251201104126_audit_log_landing
+      manifest_path: rdbms/Astatium_Operation/import-to-redshift-20251201104126/manifest
+      source_pipeline_name: Astatium_Operation
+      source_job_name: transform-raw-to-csv-20251201104126
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT as 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - partition_timestamp
+      - card_id
+      - account_id
+      - card_user_id
+      - story_id
+      - story_first_operation_timestamp
+      - deduplication_key
+      - matching_key
+      - transaction_type
+      - transaction_category
+      - entry_mode
+      - response_code
+      - wallet
+      - original_amount
+      - original_currency
+      - booking_amount
+      - booking_currency
+      - exchange_rate
+      - network
+      - mcc
+      - merchant_name
+      - merchant_country
+      - merchant_city
+      - arn
+      - terminal_id
+      - finality
+      - approval_code
+      - fees
+      - signed_hold_impact
+      - signed_settlement_impact
+      - transaction_initiated_timestamp
+      - transaction_initiated_timestamp_network
+      - transaction_initiated_timestamp_merchant
+      - settlement_date
+      - created
+      - updated
+      - retrieval_reference_number
+      - banknet_reference
+      - ecommerce_category
+      - rejection_reason
+      - processing_type
+      - additional_information
+      - sca_status
+      - cashback_amount
+      - cashback_currency
+      - match_status
+      - terminal_authentication_capability
+      - card_holder_authentication_method
+      - online_indicator
+      - fraud_score
+      - fraud_score_reason_code
+      - authentication_external_id
+      - authorization_record_id
+      - acquiring_institution_id
+      - transaction_condition
+      - acquirer_country
+      - lifecycle_id
+      - ecommerce_security_level_indicator
+      - payment_account_reference
+      - cvc2_verification_result
+      - pin_verification_result
+      - token_number
+      - aav_leading_indicator
+      - merchant_id
+      - transaction_region
+      - log_id
+      - is_second_presentment
+      - scoring_status
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20251201104126:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20251201104126
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../merge_and_potentially_archive.sql.jinja2
+      - ../../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: false
+        table_schema: ods
+        table_name: astatium_operation_20251201104126_audit_log
+        primary_keys:
+        - id
+        - partition_timestamp
+        fetch_column: audit_rev_timestamp
+  create-public-view-20251201104126:
+    depends_on:
+    - create-table-20251201104126
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_astatium_operation_view.sql.jinja2
+      run_mode: on-change

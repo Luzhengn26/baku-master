@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS  sys.stl_query_metrics_hist (
+    userid                  integer ENCODE AZ64,
+    service_class           integer ENCODE AZ64,
+    query                   integer ENCODE AZ64,
+    segment                 integer ENCODE AZ64,
+    step_type               integer ENCODE AZ64,
+    starttime               timestamp without time zone ENCODE AZ64,
+    slices                  integer ENCODE AZ64,
+    max_rows                bigint ENCODE AZ64,
+    rows                    bigint ENCODE AZ64,
+    max_cpu_time            bigint ENCODE AZ64,
+    cpu_time                bigint ENCODE AZ64,
+    max_blocks_read         integer ENCODE AZ64,
+    blocks_read             bigint ENCODE AZ64,
+    max_run_time            bigint ENCODE AZ64,
+    run_time                bigint ENCODE AZ64,
+    max_blocks_to_disk      bigint ENCODE AZ64,
+    blocks_to_disk          bigint ENCODE AZ64,
+    step                    integer ENCODE AZ64,
+    max_query_scan_size     bigint ENCODE AZ64,
+    query_scan_size         bigint ENCODE AZ64,
+    query_priority          integer ENCODE AZ64,
+    query_queue_time        bigint ENCODE AZ64,
+    service_class_name      character(64) ENCODE LZO
+)
+DISTKEY (query)
+SORTKEY (step_type, segment, userid, query, starttime);

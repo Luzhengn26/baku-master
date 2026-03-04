@@ -1,0 +1,37 @@
+name: customer_user_financial_information
+description: Contains user financial information collected at onboarding/reverification.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: When the tax number record was generated.
+- name: updated
+  description: When the row was updated.
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account
+- name: asset_size
+  description: User's answer to the asset size question.
+- name: monthly_revenue
+  description: User's answer to the monthly revenue question.
+- name: income_source
+  description: User's answer to the income source question.
+- name: employment_status
+  description: User's answer to the employment status question.
+- name: income_range
+  description: User's answer to the income range question.
+- name: is_tax_resident
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_yougov_unaided_awareness_unique_respondents CASCADE;
+
+CREATE VIEW public.gsheets_mktg_yougov_unaided_awareness_unique_respondents AS
+SELECT
+    date,
+    country,
+    subregion,
+    age_group,
+    gender,
+    unique_respondents,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_yougov_unaided_awareness_unique_respondents
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_yougov_unaided_awareness_unique_respondents OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_yougov_unaided_awareness_unique_respondents TO {{ reader }};
+{% endfor %}

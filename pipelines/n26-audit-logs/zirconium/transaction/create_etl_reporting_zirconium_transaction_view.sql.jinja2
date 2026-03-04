@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE OR REPLACE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    id                              ,
+    created                         ,
+    updated                         ,
+    account_id                      ,
+    payment_scheme                  ,
+    type                            ,
+    currency                        ,
+    user_certified                  ,
+    bank_balance_impact             ,
+    partner_name                    ,
+    partner_bic                     ,
+    partner_iban                    ,
+    reference_text                  ,
+    reference_to_original_operation ,
+    mcc_group                       ,
+    merchant_name                   ,
+    exchange_rate                   ,
+    original_amount                 ,
+    original_currency               ,
+    card_type                       ,
+    partner_account_number          ,
+    partner_routing_number          ,
+    merchant_country                ,
+    merchant_state                  ,
+    merchant_city                   ,
+    value_date                      ,
+    display_date                    ,
+    creditor_id                     ,
+    mandate_id                      ,
+    terminal_id                     ,
+    partner_bank_name               ,
+    link_id                         ,
+    sepa_product_type               ,
+    chain_id                        ,
+    batch_id                        ,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}_current
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

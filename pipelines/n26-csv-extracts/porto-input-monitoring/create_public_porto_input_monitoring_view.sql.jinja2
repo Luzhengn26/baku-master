@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.porto_input_monitoring;
+
+CREATE VIEW public.porto_input_monitoring AS
+SELECT
+    feature_type,
+    feature,
+    created,
+    bin,
+    count_inference,
+    pct_inference,
+    outliers_inference,
+    reference_bins,
+    count_train,
+    pct_train,
+    outliers_train,
+    psi,
+    model_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.porto_input_monitoring
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.porto_input_monitoring OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.porto_input_monitoring TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.porto_input_monitoring
+ORDER BY 1 LIMIT 0;

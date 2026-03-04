@@ -1,0 +1,91 @@
+name: ODP_Stannum_Customer
+tags:
+  - Import
+  - RDBMS
+  - ODP
+  - N26_Semi_Audit_Log
+  - Stannum
+owner:
+description: Extract audit logs from Stannum and filter data from the "customer" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_stannum
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_stannum_customer_table.sql.jinja2
+      template_variables:
+        table_schema: stannum
+        table_name: customer
+        source_pkeys:
+          - id
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_stannum
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_customer_private_view.sql.jinja2
+        - templates/create_customer_public_view.sql.jinja2
+      template_variables:
+        table_schema: stannum
+        table_name: customer
+        private_schema: stannum_private
+        public_schema: stannum_public
+        view_name: customer
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_stannum
+    params:
+      schema_name: stannum
+      table_name: customer
+      source_pipeline_name: Stannum_Customer_Semi_Audit_Log
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 200000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - id
+        - user_id
+        - partner_customer_id
+        - partner_registration_id
+        - partner_registration_reference_id
+        - partner_iban
+        - status
+        - answers
+        - version
+        - created
+        - updated
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

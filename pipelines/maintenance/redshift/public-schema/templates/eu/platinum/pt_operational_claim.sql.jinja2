@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.pt_operational_claim CASCADE;
+
+CREATE VIEW public.pt_operational_claim  AS
+SELECT
+    pt.audit_rev_timestamp,
+    pt.audit_operation,
+
+    pt.id,
+    pt.user_id,
+    pt.account_id,
+    pt.amount,
+    pt.currency,
+    pt.dispute_id,
+    pt.status,
+    pt.created,
+    pt.updated,
+
+    pt.etl_updated
+FROM etl_reporting.platinum_operational_claim AS pt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pt_operational_claim OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pt_operational_claim TO {{ reader }};
+{%- endfor %}

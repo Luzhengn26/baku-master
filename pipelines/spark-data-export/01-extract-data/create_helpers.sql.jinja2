@@ -1,0 +1,25 @@
+CREATE OR REPLACE FUNCTION spark_data.generate_uuid ()
+RETURNS TEXT
+VOLATILE
+AS $$
+    import uuid
+    return str(uuid.uuid4())
+$$ LANGUAGE plpythonu;
+ALTER FUNCTION spark_data.generate_uuid () OWNER TO data_admin;
+
+
+-- Numbers table to split text fields into words. If there are fields with
+-- more than 16 words, the remaining ones will be excluded.
+DROP TABLE IF EXISTS spark_data.numbers;
+CREATE TABLE spark_data.numbers (
+    n INT PRIMARY KEY
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (n);
+
+ALTER TABLE spark_data.numbers OWNER TO data_admin;
+INSERT INTO spark_data.numbers VALUES
+(1), (2), (3), (4), (5), (6), (7), (8), (9), (10),
+(11), (12), (13), (14), (15), (16);
+
+ANALYZE spark_data.numbers;

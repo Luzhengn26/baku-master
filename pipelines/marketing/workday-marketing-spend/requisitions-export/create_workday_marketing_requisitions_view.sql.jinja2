@@ -1,0 +1,40 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.company,
+    t.cost_center_id,
+    t.cost_center,
+    t.purchase_order,
+    t.line,
+    t.purchase_order_status,
+    t.po_creation_date,
+    t.po_due_date,
+    t.service_start_date,
+    t.service_end_date,
+    t.supplier,
+    t.supplier_invoice_number,
+    t.spend_category_id,
+    t.spend_category,
+    t.spend_category_hierarchy,
+    t.region,
+    t.buyer,
+    t.quantity_ordered,
+    t.quantity_received,
+    t.actual_amount_invoiced,
+    t.tax_amount,
+    t.purchase_order_amount,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated);
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                  VARCHAR(64),
+    account_id          VARCHAR(64),
+    created             TIMESTAMP WITHOUT TIME ZONE,
+    "enable"            BOOLEAN,
+    value               NUMERIC(16, 2),
+    valid_from          TIMESTAMP WITHOUT TIME ZONE,
+    next_month_limit_id VARCHAR(64),
+    sync_to_aurum_ts    TIMESTAMP WITHOUT TIME ZONE,
+    updated             TIMESTAMP WITHOUT TIME ZONE,
+    next_month_value    NUMERIC(16, 2),
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (id, updated)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

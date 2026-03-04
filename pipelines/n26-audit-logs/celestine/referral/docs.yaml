@@ -1,0 +1,41 @@
+name: celestine_referral
+description: Holds referral information, relationships between referrer and referee
+  and the information about this relationship, for example the current status or the
+  outcome for each of the parts.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: referral_id
+  description: Identifier of the referral record (UUID format)
+- name: referee_user_id
+  description: Identifier of the user receiving the referral (UUID format)
+- name: referrer_user_id
+  description: Identifier of the user sending the referral (UUID format)
+- name: status
+  description: Current status of the referral (e.g. PENDING, COMPLETED)
+- name: campaign_id
+  description: Identifier of the referral campaign (UUID format)
+- name: created
+  description: Date the record was created in the table
+- name: updated
+  description: Date the record was last modified
+- name: referred_at
+  description: Time that the referral is sent
+- name: completed_at
+  description: Time the referral is completed
+- name: referrer_outcome
+  description: Final outcome of the referrer (e.g. REWARDED, NO_REWARD)
+- name: referee_outcome
+  description: Final outcome of the referee (e.g. REWARDED, NO_REWARD)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

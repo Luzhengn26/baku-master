@@ -1,0 +1,57 @@
+name: oganesson_vop
+description: Verification of Payee (VoP) table that stores beneficiary verification
+  data for payment transactions. This table is partitioned by month and contains information
+  about payment originators, beneficiaries, and their verification status.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: vop_id
+  description: Unique identifier for the VoP record (UUID format)
+- name: originator_user_id
+  description: UUID of the user who initiated the payment
+- name: originator_account_id
+  description: UUID of the account from which the payment originates
+- name: beneficiary_iban
+  description: International Bank Account Number of the payment beneficiary
+- name: beneficiary_bic
+  description: Bank Identifier Code of the beneficiary's bank
+- name: beneficiary_name
+  description: Name of the payment beneficiary as provided by the originator
+- name: match_result_id
+  description: Foreign key reference to vop_match_result table indicating the matching
+    outcome
+- name: verification_status_id
+  description: Foreign key reference to verification_status table indicating the current
+    verification state
+- name: verified_beneficiary_name
+  description: Verified name of the beneficiary after the verification process (may
+    be null if not verified)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: created_at
+  description: Business timestamp when the VoP record was initially created
+- name: updated_at
+  description: Business timestamp when the VoP record was last updated
+- name: consented_at
+  description: Business timestamp when consent was given for the verification process
+    (nullable)
+- name: first_day_of_the_month
+  description: Partition key representing the first day of the month for the record
+    (used for table partitioning)
+- name: unknown_reason_id
+  description: Foreign key reference to vop_unknown_reason table indicating the unknown
+    reason if the match_result_id is 4 (UNKNOWN)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

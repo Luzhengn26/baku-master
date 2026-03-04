@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.tm_user_withdrawal CASCADE;
+
+CREATE VIEW public.tm_user_withdrawal  AS
+SELECT
+    tm.audit_rev_timestamp,
+    tm.audit_operation,
+
+    tm.id,
+    tm.user_id,
+    tm.transaction_id,
+    tm.transaction_date,
+    tm.created,
+    tm.updated,
+    tm.user_country,
+    tm.is_exempt_transaction,
+    tm.countable,
+    tm.link_id,
+
+    tm.etl_updated
+FROM etl_reporting.thulium_user_withdrawal AS tm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tm_user_withdrawal OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tm_user_withdrawal TO {{ reader }};
+{%- endfor %}

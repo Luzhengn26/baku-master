@@ -1,0 +1,51 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date               DATE,
+    advertiser_id      VARCHAR(256),
+    campaign_id        VARCHAR(256),
+    campaign_name      VARCHAR(512),
+    adgroup_id         VARCHAR(256),
+    adgroup_name       VARCHAR(512),
+    ad_id              VARCHAR(256),
+    ad_name            VARCHAR(256),
+    spend              NUMERIC(32, 16),
+    impressions        NUMERIC(32, 16),
+    clicks             NUMERIC(32, 16),
+    reach              NUMERIC(32, 16),
+    frequency          NUMERIC(32, 16),
+    conversion         NUMERIC(32, 16),
+    video_play_actions NUMERIC(32, 16),
+    average_video_play NUMERIC(32, 16),
+    video_watched_2s   NUMERIC(32, 16),
+    video_watched_6s   NUMERIC(32, 16),
+    video_views_p100   NUMERIC(32, 16),
+    video_views_p75    NUMERIC(32, 16),
+    video_views_p50    NUMERIC(32, 16),
+    video_views_p25    NUMERIC(32, 16),
+    bid                VARCHAR(36),
+    bid_strategy       VARCHAR(256),
+    ad_group_budget    NUMERIC(32, 16),
+    campaign_budget    NUMERIC(32, 16),
+    placement_type     VARCHAR(256),
+    bid_objective      VARCHAR(256),
+    objective_type     VARCHAR(256),
+    optimization_goal  VARCHAR(256),
+    currency           VARCHAR(8),
+    batch_id           VARCHAR(256) NOT NULL,
+    etl_updated        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file    VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

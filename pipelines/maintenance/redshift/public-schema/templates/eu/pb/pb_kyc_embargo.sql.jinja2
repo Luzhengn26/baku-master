@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.pb_kyc_embargo CASCADE;
+
+CREATE VIEW public.pb_kyc_embargo AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    status,
+    kyc_type,
+    reason_for_hit
+FROM etl_reporting.pb_kyc_embargo
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pb_kyc_embargo OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pb_kyc_embargo TO {{ reader }};
+{%- endfor %}

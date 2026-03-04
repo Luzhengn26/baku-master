@@ -1,0 +1,24 @@
+# common config for API
+envs_file: configs/envs_{environment}_fra.yaml
+vault_config: aws/eu/{environment}/fra/backend/services/baku/locals.tf
+scheduler_helm_file: helm/fra/{environment}/scheduler.yaml
+api_helm_file: helm/fra/{environment}/api.yaml
+repo_url: https://[app_name]:[access_token]@github.com/n26/[repo_name].git
+default_pipeline_location: /app/pipelines
+excluded_pipelines:
+  - pipelines/maintenance/
+  - pipelines/spark-data-export/
+expected_pipeline_filetype: yaml
+
+# allow specific users/teams to trigger any pipelines (excluded ones as well)
+super_users:
+  - dataengineering-dwh@n26.com
+  - jirka.hubacek@n26.com
+  - lorenzo.bonaiuti@n26.com
+  - mikhail.smirnov@n26.com
+  - oleh.bodunov@n26.com
+  - vanik.karslian@n26.com
+
+# block specific users/teams from scheduling any pipelines
+excluded_users:
+  - excluded@n26.com

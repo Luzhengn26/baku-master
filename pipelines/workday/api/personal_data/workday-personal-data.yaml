@@ -1,0 +1,153 @@
+name: Workday_Personal_Data
+schedule: "5 4 * * *"
+tags:
+  - Import
+  - HTTP
+  - Workday
+  - PII
+description: "Extract the Personal_Data snapshot from Workday and copy it to Redshift."
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+
+resources:
+  cpu: 320m
+  memory: 251Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_workday_personal_data_table.sql.jinja2
+        - create_workday_personal_data_history_view.sql.jinja2
+        - ../workday_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: workday_personal_data_snapshot
+        view_schema: private
+        view_name: workday_personal_data
+        historical_view_name: workday_personal_data_snapshot
+        sort_column: etl_updated
+        source_primary_keys: ['employee_id']
+
+  extract-data:
+    job_type: ExtractWorkdayReportJob
+    depends_on: []
+    source:
+      type: workday
+      service_name: workday_personal
+    destination:
+      type: service
+      service_name: baku_s3_api
+    params:
+      input:
+        report_path: 'ccx/service/customreport2/jupiter/ISU_INT015_DW_PI/INT015_DataWarehouse_PersonalData_Custom_Report'
+      output:
+        data_level: level_3
+        compression: gzip
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-data
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Workday_Personal_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: csv
+        format: csv
+        delimiter: ","
+        nullchar: ""
+      output:
+        format: csv
+        fields:
+          - Worker
+          - Employee_ID
+          - FirstName
+          - MiddleName
+          - LastName
+          - Nationality
+          - BirthDate
+          - Gender
+          - Marital_Status
+          - Home_Address_City
+          - Home_Address_State
+          - Home_Address_Region
+          - Home_Address_Country
+          - HomeEmail
+          - WorkEmail
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: workday_personal_data_snapshot
+      manifest_path: api/Workday_Personal_Data/import-to-redshift/manifest
+      source_pipeline_name: Workday_Personal_Data
+      source_job_name: transform-raw-to-csv
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - worker
+        - employee_id
+        - first_name
+        - middle_name
+        - last_name
+        - nationality
+        - birth_date
+        - gender
+        - marital_status
+        - home_address_city
+        - home_address_state
+        - home_address_region
+        - home_address_country
+        - home_email
+        - work_email
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

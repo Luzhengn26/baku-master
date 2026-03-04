@@ -1,0 +1,37 @@
+name: magneton_equities_user_account
+description: The table responsible for having the data related to the equities accounts.
+  All the ids related to the interaction with the third party will be contained here
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The unique identifier of an equities user account
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: partner_user_id
+  description: The unique identifier of the user on the equities third party side
+- name: account_status
+  description: The current status of the user equities account
+- name: created_at
+  description: ''
+- name: partner_account_id
+  description: The unique identifier of the account on the equities third party side
+- name: investments_id
+  description: The unique identifier related to an entry on magneton_investments_user_account
+- name: partner_account_group_id
+  description: The unique identifier of the account group on the equities third party
+    side
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

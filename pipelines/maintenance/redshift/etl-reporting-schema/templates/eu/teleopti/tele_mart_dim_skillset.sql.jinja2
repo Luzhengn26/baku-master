@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_skillset CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_skillset AS
+SELECT
+    skillset_id,
+    skillset_code,
+    skillset_name,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    skillset_code_hash
+FROM etl_reporting.teleopti_dim_skillset
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_skillset OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_skillset TO {{ reader }};
+{%- endfor %}

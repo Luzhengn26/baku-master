@@ -1,0 +1,191 @@
+name: Customer_HTTP_Request_V1_Import
+schedule: "*/30 * * * *"
+tags:
+  - Import
+  - Kinesis
+  - Streams
+description:
+  Extract customer HTTP request logs from Kinesis. This pipeline adds the new android_fingerprint field https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/hassium/v1/customer_http_request.proto
+allow_parallel_pipelines: False
+regions:
+  - fra
+environments:
+- dev
+- live
+resources:
+  cpu: 5030m
+  memory: 510Mi
+jobs:
+  create-request-v1-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/customer_http_request.sql.jinja2
+      template_variables:
+        schema_name: etl_reporting
+        staging_table_name: h_customer_http_request_staging
+        seconds_sorted_table_name: h_customer_http_request
+        user_id_sorted_table_name: h_customer_http_request_sorted_by_user_id
+
+  transform-raw-request-v1-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - create-request-v1-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Customer_HTTP_Request_Import
+      source_job_name: extract-http-logs
+      source_schema: raw/v2
+      destination_schema: csv/v3
+      max_files_per_batch: 1000
+      max_records_per_batch: 20000000
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.hassium.v1.customer_http_request_pb2.CustomerHttpRequest
+        fields:
+          - user_agent
+          - user_ip
+          - user_id
+          - user_locale
+          - device_token
+          - method
+          - path
+          - time.seconds
+          - time.nanos
+          - android_fingerprint
+          - userlocation_city_name
+          - userlocation_country_name
+          - userlocation_country_code
+          - userlocation_latitude
+          - userlocation_longitude
+          - connection_network
+          - connection_type
+          - isp_network
+          - isp_name
+          - isp_organization
+          - isp_autonomous_system_number
+          - isp_autonomous_system_org
+          - isp_mobile_country_code
+          - isp_mobile_network_code
+      output:
+        format: csv
+        fields:
+            - shard_id
+            - sequence_number
+            - user_agent
+            - user_ip
+            - user_id
+            - user_locale
+            - device_token
+            - method
+            - path
+            - time.seconds
+            - time.nanos
+            - android_fingerprint
+            - batch_id
+            - userlocation_city_name
+            - userlocation_country_name
+            - userlocation_country_code
+            - userlocation_latitude
+            - userlocation_longitude
+            - connection_network
+            - connection_type
+            - isp_network
+            - isp_name
+            - isp_organization
+            - isp_autonomous_system_number
+            - isp_autonomous_system_org
+            - isp_mobile_country_code
+            - isp_mobile_network_code
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  import-request-v1-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-request-v1-to-csv
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: h_customer_http_request_staging
+      manifest_path: customer_http_request/level_3/manifest
+      source_pipeline_name: Customer_HTTP_Request_V1_Import
+      source_job_name: transform-raw-request-v1-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - shard_id
+        - sequence_number
+        - user_agent
+        - user_ip
+        - user_id
+        - user_locale
+        - device_token
+        - method
+        - path
+        - seconds
+        - nanos
+        - android_fingerprint
+        - batch_id
+        - userlocation_city_name
+        - userlocation_country_name
+        - userlocation_country_code
+        - userlocation_latitude
+        - userlocation_longitude
+        - connection_network
+        - connection_type
+        - isp_network
+        - isp_name
+        - isp_organization
+        - isp_autonomous_system_number
+        - isp_autonomous_system_org
+        - isp_mobile_country_code
+        - isp_mobile_network_code
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+
+  append-to-target-tables:
+    job_type: RunSqlJob
+    depends_on:
+      - import-request-v1-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/customer_http_request_append_to_tables.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        schema_name: etl_reporting
+        staging_table_name: h_customer_http_request_staging
+        seconds_sorted_table_name: h_customer_http_request
+        user_id_sorted_table_name: h_customer_http_request_sorted_by_user_id

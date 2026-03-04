@@ -1,0 +1,6 @@
+[sqlfluff]
+# Ignore the specific indentation rule
+exclude_rules = LT09
+
+# Ignore parsing errors (PRS) and templating errors (TMP) for this folder
+ignore = parsing, templating

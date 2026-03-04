@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.hollandium_account CASCADE;
+
+CREATE VIEW public.hollandium_account AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    --iban,
+    status,
+    type,
+    members,
+    is_preferred,
+    etl_updated
+FROM etl_reporting.hollandium_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.hollandium_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.hollandium_account TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,43 @@
+name: miglitol_migration_state
+description: Contains information about the migration process in miglitol. Can be
+  joined to miglitol_migration on miglitol_migration.id = miglitol_migration_state.migration_id.
+  Every time the status changes a new row is created. This table is therefore not
+  unique per migration process or user.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the row.
+- name: migration_id
+  description: Identifier of the migration. Used to join to miglitol_migration on
+    miglitol_migration.id = miglitol_migration_state.migration_id.
+- name: status
+  description: migration status. For more info see the state-change diagram in https://github.com/n26/miglitol/blob/master/docs/assets/state-diagram.png
+- name: state_type
+  description: Categorization of Migration State based on fields like info_card_id,
+    contract_id, rejection_reason etc.
+- name: rejection_reason
+  description: if the user fails the eligibility checks by Cinnabar, this column will
+    contain the reason.
+- name: rejection_reason_description
+  description: detailed explanation of rejection reason.
+- name: info_card_id
+  description: id of the InfoCard in Moscovium.
+- name: contract_flow_id
+  description: id of the Contract flow in Chronoton.
+- name: created
+  description: timestamp when the row was created in the backend database.
+- name: updated
+  description: timestamp when the row was updated in the backend database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

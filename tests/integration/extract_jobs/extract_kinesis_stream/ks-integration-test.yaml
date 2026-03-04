@@ -1,0 +1,28 @@
+name: Baku_Local_Test_Kinesis_Extract
+description: Test if we can run a pipeline locally extracting data from Kinesis
+allow_parallel_pipelines: False
+default_active_state: true
+regions:
+  - local
+
+
+jobs:
+  extract-http-logs:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: integration_test_stream
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    database:
+      service_name: baku_db
+    params:
+      shard_batch_size: 50
+      folder_name: http-api-logs
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip

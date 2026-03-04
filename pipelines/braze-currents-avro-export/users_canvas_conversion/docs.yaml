@@ -1,0 +1,39 @@
+name: braze_users_canvas_conversion
+description: This event occurs when a user does an action that has been set as a conversion
+  event in Canvas.
+columns:
+- name: id
+  description: (required, string) Globally unique ID for this event
+- name: user_id
+  description: (required, string) Braze user ID of the user who performed this event
+- name: external_user_id
+  description: (optional, string) External ID of the user
+- name: app_id
+  description: (optional, string) API ID of the app on which this event occurred
+- name: time
+  description: (required, int) UNIX timestamp at which the event happened
+- name: timezone
+  description: (optional, string) Time zone of the user
+- name: canvas_id
+  description: (required, string) API ID of the Canvas this event belongs to
+- name: canvas_name
+  description: (optional, string) Name of the Canvas
+- name: canvas_variation_id
+  description: (required, string) API ID of the Canvas variation this event belongs
+    to
+- name: canvas_variation_name
+  description: (optional, string) Name of the Canvas variation this user received
+- name: canvas_step_id
+  description: (optional, string) API ID of the Canvas step this event belongs to
+- name: canvas_step_name
+  description: (optional, string) Name of the Canvas step
+- name: conversion_behavior_index
+  description: (optional, int) Index of the conversion behavior
+- name: conversion_behavior
+  description: (optional, string) JSON-encoded string describing the conversion behavior
+- name: app_group_id
+  description: (optional, string) API ID of the app group this user belongs to
+- name: batch_id
+  description: Unique ID of the batch processed by Baku to update the table
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

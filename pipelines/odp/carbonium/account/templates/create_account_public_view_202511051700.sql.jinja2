@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    type,
+    legal_entity,
+    currency,
+    status,
+    created,
+    updated,
+    role,
+    closed_at,
+    opened_at,
+    profile_id,
+    previous_states,
+    closure_type,
+    ledger_key,
+    product_id,
+    is_internal,
+    technical_overdraft_account_id,
+    parent_account_id,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

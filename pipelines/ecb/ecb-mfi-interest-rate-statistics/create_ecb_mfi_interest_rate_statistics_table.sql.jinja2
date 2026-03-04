@@ -1,0 +1,56 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    key                   VARCHAR(100),
+    freq                  VARCHAR(50),
+    ref_area              VARCHAR(50),
+    bs_rep_sector         VARCHAR(50),
+    bs_item               VARCHAR(50),
+    maturity_not_irate    VARCHAR(50),
+    data_type_mir         VARCHAR(50),
+    amount_cat            VARCHAR(50),
+    bs_count_sector       INT,
+    currency_trans        VARCHAR(50),
+    ir_bus_cov            VARCHAR(50),
+    time_period           VARCHAR(50),
+    obs_value             DECIMAL(38,10),
+    obs_status            VARCHAR(50),
+    obs_conf              VARCHAR(50),
+    obs_pre_break         VARCHAR(50),
+    obs_com               VARCHAR(2000),
+    time_format           VARCHAR(50),
+    breaks                VARCHAR(50),
+    collection            VARCHAR(50),
+    compiling_org         VARCHAR(50),
+    diss_org              VARCHAR(50),
+    dom_ser_ids           VARCHAR(50),
+    publ_ecb              VARCHAR(50),
+    publ_mu               VARCHAR(50),
+    publ_public           VARCHAR(50),
+    unit_index_base       VARCHAR(50),
+    compilation           VARCHAR(50),
+    coverage              VARCHAR(1000),
+    decimals              VARCHAR(50),
+    nat_title             VARCHAR(50),
+    source_agency         VARCHAR(50),
+    title                 VARCHAR(1000),
+    title_compl           VARCHAR(1000),
+    unit                  VARCHAR(50),
+    unit_mult             INT,
+    batch_id              VARCHAR(36),
+    etl_source_file       VARCHAR(256),
+    etl_updated           TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

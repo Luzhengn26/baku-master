@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS etl_admin.dba_task_logs (
+    eventtime TIMESTAMP,
+    userid    INTEGER,
+    username  VARCHAR(32),
+    eventtype VARCHAR(32),
+    summary   VARCHAR(512),
+    details   VARCHAR(16383)
+);
+
+ALTER TABLE etl_admin.dba_task_logs OWNER TO {{ default_owner }};

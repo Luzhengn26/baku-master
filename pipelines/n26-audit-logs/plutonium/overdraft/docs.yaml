@@ -1,0 +1,72 @@
+name: plutonium_overdraft
+description: 'This table shows the current status for all overdraft products our users
+  created: each row is the status of a user''s current overdraft product.'
+columns:
+- name: audit_event_id
+  description: Unique ID of the audit event.
+- name: audit_rev_timestamp
+  description: Timestamp the audit record was made.
+- name: audit_tbl_schema
+  description: Schema of the original audit table.
+- name: audit_tbl_name
+  description: Name of the original audit table.
+- name: audit_operation
+  description: Type of the audit operation.
+- name: user_id
+  description: Customer's user_id
+- name: created
+  description: Timestamp when row was added to table. Do not use this as timestamp
+    when overdraft product was first initiated by user because of data migration.
+    Use generated_at column for this purpose.
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: account_id
+  description: Unique identifier of account. Used to join with cr_account.
+- name: user_amount
+  description: Amount the users can choose to limit themselves to, out of their max_amount
+    amount
+- name: potential_amount
+  description: The maximum allowed amount for the user according to their risk parameters
+    (theoretical maximum for the user)
+- name: amount
+  description: "Maximum amount the user can select in the app (in normal conditions\
+    \ this is identical to potential_amount, but there\u2019s a dash functionality\
+    \ that allows to override the max_amount)"
+- name: generated_at
+  description: Timestamp when overdraft product was first initiated by the user
+- name: type
+  description: How the maximum allowed overdraft amount is decided. Can be RISK_MODEL
+    if the amount is decided by our credit score services (Lisbon/ Einsteinium/ Schufa),
+    or OVERRIDE if it's manually forced from Dash.
+- name: status
+  description: Status of overdraft. Enabled = users allow themselves overdraft, anything
+    with requested is a user who has reached out to change something about their overdraft,
+    generated means that we have generated an overdraft product for the user, disabled
+    means that the user turned overdraft functionality off (does not allow themselves
+    to go into overdraft), blocked means that we block the user's access to overdraft.
+- name: changed_by
+  description: Provides information on how the last change was made. Possible values
+    are SYSTEM when the last change was performed by the app or an automatic system,
+    risk_change when it happened because the score changed, and in general it's a
+    free text typed in Dash during a manual operation.
+- name: currency
+  description: Currency of the overdraft.
+- name: frozen
+  description: ''
+- name: in_use
+  description: Boolean flag indicating whether the account is still in use.
+- name: in_use_since
+  description: Timestamp when the account was first used.
+- name: contract_flow_id
+  description: UUID type, unique identifier of the contract flow after the user accepts
+    the overdraft offer. This id is generated after calling the POST/internal/v2/flows/single-user
+    endpoint.
+- name: country
+  description: Country of the user account, it is coming from cbs and it's using the
+    ISO 3166-1 alpha-3 format
+- name: interest_rate
+  description: Interest rate of the overdraft
+- name: batch_id
+  description: Unique identifier for each batch of data that was loaded into the table.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

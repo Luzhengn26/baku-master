@@ -1,0 +1,89 @@
+name: customer_users
+description: '`customer_users` is the main table that holds the most important information
+  on our users, mostly collected during sign up. This takes the place of `lr_user`
+  which is deprecated.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: This is the user_id, that most other services use for identifying a
+    user.
+- name: phone_number
+  description: phone number of the user
+- name: email
+  description: User's email address
+- name: first_name
+  description: User's first name
+- name: last_name
+  description: User's last name
+- name: birth_date
+  description: Date of birth as entered by the user during sign up (for DoB from document
+    see customer_kycdocument table)
+- name: birth_place
+  description: ''
+- name: gender
+  description: Gender of the user. Might be NULL. Initially, this is set to be the
+    self-reported gender at signup, and is overwritten with the KYC gender (as verified
+    by the KYC provider from the user's legal document) once the user is approved
+    by the provider (this happens before post-provider checks are run, so it can happen
+    before the user's first KYC completion).
+- name: nationality
+  description: Three letter country code for the users nationality as entered by the
+    user during sign up (for nationality according to KYC document see customer_kyc_document)
+- name: first_ip
+  description: First ip associated with the user
+- name: created_old
+  description: ''
+- name: updated_old
+  description: ''
+- name: closed_at
+  description: Timestamp when an account is closed. If NULL the account has not been
+    closed.
+- name: national_identification_number
+  description: User's national identification number
+- name: card_name
+  description: User name as it should appear on the user's card
+- name: spouse_name
+  description: User's spouse's name
+- name: preferred_name
+  description: User's preferred name
+- name: middle_name
+  description: User's middle name
+- name: birth_country
+  description: User's birth country
+- name: is_us_tax_liable
+  description: Boolean indicator of US tax liability
+- name: has_us_citizenship
+  description: Boolean indicator for US citizenship
+- name: previous_name
+  description: User's previous name, if any
+- name: created
+  description: Timestamp the record was created within this table.
+- name: updated
+  description: Timestamp of the last update of the row.
+- name: legal_entity_id
+  description: The legal entity ID. Joinable to customer_legal_entity via the ID.
+- name: deceased_on
+  description: Date on which the user passed away.
+- name: is_authorised_party_only
+  description: Flag indicating if the user is just an authorised party, i.e. was not
+    onboarded through the sign-up flow, but created just to legally represent another
+    customer (e.g. in the case of death of the customer).
+- name: self_declared_gender
+  description: The gender of the user, as self-reported during signup. Introduced
+    in Nov 2024.
+- name: created_at
+  description: When the application itself created this record, as opposed to the
+    database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.fv_consent_status CASCADE;
+
+CREATE VIEW etl_reporting.fv_consent_status  AS
+SELECT
+    fv.audit_rev_timestamp,
+    fv.audit_operation,
+
+    fv.id,
+    fv.name,
+    fv.created,
+    fv.updated,
+
+    fv.etl_updated
+FROM etl_reporting.flerovium_consent_status AS fv
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fv_consent_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.fv_consent_status TO {{ reader }};
+{%- endfor %}

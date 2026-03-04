@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.carbonium_preferred_account CASCADE;
+
+CREATE VIEW public.carbonium_preferred_account AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    account_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.carbonium_preferred_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.carbonium_preferred_account OWNER TO {{ default_owner }};

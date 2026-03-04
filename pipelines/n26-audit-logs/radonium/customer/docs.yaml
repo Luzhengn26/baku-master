@@ -1,0 +1,53 @@
+name: radonium_customer
+description: Tracking GDPR state of closed customers
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: ''
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: primary_account_id
+  description: ''
+- name: legal_entity
+  description: Legal Entity which customer belongs to
+- name: opened_at
+  description: ''
+- name: closed_at
+  description: ''
+- name: secondary_account_ids
+  description: ''
+- name: is_kyc_completed
+  description: ''
+- name: is_high_risk_customer
+  description: ''
+- name: state
+  description: Internal state of customer within Radonium Workflow
+- name: expired_data_types
+  description: List of GDPR data types expired for this customer
+- name: next_event_at
+  description: ''
+- name: sequence_number
+  description: ''
+- name: buffer_period_passed
+  description: Whether buffer period has passed for this customer
+- name: lifecycle_rule_id
+  description: ''
+- name: retention_period_event_outdated
+  description: ''
+- name: account_ids
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

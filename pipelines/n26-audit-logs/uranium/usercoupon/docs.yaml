@@ -1,0 +1,42 @@
+name: uranium_user_coupon
+description: The table is unique on user and coupon. It contains the user_id of all
+  the users with all redeemed-able coupon codes (not necessarily used), i.e. codes
+  redeemable at signup, for upgrades, and voucher codes that are copied from the Explore
+  tab but redeemed on the partners' websites for discounts. The latter can be excluded
+  by filtering on uranium_campaign."external" = 0 or uranium_coupon.is_external is
+  False. Finally, be mindful that the present table may not contain all historical
+  coupons. This is likely due to an old [data migration](https://github.com/n26/uranium/blob/master/r-profile.json#L349).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: coupon_id
+  description: Coupon ID. It can be same for many users.
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account
+- name: campaign_id
+  description: Campaign ID. It can be same for many coupon IDs and users.
+- name: updated_at
+  description: ''
+- name: created_at
+  description: ''
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: batch_id
+  description: This column still needs a description
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

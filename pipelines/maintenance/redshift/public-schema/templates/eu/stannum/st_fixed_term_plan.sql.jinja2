@@ -1,0 +1,34 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "public_depr" schema and view is created against the same in "public" schema
+DROP VIEW IF EXISTS public.st_fixed_term_plan CASCADE;
+
+CREATE VIEW public.st_fixed_term_plan AS
+SELECT
+    id,
+    customer_id,
+    user_created,
+    deposit_id,
+    offer_id,
+    order_id,
+    status,
+    bank_id,
+    deposit_amount,
+    interest_rate,
+    months,
+    tan,
+    user_certification_date,
+    activation_date,
+    starting_date,
+    end_date,
+    created,
+    updated,
+    payout_transaction_id,
+    country
+FROM public_depr.st_fixed_term_plan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.st_fixed_term_plan OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.st_fixed_term_plan TO {{ reader }};
+{%- endfor %}

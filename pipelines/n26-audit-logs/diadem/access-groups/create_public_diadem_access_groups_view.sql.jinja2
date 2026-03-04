@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.diadem_access_groups CASCADE;
+
+CREATE VIEW public.diadem_access_groups AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    access_group_name,
+    department_id,
+    description,
+    status,
+    draft_id,
+    type,
+    etl_updated
+FROM etl_reporting.diadem_access_groups
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diadem_access_groups OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.diadem_access_groups TO {{ reader }};
+{%- endfor %}

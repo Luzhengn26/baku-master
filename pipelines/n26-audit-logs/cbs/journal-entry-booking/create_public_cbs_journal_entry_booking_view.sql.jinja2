@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.cbs_journal_entry_booking CASCADE;
+
+CREATE VIEW public.cbs_journal_entry_booking AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    transaction_id,
+    action_id,
+    gl_from,
+    gl_to,
+    mambu_transaction_id,
+    legal_entity,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.cbs_journal_entry_booking
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_journal_entry_booking OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_journal_entry_booking TO {{ reader }};
+{%- endfor %}

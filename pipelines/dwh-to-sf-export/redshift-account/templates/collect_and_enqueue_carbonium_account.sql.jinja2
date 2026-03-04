@@ -1,0 +1,35 @@
+-- Select updates from carbonium_account table and send them to the queue.
+-- It only fetches rows that are present in cmd_users and cmd_address because the next steps
+-- will apply the same filters.
+INSERT INTO salesforce_exports.{{ queue_name }} (
+    etl_updated,
+    user_id,
+    update_timestamp,
+    table_name
+)
+WITH log AS (
+    SELECT
+        user_id,
+        MAX(source_etl_updated) AS etl_updated
+    FROM salesforce_exports.{{ export_log_table }}
+    GROUP BY user_id
+)
+
+SELECT DISTINCT
+    account.etl_updated,
+    user_account.user_id,
+    CURRENT_TIMESTAMP AS update_timestamp,
+    '{{ table_name }}' AS table_name
+FROM {{ schema_name }}.{{ table_name }} AS account
+INNER JOIN {{ schema_name }}.carbonium_user_account_audit_log AS user_account
+    ON account.id = user_account.account_id
+INNER JOIN etl_reporting.customer_users AS cmd_users
+    ON cmd_users.id = user_account.user_id
+INNER JOIN etl_reporting.customer_address AS cmd_address
+    ON cmd_address.user_id = user_account.user_id AND cmd_address.type = 'SHIPPING'
+LEFT JOIN log ON log.user_id = user_account.user_id
+WHERE
+    (account.etl_updated > log.etl_updated OR log.user_id IS NULL)
+    AND account.etl_updated < '2500-01-01'
+    AND user_account.user_id IS NOT NULL -- noqa: PRS
+LIMIT {{ batch_limit }};

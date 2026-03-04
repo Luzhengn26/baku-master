@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.ch_operation_submission_error CASCADE;
+
+CREATE VIEW public.ch_operation_submission_error AS
+SELECT
+    id,
+    bulk_id,
+    submission_date_time,
+    original_operation_id,
+    message_type,
+    status,
+    file_rejection_reason,
+    bulk_rejection_reason,
+    operation_rejection_reason,
+    created,
+    updated,
+    expected_submission_date_time,
+    original_bulk_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_operation_submission_error
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ch_operation_submission_error OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ch_operation_submission_error TO {{ reader }};
+{%- endfor %}

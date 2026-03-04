@@ -1,0 +1,181 @@
+name: Chronoton_Contract
+schedule: 55 9 * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Chronoton
+description: Extract audit logs from Chronoton and filter data from the "contract"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 2009m
+  memory: 458Mi
+jobs:
+  create-table-20240318115205:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_chronoton_contract_20240318115205_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: chronoton_contract_20240318115205_audit_log
+        source_primary_keys:
+        - id
+        view_name: chronoton_contract
+        view_schema: etl_reporting
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20240318115205:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Chronoton_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)contract(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.contract_flow_id
+        - row_data.status
+        - row_data.required_action
+        - row_data.offered_document_url
+        - row_data.offered_document_key
+        - row_data.offered_document_text_content_hash
+        - row_data.offered_document_signed_content_hash
+        - row_data.signed_document_key
+        - row_data.signed_document_url
+        - row_data.customer_signatures
+        - row_data.type
+        - row_data.discriminator
+        - row_data.completed
+        - row_data.offered_document_text_content_hashing_algorithm
+        - row_data.offered_document_signed_content_hashing_algorithm
+        - row_data.contract_definition_id
+        - row_data.submitted
+        - row_data.submission_mode
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20240318115205:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240318115205
+    - transform-raw-to-csv-20240318115205
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: chronoton_contract_20240318115205_audit_log
+      manifest_path: rdbms/Chronoton_Contract/import-to-redshift-20240318115205/manifest
+      source_pipeline_name: Chronoton_Contract
+      source_job_name: transform-raw-to-csv-20240318115205
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - contract_flow_id
+      - status
+      - required_action
+      - offered_document_url
+      - offered_document_key
+      - offered_document_text_content_hash
+      - offered_document_signed_content_hash
+      - signed_document_key
+      - signed_document_url
+      - customer_signatures
+      - type
+      - discriminator
+      - completed
+      - offered_document_text_content_hashing_algorithm
+      - offered_document_signed_content_hashing_algorithm
+      - contract_definition_id
+      - submitted
+      - submission_mode
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240318115205:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20240318115205
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_chronoton_contract_view.sql.jinja2

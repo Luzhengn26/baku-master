@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.lz_realm CASCADE;
+
+CREATE VIEW etl_reporting.lz_realm  AS
+SELECT
+    lz.audit_rev_timestamp,
+    lz.audit_operation,
+
+    lz.id,
+    lz.created,
+    lz.updated,
+    lz.realm_name,
+    lz.redirect_uris,
+
+    lz.etl_updated
+FROM etl_reporting.leibniz_realm AS lz
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lz_realm OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lz_realm TO {{ reader }};
+{%- endfor %}

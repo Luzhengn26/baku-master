@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.ce_verification CASCADE;
+
+CREATE VIEW public.ce_verification AS
+SELECT
+    etl_updated,
+    id,
+    public_id,
+    n26_user_id,
+    type,
+    ui_type,
+    category,
+    config_id,
+    status_id,
+    callback,
+    ttl_in_seconds,
+    created,
+    updated
+FROM etl_reporting.ce_verification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_verification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ce_verification TO {{ reader }};
+{%- endfor %}

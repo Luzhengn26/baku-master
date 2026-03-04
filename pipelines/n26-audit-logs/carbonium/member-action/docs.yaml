@@ -1,0 +1,30 @@
+name: carbonium_member_action
+description: Information on secondary account member actions like when they are added
+  or removed.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: universal primary key
+- name: created
+  description: record created timestamp
+- name: account_id
+  description: universal primary key on the carbonium_account table
+- name: user_id
+  description: universal user identifier across N26 systems
+- name: action
+  description: type of action which can be either ADDED or REMOVED
+- name: updated
+  description: timestamp when the row was last updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

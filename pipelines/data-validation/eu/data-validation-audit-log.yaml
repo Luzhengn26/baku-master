@@ -1,0 +1,67 @@
+name: Data_Validation_Audit_Log
+tags:
+  - Row_Count
+description: Count rows of audit log tables and match them with catalog
+regions:
+  - fra
+
+jobs:
+  create-audit-log-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - create_data_validation_audit_log_table.sql.jinja2
+      template_variables:
+        table_name: audit_log_row_count
+        pipeline_table_combinations:
+          - Cerium_Certification;cerium_certification
+          - Cerium_Device;cerium_device
+          - Cerium_Pin;cerium_pin
+          - Cerium_Pairing_Confirmation;cerium_pairing_confirmation
+          - Chronoton_Contract;chronoton_contract
+          - Chronoton_Contract_Flow;chronoton_contract_flow
+          - Chronoton_Contract_Flow_Definition;chronoton_contract_flow_definition
+          - Cobalt_Users;cobalt_users
+          - Copernicium_Incoming_Transaction_Event;copernicium_incoming_transaction_event
+          - Ferrum_Charge_Amount_Override;ferrum_charge_amount_override
+          - Ferrum_Charge_Confirmation;ferrum_charge_confirmation
+          - Ferrum_Membership_Fee;ferrum_membership_fee
+          - Ferrum_Membership_Fee_Charge;ferrum_membership_fee_charge
+          - Ferrum_Membership_Fee_Refund;ferrum_membership_fee_refund
+          - Gravitonium_Charge;gravitonium_charge
+          - Neodymium_Insolvency;neodymium_insolvency
+          - Oxygenium_Device_Token_History;oxygenium_device_token_history
+          - Nihonium_Eligibility_Decision_Audit;nihonium_eligibility_decision_audit
+          - Nihonium_Non_Notificable_Customers;nihonium_non_notificable_customers
+          - Nihonium_Operation_Info_Card;nihonium_operation_info_card
+          - Platinum_Early_Fraud_Refund;platinum_early_fraud_refund
+          - Plutonium_Overdraft_Credit_Risk_History;plutonium_overdraft_credit_risk_history
+          - Product_Feeregistration;product_feeregistration
+          - Product_Optintrial;product_optintrial
+          - Product_Usermembership;product_usermembership
+          - Product_Userprice;product_userprice
+          - Scandium_Segmentation;scandium_segmentation
+          - Silicium_Admi_004;silicium_admi_004
+          - Silicium_Bic_Unavailability;silicium_bic_unavailability
+          - Silicium_Form3_Account_Sync;silicium_form3_account_sync
+          - Silicium_Form3_Payment_Reversal;silicium_form3_payment_reversal
+          - Silicium_Incoming_Form3_Payment;silicium_incoming_form3_payment
+          - Silicium_Incoming_Form3_Recall;silicium_incoming_form3_recall
+          - Silicium_Outgoing_Form3_Payment;silicium_outgoing_form3_payment
+          - Silicium_Outgoing_Payment;silicium_outgoing_payment
+          - Silicium_Outgoing_Payment_Status_History;silicium_outgoing_payment_status_history
+          - Silicium_Pacs002;silicium_pacs002
+          - Silicium_Participant;silicium_participant
+          - Silicium_Payment;silicium_payment
+          - Silicium_Payment_Service_Provider;silicium_payment_service_provider
+          - Silicium_Payment_Status_History;silicium_payment_status_history
+          - Silicium_Recall;silicium_recall
+          - Silicium_Recall_Status_History;silicium_recall_status_history
+          - Silicium_Report;silicium_report
+          - Silicium_Routing_Table_Version;silicium_routing_table_version
+          - Tellurium_Cards_Pin_Set_Audit;tellurium_cards_pin_set_audit
+          - Tellurium_Cards_Status_Audit;tellurium_cards_status_audit

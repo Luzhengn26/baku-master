@@ -1,0 +1,189 @@
+name: Workday_Worker_Data
+schedule: "12 4 * * *"
+tags:
+  - Import
+  - HTTP
+  - Workday
+  - PII
+description: "Extract the Worker_Data snapshot from Workday and copy it to Redshift."
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+
+resources:
+  cpu: 480m
+  memory: 281Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_workday_worker_data_table.sql.jinja2
+        - create_workday_worker_data_history_view.sql.jinja2
+        - ../workday_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: workday_worker_data_snapshot
+        view_schema: private
+        view_name: workday_worker_data
+        historical_view_name: workday_worker_data_snapshot
+        sort_column: etl_updated
+        source_primary_keys: [ 'employee_id' ]
+
+  extract-data:
+    job_type: ExtractWorkdayReportJob
+    depends_on: []
+    source:
+      type: workday
+      service_name: workday_non_personal
+    destination:
+      type: service
+      service_name: baku_s3_api
+    params:
+      input:
+        report_path: 'ccx/service/customreport2/jupiter/ISU_INT015_DW_NON_PI/INT015_DataWarehouse_WorkerData_Custom_Report'
+      output:
+        data_level: level_3
+        compression: gzip
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-data
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Workday_Worker_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: csv
+        format: csv
+        delimiter: ","
+        nullchar: ""
+      output:
+        format: csv
+        fields:
+          - Employee_ID
+          - Worker_Type
+          - Employee_Type
+          - Hire_Date
+          - Original_Hire_Date
+          - Probation_End_Date
+          - End_Employment_Date
+          - Time_Type
+          - Pay_Rate_Type
+          - Job_Profile
+          - Position
+          - Position_ID
+          - Position_Primary
+          - Position_Start_Date
+          - Location
+          - Scheduled_Weekly_Hours
+          - FTE
+          - Company
+          - Cost_Center_Name
+          - Cost_Center_ID
+          - Division
+          - Manager_ID
+          - Remote_Worker
+          - Termination_Date
+          - Termination_Reason
+          - Termination_Regrettable
+          - Last_Day_of_Work
+          - Supervisory_Organization
+          - Teleopti
+          - Teams
+          - Payroll_ID
+          - Greenhouse_ID
+          - Kurzarbeit_Status
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: workday_worker_data_snapshot
+      manifest_path: api/Workday_Worker_Data/import-to-redshift/manifest
+      source_pipeline_name: Workday_Worker_Data
+      source_job_name: transform-raw-to-csv
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - employee_id
+        - worker_type
+        - employee_type
+        - hire_date
+        - original_hire_date
+        - probation_end_date
+        - end_employment_date
+        - time_type
+        - pay_rate_type
+        - job_profile
+        - position
+        - position_id
+        - position_primary
+        - position_start_date
+        - location
+        - scheduled_weekly_hours
+        - fte
+        - company
+        - cost_center_name
+        - cost_center_id
+        - division
+        - manager_id
+        - remote_worker
+        - termination_date
+        - termination_reason
+        - termination_regrettable
+        - last_day_of_work
+        - supervisory_organization
+        - teleopti
+        - teams
+        - payroll_id
+        - greenhouse_id
+        - kurzarbeit_status
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

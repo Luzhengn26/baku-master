@@ -1,0 +1,44 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    shard_id                    VARCHAR(32) NOT NULL,
+    sequence_number             VARCHAR(64) NOT NULL,
+    user_id                     VARCHAR(64) NOT NULL,
+    transaction_id              VARCHAR(128) NOT NULL,
+    final_validation_status     VARCHAR(1024),
+    pending_info                SUPER,
+    passed_info                 SUPER,
+    failed_info                 SUPER,
+    event_meta_data             SUPER,
+    scheme                      VARCHAR(256),
+    direction                   VARCHAR(256),
+    account_id                  VARCHAR(256),
+    check_finished_at           TIMESTAMP WITH TIME ZONE,
+    batch_id                    VARCHAR(36),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(transaction_id)
+SORTKEY(transaction_id, sequence_number);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    t.shard_id,
+    t.sequence_number,
+    t.user_id,
+    t.transaction_id,
+    t.final_validation_status,
+    t.pending_info,
+    t.passed_info,
+    t.failed_info,
+    t.event_meta_data,
+    t.scheme,
+    t.direction,
+    t.account_id,
+    t.check_finished_at,
+    t.batch_id,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

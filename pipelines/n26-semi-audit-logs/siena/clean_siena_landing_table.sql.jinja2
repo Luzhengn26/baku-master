@@ -1,0 +1,6 @@
+/*
+Delete all the rows in the landing table before the new extraction.
+We want to ensure that every pipeline run makes a full load of the source table "as-is" (ie full snapshot) without
+any artifacts from the previous runs.
+*/
+TRUNCATE TABLE {{ table_schema|default('ods', true) }}.{{ landing_table_name }};

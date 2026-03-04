@@ -1,0 +1,137 @@
+name: Mambu_Group_Import
+schedule: 40 */2 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract Mambu group table from Mambu DMS Replica and copy to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 237Mi
+jobs:
+  create-group-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - group.sql.jinja2
+      template_variables:
+        table_name: mmbr_group_raw
+        etl_reporting_view_name: mmbr_group
+        sortkeys: ['encoded_key', 'updated_etl', 'etl_updated']
+        distkey: encoded_key
+  extract-group:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-group-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: group
+        source_columns:
+        - ENCODEDKEY
+        - ASSIGNEDBRANCHKEY
+        - ASSIGNEDUSERKEY
+        - CREATIONDATE
+        - GROUPNAME
+        - ID
+        - LASTMODIFIEDDATE
+        - LOANCYCLE
+        - NOTES
+        - MIGRATIONEVENTKEY
+        - ASSIGNEDCENTREKEY
+        - MOBILEPHONE1
+        - HOMEPHONE
+        - EMAILADDRESS
+        - CLIENTROLEKEY
+        - PREFERREDLANGUAGE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 50000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-group-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-group
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_group_raw
+      manifest_path: rdbms/Mambu_Group_Import/extract-group/manifest
+      source_pipeline_name: Mambu_Group_Import
+      source_job_name: extract-group
+      max_files_per_batch: 500
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - encoded_key
+      - assigned_branch_key
+      - assigned_user_key
+      - creation_date
+      - group_name
+      - id
+      - last_modified_date
+      - loan_cycle
+      - notes
+      - migration_event_key
+      - assigned_centre_key
+      - mobile_phone1
+      - home_phone
+      - email_address
+      - client_role_key
+      - preferred_language
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-group-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_group_view.sql.jinja2
+      run_mode: on-change

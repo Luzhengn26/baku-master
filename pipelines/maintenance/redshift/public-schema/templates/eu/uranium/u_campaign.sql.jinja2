@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.u_campaign CASCADE;
+
+CREATE VIEW public.u_campaign  AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    name,
+    valid_from,
+    valid_until,
+    description,
+    valid_all_countries,
+    external,
+    campaign_group,
+    cost_sign_up,
+    cost_kyc_completed,
+    cost_financially_active_user,
+    cost_active_user
+FROM etl_reporting.u_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_campaign OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_campaign TO {{ reader }};
+{%- endfor %}

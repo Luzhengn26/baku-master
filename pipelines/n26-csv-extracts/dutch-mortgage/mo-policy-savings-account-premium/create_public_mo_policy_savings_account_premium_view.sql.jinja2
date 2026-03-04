@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.mo_policy_savings_account_premium CASCADE;
+
+CREATE VIEW public.mo_policy_savings_account_premium AS
+SELECT
+    savingsaccount_security_identifier,
+    loannumber,
+    applicationindexnumber,
+    savingpremium,
+    totalpremium,
+    etl_updated
+FROM etl_reporting.mo_policy_savings_account_premium
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_policy_savings_account_premium OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_policy_savings_account_premium TO {{ reader }};
+{%- endfor %}

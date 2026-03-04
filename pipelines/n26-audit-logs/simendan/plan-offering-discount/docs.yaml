@@ -1,0 +1,35 @@
+name: simendan_plan_offering_discount
+description: This table stores information discounts that can be applied for specific
+  plan offerings.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to identify a plan_offering_discount
+- name: plan_offering_id
+  description: Unique ID to identify the plan offering that the discount is applied
+    to
+- name: discount_type
+  description: Name of the discount type
+- name: discount_validity_months
+  description: For how many months the discount is valid
+- name: created
+  description: Timestamp for when a plan_offering_discount was created (db technical
+    field)
+- name: updated
+  description: Timestamp for when a plan_offering_discount was updated (db technical
+    field)
+- name: original_price
+  description: Original price of the plan before discount
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

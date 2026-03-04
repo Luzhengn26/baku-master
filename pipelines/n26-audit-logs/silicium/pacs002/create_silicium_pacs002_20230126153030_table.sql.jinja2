@@ -1,0 +1,62 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      TEXT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    id                         VARCHAR(64),
+    created                    TIMESTAMPTZ,
+    updated                    TIMESTAMPTZ,
+    msg_id                     VARCHAR(35),
+    cre_dt_tm                  TIMESTAMP WITHOUT TIME ZONE,
+    instd_agt                  VARCHAR(11),
+    orgnl_msg_id               VARCHAR(35),
+    orgnl_msg_nm_id            VARCHAR(35),
+    orgnl_ctrl_sum             NUMERIC(18, 2),
+    orgnl_nb_of_txs            NUMERIC(5, 2),
+    grp_sts                    VARCHAR(128),
+    sts_id                     VARCHAR(35),
+    orgnl_instr_id             VARCHAR(35),
+    orgnl_end_to_end_id        VARCHAR(35),
+    orgnl_tx_id                VARCHAR(35),
+    tx_sts                     VARCHAR(128),
+    tx_prtry                   VARCHAR(35),
+    tx_cd                      VARCHAR(5),
+    accptnc_dt_tm              TIMESTAMPTZ,
+    intr_bk_sttlm_amt          NUMERIC(18, 2),
+    intr_bk_sttlm_ccy          VARCHAR(3),
+    intr_bk_sttlm_dt           DATE,
+    dbtr_agt                   VARCHAR(11),
+    cdtr_agt                   VARCHAR(11),
+    report_id                  VARCHAR(64),
+    reconciliation_status      VARCHAR(128),
+    reconciliation_sentinel    VARCHAR(100),
+    reconciliation_description VARCHAR(256),
+    tx_type                    VARCHAR(35),
+    tx_direction               VARCHAR(20),
+    tx_settlement              VARCHAR(10),
+
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

@@ -1,0 +1,27 @@
+name: uranium_referral_campaign_membership
+description: It's in baku2. The table for creating referral campaigns for users separated
+  by memberships (for example a campaign only for METAL users). The table is only
+  for relation one to many between referral_campaign and membership tables.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: campaign_id
+  description: Foreign key uranium_referral_campaign table.
+- name: membership_id
+  description: Foreign key u_membership table.
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

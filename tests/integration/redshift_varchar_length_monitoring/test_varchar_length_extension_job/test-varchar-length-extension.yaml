@@ -1,0 +1,16 @@
+name: Test_Varchar_Lengths_Extension
+tags:
+  - Maintenance
+description: test pipeline
+regions:
+  - fra
+
+jobs:
+  check-varchar-lengths:
+    job_type: RedshiftVarcharLengthExtensionJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      schemas:
+        - public

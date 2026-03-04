@@ -1,0 +1,162 @@
+name: Stibium_Submitted_Document
+schedule: 55 * * * *
+owner:
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Stibium
+description: Extract audit logs from Stibium and filter data from the "submitted_document" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 550m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv-20250401173000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Stibium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)submitted_document(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.verification_id
+        - row_data.type
+        - row_data.document_number
+        - row_data.kyc_name
+        - row_data.issue_date
+        - row_data.expiration_date
+        - row_data.version
+        - row_data.created
+        - row_data.updated
+        - row_data.is_primary
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  create-table-20250401173000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_stibium_submitted_document_20250401173000_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: stibium_submitted_document_20250401173000_audit_log
+        view_schema: etl_reporting
+        view_name: stibium_submitted_document
+        source_primary_keys: ['id']
+        sortkeys: ['id', 'audit_rev_timestamp']
+        distkey: id
+
+  import-to-redshift-20250401173000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250401173000
+    - transform-raw-to-csv-20250401173000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: stibium_submitted_document_20250401173000_audit_log
+      manifest_path: rdbms/Stibium_Submitted_Document/import-to-redshift-20250401173000/manifest_Audit_Log
+      source_pipeline_name: Stibium_Submitted_Document
+      source_job_name: transform-raw-to-csv-20250401173000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - verification_id
+      - type
+      - document_number
+      - kyc_name
+      - issue_date
+      - expiration_date
+      - version
+      - created
+      - updated
+      - is_primary
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250401173000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_stibium_submitted_document_view.sql.jinja2

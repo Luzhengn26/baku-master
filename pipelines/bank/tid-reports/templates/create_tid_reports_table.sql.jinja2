@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    operation_range               TEXT,
+    bos_tid_report_category       TEXT,
+    volume_counter                TEXT,
+    volume_legal_min_limit        TEXT,
+    trx_amount                    TEXT,
+    fee_amount                    TEXT,
+    year                          TEXT,
+    month                         TEXT,
+    way_identifier                TEXT,
+    product_name                  TEXT,
+    trans_condition               TEXT,
+    arn                           TEXT,
+    fee_real_percent              TEXT,
+    max_fee_percent               TEXT,
+    more_than_max                 TEXT,
+    batch_id                      VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file               VARCHAR(256),
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

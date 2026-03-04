@@ -1,0 +1,134 @@
+# This workflow syncs Airflow DAGs to MWAA S3 buckets
+
+name: Airflow CD Workflow
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - pipelines/**
+      - mwaa/dag_generator/**
+
+jobs:
+  upload-to-artifactory:
+    runs-on:
+      group: "Default"
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      artifact-url-dev: "https://artifactory.cd-tech26.de/artifactory${{ steps.upload-dev.outputs.ARTIFACT }}"
+      artifact-url-staging: "https://artifactory.cd-tech26.de/artifactory${{ steps.upload-staging.outputs.ARTIFACT }}"
+      artifact-url-live: "https://artifactory.cd-tech26.de/artifactory${{ steps.upload-live.outputs.ARTIFACT }}"
+    steps:
+      - name: "Checkout Baku ${{ github.ref }} ( ${{ github.sha }} )"
+        uses: actions/checkout@v6
+
+      - name: "Setup JFrog CLI"
+        id: setup
+        uses: n26/github-actions-catalog/composite-workflow-setup@v9.0.3
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        id: setup-python
+        with:
+          python-version: "3.12" # See https://docs.aws.amazon.com/mwaa/latest/userguide/airflow-versions.html
+          cache: "pip"
+          cache-dependency-path: '**/dev-requirements.txt'
+
+      - run: echo '${{ steps.setup-python.outputs.cache-hit }}' # true if cache-hit occurred on the primary key
+
+      - name: Install DEV requirements
+        env:
+          PIP_EXTRA_INDEX_URL: ${{ steps.setup.outputs.PIP_EXTRA_INDEX_URL }}
+        run: |
+          pip install --disable-pip-version-check -r ./requirements/dev-requirements.txt;
+
+      - name: "Generate Airflow DAGs"
+        id: generate
+        run: |
+          echo "Generating Airflow DAGs..."
+          python mwaa/dag_generator/main.py --env dev staging --region fra --pod-template-file=/usr/local/airflow/dags/baku/baku-pod-template.yaml --ignore-airflow-tag
+
+          # TODO: Enable generation for live environment (remove --ignore-airflow-tag flag) during migration to Live
+          # example: python mwaa/dag_generator/main.py --env live --region fra --pod-template-file=/usr/local/airflow/dags/baku/baku-pod-template.yaml
+
+
+          # Copy static dags
+          for env in dev staging live; do
+            mkdir -p ./mwaa/dag_generator/generated_dags/fra/${env}/baku
+            cp -r ./mwaa/dags/maintenance ./mwaa/dag_generator/generated_dags/fra/${env}/baku
+            cp ./mwaa/pod_template/baku-pod-template.yaml ./mwaa/dag_generator/generated_dags/fra/${env}/baku
+          done
+
+      - name: "Upload Baku pipelines to Artifactory [DEV]"
+        uses: n26/action-upload-assets@v2.0.1
+        id: upload-dev
+        env:
+          JFROG_CLI_CONFIG: ${{ steps.setup.outputs.JFROG_CLI_CONFIG }}
+        with:
+          asset-name: baku
+          working-directory: ./mwaa/dag_generator/generated_dags/fra/dev
+
+      - name: "Upload Baku pipelines to Artifactory [STAGING]"
+        uses: n26/action-upload-assets@v2.0.1
+        id: upload-staging
+        env:
+          JFROG_CLI_CONFIG: ${{ steps.setup.outputs.JFROG_CLI_CONFIG }}
+        with:
+          asset-name: baku
+          working-directory: ./mwaa/dag_generator/generated_dags/fra/staging
+
+      - name: "Upload Baku pipelines to Artifactory [LIVE]"
+        uses: n26/action-upload-assets@v2.0.1
+        id: upload-live
+        env:
+          JFROG_CLI_CONFIG: ${{ steps.setup.outputs.JFROG_CLI_CONFIG }}
+        with:
+          asset-name: baku
+          working-directory: ./mwaa/dag_generator/generated_dags/fra/live
+
+  sync-s3-bucket-dev:
+    name: "Sync Baku pipelines to Airflow S3 buckets dev"
+    needs: upload-to-artifactory
+    permissions:
+      contents: read
+      id-token: write
+    uses: n26/reusable-workflows/.github/workflows/cd-sync-s3-assets.yml@main
+    with:
+      artifactory_assets_url: ${{ needs.upload-to-artifactory.outputs.artifact-url-dev }}
+      aws_role: 'arn:aws:iam::538639307912:role/gha-oidc-s3-baku-dev-fra'
+      environment: 'dev'
+      s3_bucket_name: 'n26-mwaa-d53583a5'
+      s3_bucket_path: 'dags/baku'
+      s3_delete: true
+
+  sync-s3-bucket-staging:
+    name: "Sync Baku pipelines to Airflow S3 buckets staging"
+    needs: upload-to-artifactory
+    permissions:
+      contents: read
+      id-token: write
+    uses: n26/reusable-workflows/.github/workflows/cd-sync-s3-assets.yml@main
+    with:
+      artifactory_assets_url: ${{ needs.upload-to-artifactory.outputs.artifact-url-staging }}
+      aws_role: 'arn:aws:iam::995043411658:role/gha-oidc-s3-baku-staging-fra'
+      environment: 'staging'
+      s3_bucket_name: 'n26-staging-fra-n26-mwaa'
+      s3_bucket_path: 'dags/baku'
+      s3_delete: true
+
+  sync-s3-bucket-live:
+    name: "Sync Baku pipelines to Airflow S3 buckets live"
+    needs: upload-to-artifactory
+    permissions:
+      contents: read
+      id-token: write
+    uses: n26/reusable-workflows/.github/workflows/cd-sync-s3-assets.yml@main
+    with:
+      artifactory_assets_url: ${{ needs.upload-to-artifactory.outputs.artifact-url-live }}
+      aws_role: 'arn:aws:iam::995043411658:role/gha-oidc-s3-baku-live-fra'
+      environment: 'live'
+      s3_bucket_name: 'n26-live-fra-n26-mwaa'
+      s3_bucket_path: 'dags/baku'
+      s3_delete: true

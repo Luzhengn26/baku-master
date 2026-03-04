@@ -1,0 +1,165 @@
+name: Zirconium_Balance_Non_Impacting_Transaction_Audit_Log
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Zirconium
+- Deprecated
+description: Extract audit logs from Zirconium and filter data from the "balance_non_impacting_transaction"
+  table
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 10
+  memory: 16Gi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Zirconium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table-archive
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)balance_non_impacting_transaction(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 25000000
+      parallel_files: 10
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.account_id
+        - row_data.user_certified
+        - row_data.type
+        - row_data.partner_bic
+        - row_data.partner_iban
+        - row_data.partner_name
+        - row_data.partner_bank
+        - row_data.merchant_name
+        - row_data.merchant_country
+        - row_data.merchant_city
+        - row_data.terminal_id
+        - row_data.reference_text
+        - row_data.amount
+        - row_data.currency
+        - row_data.link_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_zirconium_balance_non_impacting_transaction_table.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: zirconium_balance_non_impacting_transaction_audit_log
+        sortkeys:
+        - id
+        - account_id
+        - updated
+        distkey: account_id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: zirconium_balance_non_impacting_transaction_audit_log
+      manifest_path: rdbms/Zirconium_Balance_Non_Impacting_Transaction_Audit_Log/import-to-redshift/manifest
+      source_pipeline_name: Zirconium_Balance_Non_Impacting_Transaction_Audit_Log
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 25000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - account_id
+      - user_certified
+      - type
+      - partner_bic
+      - partner_iban
+      - partner_name
+      - partner_bank
+      - merchant_name
+      - merchant_country
+      - merchant_city
+      - terminal_id
+      - reference_text
+      - amount
+      - currency
+      - link_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

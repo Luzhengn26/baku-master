@@ -1,0 +1,27 @@
+-- this view is intended to fetch job error messages of a pipeline by looking up pipeline_name
+-- usage: SELECT * FROM baku_metadata.job_exception_messages  where pipeline_name = 'Cerium_Devices';
+
+CREATE OR REPLACE VIEW baku_metadata.job_exception_messages
+AS
+SELECT
+    l.pipeline_name,
+    j.job_name,
+    j.pipeline_id,
+    j.created,
+    j.job_state::INTEGER                         AS job_state,
+    j.event_info->>'exception_class'             AS exception_type,
+    COALESCE((j.event_info#>'{exception_object, message}')::TEXT, j.event_info->>'exception_message'::TEXT)   AS exception_message,
+    j.event_info->>'exception_traceback'        AS exception_traceback
+FROM baku_metadata.job_event_log AS j
+INNER JOIN (
+    SELECT DISTINCT
+        pipeline_name,
+        FIRST_VALUE(pipeline_id) OVER (
+            PARTITION BY pipeline_name
+            ORDER BY created DESC
+        ) AS pipeline_id
+    FROM baku_metadata.pipeline_event_log
+) AS l USING (pipeline_id)
+WHERE j.job_state = 300;
+
+ALTER TABLE baku_metadata.job_exception_messages OWNER TO {{ default_owner }};

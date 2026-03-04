@@ -1,0 +1,97 @@
+name: stibium_verification
+description: Main table documenting all photo KYC attempts, unlike cmd which only
+  records unique user attempts in the majority of cases
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: client_id
+  description: Unique user identifier. The same as sb_client.id.
+- name: partner_verification_id
+  description: Fourthline's unique user identifier. Same as sb_client.verification_id
+    and sb_safened_message.verification_id.
+- name: status
+  description: Current status of photo KYC submission. Any of CREATED = fired when
+    user begins KYC process (in n26 app - data has not been transmitted to fourthline
+    yet), DOCUMENTS_STORED = N26 has stored the documents (again data has not yet
+    been transmitted to fourthline), ERROR_CLEAN_FILES, ERROR_* (internal error codes).
+    Anything with VERIFICATION_* is the outcome of a verification process and VERIFICATION_MORE_INFO*
+    indicates a yellow flow outcome.
+- name: cmd_status
+  description: Current cmd status of photo KYC submission. If this status = NONE then
+    this KYC attempt did not result yet in data being transmitted to Fourthline. Filter
+    for cases where cmd_status != NONE to consider cases that are currently/have been
+    processed by fourthline. If the status is LIMIT_EXCEEDED then user has already
+    tried too many times and is blocked from further trying.
+- name: latitude
+  description: latitude of photo KYC submission geolocation
+- name: longitude
+  description: longitude of photo KYC submission geolocation
+- name: accuracy
+  description: Accuracy of photo KYC submission geolocation
+- name: verification_started
+  description: Timestamp when users input all verification data
+- name: version
+  description: Stibium version number
+- name: created
+  description: Timestamp the row was created in the database. Please keep in mind
+    mind this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated in Stibium.
+- name: md5_hash
+  description: This hash is set when safened tells us the status of the verification
+- name: process_id
+  description: Fourthline's ID for the KYC process. Unique to a user.
+- name: created_on_partner
+  description: Timestamp when Fourthline receives identification request
+- name: kyc_received
+  description: When identification request was received. Not populated in all cases.
+    Use created_on_partner.
+- name: sla_start
+  description: When identification request was received. Not populated in all cases
+    historically.
+- name: sla_end
+  description: Not populated in all cases historically.
+- name: within_sla
+  description: Indicator for identification completion within service level of 5 minutes
+    for initiations within work hours or 12 hours for initiations outside work hours
+- name: elapsed_time
+  description: Time elapsed during the process.
+- name: device_model
+  description: User device model used for the process.
+- name: device_language
+  description: User device language used during the process.
+- name: device_region
+  description: User device region used during the process.
+- name: device_ip_address
+  description: User device IP address used during the process.
+- name: type
+  description: Description to be updated
+- name: sla_bucket
+  description: Bucket of the SLA
+- name: branch
+  description: branch where the user is registered
+- name: user_id
+  description: Customer's user_id
+- name: status_v2
+  description: The new status of a verification attempt. Used by drop-in only.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: audit_action
+  description: Indicates whether the record was last updated (U) or inserted (I)
+- name: audit_action_tstamp_stm
+  description: Timestamp when the audit action was initiated in Baku.
+- name: verification_type
+  description: Type of stibium verification
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,65 @@
+/*
+ This view uses a table from Baku1 pipeline DWH_RT_MastercardSecureCode_Secure_Transaction_Metadata
+ The actual source service name is Dubnium
+ */
+
+
+DROP VIEW IF EXISTS public.msc_secure_transaction_metadata CASCADE;
+
+CREATE VIEW public.msc_secure_transaction_metadata AS
+SELECT
+    transaction_id,
+    tx_key,
+    value,
+    updated
+FROM
+    etl_reporting.msc_secure_transaction_metadata
+WHERE
+    tx_key = ANY(ARRAY[
+        'acceptance_rate_estimate'::text,
+        'acceptance_rate_estimate_n'::text,
+        'acceptance_rate_risk_correction'::text,
+        'acceptance_rate_target'::text,
+        'acquire_bin'::text,
+        'amount'::text,
+        'amount_eur'::text,
+        'cardholder_ip'::text,
+        'challenge_rate_risk_correction'::text,
+        'currency_code'::text,
+        'currency_exponent'::text,
+        'ds_transaction_id'::text,
+        'merchant_country'::text,
+        'merchant_id'::text,
+        'merchant_name'::text,
+        'merchant_url'::text,
+        'min_challenge_rate'::text,
+        'previous_tx_cancelled'::text,
+        'previous_tx_cancelled_expired'::text,
+        'previous_tx_confirmed'::text,
+        'probability_accepted'::text,
+        'probability_challenge'::text,
+        'probability_high_risk'::text,
+        'probability_low_risk'::text,
+        'risk_threshold_challenge_all'::text,
+        'ticket'::text,
+        'transaction_date'::text,
+        'transaction_end_recur'::text,
+        'transaction_expiry'::text,
+        'transaction_install'::text,
+        'transaction_protocol_version'::text,
+        'transaction_recur_freq'::text,
+        'tx_id'::text,
+        'version'::text,
+        'acquirer_country'::text,
+        'transaction_status'::text,
+        'transaction_status_reason'::text,
+        'challenge_cancelation_indicator'::text,
+        'last_interaction_status'::text,
+        'last_interaction_timestamp'::text
+    ])
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.msc_secure_transaction_metadata OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.msc_secure_transaction_metadata TO {{ reader }};
+{%- endfor %}

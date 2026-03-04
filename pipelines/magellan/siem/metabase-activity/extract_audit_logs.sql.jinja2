@@ -1,0 +1,88 @@
+-- noqa
+INSERT INTO siem.{{ table_name }}(
+    etl_updated,
+    id,
+    actor,
+    event_name,
+    event_type,
+    tstamp,
+    source,
+    description,
+    metabase_instance,
+    model,
+    model_id,
+    database_id,
+    table_id,
+    user_id,
+    details,
+    to_export
+)
+SELECT
+    a.etl_updated,
+    a.id,
+    u.email AS actor,
+    a.topic AS event_name,
+    CASE a.topic
+        WHEN 'user-joined' THEN 'create'
+        WHEN 'card-create' THEN 'create'
+        WHEN 'card-update' THEN 'update'
+        WHEN 'dashboard-create' THEN 'create'
+        WHEN 'dashboard-add-cards' THEN 'update'
+        WHEN 'dashboard-remove-cards' THEN 'update'
+        WHEN 'alert-create' THEN 'create'
+        WHEN 'pulse-create' THEN 'create'
+        WHEN 'card-delete' THEN 'delete'
+        WHEN 'metric-create' THEN 'create'
+        WHEN 'metric-update' THEN 'update'
+        WHEN 'install' THEN 'create'
+        WHEN 'dashboard-delete' THEN 'delete'
+        WHEN 'subscription-delete' THEN 'delete'
+        WHEN 'metric-delete' THEN 'delete'
+        WHEN 'segment-create' THEN 'create'
+        WHEN 'segment-update' THEN 'update'
+        WHEN 'segment-delete' THEN 'delete'
+        WHEN 'alert-create' THEN 'create'
+        WHEN 'alert-delete' THEN 'delete'
+    END AS event_type,
+    a."timestamp" AT TIME ZONE 'utc' AS tstamp,
+    '' AS source,
+    '' AS description,
+    a.source_instance,
+    a.model,
+    a.model_id,
+    CASE
+        WHEN is_valid_json(a.details) THEN cast(json_extract_path_text(a.details, 'database_id') AS INTEGER)
+    END AS database_id,
+    CASE
+        WHEN is_valid_json(a.details) THEN cast(json_extract_path_text(a.details, 'table_id') AS INTEGER)
+    END AS table_id,
+    a.user_id,
+    a.details,
+    false AS to_export
+FROM etl_reporting.metabase_audit_log AS a
+LEFT JOIN (
+    SELECT
+        metabase_instance,
+        max(id) AS max_id
+    FROM siem.{{ table_name }}
+    GROUP BY metabase_instance
+) AS b ON a.source_instance = b.metabase_instance
+LEFT JOIN etl_reporting.metabase_core_user AS u
+    ON a.source_instance = u.source_instance AND a.user_id = u.id
+WHERE (b.max_id IS null OR a.id > b.max_id);
+
+UPDATE siem.{{ table_name }}
+SET to_export = true
+FROM (
+    SELECT
+        metabase_instance,
+        id
+    FROM siem.{{ table_name }}
+    WHERE exported_at IS null
+    ORDER BY etl_updated ASC -- noqa: disable=PRS
+    LIMIT {{ max_batch_size }}
+) AS batch
+WHERE
+    batch.metabase_instance = {{ table_name }}.metabase_instance
+    AND batch.id = {{ table_name }}.id
+    AND {{ table_name }}.exported_at IS null;

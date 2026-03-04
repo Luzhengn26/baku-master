@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                            VARCHAR(256),
+    debitor_account               VARCHAR(256),
+    debitor_bic                   VARCHAR(256),
+    debitor_name                  VARCHAR(256),
+    creditor_iban                 VARCHAR(256),
+    creditor_bic                  VARCHAR(256),
+    creditor_name                 VARCHAR(256),
+    amount                        NUMERIC(19, 2) ENCODE AZ64,
+    currency                      VARCHAR(256),
+    settlement_date               TIMESTAMP ENCODE AZ64,
+    reference_text                VARCHAR(256),
+    message                       VARCHAR(14116),
+    created                       TIMESTAMP ENCODE AZ64,
+    filename                      VARCHAR(256),
+    updated                       BIGINT ENCODE AZ64,
+    submission_date_time          TIMESTAMP ENCODE AZ64,
+    ordering_institution          VARCHAR(256),
+    details_of_charges            VARCHAR(256),
+    reference_number              VARCHAR(256),
+    expected_submission_date_time BIGINT ENCODE AZ64,
+    service_batch_id              TEXT,
+
+    batch_id                      TEXT,
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (id, updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

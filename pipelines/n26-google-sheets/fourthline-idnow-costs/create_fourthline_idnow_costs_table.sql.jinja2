@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time                    TIMESTAMP NOT NULL,
+    invoice_id                       INT,
+    month_year                       DATE ENCODE RUNLENGTH NOT NULL,
+    vendor_name                      VARCHAR(256) ENCODE ZSTD NOT NULL,
+    total_invoice_amount_with_vat    NUMERIC(32, 16) ENCODE ZSTD NOT NULL,
+    identity_verification_costs      NUMERIC(32, 16) ENCODE ZSTD NOT NULL,
+    new_kyc_onboarded_costs_with_vat NUMERIC(32, 16) ENCODE ZSTD,
+    resubmissions_costs              NUMERIC(32, 16) ENCODE ZSTD,
+    random_sample_check_costs        NUMERIC(32, 16) ENCODE ZSTD,
+    social_engineering_costs         NUMERIC(32, 16) ENCODE ZSTD,
+    fallback_authentication_costs    NUMERIC(32, 16) ENCODE ZSTD,
+    watchlist_screening_costs        NUMERIC(32, 16) ENCODE ZSTD,
+    other_costs                      NUMERIC(32, 16) ENCODE ZSTD,
+    total_kycc_volumes_invoice       BIGINT NOT NULL,
+    resubmission_volumes             BIGINT,
+    random_sample_check_volumes      BIGINT,
+    watchlist_screening_volumes      BIGINT,
+    fallback_authentication_volumes  BIGINT,
+    other_volumes                    BIGINT,
+    average_cost_total_kycc          NUMERIC(32, 16) ENCODE ZSTD NOT NULL,
+    cdr_costs                        NUMERIC(32, 16) ENCODE ZSTD,
+    cdr_resubmission_costs           NUMERIC(32, 16) ENCODE ZSTD,
+    cdr_volumes                      NUMERIC(32, 16) ENCODE ZSTD,
+    cdr_resubmission_volumes         NUMERIC(32, 16) ENCODE ZSTD,
+    batch_id                         VARCHAR(256) NOT NULL,
+    etl_updated                      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

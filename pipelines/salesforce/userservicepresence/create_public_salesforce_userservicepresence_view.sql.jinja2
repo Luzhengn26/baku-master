@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.salesforce_userservicepresence CASCADE;
+
+CREATE VIEW public.salesforce_userservicepresence AS
+SELECT
+    id,
+    --owner_id,
+    --is_deleted,
+    name,
+    --currency_iso_code,
+    created_date,
+    created_by_id,
+    --last_modified_date,
+    --last_modified_by_id,
+    system_modstamp,
+    --user_id,
+    service_presence_status_id,
+    status_start_date,
+    configured_capacity,
+    status_end_date,
+    is_away,
+    idle_duration,
+    at_capacity_duration,
+    average_capacity,
+    is_current_state,
+    status_duration,
+    service_presence_status_c,
+    --rbr_user_c,
+    batch_id,
+    billable_presence_status_c,
+    productive_presence_status_c,
+    etl_updated
+FROM etl_reporting.salesforce_userservicepresence
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_userservicepresence OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_userservicepresence TO {{ reader }};
+{%- endfor %}

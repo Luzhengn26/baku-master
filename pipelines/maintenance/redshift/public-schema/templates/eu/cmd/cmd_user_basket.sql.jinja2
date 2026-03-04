@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.cmd_user_basket CASCADE;
+
+CREATE VIEW public.cmd_user_basket AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.customer_userbasket.' AS _WARNING,
+    cmd_user_basket.user_id,
+    cmd_user.user_created,
+    cmd_user_basket.created::TIMESTAMP WITHOUT TIME ZONE AS created,
+    cmd_user_basket.card_product_type::VARCHAR(32) AS card_product_type,
+    cmd_user_basket.express_delivery::SMALLINT AS express_delivery
+FROM etl_reporting.customer_userbasket AS cmd_user_basket
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cmd_user_basket.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_basket OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_basket TO {{ reader }};
+{%- endfor %}

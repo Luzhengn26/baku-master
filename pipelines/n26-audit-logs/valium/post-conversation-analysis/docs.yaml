@@ -1,0 +1,42 @@
+name: valium_post_conversation_analysis
+description: Stores the sentimental analysis generated via Generative AI model for
+  each customer conversation
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: conversation_id
+  description: The primary key of the row
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: language
+  description: Language of the chat conversation
+- name: description
+  description: Brief summary of the chat conversation
+- name: severity
+  description: Severity level based on customer impact and urgency
+- name: resolved
+  description: Whether the customer's issue was successfully resolved
+- name: sentiment
+  description: Customer sentiment at end of conversation
+- name: model_version
+  description: LLM version that generated the analysis
+- name: topic
+  description: ''
+- name: segment
+  description: ''
+- name: analysis_type
+  description: Type of analysis FULL_CONVERSATION (entire conversation), BOT_ONLY (no escalation), or BOT_WITH_ESCALATION (bot analysis before escalation)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

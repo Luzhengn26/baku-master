@@ -1,0 +1,167 @@
+name: Kalium_Documents
+schedule: 20 */4 * * *
+owner: fabio.schmidt-fischbach@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Kalium
+description: Extract audit logs from Kalium and filter data from the "documents" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+environments:
+- dev
+- live
+resources:
+  cpu: 460m
+  memory: 238Mi
+jobs:
+  create-table-20230821103110:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_kalium_documents_20230821103110_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      - create_kalium_documents_audit_log.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: kalium_documents_20230821103110_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: kalium_documents
+        historical_view_schema: etl_reporting
+        historical_view_name: kalium_documents_audit_log
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20230821103110:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Kalium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)(documents|kyc_documents)(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.user_id
+        - row_data.kyc_process_id
+        - row_data.document_number
+        - row_data.document_type
+        - row_data.document_issuing_authority
+        - row_data.document_issuing_date
+        - row_data.document_expiry_date
+        - row_data.document_country
+        - row_data.personal_id_number
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20230821103110:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230821103110
+    - transform-raw-to-csv-20230821103110
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: kalium_documents_20230821103110_audit_log
+      manifest_path: rdbms/Kalium_Documents/import-to-redshift-20230821103110/manifest
+      source_pipeline_name: Kalium_Documents
+      source_job_name: transform-raw-to-csv-20230821103110
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - user_id
+      - kyc_process_id
+      - document_number
+      - document_type
+      - document_issuing_authority
+      - document_issuing_date
+      - document_expiry_date
+      - document_country
+      - personal_id_number
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20230821103110:
+    depends_on:
+    - create-table-20230821103110
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_kalium_documents_view.sql.jinja2
+      run_mode: on-change

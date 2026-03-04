@@ -1,0 +1,44 @@
+name: aurum_bank_balances
+description: Contains bank balances stored in Aurum
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: account_id
+  description: Account ID can be joined to cr_account
+- name: bank_balance
+  description: ''
+- name: transaction_counter
+  description: This column still needs a description
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp the row was updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: bank_balance_cents
+  description: Balance on the account as stored in Aurum (differences to Mambu might
+    exist)
+- name: event_key
+  description: This column still needs a description
+- name: event_payload
+  description: This column still needs a description
+- name: event_type
+  description: This column still needs a description
+- name: id
+  description: Unique identifier of the row
+- name: retry_count
+  description: This column still needs a description
+- name: retry_next_execution_at
+  description: This column still needs a description
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

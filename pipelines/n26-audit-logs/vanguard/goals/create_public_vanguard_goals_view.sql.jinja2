@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.vanguard_goals CASCADE;
+
+CREATE VIEW public.vanguard_goals AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    goal_id,
+    created,
+    updated,
+    goal_type,
+    jira_issue_key,
+    etl_updated
+FROM etl_reporting.vanguard_goals
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vanguard_goals OWNER TO {{ default_owner }};

@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    field_change_name                   VARCHAR(256) ENCODE ZSTD,
+    field_changes_encoded_key_own       VARCHAR(32) ENCODE ZSTD,
+    fieldchanges_integer_idx            INTEGER ENCODE LZO,
+    field_detail_key                    VARCHAR(32) ENCODE ZSTD,
+    field_detail_name                   VARCHAR(256) ENCODE ZSTD,
+    id                                  BIGINT ENCODE LZO,
+    new_value                           VARCHAR(10240) ENCODE ZSTD,
+    original_value                      VARCHAR(10240) ENCODE ZSTD,
+    created_etl                         TIMESTAMP WITHOUT TIME ZONE NOT NULL ENCODE ZSTD,
+    updated_etl                         TIMESTAMP WITHOUT TIME ZONE NOT NULL ENCODE ZSTD,
+    batch_id                            VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                         TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH,
+    PRIMARY KEY (id, updated_etl)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

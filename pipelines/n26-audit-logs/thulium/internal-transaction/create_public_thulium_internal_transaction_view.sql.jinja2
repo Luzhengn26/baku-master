@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.thulium_internal_transaction CASCADE;
+
+CREATE VIEW public.thulium_internal_transaction AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    internal_transaction_id,
+    linked_transaction_id,
+    user_id,
+    account_id,
+    amount,
+    currency,
+    reference_text,
+    created,
+    updated,
+    internal_transaction_status,
+    internal_transaction_type,
+    date,
+    merchant_country,
+    card_id,
+    link_id,
+    fee_platform_id
+FROM etl_reporting.thulium_internal_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.thulium_internal_transaction OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.thulium_internal_transaction TO {{ reader }};
+{%- endfor %}

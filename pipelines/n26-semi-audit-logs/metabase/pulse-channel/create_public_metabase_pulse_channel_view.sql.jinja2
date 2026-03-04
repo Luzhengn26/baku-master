@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.metabase_pulse_channel CASCADE;
+
+CREATE VIEW public.metabase_pulse_channel AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    pulse_id,
+    channel_type,
+    details,
+    schedule_type,
+    schedule_hour,
+    schedule_day,
+    created_at,
+    updated_at,
+    schedule_frame,
+    enabled,
+    entity_id,
+    channel_id
+FROM etl_reporting.metabase_pulse_channel
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_pulse_channel OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_pulse_channel TO {{ reader }};
+{%- endfor %}

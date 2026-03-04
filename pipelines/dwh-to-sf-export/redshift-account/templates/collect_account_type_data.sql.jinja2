@@ -1,0 +1,46 @@
+/*
+  Only contains account_type portion of original query
+  Please rewrite sometime...
+*/
+
+INSERT INTO salesforce_exports.tmp_{{ table_name }}(
+    user_id,
+    Account_Type__pc
+)
+WITH users_account_type AS (
+    SELECT
+        t.user_id,
+        account_type
+    FROM (
+            SELECT
+                p.user_id,
+                row_number() OVER (PARTITION BY p.user_id ORDER BY CASE WHEN p.status = 'INACTIVE' THEN 0 ELSE 1 END DESC, p.updated DESC) AS product_rank,
+                CASE
+                    WHEN p.purpose = 'PERSONAL' AND p.tier = 'FLEX' THEN 'FLEX, REGULAR CARD'
+                    WHEN p.purpose = 'PERSONAL' AND p.tier = 'METAL' THEN 'FAIR USE, METAL CARD'
+                    WHEN p.purpose = 'BUSINESS' AND p.tier = 'YOU' THEN 'FAIR USE, BUSINESS BLACK'
+                    WHEN p.purpose = 'PERSONAL' AND p.tier = 'YOU' THEN 'FAIR USE, BLACK CARD'
+                    WHEN p.purpose = 'BUSINESS' AND p.tier = 'STANDARD' THEN 'FAIR USE, BUSINESS CARD'
+                    WHEN p.purpose = 'BUSINESS' AND p.tier = 'METAL' THEN 'FAIR USE, BUSINESS METAL'
+                    WHEN p.purpose = 'PERSONAL' AND p.tier = 'SMART' THEN 'FAIR USE, SMART'
+                    WHEN p.purpose = 'BUSINESS' AND p.tier = 'SMART' THEN 'FAIR USE, BUSINESS SMART'
+                    WHEN p.purpose = 'PERSONAL' AND p.tier = 'STANDARD' THEN 'FAIR USE, REGULAR CARD'
+                    ELSE 'FAIR USE, REGULAR CARD'
+                END AS account_type
+            FROM etl_reporting.product_usermembership AS p
+            INNER JOIN salesforce_exports.tmp_{{ batch_table }} AS sf_batch
+                ON p.user_id = sf_batch.user_id
+            WHERE p.purpose IN ('PERSONAL', 'BUSINESS')
+                AND p.tier IN ('FLEX', 'STANDARD', 'SMART', 'YOU', 'METAL')
+                AND p.status IN ('INACTIVE', 'TRIAL', 'CONFIRMED', 'ACTIVE', 'TO_BE_CANCELLED')
+    ) AS t
+    WHERE product_rank = 1
+)
+
+SELECT
+    sf_batch.user_id AS user_id,
+    coalesce(ata.account_type, 'FAIR USE, REGULAR CARD') AS Account_Type__pc
+FROM salesforce_exports.tmp_{{ batch_table }} AS sf_batch
+LEFT JOIN users_account_type AS ata USING (user_id);
+
+ANALYZE salesforce_exports.tmp_{{ table_name }};

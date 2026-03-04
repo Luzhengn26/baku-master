@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.mktg_google_app_metrics CASCADE;
+
+CREATE VIEW public.mktg_google_app_metrics AS
+SELECT
+    date,
+    country,
+    new_visitors,
+    returning_visitors,
+    new_installs,
+    returning_installs,
+    unique_new_installs,
+    unique_returning_installs,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_google_app_metrics
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_google_app_metrics OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_google_app_metrics TO {{ reader }};
+{% endfor %}

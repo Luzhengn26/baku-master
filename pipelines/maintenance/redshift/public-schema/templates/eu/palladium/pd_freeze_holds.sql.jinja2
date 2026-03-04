@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.pd_freeze_holds CASCADE;
+
+CREATE VIEW public.pd_freeze_holds  AS
+SELECT
+    pd.audit_rev_timestamp,
+    pd.audit_operation,
+
+    pd.id,
+    pd.account_id,
+    pd.amount,
+    pd.created,
+    pd.updated,
+    pd.status,
+    pd.freeze_id,
+
+    pd.etl_updated
+FROM etl_reporting.palladium_freeze_holds AS pd
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pd_freeze_holds OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pd_freeze_holds TO {{ reader }};
+{%- endfor %}

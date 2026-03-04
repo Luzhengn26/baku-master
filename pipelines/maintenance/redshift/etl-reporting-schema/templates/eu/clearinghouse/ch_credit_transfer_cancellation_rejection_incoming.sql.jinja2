@@ -1,0 +1,50 @@
+DROP VIEW IF EXISTS etl_reporting.ch_credit_transfer_cancellation_rejection_incoming CASCADE;
+
+CREATE VIEW etl_reporting.ch_credit_transfer_cancellation_rejection_incoming  AS
+SELECT
+    etl_updated,
+    id,
+    amount,
+    clearerbic AS clearer_bic,
+    created AS created,
+    creditorbic AS creditor_bic,
+    creditoriban AS creditor_iban,
+    creditorname AS creditor_name,
+    currency AS currency,
+    debitorbic AS debitor_bic,
+    debitoriban AS debitor_iban,
+    debitorname AS debitor_name,
+    endtoendid AS end_to_end_id,
+    filecyclenumber AS file_cycle_number,
+    fileref AS file_ref,
+    instructingagent AS instructing_agent,
+    referencetext AS reference_text,
+    settlementdate AS settlement_date,
+    submissiondatetime AS submission_date_time,
+    assignmentid AS assignment_id,
+    cancellationrejectionid AS cancellation_rejection_id,
+    chargesamount AS charges_amount,
+    msgnameid AS msg_name_id,
+    originalendtoendid AS original_end_to_end_id,
+    originalinstructionid AS original_instruction_id,
+    originalmsgid AS original_msg_id,
+    originalmsgnameid AS original_msg_name_id,
+    CAST(originalsettlementdate AS date) AS original_settlement_date,
+    originaltransactionid AS original_transaction_id,
+    reasoncode AS reason_code,
+    reasonexplanation AS reason_explaination,
+    reasonexplaination AS reason_explanation,
+    updated AS updated,
+    expectedsubmissiondatetime AS expected_submission_date_time,
+    creditorcountry AS creditor_country,
+    creditoraddressline1 AS creditor_address_line_1,
+    creditoraddressline2 AS creditor_address_line_2,
+    bulkid AS bulk_id
+FROM etl_reporting.clearinghouse_credit_transfer_cancellation_rejection_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ch_credit_transfer_cancellation_rejection_incoming OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_credit_transfer_cancellation_rejection_incoming TO {{ reader }};
+{%- endfor %}

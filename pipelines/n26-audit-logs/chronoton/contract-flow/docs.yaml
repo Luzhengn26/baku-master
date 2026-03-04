@@ -1,0 +1,62 @@
+name: chronoton_contract_flow
+description: Contract flow groups a set of contracts to a certain business flow. (e.g.
+  Signup, Upgrade or Shared spaces invite) To complete the flow all documents are
+  required to be signed or accepted. Once this is done contract flow is completed
+  as a whole. For any user which has to sign / accept contracts, a contract flow is
+  created. Once all contracts are signed / accepted, the status of the contract flow
+  will be COMPLETED. At this point the eSignature process is finished.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: flow_request_id
+  description: Additional idempotent key to identify the contract flow
+- name: user_id
+  description: Unique identifier of the user for which this contract flow was created
+- name: status
+  description: One of INITIATED, IN_PROGRESS, COMPLETED, SKIPPED, ERROR, INVALIDATED,
+    EXPIRED. COMPLETED status means that eSignature was done successfully.
+- name: type
+  description: One of SIGNUP, UPGRADE_PRODUCT, SHARED_SPACE_INVITE
+- name: version
+  description: The membership / contract flow definition version
+- name: event_sent
+  description: This column still needs a description
+- name: placeholders
+  description: Additional custom placeholders for the generated PDF (may contain PII)
+- name: completed
+  description: Timestamp of when the contract flow was completed
+- name: invalidated
+  description: Timestamp of when the contract flow was invalidated
+- name: contract_flow_definition_key
+  description: ''
+- name: last_known_error
+  description: Description of the last error
+- name: legal_entity
+  description: The legal entity for which this contract flow was created
+- name: expires
+  description: Timestamp of when the contract flow will expire (null means it will
+    never expire)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: contract_definition_key
+  description: This column still needs a description
+- name: contract_flow_definition_id
+  description: This column still needs a description
+- name: tnc_country
+  description: The country for which this contract flow was created
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

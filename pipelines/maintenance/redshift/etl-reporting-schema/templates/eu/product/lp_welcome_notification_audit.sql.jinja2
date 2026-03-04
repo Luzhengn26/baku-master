@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.lp_welcome_notification_audit CASCADE;
+
+CREATE VIEW etl_reporting.lp_welcome_notification_audit  AS
+SELECT
+    lp.audit_rev_timestamp,
+    lp.audit_operation,
+
+    lp.id,
+    lp.created,
+    lp.updated,
+    lp.user_product_id,
+    lp.template_id,
+    lp.content,
+
+    lp.etl_updated
+FROM etl_reporting.product_welcomenotificationaudit AS lp
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lp_welcome_notification_audit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lp_welcome_notification_audit TO {{ reader }};
+{%- endfor %}

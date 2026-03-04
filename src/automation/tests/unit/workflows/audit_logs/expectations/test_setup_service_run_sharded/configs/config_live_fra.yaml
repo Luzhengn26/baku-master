@@ -1,0 +1,32 @@
+services:
+  fakedb_db:
+    type: db
+    host: fakedb-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: fakedb
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: FAKEDB_DB_USER
+        password_key: FAKEDB_DB_PASSWORD
+
+  shardedtest_db_shard_0:
+    type: db
+    host: shardedtest0001-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: shardedtest00
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDEDTEST_DB_USER
+        password_key: SHARDEDTEST_DB_PASSWORD
+  shardedtest_db_shard_1:
+    type: db
+    host: shardedtest0001-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: shardedtest01
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDEDTEST_DB_USER
+        password_key: SHARDEDTEST_DB_PASSWORD

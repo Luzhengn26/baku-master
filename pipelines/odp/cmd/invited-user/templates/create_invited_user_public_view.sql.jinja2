@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    contact_type,
+    country,
+    created,
+    invitation_status,
+    invited_contact_bigint,
+    invited_date,
+    referral_user_created,
+    reward_amount_cents,
+    reward_id,
+    rewarded,
+    token,
+    token_type,
+    updated,
+    user_created,
+    user_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.product_followup CASCADE;
+
+CREATE VIEW public.product_followup AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    deduplication_id,
+    followup_type,
+    -- data,
+    status,
+    execute_after,
+    created,
+    updated,
+    retry_count,
+    last_error,
+
+    etl_updated
+FROM etl_reporting.product_followup
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_followup OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.product_followup TO {{ reader }};
+{%- endfor %}

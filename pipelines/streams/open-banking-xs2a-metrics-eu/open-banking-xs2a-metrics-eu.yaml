@@ -1,0 +1,197 @@
+name: Open_Banking_XS2A_Metrics_Import
+schedule: "30 * * * *"
+tags:
+  - Import
+  - Kinesis
+description:
+  Extract open banking xs2a metrics from Kinesis. Data definition here https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/openbanking/v1/open_banking_request.proto
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 1360m
+  memory: 438Mi
+jobs:
+  extract-xs2a-metrics-from-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: open_banking_xs2a_metrics_stream
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      shard_batch_size: 500000
+      folder_name: open_banking_xs2a_metrics
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD
+      compression: gzip
+
+  # new schema version with tpp_id field begins
+  create-xs2a-metrics-v1-table:
+    job_type: RunSqlJob
+    depends_on:
+      - extract-xs2a-metrics-from-stream
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - fv_open_banking_xs2a_metrics.sql.jinja2
+      template_variables:
+        table_name: fv_open_banking_request
+        public_view_name: fv_open_banking_request
+        public_view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+
+  transform-raw-xs2a-metrics-v1-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - create-xs2a-metrics-v1-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Open_Banking_XS2A_Metrics_Import
+      source_job_name: extract-xs2a-metrics-from-stream
+      max_files_per_batch: 1000
+      max_records_per_batch: 10000000
+      source_schema: raw/v2
+      destination_schema: csv/v1
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.openbanking.v1.open_banking_request_pb2.OpenBankingRequest
+        fields:
+          - interface
+          - id
+          - type
+          - user_id
+          - tpp_name
+          - tpp_role
+          - time.seconds
+          - time.nanos
+          - status_code
+          - error_message
+          - payment_information.payment_type
+          - payment_information.payment_service
+          - payment_information.amount.currency_code
+          - payment_information.amount.units
+          - payment_information.amount.nanos
+          - payment_information.account_id
+          - payment_information.payment_id
+          - payment_information.payment_initiation_id
+          - payment_information.certification_id
+          - account_information.account_id
+          - transaction_information.transaction_id
+          - tpp_id
+      output:
+        format: csv
+        fields:
+          - shard_id
+          - sequence_number
+          - interface
+          - id
+          - type
+          - user_id
+          - tpp_name
+          - tpp_role
+          - time.seconds
+          - time.nanos
+          - status_code
+          - error_message
+          - payment_information.payment_type
+          - payment_information.payment_service
+          - payment_information.amount.currency_code
+          - payment_information.amount.units
+          - payment_information.amount.nanos
+          - payment_information.account_id
+          - payment_information.payment_id
+          - payment_information.payment_initiation_id
+          - payment_information.certification_id
+          - account_information.account_id
+          - transaction_information.transaction_id
+          - tpp_id
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  import-xs2a-v1-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-xs2a-metrics-v1-to-csv
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: fv_open_banking_request
+      manifest_path: open_banking_xs2a_metrics_v1/level_3/manifest
+      source_pipeline_name: Open_Banking_XS2A_Metrics_Import
+      source_job_name: transform-raw-xs2a-metrics-v1-to-csv
+      max_files_per_batch: 1000
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - shard_id
+        - sequence_number
+        - interface
+        - id
+        - type
+        - user_id
+        - tpp_name
+        - tpp_role
+        - time_seconds
+        - time_nanos
+        - status_code
+        - error_message
+        - payment_information_payment_type
+        - payment_information_payment_service
+        - payment_information_amount_currency_code
+        - payment_information_amount_units
+        - payment_information_amount_nanos
+        - payment_information_account_id
+        - payment_information_payment_id
+        - payment_information_payment_initiation_id
+        - payment_information_certification_id
+        - account_information_account_id
+        - transaction_information_transaction_id
+        - tpp_id
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-xs2a-metrics-v1-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_fv_open_banking_request_view.sql.jinja2

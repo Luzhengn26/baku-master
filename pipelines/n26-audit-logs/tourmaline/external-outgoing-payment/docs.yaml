@@ -1,0 +1,55 @@
+name: tourmaline_external_outgoing_payment
+description: Contains the external source (partner) data on outgoing foreign currency
+  payments, primarily used for reconciliation.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the payment record.
+- name: payment_id
+  description: ''
+- name: first_day_of_the_month
+  description: The date representing the first day of the month the payment was created,
+    specifically used for partitioning.
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: external_created_at
+  description: The timestamp of the time the payment was created in the partner side.
+- name: external_status_id
+  description: The identifier of the current status of the payment obtained from the
+    partner. Only displays data up until August 2024, please use external_payment_status_id
+    for data after that.
+- name: external_exchange_rate
+  description: The exchange rate provided by the partner for currency conversion.
+- name: source_currency_id
+  description: The identifier of the source currency for the payment.
+- name: target_currency_id
+  description: The identifier of the target/destination currency for the payment.
+- name: source_amount
+  description: The net amount of the base currency converted to the target currency.
+    Only displays data up until August 2024, please use conversion_amount for data
+    after that.
+- name: target_amount
+  description: The amount in the target currency.
+- name: external_payment_status_id
+  description: The identifier of the current status of the payment obtained from the
+    partner. Only displays data from August 2024 onwards, please use external_status_id
+    for data before that.
+- name: conversion_amount
+  description: The net amount of the base currency converted to the target currency.
+    Only displays data from August 2024 onwards, please use source_amount for data
+    before that.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

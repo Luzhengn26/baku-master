@@ -1,0 +1,53 @@
+-- noqa: disable=all
+
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    encoded_key                     VARCHAR(36) NOT NULL,
+    assigned_branch_key             VARCHAR(36),
+    assigned_user_key               VARCHAR(36),
+    birth_date                      TIMESTAMP,
+    creation_date                   TIMESTAMP,
+    email_address                   VARCHAR(256),
+    first_name                      VARCHAR(256),
+    middle_name                     VARCHAR(256),
+    gender                          VARCHAR(6),
+    grouploancycle                  INTEGER,
+    home_phone                      VARCHAR(256),
+    id                              VARCHAR(32),
+    last_modified_date              TIMESTAMP,
+    last_name                       VARCHAR(256),
+    profile_picture_key             VARCHAR(32),
+    profile_signature_key           VARCHAR(32),
+    loan_cycle                      INTEGER,
+    mobile_phone1                   VARCHAR(256),
+    mobile_phone2                   VARCHAR(256),
+    notes                           VARCHAR(256),
+    migration_event_key             VARCHAR(32),
+    assigned_centre_key             VARCHAR(32),
+    state                           VARCHAR(256),
+    approved_date                   TIMESTAMP,
+    activation_date                 TIMESTAMP,
+    closed_date                     TIMESTAMP,
+    portal_preferences_key          VARCHAR(32),
+    client_role_key                 VARCHAR(32),
+    preferred_language              VARCHAR(32),
+    created_etl                     TIMESTAMP,
+    updated_etl                     TIMESTAMP,
+    etl_batch_id                    TEXT,
+    etl_updated                     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

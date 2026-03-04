@@ -1,0 +1,55 @@
+-- NOTE: this script will eventually replace `gl_journal_entry_latest_upsert.sql`
+-- it adds more columns into the final table
+
+-- DELETE ANY PK FROM DEDUPLICATED TABLE THAT IS STAGED
+-- ASSUMING CREATION_DATE WILL NOT CHANGE SO USING THIS TO SPEED UP THE QUERY VIA SORTKEY
+DELETE FROM etl_reporting.{{ table_name }}
+USING migration.{{ staging_table_name }}
+WHERE
+    {{ staging_table_name }}.encoded_key = {{ table_name }}.encoded_key
+    AND {{ staging_table_name }}.updated_etl > {{ table_name }}.updated_etl; -- only delete where staging data is newer
+
+INSERT INTO etl_reporting.{{ table_name }}
+SELECT
+    staging.encoded_key,
+    staging.account_key,
+    staging.amount,
+    staging.entry_id,
+    staging.creation_date,
+    staging.glaccount_encodedkey_oid,
+    staging.notes,
+    staging.product_type,
+    staging.entry_date,
+    staging.transaction_id,
+    staging.type,
+    staging.user_key,
+    staging.assigned_branch_key,
+    staging.reversal_entry_key,
+    staging.product_key,
+    staging.created_etl,
+    staging.updated_etl,
+    staging.batch_id,
+    staging.etl_updated
+FROM migration.{{ staging_table_name }} AS staging
+INNER JOIN (
+    -- staging table sort key is designed for this query
+    SELECT
+        encoded_key,
+        updated_etl,
+        ROW_NUMBER() OVER (PARTITION BY encoded_key ORDER BY updated_etl DESC, etl_updated DESC) AS rn
+    FROM migration.{{ staging_table_name }}
+) AS latest_rows
+    ON
+        staging.encoded_key = latest_rows.encoded_key
+        AND staging.updated_etl = latest_rows.updated_etl
+        AND latest_rows.rn = 1
+-- should not insert if data is older in the staging table
+-- any keys left over from the delete above are newer in
+-- latest_table than in staging and will be excluded via this anti join
+LEFT JOIN etl_reporting.{{ table_name }} AS latest
+    ON latest.encoded_key = staging.encoded_key
+WHERE latest.encoded_key IS NULL;
+
+-- this will try to commit the transaction
+-- https://docs.aws.amazon.com/redshift/latest/dg/r_TRUNCATE.html
+TRUNCATE migration.{{ staging_table_name }};

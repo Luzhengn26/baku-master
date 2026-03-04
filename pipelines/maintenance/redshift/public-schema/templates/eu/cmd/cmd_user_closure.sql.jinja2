@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.cmd_user_closure CASCADE;
+
+CREATE OR REPLACE VIEW public.cmd_user_closure AS
+SELECT
+    customer_user_closure.id AS id,
+    customer_user_closure.user_id AS user_id,
+    cmd_user.user_created,
+    customer_user_closure.created,
+    customer_user_closure.updated,
+    customer_user_closure.closed_at,
+    customer_user_closure.etl_updated
+FROM etl_reporting.customer_user_closure AS customer_user_closure
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON customer_user_closure.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_closure OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_closure TO {{ reader }};
+{%- endfor %}

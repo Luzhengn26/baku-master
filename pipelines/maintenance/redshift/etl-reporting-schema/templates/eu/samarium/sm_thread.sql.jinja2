@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.sm_thread CASCADE;
+
+CREATE VIEW etl_reporting.sm_thread  AS
+SELECT
+    sm.audit_rev_timestamp,
+    sm.audit_operation,
+
+    sm.id,
+    sm.created,
+    sm.customer_id AS user_id,
+    cmd_user.user_created,
+    sm.short_id::VARCHAR(256),
+    sm.title::VARCHAR(1024),
+
+    sm.etl_updated
+FROM etl_reporting.samarium_thread AS sm
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON sm.customer_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sm_thread OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.sm_thread TO {{ reader }};
+{%- endfor %}

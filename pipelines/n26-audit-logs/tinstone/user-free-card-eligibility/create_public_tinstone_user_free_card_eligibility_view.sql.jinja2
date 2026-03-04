@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.tinstone_user_free_card_eligibility CASCADE;
+
+CREATE VIEW public.tinstone_user_free_card_eligibility AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    card_category,
+    is_available,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.tinstone_user_free_card_eligibility
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tinstone_user_free_card_eligibility OWNER TO {{ default_owner }};

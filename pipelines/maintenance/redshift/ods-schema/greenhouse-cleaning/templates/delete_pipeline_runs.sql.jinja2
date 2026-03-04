@@ -1,0 +1,6 @@
+{% if baku_pipelines is defined and baku_pipelines|length > 0 %}
+DELETE FROM baku_catalog.rdbms_catalog
+    WHERE pipeline_name IN (
+        {% for pipeline in baku_pipelines %}'{{ pipeline }}'{% if not loop.last %},{% endif %}{% endfor %}
+    );
+{% endif %}

@@ -1,0 +1,169 @@
+name: Import_Mktg_Gads_Pmax_Ad_Data_Data
+schedule: "40 1 * * *"
+owner: matteo.gevi@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_gads_pmax_ad_data
+description: Import delimiter separated files for table mktg_gads_pmax_ad_data from s3:/n26-etl/@data_services/fargo/google/ads_to_dwh/pmax_ad_data/*.tsv
+regions:
+  - fra
+resources:
+  cpu: 1000m
+  memory: 260Mi
+jobs:
+  create-mktg-gads-pmax-ad-data-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_gads_pmax_ad_data_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_gads_pmax_ad_data_raw
+        view_schema: etl_reporting
+        view_name: mktg_gads_pmax_ad_data
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-mktg-gads-pmax-ad-data-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/google/ads_to_dwh/pmax_ad_data/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-gads-pmax-ad-data-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-gads-pmax-ad-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Gads_Pmax_Ad_Data_Data
+      source_job_name:
+        - extract-mktg-gads-pmax-ad-data-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - customer_id
+          - campaign_id
+          - campaign_name
+          - day
+          - impressions
+          - clicks
+          - cost
+          - conversions
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - customer_id
+          - campaign_id
+          - campaign_name
+          - day
+          - impressions
+          - clicks
+          - cost
+          - conversions
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-gads-pmax-ad-data-table
+      - transform-mktg-gads-pmax-ad-data-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_gads_pmax_ad_data_raw
+      manifest_path: Import_Mktg_Gads_Pmax_Ad_Data_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Gads_Pmax_Ad_Data_Data
+      source_job_name: transform-mktg-gads-pmax-ad-data-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - customer_id
+        - campaign_id
+        - campaign_name
+        - day
+        - impressions
+        - clicks
+        - cost
+        - conversions
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-mktg-gads-pmax-ad-data-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_gads_pmax_ad_data_raw_view.sql.jinja2

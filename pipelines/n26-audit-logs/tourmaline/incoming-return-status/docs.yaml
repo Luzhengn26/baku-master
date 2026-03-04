@@ -1,0 +1,32 @@
+name: tourmaline_incoming_return_status
+description: 'Serves as an enumeration table for various incomign return statuses
+  within the incoming return process. It provides status descriptions with foreign
+  key references to the applicable return records. Key Columns: id, name For further
+  details, please refer to the [documentation](https://docs.google.com/document/d/1NomLXJfkDXC3w6bvI2iu7JeiK6h9eC4LwXXa4EYmF5s/edit#heading=h.bwhcx0io1r3g).'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the incoming return status enumeration record.
+- name: created
+  description: The date and time when the return status record was created, this column
+    is primary required & maintained by the DBA team. No application logic is applied
+    to this column.
+- name: updated
+  description: The date and time when the return status record was last updated, this
+    column is primary required & maintained by the DBA team. No application logic
+    is applied to this column.
+- name: name
+  description: The name or description of the incoming return status.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

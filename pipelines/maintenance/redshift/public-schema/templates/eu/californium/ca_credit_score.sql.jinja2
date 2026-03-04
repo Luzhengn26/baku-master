@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.ca_credit_score CASCADE;
+
+CREATE VIEW public.ca_credit_score  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to californium_credit_score.' AS _WARNING,
+    ca.audit_rev_timestamp,
+    ca.audit_operation,
+    ca.user_id,
+    cmd_user.user_created,
+    ca.created::TIMESTAMP WITHOUT TIME ZONE,
+    ca.updated::TIMESTAMP WITHOUT TIME ZONE,
+    ca.provider::VARCHAR(256),
+    ca.purpose::VARCHAR(256),
+    -- ca.rating_bigint,
+    ca.requested_on::TIMESTAMP WITHOUT TIME ZONE,
+
+    ca.etl_updated
+FROM private.californium_credit_score AS ca
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ca.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ca_credit_score OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ca_credit_score TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,45 @@
+name: hydrazine_pass_usage
+description: 'The pass usage table stores the detailed information about airport lounge
+  pass usages, such as: * the date and time of access, * the date and time of cancellation
+  of said access, * the usage identifier in the partner''s system (they call them
+  usage order id). Each pass represents a unit of access, tied to an external partner
+  system via the identifier mentioned above. If the cancellation date is not null,
+  it means the user, lounge or the partner cancelled the access, and that pass can
+  be used again in the future. The records are linked many-to-one with a pass and
+  describe the usage(s) of that pass. This includes the usage date (used_at), the
+  usage cancellation date (cancelled_at nullable), and the foreign id of the usage
+  in the partner''s system (partner_usage_order_id). This table helps explain when
+  the pass was used and if the usage was reverted. Can be joined with pass on id.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for each specific pass usage record, serving as the
+    primary key for the table.
+- name: pass_id
+  description: The unique identifier of the associated pass from the `public.pass`
+    table. This is a foreign key, ensuring a one-to-many relationship with the `pass`
+    table and providing a direct link to the main pass information.
+- name: partner_usage_order_id
+  description: The unique identifier for the usage order within the partner system.
+- name: used_at
+  description: The timestamp when the pass was used.
+- name: cancelled_at
+  description: The timestamp when the pass usage was cancelled, if applicable. This
+    field will be set if the usage is cancelled.
+- name: created
+  description: The timestamp when the record was initially created in the database.
+- name: updated
+  description: The timestamp when the record was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

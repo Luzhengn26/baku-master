@@ -1,0 +1,189 @@
+name: Import_Mktg_Affiliate_Dimensions_Data
+schedule: 0 */5 * * *
+owner: marketing-analytics@n26.com
+tags:
+- Import
+- S3
+- Google_Sheets
+- mktg_affiliate_dimensions
+description: Extract google sheet data from sheet_id -> 1PbFb-emR9RLLbrj7ki2PeHla990LsU5bUzKfk9LYsrc
+  and tab_name -> mktg_affiliate_dimensions.
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 228Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1PbFb-emR9RLLbrj7ki2PeHla990LsU5bUzKfk9LYsrc
+        tab_name: mktg_affiliate_dimensions
+        tab_columns:
+        - is_affiliate
+        - creator
+        - tag_type
+        - fields
+        - campaign_nickname
+        - campaign_name
+        - ad_group_or_set_name
+        - audience
+        - age
+        - sex
+        - country
+        - language
+        - funnel_step
+        - objective
+        - optimization_goal
+        - tactic
+        - device
+        - business_line
+        - product
+        - feature
+        - experiment
+        - landing_page
+        - placement_group
+        - placement
+        - platform_placement
+        - ad_type
+        - adcopy
+        - creative_name
+        - campaign_tag
+        - aggregated_key
+        - campaign_id
+        - affiliate_ad_id
+        - affiliate_landing_page_fallback
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_mktg_affiliate_dimensions_table.sql.jinja2
+      - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_mktg_affiliate_dimensions_raw
+        view_schema: etl_reporting
+        view_name: gsheets_mktg_affiliate_dimensions
+        sortkeys:
+        - snapshot_time
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_gsheets_mktg_affiliate_dimensions_view.sql.jinja2
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_mktg_affiliate_dimensions_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Mktg_Affiliate_Dimensions_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - snapshot_time
+      - is_affiliate
+      - creator
+      - tag_type
+      - fields
+      - campaign_nickname
+      - campaign_name
+      - ad_group_or_set_name
+      - audience
+      - age
+      - sex
+      - country
+      - language
+      - funnel_step
+      - objective
+      - optimization_goal
+      - tactic
+      - device
+      - business_line
+      - product
+      - feature
+      - experiment
+      - landing_page
+      - placement_group
+      - placement
+      - platform_placement
+      - ad_type
+      - adcopy
+      - creative_name
+      - campaign_tag
+      - aggregated_key
+      - campaign_id
+      - affiliate_ad_id
+      - affiliate_landing_page_fallback
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_mktg_affiliate_dimensions_raw
+        snapshot_limit: 10

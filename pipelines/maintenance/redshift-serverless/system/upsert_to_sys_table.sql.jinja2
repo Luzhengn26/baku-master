@@ -1,0 +1,17 @@
+INSERT INTO sys.{{ table_name }} ( -- noqa: LT02
+{%- for col in source_columns %}
+    {{ col }}{% if not loop.last %},{% endif %} -- noqa: LT02
+{%- endfor %}
+)
+SELECT
+{%- for col in source_columns %}
+{{ col }}{% if not loop.last %},{% endif %}
+{%- endfor %}
+FROM {{ table_name }}
+WHERE {{ fetch_column }} > COALESCE(
+    (SELECT MAX({{ fetch_column }}) FROM sys.{{ table_name }}),
+    '1989-05-22 05:00:00.000000'
+);
+
+DELETE FROM sys.{{ table_name }}
+WHERE start_time < CURRENT_TIMESTAMP - 365;

@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    birth_place,
+    gender,
+    nationality,
+    closed_at,
+    is_us_tax_liable,
+    has_us_citizenship,
+    created,
+    updated,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

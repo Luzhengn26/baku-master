@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    eventName                          VARCHAR(8),
+    eventTimestamp                     BIGINT,
+    -- DynamoDB Partition key and Sort key
+    id                                 VARCHAR(64),
+    user_id                            VARCHAR(64),
+    -- NewImage/OldImage items
+    event_user_id                      VARCHAR(64),
+    event_id                           VARCHAR(64),
+    name                               VARCHAR(1024),
+    version                            SMALLINT,
+    created_ts                         BIGINT,
+    updated_ts                         BIGINT,
+    account                            VARCHAR(1024),
+    account_hash                       VARCHAR(256),
+    batch_id                           VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

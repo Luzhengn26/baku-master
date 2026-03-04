@@ -1,0 +1,13 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    rule_id,
+    start_date_time,
+    end_date_time,
+    frequency,
+    created,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WHERE audit_operation != 'D';

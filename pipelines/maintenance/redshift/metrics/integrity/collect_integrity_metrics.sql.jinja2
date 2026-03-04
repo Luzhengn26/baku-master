@@ -1,0 +1,3 @@
+{% for rs_table in tables_to_check %}
+END TRANSACTION;CALL maintenance.check_table_integrity('{{ rs_table }}', 'etl_updated');
+{% endfor %}

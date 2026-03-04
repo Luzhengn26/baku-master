@@ -1,0 +1,175 @@
+name: Marketing_LTV_User_All_Predictions
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Marketing
+  - Deprecated
+description: "Import LTV user predictions output by Data Science model, 7 days and 90 days (WIP) after KYC"
+regions:
+  - fra
+resources:
+  cpu: 1230m
+  memory: 229Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_ltv_all_predictions_table.sql.jinja2
+      template_variables:
+        schema_name: etl_reporting_depr
+        table_name: mktg_ltv_predictions
+        sortkeys: ['user_created', 'model_name', 'model_version']
+        distkey: user_created
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/ikaria/predictions/ltv_7d_kyc_\\d{8}_\\d{8}_inference_\\d{8}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Marketing_LTV_User_All_Predictions
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: rdbms
+        include_source: true
+        fields:
+          - user_created
+          - user_id
+          - kyc_month
+          - profit_forecast
+          - revenue_forecast
+          - cost_forecast
+          - sub_model
+          - inference_date
+          - model_name
+          - datediff
+          - model_version
+          - part_of_training
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - user_created
+          - user_id
+          - kyc_month
+          - profit_forecast
+          - revenue_forecast
+          - cost_forecast
+          - sub_model
+          - inference_date
+          - model_name
+          - datediff
+          - model_version
+          - part_of_training
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: mktg_ltv_predictions
+      manifest_path: import/Marketing_LTV_User_All_Predictions/import-files-to-redshift/manifest
+      source_pipeline_name: Marketing_LTV_User_All_Predictions
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - user_created
+        - user_id
+        - kyc_month
+        - profit_forecast
+        - revenue_forecast
+        - cost_forecast
+        - sub_model
+        - inference_date
+        - model_name
+        - datediff
+        - model_version
+        - part_of_training
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_ltv_all_predictions_view.sql.jinja2

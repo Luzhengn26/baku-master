@@ -1,0 +1,67 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    date_dd                     VARCHAR(12) NOT NULL ENCODE ZSTD,
+    impressions_nn              VARCHAR(16) ENCODE ZSTD,
+    ctr_nn                      VARCHAR(16) ENCODE ZSTD,
+    clicks                      VARCHAR(16) ENCODE ZSTD,
+    average_cpc                 VARCHAR(32) ENCODE ZSTD,
+    cpm                         VARCHAR(16) ENCODE ZSTD,
+    conversion_rate_nn          VARCHAR(16) ENCODE ZSTD,
+    actions_nn                  VARCHAR(16) ENCODE ZSTD,
+    cpa_nn                      VARCHAR(16) ENCODE ZSTD,
+    cost_without_vat_nn         VARCHAR(16) ENCODE ZSTD,
+    country                     VARCHAR(18) NOT NULL ENCODE ZSTD,
+    created_dd                  TIMESTAMP,
+    batch_id                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file             VARCHAR(256),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    PRIMARY KEY (date_dd, country)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.date_dd,
+    t.impressions_nn,
+    t.ctr_nn,
+    t.clicks,
+    t.average_cpc,
+    t.cpm,
+    t.conversion_rate_nn,
+    t.actions_nn,
+    t.cpa_nn,
+    t.cost_without_vat_nn,
+    t.country,
+    t.created_dd,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

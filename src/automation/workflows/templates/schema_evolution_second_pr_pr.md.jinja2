@@ -1,0 +1,43 @@
+### :dependabot: Baku API
+{% if generator_type == 'audit_logs' %}
+Endpoint: _[https://tz2-baku-live.tech26.de/docs#/Automations/audit_logs_automation_v2_audit_logs_post](https://tz2-baku-live.tech26.de/docs#/Automations/audit_logs_automation_v2_audit_logs_post)_ :robot:
+{% endif %}
+{% if generator_type == 'salesforce' %}
+Endpoint: _[https://tz2-baku-live.tech26.de/docs#/Automations/salesforce_automation_v2_salesforce_post](https://tz2-baku-live.tech26.de/docs#/Automations/salesforce_automation_v2_salesforce_post)_ :robot:
+
+{% endif %}
+
+⚠️ **Before merging this PR, rebase this branch on the master branch**⚠️
+```bash
+git checkout <branch_name>
+git rebase origin/master
+git push -f
+```
+
+{% if pci_warning -%}
+:warning:
+**This PR may contain references to PCI DSS data, please be cautious.
+Avoid importing PCI DSS data into the DWH and NEVER expose these kind of information publicly.**
+{%- endif %}
+
+### :gem: Summary
+Pipeline Name: {{ pipeline_name }}
+:bust_in_silhouette: Requested by: {{ requester_email }}
+{% if owner -%}
+:bust_in_silhouette: Owner: {{ owner }}
+{%- endif %}
+
+### :warning: Tasks Before merging this Pull Request
+On you:
+- [ ] Please uncomment all the relevant and NON-PII columns in the public view.
+On us:
+- [ ] Please make sure that the underlying table has been backfilled (On us).
+- [ ] :page_with_curl: Please make sure to rebase this PR on the master branch after merging the schema evolution's first PR. This clears up this PR's conflicts (Fancy tool to automate all of this incoming)
+
+### :chart_with_downwards_trend: Monitoring
+{% if generator_type == 'audit_logs' %}
+[Metabase 195-baku-pipeline-monitoring-audit-log-imports](https://metabase-main.tech26.de/dashboard/195-baku-pipeline-monitoring-audit-log-imports?pipeline_name={{ pipeline_name }})
+{% endif %}
+{% if generator_type == 'salesforce' %}
+[Metabase Baku Pipeline Monitoring - Salesforce Imports](https://metabase-main.tech26.de/dashboard/240-baku-pipeline-monitoring-salesforce-imports?pipeline_name={{ pipeline_name }})
+{% endif %}

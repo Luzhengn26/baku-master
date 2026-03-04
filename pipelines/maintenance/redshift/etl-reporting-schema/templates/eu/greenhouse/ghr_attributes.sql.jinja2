@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_attributes CASCADE;
+
+CREATE VIEW etl_reporting.ghr_attributes AS
+SELECT
+    id,
+    organization_id,
+    name,
+    category,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_attributes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_attributes OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_attributes TO {{ reader }};
+{%- endfor %}

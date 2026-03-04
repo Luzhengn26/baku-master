@@ -1,0 +1,32 @@
+name: Redshift_Stl_Ddltext
+schedule: "0 */12 * * *"
+tags:
+  - Maintenance
+description: Pipeline persist Redshift system tables.
+regions:
+  - fra
+
+resources:
+  cpu: 490m
+  memory: 213Mi
+jobs:
+  create-stl-ddltext-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_stl_ddltext_hist.sql.jinja2
+        - create_stl_ddltext_all.sql.jinja2
+
+  insert-stl-ddltext-history:
+    job_type: RunSqlJob
+    depends_on: [create-stl-ddltext-history]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - insert_stl_ddltext_hist.sql.jinja2

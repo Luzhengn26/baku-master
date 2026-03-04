@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.sf_quick_text_usage CASCADE;
+
+CREATE VIEW public.sf_quick_text_usage AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_quicktextusage. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    etl_updated,
+    app_context,
+    channel,
+    created_by_id,
+    created_date,
+    currency_iso_code,
+    id,
+    is_deleted,
+    last_modified_by_id,
+    last_modified_date,
+    launch_source,
+    logged_time,
+    name,
+    owner_id,
+    quick_text_id,
+    system_modstamp,
+    user_id
+FROM etl_reporting.salesforce_quicktextusage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_quick_text_usage OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_quick_text_usage TO {{ reader }};
+{%- endfor %}

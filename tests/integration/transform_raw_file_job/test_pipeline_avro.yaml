@@ -1,0 +1,89 @@
+name: Test_TransformAvroFileJob
+description: Test TransformRawFileJob
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  extract-file:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    catalog:
+      type: service
+      service_name: baku_db
+    params:
+      max_batch_size: 1
+      source_url:
+        file_template: ".*/source/.*.avro"
+        match_type: regex
+        match_mode: all
+      output:
+        unpack_archive: false
+        data_level: level_3
+
+  transform-avro-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-file]
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    database:
+      service_name: baku_db
+    params:
+      source_pipeline_name: Test_TransformAvroFileJob
+      source_job_name:
+      - extract-file
+      source_schema: test
+      destination_schema: test
+      max_files_per_batch: 5
+      max_records_per_batch: 100
+      data_level: level_3
+      input:
+        header: true
+        source_type: avro
+        format: avro
+        fields:
+        - id
+        - _c1
+        - _c2
+        - _c3
+        - _c4
+      output:
+        format: csv
+        fields:
+        - id
+        - _c1
+        - _c2
+        - _c3
+        - _c4
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        filters:
+          - # operation != 'Event.start'
+            field: _c3
+            operator: ne
+            value: Event.start
+          # AND
+          - # operation != 'Event.end'
+            field: _c3
+            operator: ne
+            value: Event.end
+          - # _c4 != 'REMOVED'
+            field: _c4.foo
+            operator: ne
+            value: REMOVED

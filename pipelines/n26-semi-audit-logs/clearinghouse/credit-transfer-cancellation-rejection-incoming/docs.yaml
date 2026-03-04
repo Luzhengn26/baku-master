@@ -1,0 +1,136 @@
+name: clearinghouse_credit_transfer_cancellation_rejection_incoming
+description: This table contains all the SEPA CT incoming negative responses for recalls
+  (camt.029.001.03)
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: amount
+  description: ''
+- name: clearerbic
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: creditorbic
+  description: ''
+- name: creditoriban
+  description: ''
+- name: creditorname
+  description: ''
+- name: currency
+  description: Original currency of transaction
+- name: debitorbic
+  description: ''
+- name: debitoriban
+  description: ''
+- name: debitorname
+  description: ''
+- name: endtoendid
+  description: ''
+- name: filecyclenumber
+  description: ''
+- name: fileref
+  description: ''
+- name: instructingagent
+  description: ''
+- name: referencetext
+  description: ''
+- name: settlementdate
+  description: ''
+- name: submissiondatetime
+  description: ''
+- name: assignmentid
+  description: ''
+- name: cancellationrejectionid
+  description: ''
+- name: chargesamount
+  description: ''
+- name: msgnameid
+  description: ''
+- name: originalendtoendid
+  description: ''
+- name: originalinstructionid
+  description: ''
+- name: originalmsgid
+  description: ''
+- name: originalmsgnameid
+  description: ''
+- name: originaltransactionid
+  description: ''
+- name: reasoncode
+  description: ''
+- name: reasonexplaination
+  description: ''
+- name: reasonexplanation
+  description: ''
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: originalsettlementdate
+  description: ''
+- name: expectedsubmissiondatetime
+  description: ''
+- name: bulkid
+  description: ''
+- name: debtorcountry
+  description: ''
+- name: debtoraddressline1
+  description: ''
+- name: debtoraddressline2
+  description: ''
+- name: creditorcountry
+  description: ''
+- name: creditoraddressline1
+  description: ''
+- name: creditoraddressline2
+  description: ''
+- name: originalcategorypurposecode
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: amount_cents
+  description: Amount of transaction in euro cents
+- name: cancellation_rejection_id
+  description: Id of the negative response
+- name: creditor_address_line_1
+  description: Credit transfer Creditor address line 1 (PII)
+- name: creditor_address_line_2
+  description: Credit transfer Creditor address line 2 (PII)
+- name: creditor_bic
+  description: Bank identification of the Creditor of the Operation
+- name: creditor_country
+  description: Credit transfer Creditor country (PII)
+- name: creditor_iban
+  description: Iban of the Creditor of the Operation (PII)
+- name: creditor_name
+  description: Credit transfer Creditor name (PII)
+- name: debitor_bic
+  description: Bank identification of the Debtor of the Operation
+- name: debitor_iban
+  description: Iban of the Debtor of the Operation (PII)
+- name: debitor_name
+  description: Name of the Debtor of the Operation (PII)
+- name: debtor_address_line_1
+  description: Credit transfer Debtor address line 1 (PII)
+- name: debtor_address_line_2
+  description: Credit transfer Debtor address line 2 (PII)
+- name: debtor_country
+  description: Credit transfer Debtor country (PII)
+- name: original_end_to_end_id
+  description: End to end Id of the original CT
+- name: original_instructing_agent
+  description: Instructing party limited to BICFI to identify a bank, AnyBIC to identify
+    a CSM or Name to indicate the CSM when it has no BIC.
+- name: original_settlement_date
+  description: Settlement date of the original CT
+- name: original_transaction_id
+  description: transaction id of the original CT
+- name: reason_code
+  description: Sepa rejection reason for the negative response
+- name: reference_text
+  description: Reference text of the original CT
+- name: submission_date_time
+  description: Date and time when record was submitted to EBICS
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

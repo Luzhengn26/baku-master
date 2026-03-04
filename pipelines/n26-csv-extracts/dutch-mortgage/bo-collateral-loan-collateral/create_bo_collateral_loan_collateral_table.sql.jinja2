@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    vlgnr_ondrpnd           BIGINT,
+    kd_ondrpnd_stat         VARCHAR(2),
+    hsnr                    VARCHAR(16),
+    kd_lnd                  VARCHAR(4),
+    kd_ondrpnd              BIGINT,
+    nr_lnng                 BIGINT,
+    str                     VARCHAR(32),
+    wnplts                  VARCHAR(32),
+    pstkd                   VARCHAR(8),
+    kd_sit                  VARCHAR(16),
+    nm_bw_pln               VARCHAR(64),
+    kd_ondrpnd_stat_oms     VARCHAR(32),
+    kd_ondrpnd_oms          VARCHAR(64),
+    batch_id                VARCHAR(256) NOT NULL,
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file         VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

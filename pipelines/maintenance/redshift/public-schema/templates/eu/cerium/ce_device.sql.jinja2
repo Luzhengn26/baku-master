@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.ce_device CASCADE;
+
+CREATE VIEW public.ce_device AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    device_id,
+    user_id,
+    user_created,
+    status,
+    initial_paired_on,
+    repaired_on
+FROM etl_reporting.ce_device
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_device OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ce_device TO {{ reader }};
+{%- endfor %}

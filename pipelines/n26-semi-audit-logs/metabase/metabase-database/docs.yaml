@@ -1,0 +1,61 @@
+name: metabase_metabase_database
+description: This table contains all metadata on all Metabase instances' active roles,
+  which on Metabase are called "databases".
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: created_at
+  description: Timestamp when the database has been created
+- name: updated_at
+  description: Timestamp when the database has been last updated
+- name: name
+  description: Name of the database
+- name: description
+  description: Description of the database (if applicable)
+- name: engine
+  description: Type of database (e.g. Postgres, MySQL, etc.)
+- name: is_sample
+  description: Boolean value if the database is a sample database (true/false)
+- name: is_full_sync
+  description: Boolean flag indicating whether the database is set to run full metadata
+    syncs. When true, Metabase performs a complete sync of tables, fields, and relationships
+    during metadata refresh instead of incremental updates only.
+- name: points_of_interest
+  description: JSON field storing metadata about tables or fields flagged as points
+    of interest. Used by Metabase to highlight commonly used or recommended tables
+    and fields in the data model for easier discovery.
+- name: caveats
+  description: JSON field storing metadata about tables or fields that have caveats
+    or warnings associated with them. Used by Metabase to inform users of potential
+    issues or special considerations when using certain tables or fields in analyses.
+- name: metadata_sync_schedule
+  description: Cron format field storing the schedule configuration for automatic
+    metadata syncs.
+- name: cache_field_values_schedule
+  description: Cron format field storing the schedule configuration for automatic
+    caching of field values.
+- name: timezone
+  description: The timezone configured for this database, used for displaying and
+    interpreting datetime fields correctly.
+- name: is_on_demand
+  description: Boolean flag indicating whether the database is set to on-demand sync
+    mode. When true, Metabase only syncs metadata for tables and fields when they
+    are accessed by users, rather than during scheduled syncs.
+- name: uploads_schema_name
+  description: The name of the schema where Metabase stores uploaded files for this
+    database, if applicable.
+- name: uploads_enabled
+  description: Boolean flag indicating whether file uploads are enabled for this database.
+- name: uploads_table_prefix
+  description: Prefix used by Metabase when creating tables for uploaded files in
+    this database. Helps avoid name collisions with existing tables.
+- name: is_attached_dwh
+  description: Boolean flag indicating whether this database is an attached data warehouse.
+    Used by Metabase to distinguish analytical data warehouses from other data sources,
+    which can influence feature availability and performance settings.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

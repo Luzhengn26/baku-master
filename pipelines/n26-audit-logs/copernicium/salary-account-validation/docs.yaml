@@ -1,0 +1,41 @@
+name: copernicium_salary_account_validation
+description: This table stores details for salary account validation.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Id of the validation
+- name: rule_execution_id
+  description: Id of the rule execution
+- name: user_id
+  description: Id of the user
+- name: incoming_checked
+  description: Incoming checked validation
+- name: outgoing_checked
+  description: Outgoing checked validation
+- name: start_date
+  description: Start date of the upgrade of the membership tier for the user
+- name: end_date
+  description: End date of the upgrade of the membership tier for the user
+- name: notification_date
+  description: Date to notify
+- name: notified
+  description: Status of the notification
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

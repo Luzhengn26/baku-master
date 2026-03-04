@@ -1,0 +1,11 @@
+
+  {{ microservice }}_db:
+    type: db
+    host: {{ microservice }}-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: {{ microservice }}
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: {{ microservice | upper }}_DB_USER
+        password_key: {{ microservice | upper }}_DB_PASSWORD

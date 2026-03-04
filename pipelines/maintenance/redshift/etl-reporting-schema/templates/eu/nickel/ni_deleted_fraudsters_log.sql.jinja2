@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS etl_reporting.ni_deleted_fraudsters_log CASCADE;
+
+CREATE VIEW etl_reporting.ni_deleted_fraudsters_log  AS
+SELECT
+    ni.audit_event_id AS id,
+    ni.updated AS deleted_at,
+    ni.id AS fraudster_id
+FROM etl_reporting.nickel_fraudster_audit_log AS ni
+WHERE ni.audit_operation = 'D'
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ni_deleted_fraudsters_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ni_deleted_fraudsters_log TO {{ reader }};
+{%- endfor %}

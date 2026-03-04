@@ -1,0 +1,226 @@
+name: Tonbeller_CL_CVORFALL_Import
+schedule: "40 */3 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller CVORFALL table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 500m
+  memory: 237Mi
+jobs:
+  create-cl-cvorfall-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_cvorfall.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_cvorfall_log_raw
+        view_name: tonbeller_cl_cvorfall_log
+
+  extract-cl-cvorfall:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-cvorfall-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: CVORFALL
+        source_columns:
+        - INSTITUTSNR
+        - LFD_NR
+        - REFNR
+        - FALLBESCHR
+        - SCHADEN_MOEGL
+        - SCHADEN_TATS
+        - SCHADEN_WAEHR
+        - SCHADEN_KOMMENTAR
+        - RELEVENTSCHJN
+        - RELEVANT_01
+        - RELEVANT_02
+        - RELEVANT_03
+        - RELEVANT_04
+        - RELEVANT_05
+        - RELEVANT_06
+        - RELEVANT_07
+        - RELEVANT_08
+        - RELEVANT_09
+        - RELEVANT_10
+        - RELEVANT_11
+        - RELEVANT_12
+        - RELEVANT_13
+        - RELEVANT_14
+        - RELEVANT_15
+        - RELEVANT_16
+        - RELEVANT_17
+        - RELEVANT_18
+        - RELEVANT_19
+        - RELEVANT_20
+        - RELEVANT_21
+        - RELEVANT_22
+        - RELEVANT_23
+        - RELEVANT_24
+        - RELEVANT_GW
+        - ERLEDIGT_JN
+        - POSTEINGANG
+        - CRDATTIME
+        - ERFASSER
+        - ZUSTAENDIG
+        - ERFDATTIME
+        - HISTVON
+        - HISTBIS
+        - LOESCHER
+        - HIST_KZ
+        - ALG_KUERZEL
+        - INST_LFD_NR
+        - INST_GEPRUEFT_JN
+        - INST_ANWEND_KZ
+        - AL_LFD_NR
+        - ANZBEHANF
+        - VERDACHTJN
+        - AKTBEARBEITER
+        - AKTBEARBDATTIME
+        - ERLDATTIME
+        - ANZGWGANZ
+        - ANZSONSTANZ
+        - ANZKUNDEN
+        - VSTTYP
+        - ANZREAKTIV
+        - VIERAP_JN
+        - INQ_KUERZEL
+        - RUECKME_JN
+        - VSTTYP_RM
+        - ERLANZTAGE
+        - TYP
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-cvorfall-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-cvorfall
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_cvorfall_log_raw
+      manifest_path: rdbms/Tonbeller_CL_CVORFALL_Import/manifest
+      source_pipeline_name: Tonbeller_CL_CVORFALL_Import
+      source_job_name: extract-cl-cvorfall
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - institutsnr
+        - lfd_nr
+        - refnr
+        - fallbeschr
+        - schaden_moegl
+        - schaden_tats
+        - schaden_waehr
+        - schaden_kommentar
+        - releventschjn
+        - relevant_01
+        - relevant_02
+        - relevant_03
+        - relevant_04
+        - relevant_05
+        - relevant_06
+        - relevant_07
+        - relevant_08
+        - relevant_09
+        - relevant_10
+        - relevant_11
+        - relevant_12
+        - relevant_13
+        - relevant_14
+        - relevant_15
+        - relevant_16
+        - relevant_17
+        - relevant_18
+        - relevant_19
+        - relevant_20
+        - relevant_21
+        - relevant_22
+        - relevant_23
+        - relevant_24
+        - relevant_gw
+        - erledigt_jn
+        - posteingang
+        - crdattime
+        - erfasser
+        - zustaendig
+        - erfdattime
+        - histvon
+        - histbis
+        - loescher
+        - hist_kz
+        - alg_kuerzel
+        - inst_lfd_nr
+        - inst_geprueft_jn
+        - inst_anwend_kz
+        - al_lfd_nr
+        - anzbehanf
+        - verdachtjn
+        - aktbearbeiter
+        - aktbearbdattime
+        - erldattime
+        - anzgwganz
+        - anzsonstanz
+        - anzkunden
+        - vsttyp
+        - anzreaktiv
+        - vierap_jn
+        - inq_kuerzel
+        - rueckme_jn
+        - vsttyp_rm
+        - erlanztage
+        - typ
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

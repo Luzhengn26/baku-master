@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_applications CASCADE;
+
+CREATE VIEW etl_reporting.ghr_applications AS
+SELECT
+    id,
+    candidate_id,
+    applied_at,
+    status,
+    prospect,
+    stage_id,
+    source_id,
+    referrer_id,
+    rejected_at,
+    rejected_by_id,
+    rejection_reason_id,
+    pipeline_percent,
+    migrated,
+    rejected_by,
+    stage_name,
+    job_post_id,
+    prospect_pool,
+    prospect_pool_stage,
+    prospect_owner_id,
+    created_at,
+    updated_at,
+    event_id
+FROM etl_reporting.greenhouse_applications
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_applications OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_applications TO {{ reader }};
+{%- endfor %}

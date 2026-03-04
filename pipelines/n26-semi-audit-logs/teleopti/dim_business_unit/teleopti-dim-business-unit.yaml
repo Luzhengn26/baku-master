@@ -1,0 +1,156 @@
+name: Teleopti_Dim_Business_Unit
+schedule: 0 */4 * * *
+tags:
+  - Import
+  - MSSQL
+  - Teleopti
+description: "Extract the Teleopti dim_business_unit table from Teleopti and copy it to Redshift."
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+
+resources:
+  cpu: 770m
+  memory: 220Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_teleopti_dim_business_unit_table.sql.jinja2
+        - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleopti_dim_business_unit_semi_audit_log
+        view_schema: etl_reporting
+        view_name: teleopti_dim_business_unit
+        sort_column: update_date
+        source_primary_keys: ['business_unit_id']
+
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_teleopti_dim_business_unit_view.sql.jinja2
+
+  extract-data:
+    job_type: ExtractMSSQLTableJob
+    depends_on:
+      - create-table
+    source:
+      type: db
+      service_name: teleopti_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: mart
+        source_table_name: dim_business_unit
+        batch_size: 1000
+        fetch_column: update_date
+        fetch_column_type: smalldatetime
+        default_fetch_start: "'2010-01-01 00:00:00'"
+        source_latency_interval_seconds: 60 # 1 minutes
+        data_level: "level_3"
+        fetch_chunksize: 1000
+      output:
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-data
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Teleopti_Dim_Business_Unit
+      source_job_name:
+        - extract-data
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+      output:
+        format: csv
+        fields:
+          - business_unit_code
+          - business_unit_id
+          - business_unit_name
+          - datasource_id
+          - datasource_update_date
+          - insert_date
+          - update_date
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-to-csv
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: teleopti_dim_business_unit_semi_audit_log
+      manifest_path: rdbms/Teleopti_Dim_Business_Unit/import-to-redshift/manifest
+      source_pipeline_name: Teleopti_Dim_Business_Unit
+      source_job_name: transform-raw-to-csv
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+          - business_unit_code
+          - business_unit_id
+          - business_unit_name
+          - datasource_id
+          - datasource_update_date
+          - insert_date
+          - update_date
+          - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

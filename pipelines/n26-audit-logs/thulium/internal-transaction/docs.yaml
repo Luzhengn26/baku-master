@@ -1,0 +1,52 @@
+name: thulium_internal_transaction
+description: This table stores data for transactional fees e.g. ATM Fair Use, FX Markups
+  & Gambling Fees. It also stores data regarding Business Cashback.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: U, I
+- name: internal_transaction_id
+  description: Unique identifier for the transaction
+- name: linked_transaction_id
+  description: Original transaction that triggered this event
+- name: user_id
+  description: Unique identifier for the customer
+- name: account_id
+  description: Unique identifier for the customer's Space
+- name: amount
+  description: The value of the transaction
+- name: currency
+  description: Original currency of the transaction
+- name: reference_text
+  description: Reference text of the transaction
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: internal_transaction_status
+  description: PENDING (for processing) or PROCESSED
+- name: internal_transaction_type
+  description: FAIR_USE, FX_MARKUP, GAMBLING_FEE, CASHBACK, FLEX_CASH26_FEE, MAESTRO_FEE,
+    FEE_PLATFORM
+- name: date
+  description: Date of the transaction
+- name: merchant_country
+  description: Country where merchant is located
+- name: card_id
+  description: Identifier for the card used at the time of the transaction
+- name: link_id
+  description: UUID used to link transactions
+- name: fee_platform_id
+  description: FX_MARKUP_FEE, INSTANT_SEPA_FEE, FLEX_CASH26_FEE, INCOMING_TARGET2_FEE,
+    GAMBLING_FEE, FLEX_ATM_FEE, FAIR_USE_FEE, MAESTRO_FEE
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

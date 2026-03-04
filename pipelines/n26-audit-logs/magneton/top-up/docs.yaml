@@ -1,0 +1,49 @@
+name: magneton_top_up
+description: The table contains records for top-up operations. In order to buy or
+  sell securities, the customer must first top up their investments account. The `account_id`
+  field is used to identify the investments account. The `amount` field indicates
+  the amount of money that was added to the account. The `status` field indicates
+  the current status of the top-up operation. The `termination_reason` field indicates
+  the reason for cancellation or rejection of the top-up operation.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: top_up_id
+  description: Unique ID of the top-up
+- name: year_month
+  description: In what month the top-up was added (to control what partition we should
+    look into)
+- name: created
+  description: Mandatory audit column, timestamp the row was created in the database
+- name: updated
+  description: Mandatory audit column, timestamp of when the row was last updated
+- name: account_id
+  description: Investments account id
+- name: amount
+  description: Top-up amount
+- name: currency
+  description: Top-up currency
+- name: status
+  description: Status of the top-up
+- name: created_at
+  description: Top-up creation time
+- name: version
+  description: Version of the record, used for optimistic locking
+- name: partner_top_up_id
+  description: Unique identifier of the top-up on the partner side
+- name: settlement_reference
+  description: Settlement reference of the top-up, used for SEPA transfers
+- name: termination_reason
+  description: Top-up termination reason
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

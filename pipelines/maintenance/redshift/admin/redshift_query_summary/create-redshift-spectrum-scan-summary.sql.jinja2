@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS admin.spectrum_scan_summary (
+    db_user_id integer,
+    db_username character varying(50),
+    query_id integer,
+    file_format character(16),
+    start_date_utc date,
+    end_date_utc date,
+    start_time_utc timestamp without time zone,
+    end_time_utc timestamp without time zone,
+    total_s3_scanned_rows bigint,
+    total_s3query_returned_rows bigint,
+    spectrum_return_size_mb bigint,
+    spectrum_scan_size_mb bigint,
+    total_elapsed_sec numeric(26,6),
+    total_files_processed bigint,
+    max_request_parallelism bigint,
+    avg_request_parallelism numeric(26,4),
+    total_slowdown_count bigint,
+    event_timestamp_utc timestamp without time zone,
+    event_date_utc date
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY(event_timestamp_utc)
+ENCODE AUTO;
+
+ALTER TABLE admin.spectrum_scan_summary OWNER TO {{ default_owner }};

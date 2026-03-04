@@ -1,0 +1,169 @@
+name: Customer_HTTP_Request_Iceberg
+schedule: "*/20 * * * *"
+tags:
+  - Import
+  - Kinesis
+  - Streams
+  - Iceberg
+description:
+  Extract customer HTTP request logs from Kinesis. This pipeline adds the new android_fingerprint field https://github.com/n26/argon/blob/master/v2/argon/src/main/proto/n26/proto/app/hassium/v1/customer_http_request.proto
+allow_parallel_pipelines: False
+regions:
+  - fra
+environments:
+- dev
+- live
+resources:
+  cpu: 8850m
+  memory: 7656Mi
+jobs:
+  create-athena-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/customer_http_request_athena_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: h_customer_http_request
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_column: user_id
+
+  transform-raw-request:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Customer_HTTP_Request_Import
+      source_job_name: extract-http-logs
+      source_schema: raw/v2
+      destination_schema: csv/v3
+      max_files_per_batch: 1000
+      max_records_per_batch: 20000000
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.hassium.v1.customer_http_request_pb2.CustomerHttpRequest
+        fields:
+          - user_agent
+          - user_ip
+          - user_id
+          - user_locale
+          - device_token
+          - method
+          - path
+          - time.seconds
+          - time.nanos
+          - android_fingerprint
+          - userlocation_city_name
+          - userlocation_country_name
+          - userlocation_country_code
+          - userlocation_latitude
+          - userlocation_longitude
+          - connection_network
+          - connection_type
+          - isp_network
+          - isp_name
+          - isp_organization
+          - isp_autonomous_system_number
+          - isp_autonomous_system_org
+          - isp_mobile_country_code
+          - isp_mobile_network_code
+      output:
+        format: csv
+        fields:
+          - shard_id
+          - sequence_number
+          - user_agent
+          - user_ip
+          - user_id
+          - user_locale
+          - device_token
+          - method
+          - path
+          - time.seconds
+          - time.nanos
+          - android_fingerprint
+          - batch_id
+          - userlocation_city_name
+          - userlocation_country_name
+          - userlocation_country_code
+          - userlocation_latitude
+          - userlocation_longitude
+          - connection_network
+          - connection_type
+          - isp_network
+          - isp_name
+          - isp_organization
+          - isp_autonomous_system_number
+          - isp_autonomous_system_org
+          - isp_mobile_country_code
+          - isp_mobile_network_code
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  import-to-iceberg:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+      - create-athena-table
+      - transform-raw-request
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: h_customer_http_request
+      source_pipeline_name: Customer_HTTP_Request_Iceberg
+      source_job_name: transform-raw-request
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      input:
+        format: csv
+        delimiter: "\t"
+        header: false
+      output:
+        rename_columns: True
+        fields:
+        - shard_id
+        - sequence_number
+        - user_agent
+        - user_ip
+        - user_id
+        - user_locale
+        - device_token
+        - method
+        - path
+        - seconds
+        - nanos
+        - android_fingerprint
+        - batch_id
+        - userlocation_city_name
+        - userlocation_country_name
+        - userlocation_country_code
+        - userlocation_latitude
+        - userlocation_longitude
+        - connection_network
+        - connection_type
+        - isp_network
+        - isp_name
+        - isp_organization
+        - isp_autonomous_system_number
+        - isp_autonomous_system_org
+        - isp_mobile_country_code
+        - isp_mobile_network_code

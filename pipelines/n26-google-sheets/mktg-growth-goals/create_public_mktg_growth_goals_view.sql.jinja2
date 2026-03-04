@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_growth_goals CASCADE;
+
+CREATE VIEW public.gsheets_mktg_growth_goals AS
+SELECT
+    growth_plan_version,
+    country,
+    metric,
+    expense_type,
+    channel_category,
+    channel,
+    platform,
+    service,
+    month,
+    value,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_growth_goals
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_growth_goals OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_mktg_growth_goals TO {{ reader }};
+{% endfor %}

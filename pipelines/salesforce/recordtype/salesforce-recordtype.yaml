@@ -1,0 +1,227 @@
+name: Salesforce_Recordtype
+schedule: 42 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "recordtype" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 240Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_recordtype_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_recordtype_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting
+        view_name: salesforce_recordtype
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: Name
+          alias: name
+        - name: DeveloperName
+          alias: developer_name
+        - name: NamespacePrefix
+          alias: namespace_prefix
+        - name: Description
+          alias: description
+        - name: BusinessProcessId
+          alias: business_process_id
+        - name: SobjectType
+          alias: sobject_type
+        - name: IsActive
+          alias: is_active
+        - name: IsPersonType
+          alias: is_person_type
+        - name: CreatedById
+          alias: created_by_id
+        - name: CreatedDate
+          alias: created_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: SystemModstamp
+          alias: system_modstamp
+        sortkeys: none
+        diststyle: ALL
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: recordtype
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Recordtype
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.Name
+        - row_data.DeveloperName
+        - row_data.NamespacePrefix
+        - row_data.Description
+        - row_data.BusinessProcessId
+        - row_data.SobjectType
+        - row_data.IsActive
+        - row_data.IsPersonType
+        - row_data.CreatedById
+        - row_data.CreatedDate
+        - row_data.LastModifiedById
+        - row_data.LastModifiedDate
+        - row_data.SystemModstamp
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_recordtype_20230418190000_landing
+      manifest_path: salesforce/Salesforce_Recordtype/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_Recordtype
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - Name
+      - DeveloperName
+      - NamespacePrefix
+      - Description
+      - BusinessProcessId
+      - SobjectType
+      - IsActive
+      - IsPersonType
+      - CreatedById
+      - CreatedDate
+      - LastModifiedById
+      - LastModifiedDate
+      - SystemModstamp
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_recordtype_20230418190000
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230418190000:
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_recordtype_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER DISTKEY,
+    topic                  VARCHAR(256),
+    "timestamp"            TIMESTAMP ENCODE AZ64,
+    user_id                INTEGER ENCODE AZ64,
+    model                  VARCHAR(256),
+    model_id               INTEGER ENCODE AZ64,
+    database_id            INTEGER ENCODE AZ64,
+    table_id               INTEGER ENCODE AZ64,
+    custom_id              VARCHAR(256),
+    details                VARCHAR(4096),
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL ENCODE AZ64
+)
+DISTSTYLE KEY
+SORTKEY("timestamp");
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.tellurium_card_production CASCADE;
+
+CREATE VIEW public.tellurium_card_production AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    card_id,
+    perso_office
+FROM etl_reporting.tellurium_card_production
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_card_production OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.tellurium_card_production TO {{ reader }};
+{%- endfor %}

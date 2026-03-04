@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.magneton_investments_account_holder CASCADE;
+
+CREATE VIEW public.magneton_investments_account_holder AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    person_id,
+    --created,
+    --updated,
+    created_at,
+    updated_at,
+    role,
+    user_id,
+    etl_updated
+FROM etl_reporting.magneton_investments_account_holder
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_investments_account_holder OWNER TO {{ default_owner }};

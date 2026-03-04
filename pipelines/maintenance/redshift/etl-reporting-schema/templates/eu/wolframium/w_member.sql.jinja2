@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.w_member CASCADE;
+
+CREATE VIEW etl_reporting.w_member  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.wolframium_member.' AS _WARNING,
+    w_.audit_rev_timestamp,
+    w_.audit_operation,
+
+    w_.id::VARCHAR(64),
+    w_.created,
+    w_.updated,
+    w_.space_id::VARCHAR(64),
+    w_.user_id,
+    cmd_user.user_created,
+    w_.status::VARCHAR(128),
+    w_.role::VARCHAR(128),
+
+    w_.etl_updated
+FROM etl_reporting.wolframium_member AS w_
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON w_.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.w_member OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.w_member TO {{ reader }};
+{%- endfor %}

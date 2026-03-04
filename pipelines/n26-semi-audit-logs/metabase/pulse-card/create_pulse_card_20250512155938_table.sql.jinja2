@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER,
+    pulse_id               INTEGER,
+    card_id                INTEGER,
+    position               INTEGER,
+    include_csv            BOOLEAN,
+    include_xls            BOOLEAN,
+    dashboard_card_id      INTEGER,
+    entity_id              TEXT,
+    format_rows            BOOLEAN,
+    pivot_results          BOOLEAN,
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY(id)
+SORTKEY(id);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

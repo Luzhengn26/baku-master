@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.oxygenium_keyless_kyc_selfie_check_data CASCADE;
+
+CREATE VIEW public.oxygenium_keyless_kyc_selfie_check_data AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    image_width,
+    image_height,
+    image_size,
+    error,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oxygenium_keyless_kyc_selfie_check_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_keyless_kyc_selfie_check_data OWNER TO {{ default_owner }};

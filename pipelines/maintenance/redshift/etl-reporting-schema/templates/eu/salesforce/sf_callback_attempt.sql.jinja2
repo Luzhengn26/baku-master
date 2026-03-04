@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS etl_reporting.sf_callback_attempt CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.sf_callback_attempt AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to etl_reporting.salesforce_callbackattempt__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS warning,
+    etl_updated,
+    id,
+    created_date,
+    system_modstamp AS systemmodstamp,
+    callback_request_c AS callback_request_id,
+    created_by_id,
+    owner_id,
+    status_c AS status
+FROM etl_reporting.salesforce_callbackattempt__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_callback_attempt OWNER TO {{ default_owner }};

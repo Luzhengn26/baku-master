@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.cbs_arrear_legacy CASCADE;
+
+CREATE VIEW public.cbs_arrear_legacy AS
+SELECT
+    id,
+    user_created,
+    user_id,
+    amount_cents,
+    total_start_tstmp,
+    start_tstmp,
+    start_transaction_id,
+    end_tstmp,
+    end_transaction_id,
+    updated,
+    note,
+    reason
+FROM etl_reporting.cbs_arrear_legacy
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_arrear_legacy OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_arrear_legacy TO {{ reader }};
+{%- endfor %}

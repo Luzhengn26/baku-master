@@ -1,0 +1,128 @@
+name: Clearinghouse_Credit_Transfer_Swift_Return_Outgoing
+tags:
+- Import
+- MySQL
+- N26_Semi_Audit_Log
+- Clearinghouse
+description: Deactivated since last data came in March 2023. Extract the CreditTransferSwiftReturnOutgoing
+  table from Clearinghouse db and copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_clearinghouse_credit_transfer_swift_return_outgoing.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: clearinghouse_credit_transfer_swift_return_outgoing_semi_audit_log
+        view_schema: etl_reporting
+        view_name: clearinghouse_credit_transfer_swift_return_outgoing
+        source_primary_keys:
+        - id
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_clearinghouse_credit_transfer_swift_return_outgoing_view.sql.jinja2
+  extract-data:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: clearinghouse_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: ClearingHouse
+        source_table_name: CreditTransferSwiftReturnOutgoing
+        source_columns:
+        - id
+        - operationId
+        - transactionReferenceNumber
+        - rejectionReason
+        - orderingInstitution
+        - beneficiaryInstitution
+        - settlementDate
+        - originalSettlementDate
+        - originalAmount
+        - originalCurrency
+        - originalReference
+        - created
+        - updated
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1274486400000
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-data
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: clearinghouse_credit_transfer_swift_return_outgoing_semi_audit_log
+      manifest_path: rdbms/Clearinghouse_Credit_Transfer_Swift_Return_Outgoing/manifest
+      source_pipeline_name: Clearinghouse_Credit_Transfer_Swift_Return_Outgoing
+      source_job_name: extract-data
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - operation_id
+      - transaction_reference_number
+      - rejection_reason
+      - ordering_institution
+      - beneficiary_institution
+      - settlement_date
+      - original_settlement_date
+      - original_amount
+      - original_currency
+      - original_reference
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

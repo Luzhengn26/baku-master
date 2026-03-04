@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.pt_dispute CASCADE;
+
+CREATE VIEW etl_reporting.pt_dispute  AS
+SELECT
+    pt.audit_rev_timestamp,
+    pt.audit_operation,
+
+    pt.id,
+    pt.stripe_id,
+    pt.amount::NUMERIC(19, 2),
+    pt.currency,
+    pt.charge_id,
+    pt.status,
+    pt.started,
+    pt.dispute_info::VARCHAR(65535),
+    pt.created,
+    pt.updated,
+    pt.reason,
+
+    pt.etl_updated
+FROM etl_reporting.platinum_dispute AS pt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pt_dispute OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pt_dispute TO {{ reader }};
+{%- endfor %}

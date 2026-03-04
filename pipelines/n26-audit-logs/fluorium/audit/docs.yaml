@@ -1,0 +1,34 @@
+name: fluorium_audit
+description: Details of Audit records of Customer actions, in Core-Data change process.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: Customer's user-id
+- name: command
+  description: Type of action performed by the Customer (values include 'UserEligibilityCheckCommand',
+    'NewDataLegalityCheckCommand', 'OneTimeCodeInitCommand', 'OneTimeCodeResendCommand',
+    'OneTimeCodeInputCommand', 'UserDetailsUpdateCommand')
+- name: created
+  description: Time stamp for when row is added to table
+- name: result
+  description: Result of the performed action (values include 'SUCCESS', 'FAILURE')
+- name: failure_reason
+  description: Reason for the failure, if it a failure (values are stringified java/kotlin
+    exceptions)
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.vinyl_book_closures CASCADE;
+
+CREATE VIEW public.vinyl_book_closures AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    book_closure_id,
+    created,
+    updated,
+    external_id,
+    version,
+    started_at,
+    ended_at,
+    status,
+    performed_at,
+    --performed_by,
+    --notes,
+    etl_updated
+FROM etl_reporting.vinyl_book_closures
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_book_closures OWNER TO {{ default_owner }};

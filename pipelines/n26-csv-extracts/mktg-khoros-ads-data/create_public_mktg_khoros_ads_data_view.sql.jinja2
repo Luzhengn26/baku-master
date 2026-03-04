@@ -1,0 +1,88 @@
+DROP VIEW IF EXISTS public.mktg_khoros_ads_data;
+
+CREATE VIEW public.mktg_khoros_ads_data AS
+WITH relevant_rows AS (
+    SELECT
+        ad_id,
+        platform,
+        device,
+        position,
+        MAX(ad_impressions) AS ad_impressions
+    FROM {{ view_schema|default('etl_reporting', true) }}.mktg_khoros_ads_data
+    GROUP BY ad_id, platform, device, position
+),
+
+latest_file_with_max_ad_impressions AS (
+    SELECT
+        t.ad_id,
+        t.platform,
+        t.device,
+        t.position,
+        t.ad_impressions,
+        MAX(t.etl_source_file) AS etl_source_file
+    FROM {{ view_schema|default('etl_reporting', true) }}.mktg_khoros_ads_data AS t
+    INNER JOIN relevant_rows
+        USING (ad_id, platform, device, position, ad_impressions)
+    GROUP BY t.ad_id, t.platform, t.device, t.position, t.ad_impressions
+)
+
+SELECT
+    t.channel,
+    t.image_link,
+    t.link,
+    t.labels,
+    t.plan,
+    t.ad_id,
+    t.ad_name,
+    t.ad_account,
+    t.ad_account_currency,
+    t.ad_set_id,
+    t.ad_set,
+    t.ad_created_date,
+    t.delivery_start_date,
+    t.ad_set_end_date,
+    t.ad_set_start_date,
+    t.status,
+    t.buying_type,
+    t.ad_text,
+    t.ad_title,
+    t.ad_campaign_id,
+    t.ad_campaign,
+    t.objective,
+    t.optimization_goal,
+    t.budget,
+    t.social_account,
+    t.budget_type,
+    t.platform,
+    t.position,
+    t.device,
+    t.ad_clicks_all,
+    t.ad_comments,
+    t.ad_engagement,
+    t.ad_impressions,
+    t.ad_link_clicks,
+    t.ad_reactions,
+    t.ad_shares,
+    t.ad_video_plays,
+    t.ad_video_views_10s,
+    t.ad_video_views_10s_cost,
+    t.ad_video_views_3s,
+    t.ad_video_views_3s_cost,
+    t.page_engagement_rate_from_ads,
+    t.page_engagement_from_ads,
+    t.page_likes,
+    t.spend,
+    t.ad_media_engagements,
+    t.ad_saves,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_khoros_ads_data AS t
+INNER JOIN latest_file_with_max_ad_impressions
+    USING (ad_id, platform, device, position, ad_impressions, etl_source_file)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_khoros_ads_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_khoros_ads_data TO {{ reader }};
+{%- endfor %}

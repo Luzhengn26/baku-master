@@ -1,0 +1,18 @@
+#!/bin/sh
+
+# Standardize the way to start the API module.
+#
+# - It changes the current directory to the parent path of the API module
+# 	and starts the webserver. This way the API module can be imported within itself.
+#
+# - It sets the required environment variables to load configuration files from Baku.
+
+__DIR__=$(dirname "$(realpath $0)")
+
+N26_ENV=${N26_ENV:-local}
+N26_REGION=${N26_REGION:-local}
+SERVER_PORT=${SERVER_PORT:-8080}
+SERVER_HOST=${SERVER_HOST:-0.0.0.0}
+GIT_ASKPASS=$__DIR__/github_access_token
+
+(cd $__DIR__/../..; GIT_ASKPASS=$GIT_ASKPASS N26_ENV=$N26_ENV N26_REGION=$N26_REGION uvicorn api.main:app --host=$SERVER_HOST --port=$SERVER_PORT)

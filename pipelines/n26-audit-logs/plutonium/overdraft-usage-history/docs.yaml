@@ -1,0 +1,41 @@
+name: plutonium_overdraft_usage_history
+description: 'this tables contains all the history of the overdraft usage and limit updates'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: 'Unique identifier of the overdraft usage history (row)'
+- name: user_id
+  description: 'Unique identifier of the user'
+- name: account_id
+  description: 'Unique identifier of the user account'
+- name: transaction_id
+  description: 'Unique identifier of the transaction'
+- name: current_usage_amount
+  description: 'Current usage of the overdraft'
+- name: status
+  description: 'Status that defines if the overdraft starts or ends it's usage'
+- name: overdraft_user_limit_amount
+  description: 'Overdraft limit defined by the user'
+- name: overdraft_max_limit_amount
+  description: 'Maximum limit of the overdraft'
+- name: transaction_timestamp
+  description: 'Timestamp when the transaction is effective'
+- name: created
+  description: 'Timestamp when the usage row is created in the table'
+- name: updated
+  description: 'Timestamp when the usage row is updated in the table'
+- name: currency
+  description: 'Currency of the usage amount'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,12 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS salesforce_exports.tmp_{{ tmp_user_batch_table }} (
+    user_id            TEXT,
+    etl_updated        TIMESTAMPTZ NOT NULL,
+    source_table_name  TEXT
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_user_batch_table }} OWNER TO {{ default_owner }};
+
+-- noqa: enable=all

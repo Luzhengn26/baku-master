@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.oxygenium_sanctions_blocking_history CASCADE;
+
+CREATE VIEW public.oxygenium_sanctions_blocking_history AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    status,
+    --country,
+    --city,
+    --ip_address,
+    device_token,
+    etl_updated
+FROM etl_reporting.oxygenium_sanctions_blocking_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_sanctions_blocking_history OWNER TO {{ default_owner }};

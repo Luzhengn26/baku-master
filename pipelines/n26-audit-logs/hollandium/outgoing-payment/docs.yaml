@@ -1,0 +1,80 @@
+name: hollandium_outgoing_payment
+description: Table contains information about iDEAL Sepa CT Outgoing Payments data
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Generated unique UUID.
+- name: user_id
+  description: Unique identifier for a customer.
+- name: account_id
+  description: Unique account identifier.
+- name: consumer_issuer_token_id
+  description: Unique customer identifier required by the technical facilitator.
+- name: ideal_transaction_id
+  description: Unique transaction id assigned by the technical facilitator.
+- name: amount
+  description: Transaction amount.
+- name: currency
+  description: Currency of the transaction.
+- name: status
+  description: Current status of the transaction.
+- name: failure_reason
+  description: Transaction failure reason.
+- name: source
+  description: Transaction source, iDeal transactions can be initiated either through
+    a qr code or a deeplink [Source Enum](https://github.com/n26/hollandium/blob/cf9ad87d7aaaf63b20c94dbced57ef1730da2196/src/main/java/jooq/enums/Source.java)
+- name: payload_uri
+  description: Unique transaction uri used to identify the payment and retrieve the
+    details.
+- name: return_url
+  description: Transaction callback url from the merchant.
+- name: beneficiary_name
+  description: Name of the beneficiary.
+- name: beneficiary_iban
+  description: IBAN of the beneficiary account.
+- name: beneficiary_bic
+  description: BIC number of the beneficiary account.
+- name: description
+  description: Transaction description returned by the technical facilitator.
+- name: expiration
+  description: Transaction expiration date.
+- name: remittance_info
+  description: Transaction remittance info returned by the technical facilitator.
+- name: end_to_end_id
+  description: End to end id which contains a timestamp and transaction id initiated
+    by Hollandium.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: originator_name
+  description: Name of the originator.
+- name: originator_iban
+  description: IBAN of the originator account.
+- name: originator_bic
+  description: BIC number of the originator account.
+- name: initiated
+  description: Timestamp when the sepa ct transaction was initiated.
+- name: tnc_country
+  description: Country where user has signed Terms and Conditions.
+- name: legal_entity
+  description: Legal entity.
+- name: preselected_iban_identifier
+  description: IBAN that user has selected on iDEAL checkout before being redirected
+    to N26. Only for registered users.
+- name: registration_action
+  description: Decision sent by iDEAL if we should initiate registration of user profile.
+    Can be SKIP_REGISTRATION, REGISTER_NEW_PROFILE_AFTER_CONFIRM, or REGISTER_NEW_PROFILE_AFTER_IDENTIFY.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

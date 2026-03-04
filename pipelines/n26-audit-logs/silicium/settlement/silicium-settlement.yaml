@@ -1,0 +1,175 @@
+name: Silicium_Settlement
+schedule: 55 */4 * * *
+owner: helios@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Silicium
+description: Extract audit logs from Silicium and filter data from the "settlement"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 304Mi
+jobs:
+  create-table-20230913084453:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_silicium_settlement_20230913084453_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: silicium_settlement_20230913084453_audit_log
+        source_primary_keys:
+        - id
+        view_name: silicium_settlement
+        view_schema: etl_reporting
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20230913084453:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Silicium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)settlement(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.external_id
+        - row_data.debtor_bic
+        - row_data.creditor_bic
+        - row_data.transaction_id
+        - row_data.ach_reference_id
+        - row_data.transaction_type
+        - row_data.amount
+        - row_data.settlement_date
+        - row_data.settlement_lac
+        - row_data.product
+        - row_data.ach
+        - row_data.settlement_file_id
+        - row_data.created
+        - row_data.updated
+        - row_data.sequence_number
+        - row_data.channel
+        - row_data.reconciliation_description
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20230913084453:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230913084453
+    - transform-raw-to-csv-20230913084453
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: silicium_settlement_20230913084453_audit_log
+      manifest_path: rdbms/Silicium_Settlement/import-to-redshift-20230913084453/manifest
+      source_pipeline_name: Silicium_Settlement
+      source_job_name: transform-raw-to-csv-20230913084453
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT as 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - external_id
+      - debtor_bic
+      - creditor_bic
+      - transaction_id
+      - ach_reference_id
+      - transaction_type
+      - amount
+      - settlement_date
+      - settlement_lac
+      - product
+      - ach
+      - settlement_file_id
+      - created
+      - updated
+      - sequence_number
+      - channel
+      - reconciliation_description
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20230913084453:
+    depends_on:
+    - create-table-20230913084453
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_silicium_settlement_view.sql.jinja2
+      run_mode: on-change

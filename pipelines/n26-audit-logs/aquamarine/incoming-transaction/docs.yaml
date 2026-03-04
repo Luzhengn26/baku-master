@@ -1,0 +1,44 @@
+name: aquamarine_incoming_transaction
+description: Table contains information about SEPA-Clearer individual outgoing sepa
+  transactions
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: partition_date
+  description: Partition column for the table.
+- name: transaction_type
+  description: Type of transaction.
+- name: id
+  description: Unique identifier.
+- name: amount
+  description: Amount involved in the transaction.
+- name: operating_date
+  description: Date of operation.
+- name: originator_bic
+  description: BIC of the originator.
+- name: transaction_data
+  description: payload for the transaction.
+- name: transaction_data_version
+  description: Scheme version of the transaction data.
+- name: transaction_id
+  description: Transaction identifier.
+- name: transaction_reference
+  description: SEPA Transaction id on the SEPA file.
+- name: incoming_transaction_bulk_id
+  description: Identifier for the incoming transaction bulk (FK to aquamarine.incoming_transaction_bulk.id).
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

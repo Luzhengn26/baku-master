@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.sb_safened_message CASCADE;
+
+CREATE VIEW public.sb_safened_message AS
+SELECT
+    id,
+    verification_id,
+    status_code,
+    description,
+    source,
+    created,
+    (EXTRACT(EPOCH FROM updated) * 1000)::BIGINT AS updated
+FROM etl_reporting.stibium_safened_message
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sb_safened_message OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sb_safened_message TO {{ reader }};
+{%- endfor %}

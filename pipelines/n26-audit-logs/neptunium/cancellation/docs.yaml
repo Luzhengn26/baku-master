@@ -1,0 +1,64 @@
+name: neptunium_cancellation
+description: Stores Sepa CT Cancellation requests
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when the row was inserted in the table.
+- name: updated
+  description: Timestamp for the last time the row was modified.
+- name: sepa_cancellation_id
+  description: Transaction Id of cancellation that comes from the Clearer.
+- name: original_debtor_bic
+  description: Bank identification of the original debtor (originator).
+- name: transaction_id
+  description: Id to identify the operation internally.
+- name: original_sepa_transaction_id
+  description: Transaction Id of incoming credit that comes from the Clearer.
+- name: scl_processing_date
+  description: SEPA Clearer processing date. Date where it was processed by the clearer
+- name: cancellation_reason
+  description: Reason of why cancellation was initiated
+- name: status
+  description: Status of cancellation processing.
+- name: rejection_reason
+  description: Reason of why the operation was rejected (e.g ACCOUNT_CLOSED)
+- name: account_audit_id
+  description: Foreign key to account audit table.
+- name: original_settlement_date
+  description: Settlement of the incoming credit.
+- name: operation_id
+  description: Reference of the operation on ClearingHouse.
+- name: previous_transaction_id
+  description: Used when duplicated cancellations with different transaction ids are
+    received.
+- name: settlement_date
+  description: Settlement of the operation.
+- name: additional_information
+  description: Additional information for the cancellation
+- name: creditor_address_country
+  description: Country of creditor example -> DE
+- name: creditor_address_line1
+  description: Address line 1 of creditor
+- name: creditor_address_line2
+  description: Address line 2 of creditor
+- name: member_ids
+  description: user ids of account
+- name: creditor_address
+  description: Full address of creditor
+- name: account_id
+  description: N26 user account ID (carbonium account)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

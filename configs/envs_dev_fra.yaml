@@ -1,0 +1,416 @@
+ADAMANTIUM_DB_USER: vault:databases/data/psql/adamantium/baku/reader#db.username
+ADAMANTIUM_DB_PASSWORD: vault:databases/data/psql/adamantium/baku/reader#db.password
+
+ADRENALINE_DB_USER: vault:databases/data/psql/adrenaline/baku/reader#db.username
+ADRENALINE_DB_PASSWORD: vault:databases/data/psql/adrenaline/baku/reader#db.password
+
+AETHER_DB_USER: vault:databases/data/psql/aether/baku/reader#db.username
+AETHER_DB_PASSWORD: vault:databases/data/psql/aether/baku/reader#db.password
+
+ARGENTUM_DB_USER: vault:databases/data/psql/argentum/baku/reader#db.username
+ARGENTUM_DB_PASSWORD: vault:databases/data/psql/argentum/baku/reader#db.password
+
+ASTATIUM_DB_USER: vault:databases/data/psql/astatium/baku/reader#db.username
+ASTATIUM_DB_PASSWORD: vault:databases/data/psql/astatium/baku/reader#db.password
+
+AURUM_DB_USER: vault:databases/data/psql/aurum/baku/reader#db.username
+AURUM_DB_PASSWORD: vault:databases/data/psql/aurum/baku/reader#db.password
+
+BAKU_DB_NAME: baku
+BAKU_DB_HOST: postgres-10.dev-tech26.de
+
+BAKU_DB_PASSWORD: vault:databases/data/psql/baku/migration#db.password
+BAKU_DB_USER: vault:databases/data/psql/baku/migration#db.username
+
+BARCELONA_DB_USER: vault:databases/data/psql/barcelona/baku/reader#db.username
+BARCELONA_DB_PASSWORD: vault:databases/data/psql/barcelona/baku/reader#db.password
+
+BARIUM_DB_USER: vault:databases/data/psql/barium/baku/reader#db.username
+BARIUM_DB_PASSWORD: vault:databases/data/psql/barium/baku/reader#db.password
+
+BERKELIUM_DB_USER: vault:databases/data/psql/berkelium/baku/reader#db.username
+BERKELIUM_DB_PASSWORD: vault:databases/data/psql/berkelium/baku/reader#db.password
+
+BERYL_DB_USER: vault:databases/data/psql/beryl/baku/reader#db.username
+BERYL_DB_PASSWORD: vault:databases/data/psql/beryl/baku/reader#db.password
+
+BISMUTH_DB_USER: vault:databases/data/psql/bismuth/baku/reader#db.username
+BISMUTH_DB_PASSWORD: vault:databases/data/psql/bismuth/baku/reader#db.password
+
+BORIUM_DB_USER: vault:databases/data/psql/borium/baku/reader#db.username
+BORIUM_DB_PASSWORD: vault:databases/data/psql/borium/baku/reader#db.password
+
+CADMIUM_DB_USER: vault:databases/data/psql/cadmium/baku/reader#db.username
+CADMIUM_DB_PASSWORD: vault:databases/data/psql/cadmium/baku/reader#db.password
+
+CAESIUM_DB_USER: vault:databases/data/psql/caesium/baku/reader#db.username
+CAESIUM_DB_PASSWORD: vault:databases/data/psql/caesium/baku/reader#db.password
+
+CAFFEINE_DB_USER: vault:databases/data/psql/caffeine/baku/reader#db.username
+CAFFEINE_DB_PASSWORD: vault:databases/data/psql/caffeine/baku/reader#db.password
+
+CALIFORNIUM_DB_USER: vault:databases/data/psql/californium/baku/reader#db.username
+CALIFORNIUM_DB_PASSWORD: vault:databases/data/psql/californium/baku/reader#db.password
+
+CARBONIUM_DB_USER: vault:databases/data/psql/carbonium/baku/reader#db.username
+CARBONIUM_DB_PASSWORD: vault:databases/data/psql/carbonium/baku/reader#db.password
+
+CBS_DB_USER: vault:databases/data/psql/cbs/baku/reader#db.username
+CBS_DB_PASSWORD: vault:databases/data/psql/cbs/baku/reader#db.password
+
+CERIUM_DB_USER: vault:databases/data/psql/cerium/baku/reader#db.username
+CERIUM_DB_PASSWORD: vault:databases/data/psql/cerium/baku/reader#db.password
+
+CHROMIUM_DB_USER: vault:databases/data/psql/chromium/baku/reader#db.username
+CHROMIUM_DB_PASSWORD: vault:databases/data/psql/chromium/baku/reader#db.password
+
+CHRONOTON_DB_USER: vault:databases/data/psql/chronoton/baku/reader#db.username
+CHRONOTON_DB_PASSWORD: vault:databases/data/psql/chronoton/baku/reader#db.password
+
+CMD_DB_USER: vault:databases/data/psql/cmd/baku/reader#db.username
+CMD_DB_PASSWORD: vault:databases/data/psql/cmd/baku/reader#db.password
+
+COBALT_DB_USER: vault:databases/data/psql/cobalt/baku/reader#db.username
+COBALT_DB_PASSWORD: vault:databases/data/psql/cobalt/baku/reader#db.password
+
+COLLAGEN_DB_USER: vault:databases/data/psql/collagen/baku/reader#db.username
+COLLAGEN_DB_PASSWORD: vault:databases/data/psql/collagen/baku/reader#db.password
+
+CONSUMERCREDIT_DB_USER: vault:databases/data/psql/consumercredit/baku/reader#db.username
+CONSUMERCREDIT_DB_PASSWORD: vault:databases/data/psql/consumercredit/baku/reader#db.password
+
+COPERNICIUM_DB_USER: vault:databases/data/psql/copernicium/baku/reader#db.username
+COPERNICIUM_DB_PASSWORD: vault:databases/data/psql/copernicium/baku/reader#db.password
+
+DARWIN_DB_USER: vault:databases/data/psql/darwin/baku/reader#db.username
+DARWIN_DB_PASSWORD: vault:databases/data/psql/darwin/baku/reader#db.password
+
+DOLOMITE_DB_PASSWORD: "vault:databases/data/psql/dolomite/baku/reader#db.password"
+DOLOMITE_DB_USER: "vault:databases/data/psql/dolomite/baku/reader#db.username"
+
+DUBNIUM_DB_USER: vault:databases/data/psql/dubnium/baku/reader#db.username
+DUBNIUM_DB_PASSWORD: vault:databases/data/psql/dubnium/baku/reader#db.password
+
+EINSTEINIUM_DB_USER: vault:databases/data/psql/einsteinium/baku/reader#db.username
+EINSTEINIUM_DB_PASSWORD: vault:databases/data/psql/einsteinium/baku/reader#db.password
+
+FERRUM_DB_USER: vault:databases/data/psql/ferrum/baku/reader#db.username
+FERRUM_DB_PASSWORD: vault:databases/data/psql/ferrum/baku/reader#db.password
+
+FLEROVIUM_DB_USER: vault:databases/data/psql/flerovium/baku/reader#db.username
+FLEROVIUM_DB_PASSWORD: vault:databases/data/psql/flerovium/baku/reader#db.password
+
+FLUORIUM_DB_USER: vault:databases/data/psql/fluorium/baku/reader#db.username
+FLUORIUM_DB_PASSWORD: vault:databases/data/psql/fluorium/baku/reader#db.password
+
+FORMOSA_DB_USER: vault:databases/data/psql/formosa/baku/reader#db.username
+FORMOSA_DB_PASSWORD: vault:databases/data/psql/formosa/baku/reader#db.password
+
+GADOLINIUM_DB_USER: vault:databases/data/psql/gadolinium/baku/reader#db.username
+GADOLINIUM_DB_PASSWORD: vault:databases/data/psql/gadolinium/baku/reader#db.password
+
+GENEVA_DB_USER: vault:databases/data/psql/geneva/baku/reader#db.username
+GENEVA_DB_PASSWORD: vault:databases/data/psql/geneva/baku/reader#db.password
+
+GITHUB_APP_ID: vault:services/data/baku/github_app/id#app_id
+GITHUB_APP_NAME: vault:services/data/baku/github_app/name#app_name
+GITHUB_PRIVATE_KEY: vault:services/data/baku/github_app#private_key
+
+GOOGLE_SHEETS_KEYFILE_DICT: vault:services/data/baku/google_api#keyfile_dict
+
+GRAVITONIUM_DB_USER: vault:databases/data/psql/gravitonium/baku/reader#db.username
+GRAVITONIUM_DB_PASSWORD: vault:databases/data/psql/gravitonium/baku/reader#db.password
+
+HAFNIUM_DB_USER: vault:databases/data/psql/hafnium/baku/reader#db.username
+HAFNIUM_DB_PASSWORD: vault:databases/data/psql/hafnium/baku/reader#db.password
+
+HOPPER_DB_USER: vault:databases/data/psql/hopper/baku/reader#db.username
+HOPPER_DB_PASSWORD: vault:databases/data/psql/hopper/baku/reader#db.password
+
+IDNOW_DB_USER: vault:databases/data/psql/idnow/baku/reader#db.username
+IDNOW_DB_PASSWORD: vault:databases/data/psql/idnow/baku/reader#db.password
+
+INFERNIUM_DB_USER: vault:databases/data/psql/infernium/baku/reader#db.username
+INFERNIUM_DB_PASSWORD: vault:databases/data/psql/infernium/baku/reader#db.password
+
+KALIUM_DB_USER: vault:databases/data/psql/kalium/baku/reader#db.username
+KALIUM_DB_PASSWORD: vault:databases/data/psql/kalium/baku/reader#db.password
+
+LANTHANUM_DB_USER: vault:databases/data/psql/lanthanum/baku/reader#db.username
+LANTHANUM_DB_PASSWORD: vault:databases/data/psql/lanthanum/baku/reader#db.password
+
+LEIBNIZ_DB_USER: vault:databases/data/psql/leibniz/baku/reader#db.username
+LEIBNIZ_DB_PASSWORD: vault:databases/data/psql/leibniz/baku/reader#db.password
+
+LINNAEUS_DB_USER: vault:databases/data/psql/linnaeus/baku/reader#db.username
+LINNAEUS_DB_PASSWORD: vault:databases/data/psql/linnaeus/baku/reader#db.password
+
+LUMINOL_DB_USER: vault:databases/data/psql/luminol/baku/reader#db.username
+LUMINOL_DB_PASSWORD: vault:databases/data/psql/luminol/baku/reader#db.password
+
+MAGNETON_DB_USER: vault:databases/data/psql/magneton/baku/reader#db.username
+MAGNETON_DB_PASSWORD: vault:databases/data/psql/magneton/baku/reader#db.password
+
+MEMPHIS_DB_USER: vault:databases/data/psql/memphis/baku/reader#db.username
+MEMPHIS_DB_PASSWORD: vault:databases/data/psql/memphis/baku/reader#db.password
+
+MENDELEVIUM_DB_USER: vault:databases/data/psql/mendelevium/baku/reader#db.username
+MENDELEVIUM_DB_PASSWORD: vault:databases/data/psql/mendelevium/baku/reader#db.password
+
+MITHRIL_DB_USER: vault:databases/data/psql/mithril/baku/reader#db.username
+MITHRIL_DB_PASSWORD: vault:databases/data/psql/mithril/baku/reader#db.password
+
+MIZZIUM_DB_USER: vault:databases/data/psql/mizzium/baku/reader#db.username
+MIZZIUM_DB_PASSWORD: vault:databases/data/psql/mizzium/baku/reader#db.password
+
+MOLYBDENUM_DB_USER: vault:databases/data/psql/molybdenum/baku/reader#db.username
+MOLYBDENUM_DB_PASSWORD: vault:databases/data/psql/molybdenum/baku/reader#db.password
+
+MOSCOVIUM_DB_USER: vault:databases/data/psql/moscovium/baku/reader#db.username
+MOSCOVIUM_DB_PASSWORD: vault:databases/data/psql/moscovium/baku/reader#db.password
+
+NATRIUM_DB_USER: vault:databases/data/psql/natrium/baku/reader#db.username
+NATRIUM_DB_PASSWORD: vault:databases/data/psql/natrium/baku/reader#db.password
+
+NEODYMIUM_DB_USER: vault:databases/data/psql/neodymium/baku/reader#db.username
+NEODYMIUM_DB_PASSWORD: vault:databases/data/psql/neodymium/baku/reader#db.password
+
+NEON_DB_USER: vault:databases/data/psql/neon/baku/reader#db.username
+NEON_DB_PASSWORD: vault:databases/data/psql/neon/baku/reader#db.password
+
+NEPTUNIUM_DB_USER: vault:databases/data/psql/neptunium/baku/reader#db.username
+NEPTUNIUM_DB_PASSWORD: vault:databases/data/psql/neptunium/baku/reader#db.password
+
+NICKEL_DB_USER: vault:databases/data/psql/nickel/baku/reader#db.username
+NICKEL_DB_PASSWORD: vault:databases/data/psql/nickel/baku/reader#db.password
+
+NIHONIUM_DB_USER: vault:databases/data/psql/nihonium/baku/reader#db.username
+NIHONIUM_DB_PASSWORD: vault:databases/data/psql/nihonium/baku/reader#db.password
+
+ODP_ARGENTUM_USERNAME: "vault:databases/data/psql/odp/argentum/writer#db.username"
+ODP_ARGENTUM_PASSWORD: "vault:databases/data/psql/odp/argentum/writer#db.password"
+
+ODP_ARAGONITE_USERNAME: vault:databases/data/psql/odp/aragonite/writer#db.username
+ODP_ARAGONITE_PASSWORD: vault:databases/data/psql/odp/aragonite/writer#db.password
+
+ODP_ASTATIUM_USERNAME: "vault:databases/data/psql/odp/astatium/writer#db.username"
+ODP_ASTATIUM_PASSWORD: "vault:databases/data/psql/odp/astatium/writer#db.password"
+
+ODP_BERYL_USERNAME: "vault:databases/data/psql/odp/beryl/writer#db.username"
+ODP_BERYL_PASSWORD: "vault:databases/data/psql/odp/beryl/writer#db.password"
+
+ODP_CAFFEINE_USERNAME: "vault:databases/data/psql/odp/caffeine/writer#db.username"
+ODP_CAFFEINE_PASSWORD: "vault:databases/data/psql/odp/caffeine/writer#db.password"
+
+ODP_CARBONIUM_USERNAME: "vault:databases/data/psql/odp/carbonium/writer#db.username"
+ODP_CARBONIUM_PASSWORD: "vault:databases/data/psql/odp/carbonium/writer#db.password"
+
+ODP_CERIUM_USERNAME: "vault:databases/data/psql/odp/cerium/writer#db.username"
+ODP_CERIUM_PASSWORD: "vault:databases/data/psql/odp/cerium/writer#db.password"
+
+ODP_CMD_USERNAME: "vault:databases/data/psql/odp/cmd/writer#db.username"
+ODP_CMD_PASSWORD: "vault:databases/data/psql/odp/cmd/writer#db.password"
+
+ODP_COBALT_USERNAME: "vault:databases/data/psql/odp/cobalt/writer#db.username"
+ODP_COBALT_PASSWORD: "vault:databases/data/psql/odp/cobalt/writer#db.password"
+
+ODP_CONSUMERCREDIT_USERNAME: "vault:databases/data/psql/odp/consumercredit/writer#db.username"
+ODP_CONSUMERCREDIT_PASSWORD: "vault:databases/data/psql/odp/consumercredit/writer#db.password"
+
+ODP_COPERNICIUM_USERNAME: "vault:databases/data/psql/odp/copernicium/writer#db.username"
+ODP_COPERNICIUM_PASSWORD: "vault:databases/data/psql/odp/copernicium/writer#db.password"
+
+ODP_DARWIN_USERNAME: "vault:databases/data/psql/odp/darwin/writer#db.username"
+ODP_DARWIN_PASSWORD: "vault:databases/data/psql/odp/darwin/writer#db.password"
+
+ODP_DUBNIUM_USERNAME: "vault:databases/data/psql/odp/dubnium/writer#db.username"
+ODP_DUBNIUM_PASSWORD: "vault:databases/data/psql/odp/dubnium/writer#db.password"
+
+ODP_DYNAMO_USERNAME: "vault:databases/data/psql/odp/dynamo/writer#db.username"
+ODP_DYNAMO_PASSWORD: "vault:databases/data/psql/odp/dynamo/writer#db.password"
+
+ODP_FLUORINE_USERNAME: "vault:databases/data/psql/odp/fluorine/writer#db.username"
+ODP_FLUORINE_PASSWORD: "vault:databases/data/psql/odp/fluorine/writer#db.password"
+
+ODP_FLUORIUM_USERNAME: "vault:databases/data/psql/odp/fluorium/writer#db.username"
+ODP_FLUORIUM_PASSWORD: "vault:databases/data/psql/odp/fluorium/writer#db.password"
+
+ODP_HASSIUM_USERNAME: "vault:databases/data/psql/odp/hassium/writer#db.username"
+ODP_HASSIUM_PASSWORD: "vault:databases/data/psql/odp/hassium/writer#db.password"
+
+ODP_LINNAEUS_USERNAME: "vault:databases/data/psql/odp/linnaeus/writer#db.username"
+ODP_LINNAEUS_PASSWORD: "vault:databases/data/psql/odp/linnaeus/writer#db.password"
+
+ODP_MAGNETON_USERNAME: "vault:databases/data/psql/odp/magneton/writer#db.username"
+ODP_MAGNETON_PASSWORD: "vault:databases/data/psql/odp/magneton/writer#db.password"
+
+ODP_MAMBU_USERNAME: "vault:databases/data/psql/odp/mambu/writer#db.username"
+ODP_MAMBU_PASSWORD: "vault:databases/data/psql/odp/mambu/writer#db.password"
+
+ODP_MASTER_USERNAME: "vault:databases/data/psql/odp/master#db.username"
+ODP_MASTER_PASSWORD: "vault:databases/data/psql/odp/master#db.password"
+
+ODP_NICKEL_USERNAME: "vault:databases/data/psql/odp/nickel/writer#db.username"
+ODP_NICKEL_PASSWORD: "vault:databases/data/psql/odp/nickel/writer#db.password"
+
+ODP_OYXGENIUM_USERNAME: "vault:databases/data/psql/odp/oxygenium/writer#db.username"
+ODP_OYXGENIUM_PASSWORD: "vault:databases/data/psql/odp/oxygenium/writer#db.password"
+
+ODP_PLATINUM_USERNAME: "vault:databases/data/psql/odp/platinum/writer#db.username"
+ODP_PLATINUM_PASSWORD: "vault:databases/data/psql/odp/platinum/writer#db.password"
+
+ODP_PLUMBUM_USERNAME: "vault:databases/data/psql/odp/plumbum/writer#db.username"
+ODP_PLUMBUM_PASSWORD: "vault:databases/data/psql/odp/plumbum/writer#db.password"
+
+ODP_PLUTONIUM_USERNAME: "vault:databases/data/psql/odp/plutonium/writer#db.username"
+ODP_PLUTONIUM_PASSWORD: "vault:databases/data/psql/odp/plutonium/writer#db.password"
+
+ODP_PRODUCT_USERNAME: "vault:databases/data/psql/odp/product/writer#db.username"
+ODP_PRODUCT_PASSWORD: "vault:databases/data/psql/odp/product/writer#db.password"
+
+ODP_SILICIUM_USERNAME: "vault:databases/data/psql/odp/silicium/writer#db.username"
+ODP_SILICIUM_PASSWORD: "vault:databases/data/psql/odp/silicium/writer#db.password"
+
+ODP_SALESFORCE_USERNAME: "vault:databases/data/psql/odp/salesforce/writer#db.username"
+ODP_SALESFORCE_PASSWORD: "vault:databases/data/psql/odp/salesforce/writer#db.password"
+
+ODP_SAMARIUM_USERNAME: "vault:databases/data/psql/odp/samarium/writer#db.username"
+ODP_SAMARIUM_PASSWORD: "vault:databases/data/psql/odp/samarium/writer#db.password"
+
+ODP_SNOWPLOW_USERNAME: "vault:databases/data/psql/odp/snowplow/writer#db.username"
+ODP_SNOWPLOW_PASSWORD: "vault:databases/data/psql/odp/snowplow/writer#db.password"
+
+ODP_STANNUM_USERNAME: "vault:databases/data/psql/odp/stannum/writer#db.username"
+ODP_STANNUM_PASSWORD: "vault:databases/data/psql/odp/stannum/writer#db.password"
+
+ODP_STIBIUM_USERNAME: "vault:databases/data/psql/odp/stibium/writer#db.username"
+ODP_STIBIUM_PASSWORD: "vault:databases/data/psql/odp/stibium/writer#db.password"
+
+ODP_ZINCUM_USERNAME: "vault:databases/data/psql/odp/zincum/writer#db.username"
+ODP_ZINCUM_PASSWORD: "vault:databases/data/psql/odp/zincum/writer#db.password"
+
+ODP_ZIRCONIUM_USERNAME: "vault:databases/data/psql/odp/zirconium/writer#db.username"
+ODP_ZIRCONIUM_PASSWORD: "vault:databases/data/psql/odp/zirconium/writer#db.password"
+
+ODP_URANIUM_USERNAME: "vault:databases/data/psql/odp/uranium/writer#db.username"
+ODP_URANIUM_PASSWORD: "vault:databases/data/psql/odp/uranium/writer#db.password"
+
+ODP_WOLFRAMIUM_USERNAME: "vault:databases/data/psql/odp/wolframium/writer#db.username"
+ODP_WOLFRAMIUM_PASSWORD: "vault:databases/data/psql/odp/wolframium/writer#db.password"
+
+ODP_SILANE_USERNAME: "vault:databases/data/psql/odp/silane/writer#db.username"
+ODP_SILANE_PASSWORD: "vault:databases/data/psql/odp/silane/writer#db.password"
+
+ODP_TOURMALINE_USERNAME: "vault:databases/data/psql/odp/tourmaline/writer#db.username"
+ODP_TOURMALINE_PASSWORD: "vault:databases/data/psql/odp/tourmaline/writer#db.password"
+
+OGANESSON_DB_USER: vault:databases/data/psql/oganesson/baku/reader#db.username
+OGANESSON_DB_PASSWORD: vault:databases/data/psql/oganesson/baku/reader#db.password
+
+ONBOARDIUM_DB_USER: vault:databases/data/psql/onboardium/baku/reader#db.username
+ONBOARDIUM_DB_PASSWORD: vault:databases/data/psql/onboardium/baku/reader#db.password
+
+OSMIUM_DB_USER: vault:databases/data/psql/osmium/baku/reader#db.username
+OSMIUM_DB_PASSWORD: vault:databases/data/psql/osmium/baku/reader#db.password
+
+OXYGENIUM_DB_USER: vault:databases/data/psql/oxygenium/baku/reader#db.username
+OXYGENIUM_DB_PASSWORD: vault:databases/data/psql/oxygenium/baku/reader#db.password
+
+PROTECTEDACCOUNTS_DB_USER: vault:databases/data/psql/protectedaccounts/baku/reader#db.username
+PROTECTEDACCOUNTS_DB_PASSWORD: vault:databases/data/psql/protectedaccounts/baku/reader#db.password
+
+PALLADIUM_DB_USER: vault:databases/data/psql/palladium/baku/reader#db.username
+PALLADIUM_DB_PASSWORD: vault:databases/data/psql/palladium/baku/reader#db.password
+
+PEPPERMINT_DB_USER: vault:databases/data/psql/peppermint/baku/reader#db.username
+PEPPERMINT_DB_PASSWORD: vault:databases/data/psql/peppermint/baku/reader#db.password
+
+PLATINUM_DB_USER: vault:databases/data/psql/platinum/baku/reader#db.username
+PLATINUM_DB_PASSWORD: vault:databases/data/psql/platinum/baku/reader#db.password
+
+PLUMBUM_DB_USER: vault:databases/data/psql/plumbum/baku/reader#db.username
+PLUMBUM_DB_PASSWORD: vault:databases/data/psql/plumbum/baku/reader#db.password
+
+PLUTONIUM_DB_USER: vault:databases/data/psql/plutonium/baku/reader#db.username
+PLUTONIUM_DB_PASSWORD: vault:databases/data/psql/plutonium/baku/reader#db.password
+
+PRASEODYMIUM_DB_USER: vault:databases/data/psql/praseodymium/baku/reader#db.username
+PRASEODYMIUM_DB_PASSWORD: vault:databases/data/psql/praseodymium/baku/reader#db.password
+
+PRODUCT_DB_USER: vault:databases/data/psql/product/baku/reader#db.username
+PRODUCT_DB_PASSWORD: vault:databases/data/psql/product/baku/reader#db.password
+
+RADON_DB_USER: vault:databases/data/psql/radon/baku/reader#db.username
+RADON_DB_PASSWORD: vault:databases/data/psql/radon/baku/reader#db.password
+
+REDSHIFT_DWH_PASSWORD: vault:databases/data/redshift/n26-dwh/default/master#db.password
+REDSHIFT_DWH_USER: vault:databases/data/redshift/n26-dwh/default/master#db.username
+
+SAMARIUM_DB_USER: vault:databases/data/psql/samarium/baku/reader#db.username
+SAMARIUM_DB_PASSWORD: vault:databases/data/psql/samarium/baku/reader#db.password
+
+SCANDIUM_DB_USER: vault:databases/data/psql/scandium/baku/reader#db.username
+SCANDIUM_DB_PASSWORD: vault:databases/data/psql/scandium/baku/reader#db.password
+
+SF_CONSUMER_KEY: vault:external_services/data/salesforce/baku#consumer_key
+SF_CONSUMER_SECRET: vault:external_services/data/salesforce/baku#consumer_secret
+SF_SECURITY_TOKEN: vault:external_services/data/salesforce/baku#security_token
+SF_PASSWORD: vault:external_services/data/salesforce/baku#password
+SF_USER: vault:external_services/data/salesforce/baku#username
+
+SILICIUM_DB_USER: vault:databases/data/psql/silicium/baku/reader#db.username
+SILICIUM_DB_PASSWORD: vault:databases/data/psql/silicium/baku/reader#db.password
+
+SOPRANIUM_DB_USER: vault:databases/data/psql/sopranium/baku/reader#db.username
+SOPRANIUM_DB_PASSWORD: vault:databases/data/psql/sopranium/baku/reader#db.password
+
+SORBITOL_DB_USER: vault:databases/data/psql/sorbitol/baku/reader#db.username
+SORBITOL_DB_PASSWORD: vault:databases/data/psql/sorbitol/baku/reader#db.password
+
+STIBIUM_DB_USER: vault:databases/data/psql/stibium/baku/reader#db.username
+STIBIUM_DB_PASSWORD: vault:databases/data/psql/stibium/baku/reader#db.password
+
+STRONTIUM_DB_USER: vault:databases/data/psql/strontium/baku/reader#db.username
+STRONTIUM_DB_PASSWORD: vault:databases/data/psql/strontium/baku/reader#db.password
+
+SUGAR_DB_USER: vault:databases/data/psql/sugar/baku/reader#db.username
+SUGAR_DB_PASSWORD: vault:databases/data/psql/sugar/baku/reader#db.password
+
+TAURINE_DB_USER: vault:databases/data/psql/taurine/baku/reader#db.password
+TAURINE_DB_PASSWORD: vault:databases/data/psql/taurine/baku/reader#db.password
+
+TECHNETIUM_DB_USER: vault:databases/data/psql/technetium/baku/reader#db.username
+TECHNETIUM_DB_PASSWORD: vault:databases/data/psql/technetium/baku/reader#db.password
+
+TELLURIUM_DB_USER: vault:databases/data/psql/tellurium/baku/reader#db.username
+TELLURIUM_DB_PASSWORD: vault:databases/data/psql/tellurium/baku/reader#db.password
+
+THALLIUM_DB_USER: vault:databases/data/psql/thallium/baku/reader#db.username
+THALLIUM_DB_PASSWORD: vault:databases/data/psql/thallium/baku/reader#db.password
+
+THULIUM_DB_USER: vault:databases/data/psql/thulium/baku/reader#db.username
+THULIUM_DB_PASSWORD: vault:databases/data/psql/thulium/baku/reader#db.password
+
+TROY_DB_USER: vault:databases/data/psql/troy/baku/reader#db.username
+TROY_DB_PASSWORD: vault:databases/data/psql/troy/baku/reader#db.password
+
+URANIUM_DB_USER: vault:databases/data/psql/uranium/baku/reader#db.username
+URANIUM_DB_PASSWORD: vault:databases/data/psql/uranium/baku/reader#db.password
+
+WOLFRAMIUM_DB_USER: vault:databases/data/psql/wolframium/baku/reader#db.username
+WOLFRAMIUM_DB_PASSWORD: vault:databases/data/psql/wolframium/baku/reader#db.password
+
+YTTRIUM_DB_USER: vault:databases/data/psql/yttrium/baku/reader#db.username
+YTTRIUM_DB_PASSWORD: vault:databases/data/psql/yttrium/baku/reader#db.password
+
+ZINCUM_DB_USER: vault:databases/data/psql/zincum/baku/reader#db.username
+ZINCUM_DB_PASSWORD: vault:databases/data/psql/zincum/baku/reader#db.password
+
+ZIRCONIUM_DB_USER: vault:databases/data/psql/zirconium/baku/reader#db.username
+ZIRCONIUM_DB_PASSWORD: vault:databases/data/psql/zirconium/baku/reader#db.password
+
+ZURICH_DB_USER: vault:databases/data/psql/zurich/baku/reader#db.username
+ZURICH_DB_PASSWORD: vault:databases/data/psql/zurich/baku/reader#db.password
+
+KHOROS_CARE_USERNAME: vault:services/data/baku/khoros_care#username
+KHOROS_CARE_PASSWORD: vault:services/data/baku/khoros_care#password

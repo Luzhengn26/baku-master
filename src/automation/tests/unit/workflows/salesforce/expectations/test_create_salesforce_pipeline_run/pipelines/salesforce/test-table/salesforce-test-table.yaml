@@ -1,0 +1,209 @@
+name: Salesforce_Test_Table
+schedule: 12-59/15 * * * *
+owner: test@test.test
+tags:
+- Import
+- Salesforce
+description: Extract data from Salesforce "test_table" object.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1
+  memory: 1Gb
+jobs:
+  extract-salesforce-table:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: test_table
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Salesforce_Test_Table
+      source_job_name:
+      - extract-salesforce-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 10
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - row_data.test_column_a
+        - row_data.test_column_b
+        - row_data.test_column_c
+        - row_data.test_column_d
+        - row_data.test_column_e
+        - row_data.test_column_f
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_test_table_table.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_test_table
+        table_name_suffixes:
+        - landing
+        - current
+        - history
+        view_schema: etl_reporting
+        view_name: salesforce_test_table
+        view_aliases:
+        - name: test_column_a
+          alias: test_column_a
+          description: This is a test column A
+        - name: test_column_b
+          alias: test_column_b
+          description: This is a test column B
+        - name: test_column_c
+          alias: test_column_c
+          description: '@This is a test column C which''s weird chars!'
+        - name: test_column_d
+          alias: test_column_d
+          description: This is a test column D
+        - name: test_column_e
+          alias: test_column_e
+          description: This is a test column E
+        - name: test_column_f
+          alias: test_column_f
+          description: This is a test column F
+        - name: batch_id
+          alias: batch_id
+          description: Baku Batch ID
+        - name: etl_updated
+          alias: etl_updated
+          description: Baku Updated Timestamp
+        sortkeys: ['test_column_a']
+        distkey: test_column_a
+
+        source_primary_keys: ['test_column_a']
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_test_table_landing
+      manifest_path: salesforce/Salesforce_Test_Table/import-to-redshift/manifest
+      source_pipeline_name: Salesforce_Test_Table
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - test_column_a
+      - test_column_b
+      - test_column_c
+      - test_column_d
+      - test_column_e
+      - test_column_f
+      - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_test_table
+        primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_salesforce_test_table_view.sql.jinja2

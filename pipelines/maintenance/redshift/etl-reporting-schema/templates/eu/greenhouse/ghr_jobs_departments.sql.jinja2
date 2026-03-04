@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_jobs_departments CASCADE;
+
+CREATE VIEW etl_reporting.ghr_jobs_departments AS
+SELECT
+    id,
+    job_id,
+    department_id,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_jobs_departments
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_jobs_departments OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_jobs_departments TO {{ reader }};
+{%- endfor %}

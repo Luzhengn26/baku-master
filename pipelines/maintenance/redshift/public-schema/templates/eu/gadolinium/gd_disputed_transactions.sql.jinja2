@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.gd_disputed_transactions CASCADE;
+
+CREATE VIEW public.gd_disputed_transactions  AS
+SELECT
+    gd.audit_rev_timestamp,
+    gd.audit_operation,
+
+    gd.chargeback_request_id,
+    gd.transaction_id::VARCHAR(256),
+    gd.transaction_link_id::VARCHAR(256),
+    gd.transaction_type,
+    gd.user_id::VARCHAR(256),
+    gd.status,
+    gd.bo_ticket,
+    gd.created,
+    gd.updated,
+
+    gd.etl_updated
+FROM etl_reporting.gadolinium_disputed_transactions AS gd
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gd_disputed_transactions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gd_disputed_transactions TO {{ reader }};
+{%- endfor %}

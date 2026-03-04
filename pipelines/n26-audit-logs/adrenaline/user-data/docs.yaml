@@ -1,0 +1,63 @@
+name: adrenaline_user_data
+description: Table that keeps user data for which reverification process should be
+  started
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: UUID of the N26 user
+- name: kyc_completed
+  description: Timestamp when the KYC was completed
+- name: reverification_initialised
+  description: Timestamp when the reverification process was created and state set
+    to IN_REVERIFICATION
+- name: customer_risk_level
+  description: CRR mapped to one of enam values (LOW | MEDIUM | HIGH)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated for the last time
+- name: tin_valid
+  description: Indicates if the TIN is valid or not
+- name: id_document_valid
+  description: Indicates if the ID document is valid or not
+- name: business_customer
+  description: Indicates if the customer is a business customer
+- name: tnc_country
+  description: Country for which the user accepted the T&Cs
+- name: legal_entity_country
+  description: Country of the legal entity
+- name: reverification_required
+  description: Indicates if the customer has to do a re-verification process of the
+    type specified
+- name: id_expiry_date
+  description: Timestamp when the legal document is expiring
+- name: user_deceased
+  description: Indicates if the user is deceased
+- name: reverification_completed
+  description: Timestamp when the reverification process was completed
+- name: legal_entity_migration_completed
+  description: Timestamp when the legal entity migration was completed
+- name: last_process_completed_at
+  description: Timestamp when the last reverification process was completed
+- name: status
+  description: This column still needs a description
+- name: opened_at
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: boit22_reverification_required
+  description: Indicates if the customer has to do the BoIT22 re-verification
+- name: reverification_enabled
+  description: Used for the rollout, to specify which users should be put into the
+    reverification process
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

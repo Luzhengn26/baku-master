@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.vinyl_journal_entries CASCADE;
+
+CREATE VIEW public.vinyl_journal_entries AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    entry_id,
+    entry_sequence,
+    created,
+    updated,
+    ledger_transaction_id,
+    global_transaction_id,
+    account_id,
+    gl_account_id,
+    amount,
+    entry_type,
+    status,
+    legal_entity,
+    currency,
+    external_id,
+    external_accepted_at,
+    creation_date,
+    value_date,
+    original_value_date,
+    reversed_entry_id,
+    --user_info_data,
+    booking_code_id,
+    booking_code_type,
+    account_product_id,
+    --notes,
+    account_transaction_order,
+    use_case,
+    partition_key,
+    gl_account_role,
+    etl_updated
+FROM etl_reporting.vinyl_journal_entries
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_journal_entries OWNER TO {{ default_owner }};

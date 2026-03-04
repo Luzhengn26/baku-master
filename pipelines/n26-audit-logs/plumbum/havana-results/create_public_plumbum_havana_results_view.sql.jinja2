@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.plumbum_havana_results CASCADE;
+
+CREATE VIEW public.plumbum_havana_results AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    transaction_id,
+    risk_score,
+    features,
+    created,
+    etl_updated
+FROM etl_reporting.plumbum_havana_results
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.plumbum_havana_results OWNER TO {{ default_owner }};

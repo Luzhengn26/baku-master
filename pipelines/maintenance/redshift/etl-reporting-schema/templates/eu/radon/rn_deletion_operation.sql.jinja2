@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.rn_deletion_operation CASCADE;
+
+CREATE VIEW etl_reporting.rn_deletion_operation  AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    replace(event, '"', '\'') AS event, -- noqa: PRS, LXR
+    status,
+    data,
+    execute,
+    condition_name
+FROM etl_reporting.radon_deletion_operation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.rn_deletion_operation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.rn_deletion_operation TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,68 @@
+DROP VIEW IF EXISTS sys.stl_query_all;
+
+CREATE VIEW sys.stl_query_all AS
+WITH modulated AS (
+    SELECT
+        sq.userid,
+        sq.query,
+        sq.label::varchar(320),
+        sq.xid,
+        sq.pid,
+        sq.database::varchar(32),
+        sq.querytxt::varchar(4000),
+        sq.starttime,
+        sq.endtime,
+        sq.aborted,
+        sq.insert_pristine,
+        sq.concurrency_scaling_status,
+        CASE
+            WHEN sq.querytxt LIKE '-- {"app": "baku"%' THEN LTRIM(LTRIM(SPLIT_PART(sq.querytxt, '} ', 1) || '}', '-- '), '/* ')
+            WHEN sq.querytxt LIKE '/* {"app": "dbt"%' OR sq.querytxt LIKE '/* {"app": "OpenMetadata"%' THEN REPLACE(LTRIM(LTRIM(SPLIT_PART(sq.querytxt, '} */', 1) || '}', '-- '), '/* '), '\\\\', '\\')
+            WHEN sq.querytxt LIKE '-- /* partner: "metabase", %' THEN '{"app": "metabase",' || SPLIT_PART(SPLIT_PART(sq.querytxt, '} */', 1) || '}', 'partner: "metabase", {', 2)
+            ELSE '{}'
+        END AS metadata
+    FROM stl_query AS sq
+    LEFT JOIN sys.stl_query_hist AS h
+        USING (query, starttime)
+    WHERE h.query IS NULL
+)
+SELECT
+    h.userid,
+    h.query,
+    h.label,
+    h.xid,
+    h.pid,
+    h.database,
+    h.querytxt,
+    h.starttime,
+    h.endtime,
+    h.aborted,
+    h.insert_pristine,
+    h.concurrency_scaling_status,
+    h.metadata
+FROM sys.stl_query_hist AS h
+
+UNION ALL
+
+SELECT
+    userid,
+    query,
+    label,
+    xid,
+    pid,
+    database,
+    querytxt,
+    starttime,
+    endtime,
+    aborted,
+    insert_pristine,
+    concurrency_scaling_status,
+    CASE
+        WHEN CAN_JSON_PARSE(metadata) THEN JSON_PARSE(metadata)
+        ELSE JSON_PARSE('{}')
+    END AS metadata
+FROM modulated;
+
+ALTER TABLE sys.stl_query_all OWNER TO {{ default_owner }};
+
+GRANT SELECT ON sys.stl_query_all TO GROUP admins;

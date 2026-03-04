@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS public.uranium_campaign_country CASCADE;
+
+CREATE VIEW public.uranium_campaign_country AS
+SELECT
+    campaign_id,
+    country,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_campaign_country
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_campaign_country OWNER TO {{ default_owner }};

@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date            DATE,
+    partner_id      VARCHAR(4000),
+    partner_name    VARCHAR(4000),
+    partner_country VARCHAR(4000),
+    shared_id       VARCHAR(4000),
+    ad_id           VARCHAR(4000),
+    ad_name         VARCHAR(4000),
+    ip_country      VARCHAR(4000),
+    raw_clicks      DECIMAL(10,1),
+    clicks          DECIMAL(10,1),
+    actions         DECIMAL(10,1),
+    actions_cost    DECIMAL(10,2),
+    total_cost      DECIMAL(10,2),
+    batch_id        VARCHAR(36) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

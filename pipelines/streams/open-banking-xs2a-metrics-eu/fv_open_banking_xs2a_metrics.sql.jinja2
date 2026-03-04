@@ -1,0 +1,32 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    shard_id                                    CHARACTER VARYING(20) NOT NULL ENCODE ZSTD,
+    sequence_number                             CHARACTER VARYING(56) NOT NULL ENCODE ZSTD,
+    interface                                   CHARACTER VARYING(32) ENCODE ZSTD,
+    id                                          CHARACTER VARYING(36) ENCODE ZSTD,
+    type                                        CHARACTER VARYING(64) ENCODE ZSTD,
+    user_id                                     CHARACTER VARYING(36) ENCODE ZSTD,
+    tpp_name                                    CHARACTER VARYING(64) ENCODE ZSTD,
+    tpp_role                                    CHARACTER VARYING(8) ENCODE ZSTD,
+    time_seconds                                BIGINT ENCODE ZSTD,
+    time_nanos                                  BIGINT ENCODE ZSTD,
+    status_code                                 INTEGER ENCODE ZSTD,
+    error_message                               CHARACTER VARYING(174) ENCODE ZSTD,
+    payment_information_payment_type            CHARACTER VARYING(36) ENCODE ZSTD,
+    payment_information_payment_service         CHARACTER VARYING(36) ENCODE ZSTD,
+    payment_information_amount_currency_code    CHARACTER VARYING(10) ENCODE ZSTD,
+    payment_information_amount_units            BIGINT ENCODE ZSTD,
+    payment_information_amount_nanos            BIGINT ENCODE ZSTD,
+    payment_information_account_id              CHARACTER VARYING(36) ENCODE ZSTD,
+    payment_information_payment_id              CHARACTER VARYING(36) ENCODE ZSTD,
+    payment_information_payment_initiation_id   CHARACTER VARYING(36) ENCODE ZSTD,
+    payment_information_certification_id        CHARACTER VARYING(36) ENCODE ZSTD,
+    account_information_account_id              CHARACTER VARYING(36) ENCODE ZSTD,
+    transaction_information_transaction_id      CHARACTER VARYING(36) ENCODE ZSTD,
+    tpp_id                                      CHARACTER VARYING(36) ENCODE ZSTD,
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                                 TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTKEY (id)
+SORTKEY (time_seconds);
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO {{ default_owner }};

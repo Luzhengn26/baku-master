@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.gsheets_onboarding_funnel_screen_transition CASCADE;
+
+CREATE VIEW public.gsheets_onboarding_funnel_screen_transition AS
+SELECT
+    screen_id,
+    next_screen_id,
+    is_anchor,
+    app_version_valid_from,
+    app_version_valid_to,
+    is_deu,
+    is_fra,
+    is_esp,
+    is_ita,
+    is_roe,
+    path_name,
+    etl_updated
+FROM etl_reporting.gsheets_onboarding_funnel_screen_transition
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_onboarding_funnel_screen_transition OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_onboarding_funnel_screen_transition TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_onboarding_funnel_screen_transition
+ORDER BY screen_id LIMIT 0;

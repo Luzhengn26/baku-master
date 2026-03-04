@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    loannumber                              BIGINT,
+    applicationindexnumber                  BIGINT,
+    identifier                              BIGINT,
+    consumergroup_identifier                BIGINT,
+    accordingadvice                         VARCHAR(2),
+    divorced                                VARCHAR(2),
+    existedinoriginalloan                   VARCHAR(2),
+    identifierexternal                      BIGINT,
+    maritalstatedisbanded                   VARCHAR(256),
+    numberofchildrenunder21years            BIGINT,
+    origin                                  VARCHAR(256),
+    pensiondate                             TIMESTAMP WITHOUT TIME ZONE,
+    educationallevel                        VARCHAR(256),
+    datelastpersonalcheck                   TIMESTAMP WITHOUT TIME ZONE,
+    divorceddate                            TIMESTAMP WITHOUT TIME ZONE,
+    maincodebtor                            VARCHAR(2),
+    maincustomer                            VARCHAR(2),
+    maritalstate                            VARCHAR(256),
+    socialsecuritynumber                    VARCHAR(256),
+    birthplace                              VARCHAR(256),
+    hasothermortgagewithincommerciallabel   VARCHAR(2),
+    batch_id                                VARCHAR(256) NOT NULL,
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                         VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.pb_kyc_embargo CASCADE;
+
+CREATE VIEW etl_reporting.pb_kyc_embargo  AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    status,
+    kyc_type,
+    user_id::VARCHAR(256) AS user_id,
+    reason_for_hit,
+    info4c_row,
+    raw_message,
+    REPLACE(notes, '\n', ' ') AS notes
+FROM etl_reporting.plumbum_kyc_embargo
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pb_kyc_embargo OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pb_kyc_embargo TO {{ reader }};
+{%- endfor %}

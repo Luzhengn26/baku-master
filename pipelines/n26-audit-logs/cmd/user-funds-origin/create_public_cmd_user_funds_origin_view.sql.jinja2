@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.customer_user_funds_origin CASCADE;
+
+CREATE VIEW public.customer_user_funds_origin AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    --funds_origin,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.customer_user_funds_origin
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_user_funds_origin OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.customer_user_funds_origin TO {{ reader }};
+{%- endfor %}

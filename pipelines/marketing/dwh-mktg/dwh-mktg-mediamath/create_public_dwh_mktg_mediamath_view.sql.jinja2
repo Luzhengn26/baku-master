@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.dwh_mktg_mediamath CASCADE;
+CREATE VIEW public.dwh_mktg_mediamath AS
+SELECT
+    date_dd,
+    advertiser_name,
+    advertiser_id,
+    campaign_name,
+    campaign_id,
+    strategy_name,
+    strategy_id,
+    impressions_nn,
+    clicks_nn,
+    total_conversions_nn,
+    total_spend_nn,
+    total_spend_cpm_nn,
+    total_spend_cpa_nn,
+    total_spend_cpc_nn,
+    ctr_nn,
+    post_view_conversions_nn,
+    created_dd,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.dwh_mktg_mediamath
+WHERE  etl_updated = (SELECT MAX(etl_updated) FROM etl_reporting.dwh_mktg_mediamath )
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_mktg_mediamath OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.dwh_mktg_mediamath TO {{ reader }};
+{% endfor %}

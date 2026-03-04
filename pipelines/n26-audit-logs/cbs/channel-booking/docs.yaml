@@ -1,0 +1,42 @@
+name: cbs_channel_booking
+description: cbs_channel_booking contains all the channel bookings that we post to
+  mambu.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: transaction_id
+  description: associated transaction id of booking
+- name: action_id
+  description: action associated with each booking
+- name: user_account_number
+  description: ''
+- name: channel_id
+  description: Channel Id
+- name: mambu_transaction_id
+  description: This column still needs a description
+- name: user_id
+  description: ''
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: account_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: created_etl
+  description: record created timestamp
+- name: updated_etl
+  description: record updated timestamp
+- name: value_date
+  description: Value date used for booking
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

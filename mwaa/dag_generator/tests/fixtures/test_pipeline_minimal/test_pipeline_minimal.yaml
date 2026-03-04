@@ -1,0 +1,9 @@
+name: Minimal_Pipeline
+schedule: "@daily"
+tags:
+- airflow
+regions:
+- fra
+jobs:
+  simple-job:
+    job_type: TestJob

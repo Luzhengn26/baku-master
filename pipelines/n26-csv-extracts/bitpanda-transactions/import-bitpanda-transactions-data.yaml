@@ -1,0 +1,188 @@
+name: Import_Bitpanda_Transactions_Data
+schedule: "40 19 * * *"
+owner: moses.stevens@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - bitpanda_transactions
+description: Import delimiter separated files for table bitpanda_transactions from s3:/n26-etl/@data_services/fargo/bitpanda/*.csv
+regions:
+  - fra
+resources:
+  cpu: 900m
+  memory: 232Mi
+jobs:
+  create-bitpanda-transactions-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_etl_reporting_bitpanda_transactions_view.sql.jinja2
+      - create_bitpanda_transactions_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: bitpanda_transactions_raw
+        view_schema: etl_reporting
+        view_name: bitpanda_transactions
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: none
+        diststyle: ALL
+
+  extract-bitpanda-transactions-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/bitpanda/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-bitpanda-transactions-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-bitpanda-transactions-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Bitpanda_Transactions_Data
+      source_job_name:
+        - extract-bitpanda-transactions-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - fiat_amount
+          - fee
+          - b2b2c_sourcing_fee
+          - b2b2c_fees_after_cost
+          - b2b2c_revenue_share_perc
+          - payout_partner
+          - pid
+          - status
+          - entry_timestamp
+          - type
+          - bp_user_id
+          - external_transaction_id
+          - cryptocoin_name
+          - asset_type
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - fiat_amount
+          - fee
+          - b2b2c_sourcing_fee
+          - b2b2c_fees_after_cost
+          - b2b2c_revenue_share_perc
+          - payout_partner
+          - pid
+          - status
+          - entry_timestamp
+          - type
+          - bp_user_id
+          - external_transaction_id
+          - cryptocoin_name
+          - asset_type
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-bitpanda-transactions-table
+      - transform-bitpanda-transactions-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bitpanda_transactions_raw
+      manifest_path: bitpanda_transactions_raw/Import_Bitpanda_Transactions_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Bitpanda_Transactions_Data
+      source_job_name: transform-bitpanda-transactions-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - fiat_amount
+          - fee
+          - b2b2c_sourcing_fee
+          - b2b2c_fees_after_cost
+          - b2b2c_revenue_share_perc
+          - payout_partner
+          - pid
+          - status
+          - entry_timestamp
+          - type
+          - bp_user_id
+          - external_transaction_id
+          - cryptocoin_name
+          - asset_type
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-bitpanda-transactions-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_bitpanda_transactions_view.sql.jinja2

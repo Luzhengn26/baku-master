@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.samarium_thread_state CASCADE;
+
+CREATE VIEW public.samarium_thread_state AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    thread_id,
+    created,
+    updated,
+    status,
+    last_message_id,
+
+    etl_updated
+FROM etl_reporting.samarium_thread_state
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.samarium_thread_state OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.samarium_thread_state TO {{ reader }};
+{%- endfor %}

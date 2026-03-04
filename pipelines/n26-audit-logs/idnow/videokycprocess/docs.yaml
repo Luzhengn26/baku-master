@@ -1,0 +1,60 @@
+name: idnow_videokycprocess
+description: Table contains data for the Verifications Process(KYC, POA) performed
+  with IDnow.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier
+- name: user_id
+  description: Unique user identifier used across N26.
+- name: idnow_token
+  description: ''
+- name: created
+  description: Unix timestamp indicates when the row was created
+- name: updated
+  description: Unix timestamp indicates when the row was updated
+- name: status
+  description: Status of the video KYC
+- name: reason
+  description: Reason that supplements status column.
+- name: result_fetch_count
+  description: To be updated
+- name: result_fetch_ts
+  description: To be updated
+- name: kalium_process_id
+  description: ID joinable to kalium_processes
+- name: downloaded
+  description: To be updated
+- name: download_retries
+  description: ''
+- name: device_token
+  description: ''
+- name: type
+  description: Process Type [KYC, SELFIE_VERIFICATION]
+- name: is_address_validated
+  description: Document address was validated by idnow.
+- name: idnow_code
+  description: ''
+- name: company_id
+  description: Company identifier used for branch mapping in IDNow processes
+- name: process_type
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: dowload_retries
+  description: To be updated
+- name: id_now_token_bigint
+  description: Hashed idnow token
+- name: user_created
+  description: user created timestamp, unique user identifier.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

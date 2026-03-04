@@ -1,0 +1,50 @@
+DROP VIEW IF EXISTS public_depr.salesforce_et4ae5__individualemailresult__c CASCADE;
+
+CREATE VIEW public_depr.salesforce_et4ae5__individualemailresult__c AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    --currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    et4ae5_clicked_c,
+    et4ae5_contact_id_c,
+    et4ae5_contact_c,
+    et4ae5_date_bounced_c,
+    et4ae5_date_opened_c,
+    et4ae5_date_sent_c,
+    et4ae5_date_unsubscribed_c,
+    --et4ae5_email_c,
+    et4ae5_from_address_c,
+    et4ae5_from_name_c,
+    et4ae5_hard_bounce_c,
+    --et4ae5_lead_id_c,
+    --et4ae5_lead_c,
+    et4ae5_merge_id_c,
+    et4ae5_number_of_total_clicks_c,
+    et4ae5_number_of_unique_clicks_c,
+    et4ae5_opened_c,
+    et4ae5_send_definition_c,
+    et4ae5_soft_bounce_c,
+    et4ae5_subject_line_c,
+    et4ae5_tracking_as_of_c,
+    et4ae5_triggered_send_definition_c,
+    et4ae5_email_asset_id_c,
+    et4ae5_email_id_c,
+    et4ae5_triggered_send_definition_name_c,
+    --et4ae5_campaign_member_id_c,
+    shadow_id_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting_depr.salesforce_et4ae5__individualemailresult__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.salesforce_et4ae5__individualemailresult__c OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.salesforce_et4ae5__individualemailresult__c TO {{ reader }};
+{%- endfor %}

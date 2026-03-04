@@ -1,0 +1,174 @@
+name: Test26_Device
+schedule: 29-59/30 * * * *
+owner: owner@owner.owner
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Test26
+description: Extract audit logs from Test26 and filter data from the "device" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+
+jobs:
+  transform-raw-to-csv-20241231235959:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Test26_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)device(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: \t
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data.id
+          - row_data.dropped_column
+          - row_data.n26_device_id
+          - row_data.n26_user_id
+          - row_data.public_key
+          - row_data.private_key_passphrase
+          - row_data.super_column
+          - row_data.status
+          - row_data.created
+          - row_data.updated
+          - row_data.key_type
+          - row_data.initial_paired_on
+          - row_data.repaired_on
+          - row_data.verified
+          - row_data.key
+          - row_data.value
+          - row_data.is_deleted
+          - row_data.tags
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ''
+  create-table-20241231235959:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../../audit_log_current_status.sql.jinja2
+        - create_test26_device_20241231235959_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: test26_device_20241231235959_audit_log
+        view_schema: etl_reporting
+        view_name: test26_device
+        source_primary_keys: ['id']
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  import-to-redshift-20241231235959:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-20241231235959
+      - transform-raw-to-csv-20241231235959
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: test26_device_20241231235959_audit_log
+      manifest_path: rdbms/Test26_Device/import-to-redshift-20241231235959/manifest
+      source_pipeline_name: Test26_Device
+      source_job_name: transform-raw-to-csv-20241231235959
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: 'warning'
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+        - EMPTYASNULL
+      copy_columns:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - dropped_column
+        - n26_device_id
+        - n26_user_id
+        - public_key
+        - private_key_passphrase
+        - super_column
+        - status
+        - created
+        - updated
+        - key_type
+        - initial_paired_on
+        - repaired_on
+        - verified
+        - key
+        - value
+        - is_deleted
+        - tags
+        - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        nullchar: ''
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20241231235959:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20241231235959
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_test26_device_view.sql.jinja2

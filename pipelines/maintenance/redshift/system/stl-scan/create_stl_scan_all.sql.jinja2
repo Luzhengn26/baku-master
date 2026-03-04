@@ -1,0 +1,90 @@
+DROP VIEW IF EXISTS sys.stl_scan_all;
+
+CREATE VIEW sys.stl_scan_all AS
+SELECT
+    hist.userid,
+    hist.query,
+    hist.slice,
+    hist.segment,
+    hist.step,
+    hist.starttime,
+    hist.endtime,
+    hist.tasknum,
+    hist.rows,
+    hist.bytes,
+    hist.fetches,
+    hist.type,
+    hist.tbl,
+    hist.is_rrscan,
+    hist.is_delayed_scan,
+    hist.rows_pre_filter,
+    hist.rows_pre_user_filter,
+    hist.perm_table_name,
+    hist.is_rlf_scan,
+    hist.is_rlf_scan_reason,
+    hist.num_em_blocks,
+    hist.checksum,
+    hist.runtime_filtering,
+    hist.scan_region,
+    hist.num_sortkey_as_predicate,
+    hist.row_fetcher_state,
+    hist.consumed_scan_ranges,
+    hist.work_stealing_reason,
+    hist.is_vectorized_scan,
+    hist.is_vectorized_scan_reason,
+    hist.row_fetcher_reason,
+    hist.topology_signature,
+    hist.use_tpm_partition,
+    hist.is_rrscan_expr,
+    hist.use_fwd_mtx_opt,
+    hist.scanned_mega_value
+FROM sys.stl_scan_hist AS hist
+
+UNION ALL
+
+SELECT
+    ss.userid,
+    ss.query,
+    ss.slice,
+    ss.segment,
+    ss.step,
+    ss.starttime,
+    ss.endtime,
+    ss.tasknum,
+    ss.rows,
+    ss.bytes,
+    ss.fetches,
+    ss.type,
+    ss.tbl,
+    ss.is_rrscan,
+    ss.is_delayed_scan,
+    ss.rows_pre_filter,
+    ss.rows_pre_user_filter,
+    ss.perm_table_name,
+    ss.is_rlf_scan,
+    ss.is_rlf_scan_reason,
+    ss.num_em_blocks,
+    ss.checksum,
+    ss.runtime_filtering,
+    ss.scan_region,
+    ss.num_sortkey_as_predicate,
+    ss.row_fetcher_state,
+    ss.consumed_scan_ranges,
+    ss.work_stealing_reason,
+    ss.is_vectorized_scan,
+    ss.is_vectorized_scan_reason,
+    ss.row_fetcher_reason,
+    ss.topology_signature,
+    ss.use_tpm_partition,
+    ss.is_rrscan_expr,
+    ss.use_fwd_mtx_opt,
+    ss.scanned_mega_value
+FROM pg_catalog.stl_scan AS ss
+LEFT JOIN sys.stl_scan_hist AS hist
+    USING (query, slice, segment, step)
+WHERE hist.userid IS NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE sys.stl_scan_all OWNER TO  {{ default_owner }};
+
+GRANT SELECT ON sys.stl_scan_all TO GROUP admins;

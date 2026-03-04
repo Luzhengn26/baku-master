@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.wdf_dwh_account_balance CASCADE;
+CREATE VIEW public.wdf_dwh_account_balance AS
+SELECT
+    company_code,
+    company_name,
+    accounting_period,
+    ledger_account_code,
+    ledger_account_name,
+    transaction_currency,
+    total_transaction_credit_amount,
+    total_transaction_debit_amount,
+    ending_balance,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.wdf_dwh_account_balance
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_dwh_account_balance OWNER TO data_admin;

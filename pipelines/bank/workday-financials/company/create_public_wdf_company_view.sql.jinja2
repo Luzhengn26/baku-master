@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.wdf_company CASCADE;
+CREATE VIEW public.wdf_company AS
+SELECT
+    raw_.company_id,
+    raw_.company_name,
+    raw_.active,
+    raw_.availability_date,
+    raw_.subtype,
+    raw_.currency,
+    raw_.primary_address,
+    raw_.primary_email_address,
+    raw_.worktag_type_id,
+    raw_.worktag_type_name,
+    raw_.account_set_code,
+    raw_.account_set_name,
+    raw_.level_01_company_hierarchy_id,
+    raw_.level_01_company_hierarchy_name,
+    raw_.level_02_company_hierarchy_id,
+    raw_.level_02_company_hierarchy_name,
+    raw_.level_03_company_hierarchy_id,
+    raw_.level_03_company_hierarchy_name,
+    raw_.level_04_company_hierarchy_id,
+    raw_.level_04_company_hierarchy_name,
+    raw_.level_05_company_hierarchy_id,
+    raw_.level_05_company_hierarchy_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_company_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_company_raw.company_id,
+        max(wdf_company_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_company_raw
+    GROUP BY wdf_company_raw.company_id
+) AS b
+    ON
+        raw_.company_id = b.company_id
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_company OWNER TO data_admin;

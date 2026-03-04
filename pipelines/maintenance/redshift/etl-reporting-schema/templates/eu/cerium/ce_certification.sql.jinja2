@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS etl_reporting.ce_certification CASCADE;
+
+CREATE VIEW etl_reporting.ce_certification  AS
+SELECT
+    ce.audit_rev_timestamp,
+    ce.audit_operation,
+
+    ce.id,
+    ce.created::TIMESTAMP WITHOUT TIME ZONE,
+    ce.updated::TIMESTAMP WITHOUT TIME ZONE,
+    ce.public_id::VARCHAR(64),
+    ce.n26_user_id AS user_id,
+    cmd_user.user_created,
+    ce.category::VARCHAR(256),
+    ce.push_message::VARCHAR(305),
+    ce.type::VARCHAR(256),
+    ce.payload::VARCHAR(4096),
+    ce.callback,
+    ce.ttl_in_seconds,
+    ce.process::VARCHAR(128),
+
+    ce.etl_updated
+FROM etl_reporting.cerium_certification AS ce
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ce.n26_user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ce_certification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ce_certification TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.carbonium_account_product_overrides CASCADE;
+
+CREATE VIEW public.carbonium_account_product_overrides AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    created,
+    updated,
+    product_overrides,
+    product_overrides_v2,
+    etl_updated
+FROM etl_reporting.carbonium_account_product_overrides
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.carbonium_account_product_overrides OWNER TO {{ default_owner }};

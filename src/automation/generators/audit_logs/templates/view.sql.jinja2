@@ -1,0 +1,14 @@
+DROP VIEW IF EXISTS {{ view_schema }}.{{ database }}_{{ source_table }} CASCADE;
+
+CREATE VIEW {{ view_schema }}.{{ database }}_{{ source_table }} AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    {%- for col in source_columns %}
+    --{{ col['column_name'] }},
+    {%- endfor %}
+    etl_updated
+FROM {{ current_state_view_schema }}.{{ database }}_{{ source_table }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema }}.{{ database }}_{{ source_table }} OWNER TO {% raw %}{{ default_owner }}{% endraw %};

@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    account_id,
+    space_name,
+    image_id,
+    is_primary,
+    status,
+    time_bucket,
+    is_locked,
+    external_id,
+    external_id_type,
+    is_card_attached,
+    is_event_published,
+    account_type,
+    legal_entity,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WHERE audit_operation != 'D';

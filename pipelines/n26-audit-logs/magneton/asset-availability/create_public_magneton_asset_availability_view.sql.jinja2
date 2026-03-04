@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.magneton_asset_availability CASCADE;
+
+CREATE VIEW public.magneton_asset_availability AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    isin,
+    country,
+    created,
+    updated,
+    is_enabled,
+    is_partner_active,
+    etl_updated
+FROM etl_reporting.magneton_asset_availability
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_asset_availability OWNER TO {{ default_owner }};

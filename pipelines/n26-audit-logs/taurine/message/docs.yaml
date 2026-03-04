@@ -1,0 +1,31 @@
+name: taurine_message
+description: Table storing message data coming from Cecabank and their outcomes.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: type
+  description: Type of the message.
+- name: status
+  description: Current status of the message.
+- name: message_id
+  description: Unique message identifier.
+- name: ach_reference_id
+  description: ACH reference ID.
+- name: rejection_reason
+  description: Reason for message rejection, if any.
+- name: created
+  description: Timestamp when the row was created. Defaults to the current timestamp.
+- name: updated
+  description: Timestamp when this row was last changed. Defaults to the current timestamp.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

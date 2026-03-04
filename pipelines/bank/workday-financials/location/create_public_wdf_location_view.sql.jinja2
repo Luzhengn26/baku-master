@@ -1,0 +1,44 @@
+DROP VIEW IF EXISTS public.wdf_location CASCADE;
+CREATE VIEW public.wdf_location AS
+SELECT
+    raw_.location_id,
+    raw_.location_name,
+    raw_.active,
+    raw_.location_usage_id,
+    raw_.location_usage_name,
+    raw_.location_type_id,
+    raw_.location_type_name,
+    raw_.location_time_profile_id,
+    raw_.location_time_profile_name,
+    raw_.location_locale_id,
+    raw_.location_locale_name,
+    raw_.location_display_language_id,
+    raw_.location_display_language_name,
+    raw_.location_time_zone_id,
+    raw_.location_time_zone_name,
+    raw_.location_currency,
+    raw_.location_external_name,
+    raw_.location_primary_address,
+    raw_.level_01_location_hierarchy_id,
+    raw_.level_01_location_hierarchy_name,
+    raw_.level_02_location_hierarchy_id,
+    raw_.level_02_location_hierarchy_name,
+    raw_.level_03_location_hierarchy_id,
+    raw_.level_03_location_hierarchy_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_location_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_location_raw.location_id,
+        max(wdf_location_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_location_raw
+    GROUP BY wdf_location_raw.location_id
+) AS b
+    ON
+        raw_.location_id = b.location_id
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_location OWNER TO data_admin;

@@ -1,0 +1,385 @@
+name: Salesforce_Messagingsession
+schedule: 5 * * * *
+owner: sinisa.markovic@n26.com
+tags:
+- Import
+- Salesforce
+description: Extract data from Salesforce "messagingsession" object.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1
+  memory: 1Gb
+jobs:
+  extract-salesforce-table:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: messagingsession
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Salesforce_Messagingsession
+      source_job_name:
+      - extract-salesforce-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 10
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - row_data.Id
+        - row_data.OwnerId
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.RecordTypeId
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.MessagingChannelId
+        - row_data.MessagingEndUserId
+        - row_data.Status
+        - row_data.CaseId
+        - row_data.LeadId
+        - row_data.OpportunityId
+        - row_data.AcceptTime
+        - row_data.StartTime
+        - row_data.EndTime
+        - row_data.Origin
+        - row_data.AgentType
+        - row_data.SessionKey
+        - row_data.TargetUserId
+        - row_data.ChannelGroup
+        - row_data.ChannelIntent
+        - row_data.ChannelLocale
+        - row_data.EndUserAccountId
+        - row_data.EndUserContactId
+        - row_data.ChannelType
+        - row_data.ChannelName
+        - row_data.ChannelKey
+        - row_data.PreviewDetails
+        - row_data.EndUserMessageCount
+        - row_data.AgentMessageCount
+        - row_data.ChannelEndUserFormula
+        - row_data.BackOfficeTicket__c
+        - row_data.Dash26_Einstein_Link__c
+        - row_data.RecordTypeDeveloperName__c
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_messagingsession_table.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_messagingsession
+        table_name_suffixes:
+        - landing
+        - current
+        - history
+        view_schema: etl_reporting
+        view_name: salesforce_messagingsession
+        view_aliases:
+        - name: Id
+          alias: id
+          description: 'Messaging Session ID'
+        - name: OwnerId
+          alias: owner_id
+          description: 'Owner ID'
+        - name: IsDeleted
+          alias: is_deleted
+          description: 'Deleted'
+        - name: Name
+          alias: name
+          description: 'Messaging Session Name'
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+          description: 'Currency ISO Code'
+        - name: RecordTypeId
+          alias: record_type_id
+          description: 'Record Type ID'
+        - name: CreatedDate
+          alias: created_date
+          description: 'Created Date'
+        - name: CreatedById
+          alias: created_by_id
+          description: 'Created By ID'
+        - name: LastModifiedDate
+          alias: last_modified_date
+          description: 'Last Modified Date'
+        - name: LastModifiedById
+          alias: last_modified_by_id
+          description: 'Last Modified By ID'
+        - name: SystemModstamp
+          alias: system_modstamp
+          description: 'System Modstamp'
+        - name: LastViewedDate
+          alias: last_viewed_date
+          description: 'Last Viewed Date'
+        - name: LastReferencedDate
+          alias: last_referenced_date
+          description: 'Last Referenced Date'
+        - name: MessagingChannelId
+          alias: messaging_channel_id
+          description: 'Messaging Channel ID'
+        - name: MessagingEndUserId
+          alias: messaging_end_user_id
+          description: 'Messaging User ID'
+        - name: Status
+          alias: status
+          description: 'Status'
+        - name: CaseId
+          alias: case_id
+          description: 'Case ID'
+        - name: LeadId
+          alias: lead_id
+          description: 'Lead ID'
+        - name: OpportunityId
+          alias: opportunity_id
+          description: 'Opportunity ID'
+        - name: AcceptTime
+          alias: accept_time
+          description: 'Accept Time'
+        - name: StartTime
+          alias: start_time
+          description: 'Start Time'
+        - name: EndTime
+          alias: end_time
+          description: 'End Time'
+        - name: Origin
+          alias: origin
+          description: 'Origin'
+        - name: AgentType
+          alias: agent_type
+          description: 'Agent Type'
+        - name: SessionKey
+          alias: session_key
+          description: 'Session Key'
+        - name: TargetUserId
+          alias: target_user_id
+          description: 'User ID'
+        - name: ChannelGroup
+          alias: channel_group
+          description: 'Group'
+        - name: ChannelIntent
+          alias: channel_intent
+          description: 'Intent'
+        - name: ChannelLocale
+          alias: channel_locale
+          description: 'Locale'
+        - name: EndUserAccountId
+          alias: end_user_account_id
+          description: 'Account ID'
+        - name: EndUserContactId
+          alias: end_user_contact_id
+          description: 'Contact ID'
+        - name: ChannelType
+          alias: channel_type
+          description: 'Channel Type'
+        - name: ChannelName
+          alias: channel_name
+          description: 'Channel Name'
+        - name: ChannelKey
+          alias: channel_key
+          description: 'Channel Key'
+        - name: PreviewDetails
+          alias: preview_details
+          description: 'Preview Details'
+        - name: EndUserMessageCount
+          alias: end_user_message_count
+          description: 'End User Message Count'
+        - name: AgentMessageCount
+          alias: agent_message_count
+          description: 'Agent Message Count'
+        - name: ChannelEndUserFormula
+          alias: channel_end_user_formula
+          description: 'Concatenated Messaging Channel and Messaging User'
+        - name: BackOfficeTicket__c
+          alias: back_office_ticket_c
+          description: 'Back-Office Ticket'
+        - name: Dash26_Einstein_Link__c
+          alias: dash26_einstein_link_c
+          description: 'Dash26 Einstein Link'
+        - name: RecordTypeDeveloperName__c
+          alias: record_type_developer_name_c
+          description: 'Record Type Developer Name'
+        - name: batch_id
+          alias: batch_id
+          description: Baku Batch ID
+        - name: etl_updated
+          alias: etl_updated
+          description: Baku Updated Timestamp
+        sortkeys:
+        - Id
+        distkey: Id
+        source_primary_keys:
+        - Id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_messagingsession_landing
+      manifest_path: salesforce/Salesforce_Messagingsession/import-to-redshift/manifest
+      source_pipeline_name: Salesforce_Messagingsession
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - OwnerId
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - RecordTypeId
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastViewedDate
+      - LastReferencedDate
+      - MessagingChannelId
+      - MessagingEndUserId
+      - Status
+      - CaseId
+      - LeadId
+      - OpportunityId
+      - AcceptTime
+      - StartTime
+      - EndTime
+      - Origin
+      - AgentType
+      - SessionKey
+      - TargetUserId
+      - ChannelGroup
+      - ChannelIntent
+      - ChannelLocale
+      - EndUserAccountId
+      - EndUserContactId
+      - ChannelType
+      - ChannelName
+      - ChannelKey
+      - PreviewDetails
+      - EndUserMessageCount
+      - AgentMessageCount
+      - ChannelEndUserFormula
+      - BackOfficeTicket__c
+      - Dash26_Einstein_Link__c
+      - RecordTypeDeveloperName__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_messagingsession
+        primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_salesforce_messagingsession_view.sql.jinja2

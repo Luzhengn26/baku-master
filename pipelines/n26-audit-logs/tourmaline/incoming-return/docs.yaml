@@ -1,0 +1,105 @@
+name: tourmaline_incoming_return
+description: 'Incoming return table provides information about payments WISE has sent
+  back due to an error on their side or when transferring the money into the target
+  account. Returns in this table undergo a lifecycle represented by the `incoming_return_status`
+  table, with two main terminal states: completed and completed_into_suspense_account.
+  For further details, please refer to the [documentation](https://docs.google.com/document/d/1NomLXJfkDXC3w6bvI2iu7JeiK6h9eC4LwXXa4EYmF5s/edit#heading=h.bwhcx0io1r3g).'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the incoming return record.
+- name: created
+  description: The date and time when the return record was created, this column is
+    primary required & maintained by the DBA team. No application logic is applied
+    to this column.
+- name: updated
+  description: The date and time when the return record was last updated, this column
+    is primary required & maintained by the DBA team. No application logic is applied
+    to this column.
+- name: outgoing_payment_id
+  description: Unique identifier for the original outgoing payment associated to this
+    incoming return record.
+- name: fee_id
+  description: Unique identifier for the fee associated to this original outgoing
+    payment that produced a incoming return.
+- name: outgoing_payment_initiator_user_id
+  description: Unique identifier for the quote status enumeration record.
+- name: outgoing_payment_initiator_account_id
+  description: The identifier of the user who initiated the original outgoing payment
+    and is now receiving the incoming return.
+- name: status_id
+  description: The identifier representing the internal domain status of the incoming
+    return.
+- name: internal_payment_id
+  description: Unique identifier for the internal money movement to the user associated
+    to this incoming return record.
+- name: refund_fee_id
+  description: Unique identifier for the refund fee associated to this incoming return.
+- name: conversion_amount
+  description: The net amount of the base currency converted to the target currency.
+- name: source_amount
+  description: The total amount in the source currency including total_fee plus conversion_amount.
+- name: returned_amount
+  description: The amount the partner has sent back.
+- name: total_fee
+  description: the fee initially charged to the user when a outgoing payment was created.
+- name: partner_reference_text
+  description: the text the partner has sent to our infrastructure that serves to
+    identify the original payment that produced a incoming return.
+- name: credit_suspense_account_reason_id
+  description: The identifier representing the reason of a failure when trying to
+    credit a user account, if applicable.
+- name: created_at
+  description: The date and time when the payment was created according to application
+    logic.
+- name: updated_at
+  description: The date and time when the payment was last updated according to application
+    logic.
+- name: internal_account_id
+  description: the unique identifier of our operational account used to move money
+    to the user and to the partner.
+- name: internal_account_user_id
+  description: the unique identifier of the user of our operational account
+- name: suspense_account_id
+  description: The unique identifier of a suspense account used to move money that
+    can not be credited to the customer.
+- name: suspense_account_user_id
+  description: The unique identifier of the user of our suspense account.
+- name: suspense_account_internal_payment_id
+  description: Unique identifier for the internal money movement to the suspense account
+    associated to this incoming return record, if applicable.
+- name: outgoing_payment_beneficiary_name
+  description: The beneficiary of the payment.
+- name: amount_returned_to_customer
+  description: The amount that could be returned to the customer's account.
+- name: outgoing_payment_source_currency_id
+  description: ''
+- name: outgoing_payment_target_currency_id
+  description: ''
+- name: outgoing_payment_external_exchange_rate
+  description: ''
+- name: outgoing_payment_target_amount
+  description: ''
+- name: amount_returned_to_suspense_account
+  description: The amount that was moved to the suspense account.
+- name: internal_expenses
+  description: The amount N26 is covering to fully refund our customer in case our
+    partner returned a Partial Refund for their previously completed foreign-currency
+    payment.
+- name: fee_expense_booking_id
+  description: The identifier for the one-directional credit payment to our internal
+    operational account that has to be completed before covering the non-returned
+    amount of a Partial Refund (i.e., the internal expenses).
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.customer_kycdocument CASCADE;
+
+CREATE VIEW public.customer_kycdocument AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    kyc_process_id,
+    --document_number,
+    document_type,
+    document_issuing_authority,
+    document_issuing_date,
+    document_expiry_date,
+    document_country,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.customer_kycdocument
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_kycdocument OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.customer_kycdocument TO {{ reader }};
+{%- endfor %}

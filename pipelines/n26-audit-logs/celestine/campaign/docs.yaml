@@ -1,0 +1,40 @@
+name: celestine_campaign
+description: Holds the campaign information, including the reward configuration to
+  use and the eligibility criteria for the target users.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: campaign_id
+  description: Identifier of a campaign record (UUID format)
+- name: campaign_type
+  description: Campaign type (e.g. REGULAR, OVERRIDE)
+- name: start_date
+  description: Date a campaign starts being valid
+- name: end_date
+  description: Date a campaign stops being valid
+- name: eligibility
+  description: Criteria that determines the users targeted by the campaign
+- name: reward_config
+  description: Reward corresponding to the campaign
+- name: created
+  description: Date the record was created in the table
+- name: updated
+  description: Date the record was last modified
+- name: card_transaction_condition_amount_in_cents
+  description: Minimum transaction amount needed for the campaign to be applied
+- name: reward_campaign_id
+  description: Rewards engine campaign id (only for Action Based Campaigns)
+- name: external_id
+  description: External unique ID identifying the campaign. Three alphanumeric characters (ex: ABC, A1C, 123)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

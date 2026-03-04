@@ -1,0 +1,302 @@
+name: Mambu_Loan_Account_Audit_Import
+schedule: 29,59 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu n26_loanaccount_aud table from Mambu DMS Replica and
+  copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 800m
+  memory: 364Mi
+jobs:
+  create-loan-account-audit-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - loan_account_audit.sql.jinja2
+      template_variables:
+        table_name: mmbr_n26_loan_account_aud
+        etl_reporting_view_name: mmbr_n26_loan_account_aud
+        sortkeys: ['rev_timestamp', 'event_id', 'etl_updated']
+        distkey: encoded_key
+  extract-loan-account-audit-1722422530:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-loan-account-audit-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: n26_loanaccount_aud
+        source_columns:
+        - EVENT_ID
+        - COMMAND
+        - REV_TIMESTAMP
+        - ENCODEDKEY
+        - ACCOUNTHOLDERKEY
+        - ACCOUNTHOLDERTYPE
+        - ACCOUNTSTATE
+        - ACCOUNTSUBSTATE
+        - RESCHEDULEDACCOUNTKEY
+        - ASSIGNEDBRANCHKEY
+        - ASSIGNEDUSERKEY
+        - CLOSEDDATE
+        - LASTLOCKEDDATE
+        - CREATIONDATE
+        - APPROVEDDATE
+        - FEESDUE
+        - FEESPAID
+        - GRACEPERIOD
+        - GRACEPERIODTYPE
+        - ID
+        - INTERESTCALCULATIONMETHOD
+        - INTERESTTYPE
+        - REPAYMENTSCHEDULEMETHOD
+        - INTERESTAPPLICATIONMETHOD
+        - PAYMENTMETHOD
+        - INTERESTCHARGEFREQUENCY
+        - INTERESTBALANCE
+        - INTERESTPAID
+        - INTERESTRATE
+        - LASTMODIFIEDDATE
+        - LASTSETTOARREARSDATE
+        - LOANAMOUNT
+        - PERIODICPAYMENT
+        - LOANGROUP_ENCODEDKEY_OID
+        - LOANNAME
+        - NOTES
+        - PENALTYDUE
+        - PENALTYPAID
+        - PRINCIPALBALANCE
+        - PRINCIPALPAID
+        - PRODUCTTYPEKEY
+        - REPAYMENTINSTALLMENTS
+        - REPAYMENTPERIODCOUNT
+        - REPAYMENTPERIODUNIT
+        - ACCOUNTS_INTEGER_IDX
+        - MIGRATIONEVENTKEY
+        - ASSIGNEDCENTREKEY
+        - LASTACCOUNTAPPRAISALDATE
+        - PRINCIPALREPAYMENTINTERVAL
+        - PRINCIPALDUE
+        - INTERESTDUE
+        - LASTINTERESTREVIEWDATE
+        - convert(ACCRUELATEINTEREST, decimal(1))
+        - INTERESTSPREAD
+        - INTERESTRATESOURCE
+        - INTERESTRATEREVIEWUNIT
+        - INTERESTRATEREVIEWCOUNT
+        - ACCRUEDINTEREST
+        - LASTINTERESTAPPLIEDDATE
+        - FEESBALANCE
+        - PENALTYBALANCE
+        - SCHEDULEDUEDATESMETHOD
+        - convert(HASCUSTOMSCHEDULE, decimal(1))
+        - FIXEDDAYSOFMONTH
+        - SHORTMONTHHANDLINGMETHOD
+        - TAXRATE
+        - LASTTAXRATEREVIEWDATE
+        - PENALTYRATE
+        - LOANPENALTYCALCULATIONMETHOD
+        - ACCRUEDPENALTY
+        - ACTIVATIONTRANSACTIONKEY
+        - LINEOFCREDITKEY
+        - LOCKEDOPERATIONS
+        - INTERESTCOMMISSION
+        - DEFAULTFIRSTREPAYMENTDUEDATEOFFSET
+        - PRINCIPALPAYMENTSETTINGSKEY
+        - INTERESTBALANCECALCULATIONMETHOD
+        - DISBURSEMENTDETAILSKEY
+        - ARREARSTOLERANCEPERIOD
+        - convert(ACCRUEINTERESTAFTERMATURITY, decimal(1))
+        - PREPAYMENTRECALCULATIONMETHOD
+        - PRINCIPALPAIDINSTALLMENTSTATUS
+        - ELEMENTSRECALCULATIONMETHOD
+        - LATEPAYMENTSRECALCULATIONMETHOD
+        - APPLYINTERESTONPREPAYMENTMETHOD
+        - convert(ALLOWOFFSET, decimal(1))
+        - FUTUREPAYMENTSACCEPTANCE
+        - REDRAWBALANCE
+        - PREPAYMENTACCEPTANCE
+        - INTERESTFROMARREARSACCRUED
+        - INTERESTFROMARREARSDUE
+        - INTERESTFROMARREARSPAID
+        - INTERESTFROMARREARSBALANCE
+        - INTERESTROUNDINGVERSION
+        - ACCOUNTARREARSSETTINGSKEY
+        - HOLDBALANCE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 100000
+        fetch_column: REV_TIMESTAMP
+        fetch_column_type: timestamptz
+        source_latency_column: REV_TIMESTAMP
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  ### [IMPORTANT]
+  ### In case of backfilling you'd need to add one more CopyFileToRedshiftJob step
+  ### with a reference to a previous extract job: extract-loan-account-audit
+  ### Example:
+  ###
+  ###  import-loan-account-audit-to-redshift-old:
+  ###    job_type: CopyFileToRedshiftJob
+  ###    ...
+  ###    params:
+  ###      ...
+  ###      source_job_name: extract-loan-account-audit
+  ###      ...
+
+  ### Due to the transition to the new fetch column,
+  ### we had to introduce a new job to make it work with queries to the rdbms_catalog
+  import-loan-account-audit-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-loan-account-audit-1722422530
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_n26_loan_account_aud
+      manifest_path: rdbms/Mambu_Loan_Account_Audit_Import/manifest
+      source_pipeline_name: Mambu_Loan_Account_Audit_Import
+      source_job_name: extract-loan-account-audit-1722422530
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - event_id
+      - command
+      - rev_timestamp
+      - encoded_key
+      - account_holder_key
+      - account_holder_type
+      - account_state
+      - account_sub_state
+      - rescheduled_account_key
+      - assigned_branch_key
+      - assigned_user_key
+      - closed_date
+      - last_locked_date
+      - creation_date
+      - approved_date
+      - fees_due
+      - fees_paid
+      - grace_period
+      - grace_period_type
+      - id
+      - interest_calculation_method
+      - interest_type
+      - repayment_schedule_method
+      - interest_application_method
+      - payment_method
+      - interest_charge_frequency
+      - interest_balance
+      - interest_paid
+      - interest_rate
+      - last_modified_date
+      - last_set_to_arrears_date
+      - loan_amount
+      - periodic_payment
+      - loan_group_encoded_key_oid
+      - loan_name
+      - notes
+      - penalty_due
+      - penalty_paid
+      - principal_balance
+      - principal_paid
+      - product_type_key
+      - repayment_installments
+      - repayment_period_count
+      - repayment_period_unit
+      - accounts_integer_idx
+      - migration_event_key
+      - assigned_centre_key
+      - last_account_appraisal_date
+      - principal_repayment_interval
+      - principal_due
+      - interest_due
+      - last_interest_review_date
+      - accrue_late_interest
+      - interest_spread
+      - interest_rate_source
+      - interest_rate_review_unit
+      - interest_rate_review_count
+      - accrued_interest
+      - last_interest_applied_date
+      - fees_balance
+      - penalty_balance
+      - scheduled_due_dates_method
+      - has_custom_schedule
+      - fixed_days_of_month
+      - short_month_handling_method
+      - tax_rate
+      - last_tax_rate_review_date
+      - penalty_rate
+      - loan_penalty_calculation_method
+      - accrued_penalty
+      - activation_transaction_key
+      - line_of_credit_key
+      - locked_operations
+      - interest_commission
+      - default_first_repayment_due_date_offset
+      - principal_payment_settings_key
+      - interest_balance_calculation_method
+      - disbursement_details_key
+      - arrears_tolerance_period
+      - accrue_interest_after_maturity
+      - prepayment_recalculation_method
+      - principal_paid_installment_status
+      - elements_recalculation_method
+      - late_payments_recalculation_method
+      - apply_interest_on_prepayment_method
+      - allow_offset
+      - future_payments_acceptance
+      - redraw_balance
+      - prepayment_acceptance
+      - interest_from_arrears_accrued
+      - interest_from_arrears_due
+      - interest_from_arrears_paid
+      - interest_from_arrears_balance
+      - interest_rounding_version
+      - account_arrears_settings_key
+      - hold_balance
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

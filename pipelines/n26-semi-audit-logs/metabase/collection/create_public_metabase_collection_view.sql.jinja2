@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.metabase_collection CASCADE;
+
+CREATE VIEW public.metabase_collection AS
+SELECT
+    source_instance,
+    id,
+    name,
+    description,
+    archived,
+    location,
+    personal_owner_id,
+    slug,
+    namespace,
+    authority_level,
+    entity_id,
+    created_at,
+    type,
+    is_sample,
+    archive_operation_id,
+    archived_directly
+FROM etl_reporting.metabase_collection
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_collection OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_collection TO {{ reader }};
+{%- endfor %}

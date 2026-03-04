@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.cr_user_account CASCADE;
+
+CREATE VIEW etl_reporting.cr_user_account AS
+SELECT
+    u.user_created,
+    cr.account_id,
+    cr.created,
+    cr.updated,
+    cr.user_role,
+    cr.user_id
+FROM etl_reporting.carbonium_user_account AS cr
+LEFT JOIN etl_reporting.cmd_users AS u
+    ON cr.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cr_user_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cr_user_account TO {{ reader }};
+{%- endfor %}

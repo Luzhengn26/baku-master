@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.gsheets_ucm_cs_it_tools_costs CASCADE;
+
+CREATE VIEW public.gsheets_ucm_cs_it_tools_costs AS
+SELECT
+    label,
+    month,
+    total_cs_it_tools,
+    cs_it_tools_onboarding,
+    cs_it_tools_scaling,
+    unit,
+    forecast_flg,
+    description,
+    business_owner,
+    etl_updated
+FROM etl_reporting.gsheets_ucm_cs_it_tools_costs
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_ucm_cs_it_tools_costs OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_ucm_cs_it_tools_costs TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_ucm_cs_it_tools_costs
+ORDER BY 1 LIMIT 0;

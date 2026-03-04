@@ -1,0 +1,221 @@
+name: Manage_Private_Schema_EU
+schedule: 0 6 * * *
+owner: dataengineering-dwh@n26.com
+tags:
+  - Private
+  - Maintenance
+description: Ensures that private views are created with the correct owners and permissions. Don't use glob structured templates here as permissions may vary from table to table
+regions:
+  - fra
+resources:
+  cpu: 490m
+  memory: 192Mi
+jobs:
+  create-sf-back-office-ticket-history-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/eu/salesforce/sf_back_office_ticket_history.sql.jinja2
+
+  create-ca-operational-record-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/californium/ca_operational_record.sql.jinja2
+
+  create-ca-account-event-report-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/californium/ca_account_event_report.sql.jinja2
+
+  create-es-internal-credit-score-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/einsteinium/es_internal_credit_score.sql.jinja2
+
+  create-es-requested-eligibility-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/einsteinium/es_requested_eligibility.sql.jinja2
+
+  create-es-credit-risk-requests-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/einsteinium/es_credit_risk_requests.sql.jinja2
+
+  create-es-requested-credit-score-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/einsteinium/es_requested_credit_score.sql.jinja2
+
+  create-es-requested-repayment-capacity-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/einsteinium/es_requested_repayment_capacity.sql.jinja2
+
+  create-es-provider-consent-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/einsteinium/es_provider_consent.sql.jinja2
+
+  create-es-internal-credit-score-aud-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/einsteinium/es_internal_credit_score_aud.sql.jinja2
+
+  create-ca-credit-score-record-request-aud-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/californium/ca_credit_score_record_request_aud.sql.jinja2
+
+  create-ca-credit-report-aud-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/californium/ca_credit_report_aud.sql.jinja2
+
+  create-ca-credit-score-aud-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/californium/ca_credit_score_aud.sql.jinja2
+
+  create-ca-credit-score-record-request-merkmal-aud-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/californium/ca_credit_score_record_request_merkmal_aud.sql.jinja2
+
+  create-ca-credit-score-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/californium/ca_credit_score.sql.jinja2
+
+  create-wd-personal-data-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/workday/wd_personal_data.sql.jinja2
+
+  create-wd-personal-data-snapshot-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/workday/wd_personal_data_snapshot.sql.jinja2
+
+  create-wd-worker-data-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/workday/wd_worker_data.sql.jinja2
+
+  create-wd-worker-data-snapshot-compatibility-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/eu/workday/wd_worker_data_snapshot.sql.jinja2

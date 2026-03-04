@@ -1,0 +1,231 @@
+name: Import_Irrbb_Reporting_Data
+schedule: "0 */12 * * *"
+owner: maria.lopez@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - irrbb_reporting
+description: Import delimiter separated files for table irrbb_reporting from s3:/n26-etl/@data_uploads/reg_reporting/irrbb_reporting/*.csv
+regions:
+  - fra
+
+resources:
+  cpu: 500m
+  memory: 221Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_irrbb_reporting_table.sql.jinja2
+        - ../csv_extracts_current_status_latest_file.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: irrbb_reporting_raw
+        view_schema: etl_reporting
+        view_name: irrbb_reporting
+        reporting_date_column: bfpiff_dxsta
+        sortkeys: ['bfpiff_mdant']
+        diststyle: AUTO
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/reg_reporting/irrbb_reporting/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Irrbb_Reporting_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - bfpiff_mdant
+          - bfpiff_dxsta
+          - bfpiff_fland
+          - bfpiff_bldrg
+          - bfpiff_filnr
+          - bfpiff_vordr
+          - bfpiff_fkldi
+          - bfpiff_vdrzl
+          - bfpiff_vdrsp
+          - bfpiff_whiso
+          - bfpiff_bldsl
+          - bfpiff_pooli
+          - bfpiff_lfdnr
+          - bfpiff_dimn1
+          - bfpiff_dimn2
+          - bfpiff_dimn3
+          - bfpiff_dims1
+          - bfpiff_dims2
+          - bfpiff_dims3
+          - bfpiff_vdpbt
+          - bfpiff_vtext
+          - bfpiff_whgbt
+          - bfpiff_poart
+          - bfpiff_frei1
+          - bfpiff_frei2
+          - bfpiff_frei3
+          - bfpiff_ifnam
+          - bfpiff_dxifd
+          - bfpiff_useru
+      output:
+        compression: gzip
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - bfpiff_mdant
+          - bfpiff_dxsta
+          - bfpiff_fland
+          - bfpiff_bldrg
+          - bfpiff_filnr
+          - bfpiff_vordr
+          - bfpiff_fkldi
+          - bfpiff_vdrzl
+          - bfpiff_vdrsp
+          - bfpiff_whiso
+          - bfpiff_bldsl
+          - bfpiff_pooli
+          - bfpiff_lfdnr
+          - bfpiff_dimn1
+          - bfpiff_dimn2
+          - bfpiff_dimn3
+          - bfpiff_dims1
+          - bfpiff_dims2
+          - bfpiff_dims3
+          - bfpiff_vdpbt
+          - bfpiff_vtext
+          - bfpiff_whgbt
+          - bfpiff_poart
+          - bfpiff_frei1
+          - bfpiff_frei2
+          - bfpiff_frei3
+          - bfpiff_ifnam
+          - bfpiff_dxifd
+          - bfpiff_useru
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: irrbb_reporting_raw
+      manifest_path: Import_Irrbb_Reporting_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Irrbb_Reporting_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - bfpiff_mdant
+        - bfpiff_dxsta
+        - bfpiff_fland
+        - bfpiff_bldrg
+        - bfpiff_filnr
+        - bfpiff_vordr
+        - bfpiff_fkldi
+        - bfpiff_vdrzl
+        - bfpiff_vdrsp
+        - bfpiff_whiso
+        - bfpiff_bldsl
+        - bfpiff_pooli
+        - bfpiff_lfdnr
+        - bfpiff_dimn1
+        - bfpiff_dimn2
+        - bfpiff_dimn3
+        - bfpiff_dims1
+        - bfpiff_dims2
+        - bfpiff_dims3
+        - bfpiff_vdpbt
+        - bfpiff_vtext
+        - bfpiff_whgbt
+        - bfpiff_poart
+        - bfpiff_frei1
+        - bfpiff_frei2
+        - bfpiff_frei3
+        - bfpiff_ifnam
+        - bfpiff_dxifd
+        - bfpiff_useru
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ";"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_irrbb_reporting_view.sql.jinja2

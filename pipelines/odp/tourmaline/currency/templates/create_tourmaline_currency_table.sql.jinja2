@@ -1,0 +1,40 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_rev_timestamp   TIMESTAMPTZ,
+    audit_operation       VARCHAR(32),
+
+    id                  INTEGER,
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    country_code        VARCHAR(128),
+    code                VARCHAR(256),
+    name                VARCHAR(256),
+    etl_batch_id        TEXT,
+    etl_updated         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_audit_operation_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(audit_operation);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }}_truncate (
+    audit_rev_timestamp   TIMESTAMPTZ,
+    audit_operation       VARCHAR(32),
+
+    etl_batch_id        TEXT,
+    etl_updated         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }}_truncate OWNER TO {{ default_owner }};
+
+-- noqa: enable=all

@@ -1,0 +1,90 @@
+CREATE TABLE IF NOT EXISTS {{ schema_name }}.{{ seconds_sorted_table_name }} (
+    shard_id                        VARCHAR(20) NOT NULL,
+    sequence_number                 VARCHAR(56) NOT NULL,
+    user_agent                      VARCHAR(8192),
+    user_ip                         VARCHAR(128),
+    user_id                         VARCHAR(36),
+    user_locale                     VARCHAR(4),
+    device_token                    VARCHAR(1024),
+    method                          VARCHAR(16),
+    path                            VARCHAR(8192),
+    seconds                         BIGINT,
+    nanos                           BIGINT,
+    android_fingerprint             VARCHAR(256),
+    batch_id                        VARCHAR(36),
+    etl_updated                     TIMESTAMP WITHOUT TIME ZONE DEFAULT ('now'::TEXT)::TIMESTAMP WITHOUT TIME ZONE,
+    userlocation_city_name          VARCHAR(64),
+    userlocation_country_name       VARCHAR(64),
+    userlocation_country_code       VARCHAR(64),
+    userlocation_latitude           VARCHAR(64),
+    userlocation_longitude          VARCHAR(64),
+    connection_network              VARCHAR(64),
+    connection_type                 VARCHAR(64),
+    isp_network                     VARCHAR(64),
+    isp_name                        VARCHAR(64),
+    isp_organization                VARCHAR(64),
+    isp_autonomous_system_number    VARCHAR(64),
+    isp_autonomous_system_org       VARCHAR(256),
+    isp_mobile_country_code         VARCHAR(8),
+    isp_mobile_network_code         VARCHAR(8),
+    PRIMARY KEY (shard_id, sequence_number)
+)
+DISTSTYLE EVEN
+SORTKEY (seconds, sequence_number, etl_updated)
+ENCODE AUTO;
+
+
+CREATE TABLE IF NOT EXISTS {{ schema_name }}.{{ user_id_sorted_table_name }} (
+    user_agent                          VARCHAR(8192),
+    user_ip                             VARCHAR(128),
+    user_id                             VARCHAR(36),
+    user_locale                         VARCHAR(4),
+    device_token                        VARCHAR(1024),
+    method                              VARCHAR(16),
+    path                                VARCHAR(8192),
+    seconds                             BIGINT,
+    userlocation_city_name              VARCHAR(64),
+    userlocation_country_name           VARCHAR(64),
+    userlocation_country_code           VARCHAR(64),
+    etl_updated                         TIMESTAMP WITHOUT TIME ZONE,
+    batch_id                            VARCHAR(36)
+)
+DISTSTYLE EVEN
+SORTKEY (user_id)
+ENCODE AUTO;
+
+
+CREATE TABLE IF NOT EXISTS {{ schema_name }}.{{ staging_table_name }} (
+    shard_id                        VARCHAR(20) NOT NULL,
+    sequence_number                 VARCHAR(56) NOT NULL,
+    user_agent                      VARCHAR(8192),
+    user_ip                         VARCHAR(128),
+    user_id                         VARCHAR(36),
+    user_locale                     VARCHAR(4),
+    device_token                    VARCHAR(1024),
+    method                          VARCHAR(16),
+    path                            VARCHAR(8192),
+    seconds                         BIGINT,
+    nanos                           BIGINT,
+    android_fingerprint             VARCHAR(256),
+    batch_id                        VARCHAR(36),
+    etl_updated                     TIMESTAMP WITHOUT TIME ZONE DEFAULT ('now'::TEXT)::TIMESTAMP WITHOUT TIME ZONE,
+    userlocation_city_name          VARCHAR(64),
+    userlocation_country_name       VARCHAR(64),
+    userlocation_country_code       VARCHAR(64),
+    userlocation_latitude           VARCHAR(64),
+    userlocation_longitude          VARCHAR(64),
+    connection_network              VARCHAR(64),
+    connection_type                 VARCHAR(64),
+    isp_network                     VARCHAR(64),
+    isp_name                        VARCHAR(64),
+    isp_organization                VARCHAR(64),
+    isp_autonomous_system_number    VARCHAR(64),
+    isp_autonomous_system_org       VARCHAR(256),
+    isp_mobile_country_code         VARCHAR(8),
+    isp_mobile_network_code         VARCHAR(8),
+    PRIMARY KEY (shard_id, sequence_number)
+)
+DISTSTYLE EVEN
+SORTKEY (seconds, sequence_number, etl_updated)
+ENCODE AUTO;

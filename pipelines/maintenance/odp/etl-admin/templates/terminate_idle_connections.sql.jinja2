@@ -1,0 +1,62 @@
+/*
+ Terminate connections that are hanging on IDLE state.
+ It ignores connections from admins and also from Metabase to avoid problems with
+ connection pools.
+ */
+
+BEGIN;
+
+SELECT
+    activity.usename AS user_name,
+    activity.usesysid AS user_id,
+    activity.pid,
+    activity.query,
+    activity.query_start AS query_start,
+    activity.state AS query_state,
+    NOW() - activity.query_start AS query_duration,
+    JSON_BUILD_OBJECT(
+        'leader_pid', leader_pid,
+        'application_name', application_name,
+        'client_addr', client_addr,
+        'client_hostname', client_hostname,
+        'client_port', client_port,
+        'backend_start', backend_start,
+        'state_change', state_change,
+        'wait_event_type', wait_event_type,
+        'wait_event', wait_event,
+        'backend_xid', backend_xid,
+        'backend_xmin', backend_xmin,
+        'query_id', query_id,
+        'backend_type', backend_type
+    ) AS details
+INTO TEMPORARY TABLE idle_connections
+FROM pg_stat_activity AS activity
+WHERE
+    activity.pid != PG_BACKEND_PID()
+    AND activity.datname = '{{ database }}'
+    AND activity.state IN ('idle', 'idle in transaction', 'idle in transaction (aborted)', 'disabled')
+    AND (activity.usename NOT LIKE '%_admin' AND activity.usename != 'rdsadmin')
+    AND activity.application_name NOT ILIKE '%Metabase%'
+    AND (CURRENT_TIMESTAMP - activity.state_change) > INTERVAL '{{ timeout }}';
+
+SELECT PG_TERMINATE_BACKEND(pid)
+FROM idle_connections;
+
+INSERT INTO etl_admin.dba_task_logs (
+    eventtime,
+    userid,
+    username,
+    eventtype,
+    summary,
+    details
+)
+SELECT
+    CURRENT_TIMESTAMP AS eventtime,
+    user_id::INTEGER AS userid,
+    user_name::TEXT AS username,
+    'Idle Connections' AS eventtype,
+    'Killed' AS summary,
+    details
+FROM idle_connections;
+
+END;

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS private.ca_credit_score_record_request_aud CASCADE;
+
+CREATE VIEW private.ca_credit_score_record_request_aud AS
+SELECT
+    ca.etl_updated,
+    cmd_user.user_created,
+    ca.user_id,
+    ca.audit_rev_timestamp AS rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(ca.audit_rev_timestamp) OVER(PARTITION BY ca.user_id ORDER BY ca.audit_rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    ca.provider,
+    NULL AS raw_value,
+    JSON_EXTRACT_PATH_TEXT(JSON_EXTRACT_ARRAY_ELEMENT_TEXT(JSON_EXTRACT_PATH_TEXT(ca.response_raw_value, 'data', 'reaktion', TRUE), 0), 'bonitaetsauskunft', 'scoreinformationen', TRUE) AS raw_value__data__reaction__score
+FROM private.californium_credit_score_record_request_audit_log AS ca
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ca.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.ca_credit_score_record_request_aud OWNER TO {{ default_owner }};

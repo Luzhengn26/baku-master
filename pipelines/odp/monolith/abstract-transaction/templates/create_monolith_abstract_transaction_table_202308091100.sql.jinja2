@@ -1,0 +1,101 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    id                                  VARCHAR(128),
+    created                             BIGINT,
+    updated                             BIGINT,
+    originalauthmessage                 VARCHAR(65535),
+    originalonlinemessage               VARCHAR(65535),
+    transactionid                       VARCHAR(256),
+    visiblets                           BIGINT,
+    type                                VARCHAR(256),
+    linkid                              VARCHAR(256),
+    amount                              DECIMAL(16,2),
+    currencycode                        VARCHAR(256),
+    originalamount                      DECIMAL(16,2),
+    originalcurrency                    VARCHAR(256),
+    issuerfee                           DECIMAL(16,2),
+    referencetooriginaloperation        VARCHAR(256),
+    terminalid                          VARCHAR(256),
+    merchantname                        VARCHAR(256),
+    merchantcity                        VARCHAR(256),
+    merchantcountry                     VARCHAR(256),
+    mcc                                 INTEGER,
+    card_id                             VARCHAR(256),
+    authorizationcode                   VARCHAR(256),
+    user_id                             VARCHAR(256),
+    discriminator                       VARCHAR(64),
+    approved                            BIGINT,
+    confirmed                           BIGINT,
+    description                         VARCHAR(512),
+    failed                              BIGINT,
+    initiated                           BIGINT,
+    title                               VARCHAR(256),
+    newamount                           NUMERIC(16, 2),
+    oldamount                           NUMERIC(16, 2),
+    recurring                           VARCHAR(256),
+    acquirerfee                         NUMERIC(16, 2),
+    mccgroup                            INTEGER,
+    merchantid                          VARCHAR(256),
+    responsecode                        INTEGER,
+    transactionsource                   VARCHAR(256),
+    transactionts                       BIGINT,
+    uniquetransactionid                 VARCHAR(256),
+    deduplicationid                     VARCHAR(256),
+    banktransfertypetext                VARCHAR(256),
+    n26iban                             VARCHAR(256),
+    partneraccountban                   VARCHAR(256),
+    partneraccountissepa                VARCHAR(256),
+    partnerbankname                     VARCHAR(256),
+    partnerbcn                          VARCHAR(512),
+    partnerbic                          VARCHAR(256),
+    partneriban                         VARCHAR(256),
+    partnername                         VARCHAR(256),
+    referencetext                       VARCHAR(256),
+    useraccepted                        BIGINT,
+    usercancelled                       BIGINT,
+    usercertified                       BIGINT,
+    fromstauscode                       INTEGER,
+    tostatuscode                        INTEGER,
+    account_id                          VARCHAR(256),
+    tan_id                              VARCHAR(256),
+    partneremail                        VARCHAR(256),
+    partnerphone                        VARCHAR(256),
+    p2ptoken                            VARCHAR(256),
+    expired                             BIGINT,
+    transterminal                       INTEGER,
+    barcode                             VARCHAR(256),
+    processid                           VARCHAR(256),
+    status                              INTEGER,
+    redeemed                            BIGINT,
+    exchangerate                        NUMERIC(16, 8),
+    usersmartcategory                   VARCHAR(256),
+    mandatesignaturedate                BIGINT,
+    mandateid                           VARCHAR(256),
+    creditorIdentifier                  VARCHAR(256),
+    creditorname                        VARCHAR(256),
+    bankbalanceimpact                   NUMERIC(16, 8),
+    availablebalanceimpact              NUMERIC(16, 8),
+    clearedts                           BIGINT,
+    sepapurposecode                     VARCHAR(256),
+    pkid                                BIGINT,
+
+    etl_batch_id                        VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
+) PARTITION BY RANGE ({{ source_event_ts_column }});
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_user_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(user_id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

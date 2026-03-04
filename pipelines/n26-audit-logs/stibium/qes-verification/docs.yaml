@@ -1,0 +1,42 @@
+name: stibium_qes_verification
+description: Table documenting all Qualified e-Signature (QES) verifications made
+  via Fourthline drop-in flows
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely
+- name: user_id
+  description: Customer's user_id
+- name: identity_verification_id
+  description: ID of the IDV verification associated with this QES verification.
+- name: fourthline_workflow_id
+  description: ID of the workflow in Fourthline associated with this QES verification
+- name: status
+  description: Current status of this QES verification, i.e., our domain interpretation
+    of the combination of fourthline_status and fourthline_status_code
+- name: fourthline_status
+  description: Current status of the this QES verification as reported by Fourthline
+- name: fourthline_status_code
+  description: Fourthline code providing additional detail about the fourthline_status
+- name: contract_id
+  description: ID of the Chronoton contract that was signed (successfully or not)
+    in connection with this QES verification
+- name: contract_flow_id
+  description: ID of the Chronoton contract flow that manages the signed contract
+- name: created
+  description: Creation timestamp
+- name: updated
+  description: Modification timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

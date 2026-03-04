@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.bo_policy_management_policy CASCADE;
+
+CREATE VIEW public.bo_policy_management_policy AS
+SELECT
+    nr_pls,
+    nr_verz_my,
+    kd_verz_stat_aktl,
+    dtm_ing_verz,
+    lptd_verz,
+    nr_lnng,
+    nr_lnngdl,
+    bedr_sprwrde,
+    perc_rnte_tl,
+    kd_srt_pls,
+    nr_klnt,
+    kd_fin_dekking,
+    kd_verz_stat_oms,
+    kd_srt_pls_oms,
+    dtm_eind_verz,
+    etl_updated
+FROM etl_reporting.bo_policy_management_policy
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_policy_management_policy OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_policy_management_policy TO {{ reader }};
+{%- endfor %}

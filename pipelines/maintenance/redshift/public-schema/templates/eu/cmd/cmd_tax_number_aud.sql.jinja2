@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.cmd_tax_number_aud CASCADE;
+
+CREATE VIEW public.cmd_tax_number_aud AS
+SELECT
+    etl_updated,
+    NOT COALESCE(number IS NULL, FALSE) AS has_tax_number,
+    user_id,
+    country
+FROM etl_reporting.cmd_tax_number_aud
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_tax_number_aud OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_tax_number_aud TO {{ reader }};
+{%- endfor %}

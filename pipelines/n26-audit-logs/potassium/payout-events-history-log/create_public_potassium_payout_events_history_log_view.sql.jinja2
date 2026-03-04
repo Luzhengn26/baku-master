@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.potassium_payout_events_history_log CASCADE;
+
+CREATE VIEW public.potassium_payout_events_history_log AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    created,
+    account_id,
+    amount,
+    payout_schedule_id,
+    payout_status,
+    executed_on,
+    accrual_period_to,
+    metadata,
+    etl_updated
+FROM etl_reporting.potassium_payout_events_history_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.potassium_payout_events_history_log OWNER TO {{ default_owner }};

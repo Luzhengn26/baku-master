@@ -1,0 +1,24 @@
+name: Baku_EKS_Canary
+tags:
+  - Canary
+  - Maintenance
+description: |
+  Canary pipeline to ensure connectivity and basic Baku functionality.
+  This pipeline will be triggered by the Scalability team during the EKS cluster migration/backport
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+
+jobs:
+  canary-job:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/query_public_data_share.sql.jinja2

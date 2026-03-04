@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS baku_metadata.pipeline_status_codes (
+    status_code  INTEGER PRIMARY KEY,
+    status_name  TEXT,
+    status_group TEXT,
+    created      TIMESTAMP NOT NULL
+);
+ALTER TABLE baku_metadata.pipeline_status_codes OWNER TO {{ default_owner }};
+
+TRUNCATE baku_metadata.pipeline_status_codes;
+INSERT INTO baku_metadata.pipeline_status_codes VALUES
+{%- for state in baku_states %}
+    ({{ "%d, '%s', '%s'" | format(state.code, state.name, state.group) }}){{ "," if not loop.last }}
+{%- endfor -%}
+;

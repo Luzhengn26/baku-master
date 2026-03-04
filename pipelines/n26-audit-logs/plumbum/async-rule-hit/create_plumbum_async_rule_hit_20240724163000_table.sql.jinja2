@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    transaction_id      VARCHAR(256),
+    additional_info     VARCHAR(MAX),
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    event_consumed_at   TIMESTAMPTZ,
+    status              VARCHAR(128),
+    user_id             VARCHAR(64),
+    account_id          VARCHAR(64),
+    created_at          TIMESTAMPTZ,
+    reason_for_hit_id   INTEGER,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined and distkey is not none -%}
+DISTKEY ({{ distkey }})
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+SORTKEY {{ '(' ~ sortkeys|join(', ') ~ ')'|default('AUTO', true) }}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

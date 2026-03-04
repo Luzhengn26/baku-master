@@ -1,0 +1,48 @@
+DROP VIEW IF EXISTS etl_reporting.np_collection CASCADE;
+
+CREATE VIEW etl_reporting.np_collection  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.amount,
+    np.operation_id,
+    np.sepa_transaction_id,
+    np.requested_settlement_date,
+    np.requested_collection_date,
+    np.status,
+    np.debtor_iban,
+    np.rejection_reason,
+    np.transaction_id,
+    np.installment_type,
+    np.mandate_signature_date,
+    np.mandate_id,
+    np.reference_text,
+    np.debtor_bic,
+    np.debtor_name,
+    np.creditor_iban,
+    np.creditor_bic,
+    np.creditor_name,
+    np.return_reason,
+    np.account_audit_id,
+    np.creditor_id,
+    np.notification_check_done,
+    np.merchant_fee,
+    np.sent_for_collection,
+    np.user_id,
+    np.account_id,
+    np.account_currency,
+    np.account_status,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_collection AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.np_collection OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.np_collection TO {{ reader }};
+{%- endfor %}

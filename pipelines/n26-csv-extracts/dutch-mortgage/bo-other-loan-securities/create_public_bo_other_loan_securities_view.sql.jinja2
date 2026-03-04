@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.bo_other_loan_securities CASCADE;
+
+CREATE VIEW public.bo_other_loan_securities AS
+SELECT
+    vlgnr_overige_zkrhd,
+    nr_lnng,
+    nr_lnngdl,
+    nr_verz_my,
+    bedr_init_strtng_kntrkt,
+    bedr_zkrhd,
+    dtm_ing_kntrkt,
+    eenmlge_strtng_kntrkt,
+    lptd_kntrkt,
+    nr_pls,
+    --nr_rek_inkssr,
+    nr_blg_my,
+    kd_zkrhd,
+    kd_zkrhd_oms,
+    etl_updated
+FROM etl_reporting.bo_other_loan_securities
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_other_loan_securities OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_other_loan_securities TO {{ reader }};
+{%- endfor %}

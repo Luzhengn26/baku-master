@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.mktg_gads_app_campaign_data CASCADE;
+CREATE OR REPLACE VIEW public.mktg_gads_app_campaign_data AS
+WITH latest_state AS (
+    SELECT
+        date,
+        campaign_id,
+        device,
+        search_network,
+        labels,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_gads_app_campaign_data
+    GROUP BY date, campaign_id, device, search_network, labels
+)
+SELECT
+    TO_DATE(t.date, 'YYYY-MM-DD') AS date,
+    t.customer_id,
+    t.campaign_id,
+    t.campaign,
+    t.device,
+    t.search_network,
+    t.labels,
+    t.cost,
+    t.impressions,
+    t.engagements,
+    t.clicks,
+    t.views,
+    t.all_conversions,
+    t.conversions,
+    t.view_through_conversions,
+    t.top_impression_share,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.mktg_gads_app_campaign_data AS t
+INNER JOIN latest_state USING (date, campaign_id, device, search_network, labels, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_gads_app_campaign_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_gads_app_campaign_data TO {{ reader }};
+{%- endfor %}

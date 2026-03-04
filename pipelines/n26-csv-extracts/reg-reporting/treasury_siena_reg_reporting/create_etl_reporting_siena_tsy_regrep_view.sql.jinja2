@@ -1,0 +1,92 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }};
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_file AS (
+    SELECT
+        etl_source_file,
+        reporting_date,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY etl_source_file, reporting_date
+),
+latest_state AS (
+    SELECT
+        t.reporting_date,
+        MAX(t.etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+    INNER JOIN latest_file
+        USING (etl_source_file, etl_updated)
+    GROUP BY t.reporting_date
+)
+SELECT
+    t.reporting_date,
+    t.entity,
+    t.position_id,
+    t.secondary_id,
+    t.counterparty_id,
+    t.instrument_type,
+    t.currency,
+    t.coupon_type,
+    t.maturity,
+    t.notional_amount,
+    t.settlement_date,
+    t.trade_date,
+    t.purchase_price,
+    t.book_quote,
+    t.market_value,
+    t.market_price,
+    t.accrued_interest,
+    t.market_value_eur,
+    t.accrued_interest_eur,
+    t.book_value_ccy,
+    t.book_value_eur,
+    t.notional_amount_eur,
+    t.lcr_class,
+    t.instrument,
+    t.coupon_frequency,
+    t.collateral,
+    t.coupon_rate,
+    t.risk_weight_overwrite,
+    t.seniority,
+    t.coupon_benchmark,
+    t.coupon_margin_bps,
+    t.next_coupon_date,
+    t.coupon_floor,
+    t.coupon_reset_frequency,
+    t.principal_paydown,
+    t.nco_thirty,
+    t.rating_note_moodys,
+    t.date_ratings_moodys,
+    t.rating_note_s_and_p,
+    t.date_ratings_ratings_s_and_p,
+    t.rating_note_fitch,
+    t.date_ratings_ratings_fitch,
+    t.rating_type,
+    t.scra_cluster,
+    t.senior_non_preferred_flag,
+    t.issue_description,
+    t.ecb_eligible,
+    t.pd,
+    t.principal_payment_start_date,
+    t.issue_date,
+    t.business_day_count,
+    t.counterparty_name,
+    t.country,
+    t.issued_currency,
+    t.issued_notional,
+    t.position_id_mambu,
+    t.batch_id,
+    t.original_ccy,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state USING (reporting_date, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} TO {{ reader }};
+{% endfor %}
+
+SELECT 1 FROM  {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

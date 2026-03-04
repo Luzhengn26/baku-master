@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.og_payment CASCADE;
+
+CREATE VIEW public.og_payment  AS
+SELECT
+    og.audit_rev_timestamp,
+    og.audit_operation,
+
+    og.id,
+    og.payment_initiation_id,
+    og.created,
+    og.updated,
+
+    og.etl_updated
+FROM etl_reporting.oganesson_payment AS og
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.og_payment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.og_payment TO {{ reader }};
+{%- endfor %}

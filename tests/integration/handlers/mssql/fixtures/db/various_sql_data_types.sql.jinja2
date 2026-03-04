@@ -1,0 +1,180 @@
+CREATE TABLE {{ db }}.{{ schema }}.various_sql_data_types ( -- noqa: PRS
+    nullable_column                 INTEGER,
+-- exact numerics
+    bit_column                      BIT,
+    small_money_column              SMALLMONEY,
+    money_column                    MONEY,
+    tinyint_column                  TINYINT,
+    smallint_column                 SMALLINT,
+    integer_column                  INTEGER,
+    bigint_column                   BIGINT,
+    decimal_column                  DECIMAL(5, 3),
+    numeric_column                  NUMERIC(6, 3),
+
+-- Date and time
+    date_column                     DATE,
+    small_datetime_column           SMALLDATETIME,
+    datetime_column                 DATETIME,
+    datetime2_column                DATETIME2,
+--    datetime_offset_column          DATETIMEOFFSET,
+    time_column                     TIME,
+
+
+-- Character strings
+    char_column                     CHAR(1),
+    varchar_column                  VARCHAR(5),
+    text_column                     TEXT,
+
+-- Unicode character strings
+    nchar_column                    NCHAR(1),
+    nvarchar_column                 NVARCHAR(5),
+    ntext_column                    NTEXT,
+
+-- Binary strings
+    binary_column                   BINARY(2),
+    varbinary_column                VARBINARY(2),
+    image_column                    IMAGE,
+
+-- Other data types
+--    sql_variant_column              SQL_VARIANT, -- not supported by pyodbc 'ODBC SQL type -150 is not yet supported.  column-index=27  type=-150', 'HY106'
+--    geography_column                GEOGRAPHY,   -- 'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+--    geometry_column                 GEOMETRY,   -- 'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+    xml_column                      XML,
+    uniqueidentifier_column         UNIQUEIDENTIFIER,
+{#    timestamp_column                TIMESTAMP -- (a synonym to rowversion it is managed by sqlserver one should not insert it directly, otherwise an error is raised)#}
+);
+
+INSERT INTO {{ db }}.{{ schema }}.various_sql_data_types (
+    nullable_column,
+
+    -- exact numerics
+    bit_column,
+    small_money_column,
+    money_column,
+    tinyint_column,
+    smallint_column,
+    integer_column,
+    bigint_column,
+    decimal_column,
+    numeric_column,
+
+    -- Date and time
+    date_column,
+    small_datetime_column,
+    datetime_column,
+    datetime2_column,
+    -- datetime_offset_column,
+    time_column,
+
+
+    -- Character strings
+    char_column,
+    varchar_column,
+    text_column,
+
+    -- Unicode character strings
+    nchar_column,
+    nvarchar_column,
+    ntext_column,
+
+    -- Binary strings
+    binary_column,
+    varbinary_column,
+    image_column,
+
+    -- Other data types
+    -- sql_variant_column, -- not supported by pyodbc 'ODBC SQL type -150 is not yet supported.  column-index=27  type=-150', 'HY106'
+    -- geography_column,   --'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+    -- geometry_column,   --'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+    xml_column,
+    uniqueidentifier_column
+--     timestamp_column is managed by sqlserver one should not insert it directly, otherwise an error is raised
+)
+VALUES (
+    NULL,
+
+    -- exact numerics
+    1,
+    1.2,
+    11.22,
+    12,
+    122,
+    1333,
+    14444444444444,
+    15.555,
+    16.6666,
+
+    -- Date and time
+    '2012-12-30',
+    '2012-12-31',
+    '2012-12-20 12:44:33',
+    '2012-12-21 12:44:33',
+    -- '2012-12-22 12:44:33', -- # try the time zone
+    '14:00',
+
+    -- Character strings
+    'a',
+    'abcde',
+    'A common misconception is to think that with',
+
+    -- Unicode character strings
+    'ö',
+    'äbcdë',
+    'Ä cömmön miscönception is tö think that with',
+
+    -- Binary strings
+    0x01,
+    0x0101,
+    0xFFBB12AA659,
+
+    -- Other data types
+    -- 'a random type',                              -- not supported by pyodbc 'ODBC SQL type -150 is not yet supported.  column-index=27  type=-150', 'HY106'
+    -- geography::Point(47.65100, -122.34900, 4326), -- 'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+    -- geometry::Point(47.65100, -122.34900, 4326),  -- 'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+    '<person><name>John</name><age>30</age></person>',
+    '6F9619FF-8B86-D011-B42D-00C04FC964FF'
+),
+(
+    222,
+
+    -- exact numerics
+    1,
+    222.2,
+    2222.22,
+    12,
+    122,
+    1333,
+    14444444444444,
+    2.55455555,
+    266.33333,
+
+    -- Date and time
+    '2012-12-30',
+    '1900-01-01 11:00',
+    '2012-12-20 12:44:33.15',
+    '9999-12-31 12:44:33.999999',
+    -- '2012-12-22 12:44:33', -- # try the time zone
+    '00:00',
+
+    -- Character strings
+    'a',
+    'abcde',
+    'A common misconception is to think that with',
+
+    -- Unicode character strings
+    'ö',
+    'äbcdë',
+    'Ä cömmön miscönception is tö think that with',
+
+    -- Binary strings
+    0x01,
+    0x0101,
+    0xFFBB12AA659,
+
+    -- Other data types
+    -- 'a random type',                              -- not supported by pyodbc 'ODBC SQL type -150 is not yet supported.  column-index=27  type=-150', 'HY106'
+    -- geography::Point(47.65100, -122.34900, 4326), -- 'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+    -- geometry::Point(47.65100, -122.34900, 4326),  -- 'ODBC SQL type -151 is not yet supported.  column-index=27  type=-151', 'HY106'
+    '<person><name>John</name><age>30</age></person>',
+    '6F9619FF-8B86-D011-B42D-00C04FC964FF'
+)

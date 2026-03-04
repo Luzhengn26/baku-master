@@ -1,0 +1,261 @@
+name: Tourmaline_Outgoing_Payment
+schedule: 30 5 * * *
+owner: worldwiders-team@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Tourmaline
+description: Extract audit logs from Tourmaline and filter data from the "outgoing_payment"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 2180m
+  memory: 460Mi
+jobs:
+  create-table-20240904133956:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_tourmaline_outgoing_payment_20240904133956_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: tourmaline_outgoing_payment_20240904133956_audit_log
+        view_schema: etl_reporting
+        view_name: tourmaline_outgoing_payment
+        source_primary_keys:
+        - id
+        - first_day_of_the_month
+        sortkeys: auto
+        diststyle: AUTO
+  transform-raw-to-csv-20240904133956:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Tourmaline_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)outgoing_payment(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.first_day_of_the_month
+        - row_data.created
+        - row_data.updated
+        - row_data.status_id
+        - row_data.source_currency_id
+        - row_data.target_currency_id
+        - row_data.failure_reason_id
+        - row_data.initiator_user_id
+        - row_data.external_quote_id
+        - row_data.external_payment_id
+        - row_data.onboarding_id
+        - row_data.internal_payment_id
+        - row_data.fee_id
+        - row_data.cover_payment_id
+        - row_data.debtor_account_id
+        - row_data.source_amount
+        - row_data.conversion_amount
+        - row_data.target_amount
+        - row_data.total_fee
+        - row_data.internal_fee
+        - row_data.external_fee
+        - row_data.creation_date
+        - row_data.beneficiary
+        - row_data.estimated_delivery_timestamp
+        - row_data.external_exchange_rate
+        - row_data.quote_expiration_timestamp
+        - row_data.debtor_first_name
+        - row_data.debtor_last_name
+        - row_data.debtor_date_of_birth
+        - row_data.debtor_address_house_number
+        - row_data.debtor_address_street
+        - row_data.debtor_address_line
+        - row_data.debtor_address_city
+        - row_data.debtor_address_zipcode
+        - row_data.debtor_address_country
+        - row_data.reference_text
+        - row_data.transfer_details
+        - row_data.internal_payment_reversal_id
+        - row_data.created_at
+        - row_data.updated_at
+        - row_data.cover_payment_creditor_iban
+        - row_data.cover_payment_creditor_bic
+        - row_data.cover_payment_creditor_full_name
+        - row_data.internal_payment_account_id
+        - row_data.internal_payment_user_id
+        - row_data.external_payment_failure_reason_id
+        - row_data.internal_account_id
+        - row_data.internal_account_user_id
+        - row_data.external_payment_status_id
+        - row_data.external_payment_status_occurred_at
+        - row_data.previous_external_payment_status_id
+        - row_data.compliance_denial_reasons
+        - row_data.external_payment_order_failure_reason_message
+        - row_data.external_succeeded_at
+        - row_data.external_returned_at
+        - row_data.external_payment_created_at
+        - row_data.external_payment_updated_at
+        - row_data.external_payment_succeeded_at
+        - row_data.external_payment_returned_at
+        - row_data.initiator_account_purpose_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20240904133956:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240904133956
+    - transform-raw-to-csv-20240904133956
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tourmaline_outgoing_payment_20240904133956_audit_log
+      manifest_path: rdbms/Tourmaline_Outgoing_Payment/import-to-redshift-20240904133956/manifest
+      source_pipeline_name: Tourmaline_Outgoing_Payment
+      source_job_name: transform-raw-to-csv-20240904133956
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - first_day_of_the_month
+      - created
+      - updated
+      - status_id
+      - source_currency_id
+      - target_currency_id
+      - failure_reason_id
+      - initiator_user_id
+      - external_quote_id
+      - external_payment_id
+      - onboarding_id
+      - internal_payment_id
+      - fee_id
+      - cover_payment_id
+      - debtor_account_id
+      - source_amount
+      - conversion_amount
+      - target_amount
+      - total_fee
+      - internal_fee
+      - external_fee
+      - creation_date
+      - beneficiary
+      - estimated_delivery_timestamp
+      - external_exchange_rate
+      - quote_expiration_timestamp
+      - debtor_first_name
+      - debtor_last_name
+      - debtor_date_of_birth
+      - debtor_address_house_number
+      - debtor_address_street
+      - debtor_address_line
+      - debtor_address_city
+      - debtor_address_zipcode
+      - debtor_address_country
+      - reference_text
+      - transfer_details
+      - internal_payment_reversal_id
+      - created_at
+      - updated_at
+      - cover_payment_creditor_iban
+      - cover_payment_creditor_bic
+      - cover_payment_creditor_full_name
+      - internal_payment_account_id
+      - internal_payment_user_id
+      - external_payment_failure_reason_id
+      - internal_account_id
+      - internal_account_user_id
+      - external_payment_status_id
+      - external_payment_status_occurred_at
+      - previous_external_payment_status_id
+      - compliance_denial_reasons
+      - external_payment_order_failure_reason_message
+      - external_succeeded_at
+      - external_returned_at
+      - external_payment_created_at
+      - external_payment_updated_at
+      - external_payment_succeeded_at
+      - external_payment_returned_at
+      - initiator_account_purpose_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240904133956:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20240904133956
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_tourmaline_outgoing_payment_view.sql.jinja2

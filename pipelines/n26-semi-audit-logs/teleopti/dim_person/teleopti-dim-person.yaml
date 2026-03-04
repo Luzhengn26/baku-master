@@ -1,0 +1,240 @@
+name: Teleopti_Dim_Person
+schedule: "6 4 * * *"
+tags:
+  - Import
+  - MSSQL
+  - Teleopti
+description: "Extract the Teleopti dim_person table from Teleopti and copy it to Redshift."
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 240m
+  memory: 248Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_teleopti_dim_person_table.sql.jinja2
+        - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: teleopti_dim_person_semi_audit_log
+        view_schema: etl_reporting
+        view_name: teleopti_dim_person
+        sort_column: etl_updated
+        source_primary_keys: ['person_id']
+
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_teleopti_dim_person_view.sql.jinja2
+
+  extract-data:
+    job_type: ExtractMSSQLTableJob
+    depends_on:
+      - create-table
+    source:
+      type: db
+      service_name: teleopti_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: mart
+        source_table_name: dim_person
+        full_load: true
+        batch_size: 100000
+        fetch_column: update_date
+        fetch_column_type: smalldatetime
+        default_fetch_start: "'2010-01-01 00:00:00'"
+        source_latency_interval_seconds: 60 # 1 minutes
+        data_level: "level_3"
+        fetch_chunksize: 100000
+      output:
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-data
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Teleopti_Dim_Person
+      source_job_name:
+        - extract-data
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+      output:
+        format: csv
+        fields:
+          - person_id
+          - person_code
+          - valid_from_date
+          - valid_to_date
+          - valid_from_date_id
+          - valid_from_interval_id
+          - valid_to_date_id
+          - valid_to_interval_id
+          - person_period_code
+          - person_name
+          - first_name
+          - last_name
+          - employment_number
+          - employment_type_code
+          - employment_type_name
+          - contract_code
+          - contract_name
+          - parttime_code
+          - parttime_percentage
+          - team_id
+          - team_code
+          - team_name
+          - site_id
+          - site_code
+          - site_name
+          - business_unit_id
+          - business_unit_code
+          - business_unit_name
+          - skillset_id
+          - email
+          - note
+          - employment_start_date
+          - employment_end_date
+          - time_zone_id
+          - is_agent
+          - is_user
+          - datasource_id
+          - insert_date
+          - update_date
+          - datasource_update_date
+          - to_be_deleted
+          - windows_domain
+          - windows_username
+          - valid_to_date_id_maxDate
+          - valid_to_interval_id_maxDate
+          - valid_from_date_id_local
+          - valid_to_date_id_local
+          - valid_from_date_local
+          - valid_to_date_local
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-to-csv
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: teleopti_dim_person_semi_audit_log
+      manifest_path: rdbms/Teleopti_Dim_Person/import-to-redshift/manifest
+      source_pipeline_name: Teleopti_Dim_Person
+      source_job_name: transform-raw-to-csv
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - person_id
+        - person_code
+        - valid_from_date
+        - valid_to_date
+        - valid_from_date_id
+        - valid_from_interval_id
+        - valid_to_date_id
+        - valid_to_interval_id
+        - person_period_code
+        - person_name
+        - first_name
+        - last_name
+        - employment_number
+        - employment_type_code
+        - employment_type_name
+        - contract_code
+        - contract_name
+        - parttime_code
+        - parttime_percentage
+        - team_id
+        - team_code
+        - team_name
+        - site_id
+        - site_code
+        - site_name
+        - business_unit_id
+        - business_unit_code
+        - business_unit_name
+        - skillset_id
+        - email
+        - note
+        - employment_start_date
+        - employment_end_date
+        - time_zone_id
+        - is_agent
+        - is_user
+        - datasource_id
+        - insert_date
+        - update_date
+        - datasource_update_date
+        - to_be_deleted
+        - windows_domain
+        - windows_username
+        - valid_to_date_id_maxdate
+        - valid_to_interval_id_maxdate
+        - valid_from_date_id_local
+        - valid_to_date_id_local
+        - valid_from_date_local
+        - valid_to_date_local
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

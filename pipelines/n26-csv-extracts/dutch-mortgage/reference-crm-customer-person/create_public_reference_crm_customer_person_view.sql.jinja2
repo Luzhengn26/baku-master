@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.reference_crm_customer_person CASCADE;
+
+CREATE VIEW public.reference_crm_customer_person AS
+SELECT -- noqa: L036
+    nr_pers,
+    nr_klnt,
+    ind_hfd_geadrssrd,
+    etl_updated
+FROM etl_reporting.reference_crm_customer_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.reference_crm_customer_person OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.reference_crm_customer_person TO {{ reader }};
+{%- endfor %}

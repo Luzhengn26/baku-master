@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.magneton_crypto_liquidation_user CASCADE;
+
+CREATE VIEW public.magneton_crypto_liquidation_user AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    crypto_user_account_id,
+    liquidation_status,
+    start_date,
+    end_date,
+    initiated_by,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.magneton_crypto_liquidation_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_crypto_liquidation_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_crypto_liquidation_user TO {{ reader }};
+{%- endfor %}

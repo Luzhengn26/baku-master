@@ -1,0 +1,69 @@
+/*
+    A legacy view bringing together CBS objets into a single set.
+ */
+
+DROP VIEW IF EXISTS public.cbs_booking_legacy CASCADE;
+
+CREATE VIEW public.cbs_booking_legacy AS
+SELECT
+    booking.transaction_id,
+    booking.action_id,
+    booking.type::VARCHAR(32) AS type,
+    ROUND(booking.amount * 100)::BIGINT AS amount_cents,
+    booking.note::VARCHAR(96) AS note,
+    TIMESTAMP 'EPOCH' + (booking.initiated_ts)::BIGINT / 1000.0 * INTERVAL '1 second' AS initiated_ts,
+    TIMESTAMP 'EPOCH' + (booking.processed_ts)::BIGINT / 1000.0 * INTERVAL '1 second' AS processed_ts,
+    TIMESTAMP 'EPOCH' + (booking.failed_ts)::BIGINT / 1000.0 * INTERVAL '1 second' AS failed_ts,
+    booking.accrual_status::VARCHAR(16) AS accrual_status,
+    TIMESTAMP 'EPOCH' + (booking.accrual_date)::BIGINT / 1000.0 * INTERVAL '1 second' AS accrual_date,
+    booking.created::TIMESTAMP AS created,
+    booking.error_message,
+    booking.error_code,
+    NULL AS user_account_number_sha2,
+    channel_booking.channel_id::VARCHAR(32) AS channel_id,
+
+    (COALESCE(
+        channel_booking.mambu_transaction_id,
+        credit_account_booking.mambu_transaction_id,
+        journal_entry_booking.mambu_transaction_id
+    )::VARCHAR(96)) AS mambu_transaction_id,
+
+    account_overdraft.user_id,
+    users.user_created,
+    NULL AS credit_account_number_sha2,
+    credit_account_booking.channel_id::VARCHAR(16) AS credit_channel_id,
+    credit_account_booking.booking_date::TIMESTAMP AS credit_booking_date,
+    journal_entry_booking.gl_from::VARCHAR(16) AS gl_from,
+    journal_entry_booking.gl_to::VARCHAR(16) AS gl_to,
+    (EXTRACT(EPOCH FROM booking.updated) * 1000)::BIGINT AS updated,
+    booking.currency,
+    journal_entry_booking.legal_entity::VARCHAR(30) AS legal_entity,
+    booking.etl_updated,
+    channel_booking.account_id
+FROM etl_reporting.cbs_booking                         AS booking
+LEFT JOIN etl_reporting.cbs_channel_booking            AS channel_booking
+    ON
+        booking.transaction_id = channel_booking.transaction_id
+        AND
+        booking.action_id = channel_booking.action_id
+LEFT JOIN etl_reporting.cbs_journal_entry_booking_mv   AS journal_entry_booking
+    ON
+        booking.transaction_id = journal_entry_booking.transaction_id
+        AND
+        booking.action_id = journal_entry_booking.action_id
+LEFT JOIN etl_reporting.cbs_credit_account_booking_mv  AS credit_account_booking
+    ON
+        booking.transaction_id = credit_account_booking.transaction_id
+        AND
+        booking.action_id = credit_account_booking.action_id
+LEFT JOIN etl_reporting.cbs_account_overdraft_mv       AS account_overdraft
+    ON channel_booking.user_account_number = account_overdraft.account_number
+LEFT JOIN etl_reporting.cmd_users                      AS users
+    ON account_overdraft.user_id = users.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_booking_legacy OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_booking_legacy TO {{ reader }};
+{%- endfor %}

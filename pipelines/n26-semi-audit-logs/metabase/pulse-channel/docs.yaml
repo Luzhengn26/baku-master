@@ -1,0 +1,41 @@
+name: metabase_pulse_channel
+description: This table contains metadata on which pulses exist and what rules of
+  distribution they have.
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: pulse_id
+  description: Unique identifier for the pulse
+- name: channel_type
+  description: Channel where the pulse gets sent to (default is email)
+- name: details
+  description: ''
+- name: schedule_type
+  description: How often the pulse is sent (i.e. hourly, daily, weekly, monthly)
+- name: schedule_hour
+  description: Time of the day (hour) when the pulse is sent
+- name: schedule_day
+  description: Day of the week when the pulse is sent
+- name: created_at
+  description: Timestamp when the pulse has been created
+- name: updated_at
+  description: Timestamp when the table has been last updated
+- name: schedule_frame
+  description: Time frame used to schedule the pulse (e.g., hour, day, week). Defines
+    the unit of recurrence for the schedule.
+- name: enabled
+  description: Boolean value if the pulse has been enabled in Metabase (true/false)
+- name: entity_id
+  description: Unique identifier of the pulse channel entity. Used internally by Metabase
+    for cross-references and embedding.
+- name: channel_id
+  description: Identifier for the channel record. Provides linkage to underlying channel
+    configuration.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: detail
+  description: JSON value with email addresses where the pulse gets sent to
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,22 @@
+services:
+  fakedb_db:
+    type: db
+    host: fakedb-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: fakedb
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: FAKEDB_DB_USER
+        password_key: FAKEDB_DB_PASSWORD
+
+  test26_db:
+    type: db
+    host: test26-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: test26
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: TEST26_DB_USER
+        password_key: TEST26_DB_PASSWORD

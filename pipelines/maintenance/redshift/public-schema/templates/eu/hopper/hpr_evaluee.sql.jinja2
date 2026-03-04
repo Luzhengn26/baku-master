@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.hpr_evaluee CASCADE;
+
+CREATE VIEW public.hpr_evaluee  AS
+SELECT
+    hp.audit_rev_timestamp,
+    hp.audit_operation,
+
+    hp.id,
+    hp.created,
+    hp.updated,
+    hp.type,
+    hp.reviewed_at,
+    hp.status,
+    hp.permission,
+
+    hp.etl_updated
+FROM etl_reporting.hopper_evaluee AS hp
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.hpr_evaluee OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.hpr_evaluee TO {{ reader }};
+{%- endfor %}

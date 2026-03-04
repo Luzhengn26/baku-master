@@ -1,0 +1,81 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    datum                                             TEXT,
+    riad                                              TEXT,
+    bundesbank_kundennummer                           TEXT,
+    kundennummer                                      TEXT,
+    crefo_name                                        TEXT,
+    crefo_nr                                          TEXT,
+    crefo_lei                                         TEXT,
+    crefo_strasse                                     TEXT,
+    crefo_plz                                         TEXT,
+    crefo_ort                                         TEXT,
+    crefo_kreis_verwaltungseinheit                    TEXT,
+    crefo_land                                        TEXT,
+    crefo_rechtsform                                  TEXT,
+    crefo_registernummer                              TEXT,
+    crefo_register_plz                                TEXT,
+    crefo_register_ort                                TEXT,
+    crefo_register_art                                TEXT,
+    crefo_institutioneller_sektor                     TEXT,
+    crefo_institutioneller_sektor_                    TEXT,
+    crefo_wirtschaftszweigklassifikation              TEXT,
+    crefo_wirtschaftszweigklassifikation_             TEXT,
+    crefo_insolvenzverfahren                          TEXT,
+    crefo_insolvenzdatum                              TEXT,
+    crefo_bilanzsumme                                 TEXT,
+    crefo_bilanzsumme_jahr                            TEXT,
+    crefo_rechnungslegungsstandard                    TEXT,
+    crefo_mitarbeiter                                 TEXT,
+    crefo_mitarbeiter_jahr                            TEXT,
+    crefo_jahresumsatz                                TEXT,
+    crefo_jahresumsatz_jahr                           TEXT,
+    crefo_steuernummer                                TEXT,
+    crefo_umsatzsteueridentifikation                  TEXT,
+    crefo_nuts_3                                      TEXT,
+    crefo_kusy                                        TEXT,
+    crefo_enterprise_size                             TEXT,
+    crefo_enterprise_size_jahr                        TEXT,
+    crefo_rechtsform_ezb                              TEXT,
+    crefo_institutioneller_sektor_esvg                TEXT,
+    crefo_nationale_kennung                           TEXT,
+    crefo_identifer_type                              TEXT,
+    crefo_hauptverwaltung_crefonummer                 TEXT,
+    crefo_hauptverwaltung_registernummer              TEXT,
+    crefo_hauptverwaltung_name                        TEXT,
+    crefo_hauptverwaltung_strasse                     TEXT,
+    crefo_hauptverwaltung_plz                         TEXT,
+    crefo_hauptverwaltung_ort                         TEXT,
+    crefo_hauptverwaltung_land                        TEXT,
+    crefo_direkte_mutter_crefonummer                  TEXT,
+    crefo_direkte_mutter_registernummer               TEXT,
+    crefo_direkte_mutter_name                         TEXT,
+    crefo_direkte_mutter_strasse                      TEXT,
+    crefo_direkte_mutter_plz                          TEXT,
+    crefo_direkte_mutter_ort                          TEXT,
+    crefo_direkte_mutter_land                         TEXT,
+    crefo_ultimative_mutter_crefonummer               TEXT,
+    crefo_ultimative_mutter_registernummer            TEXT,
+    crefo_ultimative_mutter_name                      TEXT,
+    crefo_ultimative_mutter_strasse                   TEXT,
+    crefo_ultimative_mutter_plz                       TEXT,
+    crefo_ultimative_mutter_ort                       TEXT,
+    crefo_ultimative_mutter_land                      TEXT,
+    etl_source_file                                   TEXT NOT NULL,
+    batch_id                                          TEXT NOT NULL,
+    etl_updated                                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,38 @@
+name: adrenaline_infocard
+description: Table that stores info about info cards that Adrenaline shows to the
+  customers.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: UUID of the info card
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated for the last time
+- name: reverification_process_id
+  description: UUID foreign key for reverification_process
+- name: type
+  description: Type of the info card (e.g. INVITE, IN_PROGRESS, PENDING_ACTION, RESTRICTED,
+    etc)
+- name: state
+  description: Current state of the info card (ACTIVE, PENDING, DISMISSED)
+- name: created_at
+  description: Timestamp when the info card was created as PENDING
+- name: published_at
+  description: Timestamp when the info card was published to Moscovium (also becomes
+    ACTIVE)
+- name: dismissed_at
+  description: Timestamp when the info card was DISMISSED
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

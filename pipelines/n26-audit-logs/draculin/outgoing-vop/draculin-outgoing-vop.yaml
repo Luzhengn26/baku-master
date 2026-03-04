@@ -1,0 +1,169 @@
+name: Draculin_Outgoing_Vop
+schedule: 10-59/30 * * * *
+owner: team-localites@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Draculin
+description: Extract audit logs from Draculin and filter data from the "outgoing_vop" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 590m
+  memory: 238Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Draculin_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)outgoing_vop(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created_at
+        - row_data.created
+        - row_data.updated
+        - row_data.request_id
+        - row_data.originator_user_id
+        - row_data.beneficiary_iban
+        - row_data.beneficiary_bic
+        - row_data.beneficiary_provided_name
+        - row_data.vop_result
+        - row_data.beneficiary_verified_name
+        - row_data.request_timestamp
+        - row_data.response_timestamp
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+
+        nullchar: \N
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_draculin_outgoing_vop_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: draculin_outgoing_vop_audit_log
+        view_schema: etl_reporting
+        view_name: draculin_outgoing_vop
+        source_primary_keys: ['id', 'created_at']
+        sortkeys: ['id', 'audit_rev_timestamp']
+        distkey: id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: draculin_outgoing_vop_audit_log
+      manifest_path: rdbms/Draculin_Outgoing_Vop/import-to-redshift/manifest
+      source_pipeline_name: Draculin_Outgoing_Vop
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created_at
+      - created
+      - updated
+      - request_id
+      - originator_user_id
+      - beneficiary_iban
+      - beneficiary_bic
+      - beneficiary_provided_name
+      - vop_result
+      - beneficiary_verified_name
+      - request_timestamp
+      - response_timestamp
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+
+        nullchar: \\N
+
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_draculin_outgoing_vop_view.sql.jinja2

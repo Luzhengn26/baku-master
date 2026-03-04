@@ -1,0 +1,51 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_userpreferences_aud CASCADE;
+
+CREATE VIEW etl_reporting.cmd_userpreferences_aud AS
+SELECT
+    etl_updated,
+    id::VARCHAR(256) AS id,
+    NULL AS rev,
+    NULL AS revtype,
+    user_id::VARCHAR(256) AS user_id,
+    locale::VARCHAR(256) AS locale,
+    newsletter_opt_in,
+    visible_as_contact,
+    facebook_audience_consent,
+    created::BIGINT,
+    updated::BIGINT,
+    marketing_push_notifications_opt_in,
+    CASE
+        WHEN created = (LEAD(created) OVER (PARTITION BY id ORDER BY etl_updated DESC))
+            THEN (EXTRACT(EPOCH FROM etl_updated) * 1000)::BIGINT
+        ELSE created
+    END AS revtstmp
+FROM (
+    SELECT
+        etl_updated,
+        id,
+        user_id,
+        locale,
+        newsletter_opt_in,
+        visible_as_contact,
+        facebook_audience_consent,
+        (EXTRACT(EPOCH FROM created) * 1000)::BIGINT AS created,
+        (EXTRACT(EPOCH FROM updated) * 1000)::BIGINT AS updated,
+        marketing_push_notifications_opt_in
+    FROM ods.customer_userpreferences_audit_log
+    UNION  -- noqa: L033
+    SELECT
+        etl_updated,
+        id,
+        user_id,
+        locale,
+        newsletter_opt_in,
+        visible_as_contact,
+        facebook_audience_consent,
+        created::BIGINT,
+        updated::BIGINT,
+        marketing_push_notifications_opt_in
+    FROM etl_reporting.cmd_userpreferences_aud_hist
+) AS union_table
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_userpreferences_aud OWNER TO {{ default_owner }};

@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.salesforce_quicktext CASCADE;
+
+CREATE VIEW public.salesforce_quicktext AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    message,
+    category,
+    channel,
+    --folder_id,
+    --folder_name,
+    --is_insertable,
+    --source_type,
+    --language_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_quicktext
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_quicktext OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_quicktext TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.protectedaccounts_limits CASCADE;
+
+CREATE VIEW public.protectedaccounts_limits AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    account_id,
+    created,
+    "enable",
+    value,
+    valid_from,
+    next_month_limit_id,
+    updated,
+    next_month_value,
+    --created_at,
+    synced_to_aurum_at,
+    etl_updated
+FROM etl_reporting.protectedaccounts_limits
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.protectedaccounts_limits OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.protectedaccounts_limits TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.protectedaccounts_limits
+ORDER BY 1 LIMIT 0;

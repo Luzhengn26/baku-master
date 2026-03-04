@@ -1,0 +1,181 @@
+name: Bank_Bestandsbericht_Import
+schedule: "30 * * * *"
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+description: "Import debt collection inventory files from S3. These files are manually uploaded by the banking operations team. Data is defined at https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/1754147661/S3+Bank+EOS+Debt+Collection+Reports"
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 228Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_bestandsbericht_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: bank_bestandsbericht
+        sortkeys: ['user_id', 'handover_date']
+        distkey: user_id
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/debt_collection/Bestandsbericht/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files-20240531124145:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Bank_Bestandsbericht_Import
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        source_type: rdbms
+        include_source: true
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - collection_id
+          - mandant
+          - order_number
+          - reason
+          - user_id
+          - claim_number
+          - phase
+          - handover_date
+          - collection_status
+          - action
+          - main_claim_handover
+          - main_claim_basis
+          - is_instalment_plan
+          - instalment_status
+          - instalment_agreed_n
+          - instalment_agreed_amount
+          - main_claim_payment
+          - main_claim_open
+          - payment_date
+          - main_claim_payment_accumulated
+          - invoice_month
+          - invoice_country
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift-20240531124145:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files-20240531124145
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: bank_bestandsbericht
+      manifest_path: import/Bank_Bestandsbericht_Import/import-files-to-redshift-20240531124145/manifest
+      source_pipeline_name: Bank_Bestandsbericht_Import
+      source_job_name: transform-source-files-20240531124145
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - collection_id
+        - mandant
+        - order_number
+        - reason
+        - user_id
+        - claim_number
+        - phase
+        - handover_date
+        - collection_status
+        - action
+        - main_claim_handover
+        - main_claim_basis
+        - is_instalment_plan
+        - instalment_status
+        - instalment_agreed_n
+        - instalment_agreed_amount
+        - main_claim_payment
+        - main_claim_open
+        - payment_date
+        - main_claim_payment_accumulated
+        - invoice_month
+        - invoice_country
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_bestandsbericht_view.sql.jinja2

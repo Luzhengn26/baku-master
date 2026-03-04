@@ -1,0 +1,87 @@
+{% for suffix in ["landing","history","current"] %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} (
+    Id                                                 VARCHAR(23),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(104),
+    CurrencyIsoCode                                    VARCHAR(3),
+    RecordTypeId                                       VARCHAR(23),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(23),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(23),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    LastActivityDate                                   DATE,
+    LastViewedDate                                     TIMESTAMP WITH TIME ZONE,
+    LastReferencedDate                                 TIMESTAMP WITH TIME ZONE,
+    Back_Office_Ticket__c                              VARCHAR(23),
+    Amount__c                                          FLOAT,
+    Dispute_Decision__c                                VARCHAR(331),
+    Dispute_Reason__c                                  VARCHAR(331),
+    Transaction_Id__c                                  VARCHAR(52),
+    Transaction_Type__c                                VARCHAR(331),
+    AuthorisationCode__c                               VARCHAR(7),
+    CityOfTransaction__c                               VARCHAR(65),
+    CountryOfTransaction__c                            VARCHAR(331),
+    MerchantCategory__c                                VARCHAR(331),
+    MerchantID__c                                      VARCHAR(331),
+    PTDate__c                                          DATE,
+    RegionOfTransaction__c                             VARCHAR(331),
+    SourceOfTransaction__c                             VARCHAR(331),
+    TxAmount__c                                        FLOAT,
+    TypeOfFraud__c                                     VARCHAR(331),
+    DateCreditReversed__c                              DATE,
+    DateCredited__c                                    DATE,
+    DateNotifiedOfCredit__c                            DATE,
+    DateNotifiedOfDecision__c                          DATE,
+    DisputeDecisionDate__c                             DATE,
+    PTTransactionId__c                                 VARCHAR(52),
+    ProvisionalCreditStatus__c                         VARCHAR(331),
+    DateCustomerCredited__c                            DATE,
+    DisputeDecision__c                                 VARCHAR(331),
+    MPTSTicketNumber__c                                VARCHAR(331),
+    TypeOfDispute__c                                   VARCHAR(331),
+    DisputedAmount__c                                  FLOAT,
+    LegalActionInitiated__c                            VARCHAR(331),
+    Rejection_details__c                               VARCHAR(130),
+    Rejection_reason__c                                VARCHAR(331),
+    X2nd_Presentment_received__c                       VARCHAR(331),
+    X2nd_refund_date__c                                TIMESTAMP WITH TIME ZONE,
+    ARNNumber__c                                       VARCHAR(52),
+    MerchantName__c                                    VARCHAR(78),
+    SettlementDate__c                                  DATE,
+    SFAccountId__c                                     VARCHAR(1690),
+    RPA_EVA_required__c                                VARCHAR(331),
+    AuthorizedAADate__c                                DATE,
+    CriteriaApplied__c                                 VARCHAR(156),
+    EnforcingAgent__c                                  VARCHAR(156),
+    RuleApplied__c                                     VARCHAR(156),
+    RuleOutcome__c                                     VARCHAR(156),
+    SCAStatus__c                                       VARCHAR(156),
+    Transaction_Condition__c                           VARCHAR(156),
+    BusinessReason__c                                  VARCHAR(331),
+    CustomerID__c                                      VARCHAR(65),
+    Note__c                                            VARCHAR(10000),
+    PaymentReference__c                                VARCHAR(331),
+    ReceiverName__c                                    VARCHAR(331),
+    ReferenceIBAN__c                                   VARCHAR(52),
+    GFP_Report__c                                      VARCHAR(331),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined and distkey is not none -%}
+DISTKEY ({{ distkey }})
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+COMPOUND SORTKEY (
+    {% if suffix == 'history' -%}
+    {{ fetch_column }}
+    {%- else -%}
+    {{ sortkeys|join(', ') }}
+    {%- endif %}
+)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }}_{{ suffix }} OWNER TO {{ default_owner }};
+
+{% endfor %}

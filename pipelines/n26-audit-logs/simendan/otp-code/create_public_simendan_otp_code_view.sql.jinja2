@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.simendan_otp_code CASCADE;
+
+CREATE VIEW public.simendan_otp_code AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    code,
+    user_id,
+    device_id,
+    generated_at,
+    expires_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_otp_code
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_otp_code OWNER TO {{ default_owner }};

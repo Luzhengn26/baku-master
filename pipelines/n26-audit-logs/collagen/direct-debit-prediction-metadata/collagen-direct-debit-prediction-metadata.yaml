@@ -1,0 +1,174 @@
+name: Collagen_Direct_Debit_Prediction_Metadata
+schedule: 28-59/30 * * * *
+owner: eunsil.choi@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Collagen
+description: Extract audit logs from Collagen and filter data from the "direct_debit_prediction_metadata" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 264Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Collagen_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)direct_debit_prediction_metadata(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.year_month
+        - row_data.created
+        - row_data.updated
+        - row_data.predicted_execution_date
+        - row_data.predicted_amount
+        - row_data.currency
+        - row_data.creditor_id
+        - row_data.creditor_name
+        - row_data.creditor_iban
+        - row_data.creditor_bic
+        - row_data.debtor_account_id
+        - row_data.debtor_name
+        - row_data.debtor_iban
+        - row_data.debtor_bic
+        - row_data.mandate_id
+        - row_data.is_blocked
+        - row_data.predicted_frequency
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_collagen_direct_debit_prediction_metadata_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: collagen_direct_debit_prediction_metadata_audit_log
+        view_schema: etl_reporting
+        view_name: collagen_direct_debit_prediction_metadata
+        source_primary_keys: ['id', 'year_month']
+        sortkeys: ['id', 'audit_rev_timestamp']
+        distkey: id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: collagen_direct_debit_prediction_metadata_audit_log
+      manifest_path: rdbms/Collagen_Direct_Debit_Prediction_Metadata/import-to-redshift/manifest
+      source_pipeline_name: Collagen_Direct_Debit_Prediction_Metadata
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - year_month
+      - created
+      - updated
+      - predicted_execution_date
+      - predicted_amount
+      - currency
+      - creditor_id
+      - creditor_name
+      - creditor_iban
+      - creditor_bic
+      - debtor_account_id
+      - debtor_name
+      - debtor_iban
+      - debtor_bic
+      - mandate_id
+      - is_blocked
+      - predicted_frequency
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_collagen_direct_debit_prediction_metadata_view.sql.jinja2

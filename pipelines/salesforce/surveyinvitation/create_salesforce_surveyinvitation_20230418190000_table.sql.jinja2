@@ -1,0 +1,64 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    OwnerId                                            VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(1020),
+    CurrencyIsoCode                                    VARCHAR(12),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(72),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    LastViewedDate                                     TIMESTAMP WITH TIME ZONE,
+    LastReferencedDate                                 TIMESTAMP WITH TIME ZONE,
+    SurveyId                                           VARCHAR(72),
+    ParticipantId                                      VARCHAR(72),
+    OptionsAllowParticipantAccessTheirResponse         BOOLEAN,
+    OptionsCollectAnonymousResponse                    BOOLEAN,
+    OptionsAllowGuestUserResponse                      BOOLEAN,
+    InvitationLink                                     VARCHAR(1020),
+    EmailBrandingId                                    VARCHAR(72),
+    InviteExpiryDateTime                               TIMESTAMP WITH TIME ZONE,
+    CommunityId                                        VARCHAR(72),
+    IsDefault                                          BOOLEAN,
+    UUID                                               VARCHAR(144),
+    ResponseStatus                                     VARCHAR(1020),
+    UserId                                             VARCHAR(72),
+    LeadId                                             VARCHAR(72),
+    ContactId                                          VARCHAR(72),
+    RelatedCase__c                                     VARCHAR(72),
+    Email__c                                           VARCHAR(320),
+    FirstName__c                                       VARCHAR(1020),
+    Language__c                                        VARCHAR(1020),
+    CaseOwner__c                                       VARCHAR(72),
+    Case_Close_Date__c                                 TIMESTAMP WITH TIME ZONE,
+    CaseOrigin__c                                      VARCHAR(5200),
+    CaseContactDate__c                                 VARCHAR(5200),
+    Case_Owner_First_Name__c                           VARCHAR(5200),
+    Case_Tags__c                                       VARCHAR(1020),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

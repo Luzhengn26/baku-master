@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.bitpanda_transactions;
+
+CREATE VIEW public.bitpanda_transactions AS
+SELECT
+    fiat_amount,
+    fee,
+    b2b2c_sourcing_fee,
+    b2b2c_fees_after_cost,
+    b2b2c_revenue_share_perc,
+    payout_partner,
+    pid,
+    status,
+    entry_timestamp,
+    type,
+    bp_user_id,
+    external_transaction_id,
+    cryptocoin_name,
+    asset_type,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.bitpanda_transactions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bitpanda_transactions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bitpanda_transactions TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.kalium_post_provider_checks_execution_context CASCADE;
+
+CREATE VIEW public.kalium_post_provider_checks_execution_context AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    process_id,
+    correlation_id,
+    --provider_completion_message,
+    core_data_checks_result,
+    core_data_checks_status_reason,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.kalium_post_provider_checks_execution_context
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_post_provider_checks_execution_context OWNER TO {{ default_owner }};

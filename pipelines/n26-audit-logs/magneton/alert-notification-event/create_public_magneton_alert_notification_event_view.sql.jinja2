@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.magneton_alert_notification_event CASCADE;
+
+CREATE VIEW public.magneton_alert_notification_event AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created_at,
+    created,
+    updated,
+    updated_at,
+    asset_id,
+    user_id,
+    percentage_variation,
+    triggered_for_duration,
+    direction,
+    notification_sent,
+    etl_updated
+FROM etl_reporting.magneton_alert_notification_event
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_alert_notification_event OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_alert_notification_event TO {{ reader }};
+{%- endfor %}

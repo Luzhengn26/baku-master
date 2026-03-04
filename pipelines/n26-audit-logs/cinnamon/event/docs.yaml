@@ -1,0 +1,45 @@
+name: cinnamon_event
+description: 'Holds events that were targeted by one or more active reward campaigns.
+  The information in this table is later used to calculate an issue rewards. An event
+  could be of different type. Example: Card transaction'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Event id (UUID format). For example, if the event is of type Card transaction,
+    the id will be the transaction id
+- name: user_id
+  description: User id (UUID format)
+- name: account_id
+  description: Account id (UUID format)
+- name: event_datetime
+  description: Event date in timestamp format
+- name: event_date
+  description: Event date in date format. This is used as a partition key, therefore
+    we dropped the time part
+- name: amount
+  description: This applies only to events containing an amount value, such as Card
+    transactions
+- name: currency
+  description: This applies only to events containing a currency value, such as Card
+    transactions
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: type
+  description: Event type. An example is CARD_TRANSACTION
+- name: source_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

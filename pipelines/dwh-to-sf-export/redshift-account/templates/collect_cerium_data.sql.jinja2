@@ -1,0 +1,49 @@
+/*
+    Contains only queries using Cerium tables
+*/
+
+INSERT INTO salesforce_exports.tmp_{{ table_name }} (
+    user_id,
+    mobilePairedDateTime__pc,
+    pinDefinedDateTime__pc
+)
+WITH pairing_confirmations AS (
+    SELECT
+        user_id,
+        created
+    FROM (
+        SELECT
+            n26_user_id AS user_id,
+            replace(date_trunc('second', cpc.created)::TIMESTAMP::TEXT, ' ', 'T') || 'Z' AS created,
+            row_number() OVER (PARTITION BY n26_user_id ORDER BY created ASC) AS row_num
+        FROM etl_reporting.cerium_pairing_confirmation AS cpc
+    ) AS sq
+    WHERE row_num = 1
+), paired_devices AS (
+    SELECT
+        user_id,
+        rev_timestamp
+    FROM (
+        SELECT
+            user_id,
+            replace(date_trunc('second', rev_timestamp)::TIMESTAMP::TEXT, ' ', 'T') || 'Z' AS rev_timestamp,
+            row_number() OVER (PARTITION BY user_id ORDER BY created ASC) AS row_num
+        FROM public.ce_device_aud
+        WHERE status = 'PAIRED'
+    ) AS sq
+    WHERE row_num = 1
+)
+
+SELECT
+    sf_batch.user_id AS user_id,
+    coalesce(cda.rev_timestamp, pc.created, '#N/A') AS mobilePairedDateTime__pc,
+    CASE
+        WHEN cep.pin_defined IS NULL THEN '#N/A'
+        ELSE replace(date_trunc('second', cep.pin_defined)::TIMESTAMP::TEXT, ' ', 'T') || 'Z'
+    END AS pinDefinedDateTime__pc
+FROM salesforce_exports.tmp_sf_account_export_cmd_lr AS sf_batch
+LEFT JOIN public.ce_pin AS cep ON sf_batch.user_id = cep.user_id
+LEFT JOIN paired_devices AS cda ON cda.user_id = sf_batch.user_id
+LEFT JOIN pairing_confirmations AS pc ON pc.user_id = sf_batch.user_id;
+
+ANALYZE salesforce_exports.tmp_{{ table_name }};

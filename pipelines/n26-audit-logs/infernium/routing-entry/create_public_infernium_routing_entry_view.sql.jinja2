@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.infernium_routing_entry CASCADE;
+
+CREATE VIEW public.infernium_routing_entry AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    country_code,
+    iban_national_id,
+    routing_entry,
+    active_since,
+    created,
+    updated,
+    version
+FROM etl_reporting.infernium_routing_entry
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.infernium_routing_entry OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.infernium_routing_entry TO {{ reader }};
+{%- endfor %}

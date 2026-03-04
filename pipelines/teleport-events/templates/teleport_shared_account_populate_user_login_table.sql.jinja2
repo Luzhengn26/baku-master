@@ -1,0 +1,51 @@
+-- Step1: name for event type 'user.login' events, should match table name
+INSERT INTO ods.teleport_user_login (
+    -- required fields
+    eventName,
+    eventTimestamp,
+    event_index,
+    created_at_date,
+    -- Step 2: add event fields
+    cluster_name,
+    ei,
+    code,
+    addr_remote,
+    method,
+    success,
+    uid,
+    "time", -- noqa: RF06
+    event,
+    username,
+    -- required fields
+    event_type,
+    created_at
+)
+SELECT
+    -- required fields
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    json_message.time::DATE AS created_at_date,
+    -- Step3: add event fields. Use similar column names from other tables for correct data types
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.code::VARCHAR) AS code,
+    TRIM(json_message."addr.remote"::VARCHAR) AS addr_remote, -- noqa: RF05
+    TRIM(json_message.method::VARCHAR) AS method,
+    json_message.success::BOOLEAN AS success,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    json_message.time::TIMESTAMP AS time,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.user::VARCHAR) AS username,
+    -- required fields
+    TRIM(json_message.event::VARCHAR) AS event_type,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm -- array unnesting
+) AS sq
+-- Step4: ensure Teleport event type name is correct
+WHERE json_message.event = 'user.login';

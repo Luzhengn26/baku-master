@@ -1,0 +1,125 @@
+name: clearinghouse_direct_debit_negative_response
+description: Negatives responses for Direct Debit Collections
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: operation_id
+  description: ''
+- name: bulk_id
+  description: ''
+- name: rejection_id
+  description: ''
+- name: reason
+  description: Reason of the negative answer
+- name: charges_amount
+  description: ''
+- name: submission_date_time
+  description: ''
+- name: original_message_id
+  description: ''
+- name: original_message_name_id
+  description: ''
+- name: original_mandate_id
+  description: ''
+- name: original_mandate_signature_date
+  description: ''
+- name: original_collection_date
+  description: ''
+- name: original_creditor_id
+  description: ''
+- name: original_sequence_type
+  description: ''
+- name: original_creditor_bic
+  description: ''
+- name: original_creditor_iban
+  description: ''
+- name: original_creditor_name
+  description: ''
+- name: original_debtor_bic
+  description: ''
+- name: original_debtor_iban
+  description: ''
+- name: original_debtor_name
+  description: ''
+- name: original_instruction_id
+  description: ''
+- name: original_end_to_end_id
+  description: ''
+- name: original_reference_text
+  description: ''
+- name: original_transaction_id
+  description: ''
+- name: original_settlement_currency
+  description: ''
+- name: original_settlement_amount
+  description: ''
+- name: original_settlement_date
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: expected_submission_date_time
+  description: ''
+- name: attempt
+  description: Number of attempts
+- name: settlement_date
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: bulkid
+  description: bulk Id
+- name: chargesamount
+  description: Fee amount
+- name: expectedsubmissiondatetime
+  description: Expected submission date and time. This timestamp is a unixtime in
+    milliseconds.
+- name: operationid
+  description: Operantion Id
+- name: original settlement amount
+  description: Original settlement date
+- name: originalcollectiondate
+  description: Original collection date
+- name: originalcreditorbic
+  description: Original credit BIC
+- name: originalcreditoriban
+  description: Original creditor IBAN
+- name: originalcreditorid
+  description: Original creditor Id
+- name: originalcreditorname
+  description: Original creditor name
+- name: originaldebtorbic
+  description: Original debtor BIC
+- name: originaldebtoriban
+  description: Original debtor IBAN
+- name: originaldebtorname
+  description: Original debtor name
+- name: originalendtoendid
+  description: Original end to end Id
+- name: originalinstructionid
+  description: original instruction Id
+- name: originalmandateid
+  description: Original mandate Id
+- name: originalmandatesignaturedate
+  description: Original mandate signature date
+- name: originalmessageid
+  description: Original message Id
+- name: originalmessagenameid
+  description: Original message name Id
+- name: originalreferencetext
+  description: Original reference text
+- name: originalsequencetype
+  description: Original sequence type
+- name: originalsettlementcurrency
+  description: original settlement currency
+- name: originaltransactionid
+  description: Original transaction Id
+- name: rejectionid
+  description: Rejection Id
+- name: submissiondatetime
+  description: Submission date and time. This timestamp is a unixtime in milliseconds.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

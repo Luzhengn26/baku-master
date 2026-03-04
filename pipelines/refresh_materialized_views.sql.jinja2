@@ -1,0 +1,5 @@
+{% for materialized_view in materialized_views %}
+BEGIN;
+REFRESH MATERIALIZED VIEW {{ materialized_view }};
+END;
+{%- endfor %}

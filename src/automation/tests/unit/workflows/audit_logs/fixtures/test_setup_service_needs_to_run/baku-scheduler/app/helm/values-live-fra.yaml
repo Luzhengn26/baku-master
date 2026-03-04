@@ -1,0 +1,10 @@
+microservice:
+  imageTag: "cdb98d"
+
+  env:
+
+    FULLY_CONFIGURED_DB_PASSWORD: "vault:databases/data/psql/fully_configured/baku/reader#db.password"
+    FULLY_CONFIGURED_DB_USER: "vault:databases/data/psql/fully_configured/baku/reader#db.username"
+
+    SHARDED_CONFIGURED_DB_PASSWORD: "vault:databases/data/psql/sharded_configured/baku/reader#db.password"
+    SHARDED_CONFIGURED_DB_USER: "vault:databases/data/psql/sharded_configured/baku/reader#db.username"

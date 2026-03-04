@@ -1,0 +1,31 @@
+name: tellurium_card_holders
+description: This table contains the card's cardholder information. Until the personId
+  migration is completed, this table will only have entries for KIDS cars. There's
+  only one cardholder information for a given card.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The id of the database's entity
+- name: card_id
+  description: The id of the card
+- name: person_id
+  description: Kalium's personId of the cardholder
+- name: role
+  description: The role of the cardholder, OWNER or HOLDER
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

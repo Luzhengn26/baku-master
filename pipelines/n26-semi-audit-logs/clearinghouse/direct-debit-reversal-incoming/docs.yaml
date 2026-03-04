@@ -1,0 +1,88 @@
+name: clearinghouse_direct_debit_reversal_incoming
+description: This table still needs a description
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: amount
+  description: ''
+- name: clearer_bic
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: creditor_bic
+  description: ''
+- name: creditor_iban
+  description: ''
+- name: creditor_name
+  description: ''
+- name: currency
+  description: Original currency of transaction
+- name: debitor_bic
+  description: ''
+- name: debitor_iban
+  description: ''
+- name: debitor_name
+  description: ''
+- name: end_to_end_id
+  description: End to End Id.
+- name: file_cycle_number
+  description: File cycle number.
+- name: file_ref
+  description: File Reference.
+- name: instructing_agent
+  description: Instructing agent.
+- name: reference_text
+  description: ''
+- name: settlement_date
+  description: Settlement Date.
+- name: submission_date_time
+  description: Date and time when record was submitted to Downsteam services
+- name: assignment_id
+  description: Assignment Id.
+- name: charges_amount
+  description: ''
+- name: creditor_id
+  description: ''
+- name: mandate_id
+  description: Mandate Id.
+- name: mandate_signature_date
+  description: Mandate Signature Date
+- name: msg_id
+  description: Message Id.
+- name: original_collection_date
+  description: Original collection date
+- name: original_end_to_end_id
+  description: Original End To End Id.
+- name: original_instruction_id
+  description: Original Instruction Id
+- name: original_msg_id
+  description: Original Message Id
+- name: original_msg_name_id
+  description: Original Message Name Id.
+- name: original_settlement_date
+  description: Original settlement date.
+- name: original_transaction_id
+  description: Original Transaction Id
+- name: reason
+  description: Reason
+- name: reversal_id
+  description: Reversal Id.
+- name: sequence_type
+  description: Sequence Type.
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: expected_submission_date_time
+  description: ''
+- name: bulk_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: amount_cents
+  description: Amount of transaction in euro cents
+- name: charges_amount_cents
+  description: Merchant Fees.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.diamond_user CASCADE;
+
+CREATE VIEW public.diamond_user AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_opened_at,
+    tnc_country,
+    tier,
+    purpose,
+    created,
+    updated,
+    purpose_updated_at,
+    tier_updated_at,
+    terminated,
+    bizum_status,
+    bizum_status_updated_at,
+    etl_updated
+FROM etl_reporting.diamond_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diamond_user OWNER TO {{ default_owner }};

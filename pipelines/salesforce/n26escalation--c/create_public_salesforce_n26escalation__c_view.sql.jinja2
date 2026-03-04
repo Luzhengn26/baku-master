@@ -1,0 +1,60 @@
+DROP VIEW IF EXISTS public.salesforce_n26escalation__c CASCADE;
+
+CREATE VIEW public.salesforce_n26escalation__c AS
+SELECT
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_activity_date,
+    last_viewed_date,
+    last_referenced_date,
+    account_c,
+    confirmation_language_c,
+    --details_c,
+    --escalation_subject_c,
+    has_balance_c,
+    origin_c,
+    related_case_c,
+    related_contact_c,
+    status_c,
+    transaction_amount_c,
+    transaction_id_c,
+    dash_link_c,
+    justification_c,
+    created_by_current_user_c,
+    ar_response_code_c,
+    authorization_date_c,
+    balance_date_c,
+    balance_end_date_c,
+    balance_start_date_c,
+    checkboxes_checked_c,
+    creditor_id_c,
+    first_name_change_c,
+    kyc_fail_reason_c,
+    last_name_change_c,
+    nationality_change_c,
+    new_iban_c,
+    old_iban_c,
+    pop_reason_c,
+    payment_reference_number_c,
+    presentment_date_c,
+    refund_amount_c,
+    refund_date_c,
+    escalation_type_c,
+    tw_pop_reason_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_n26escalation__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_n26escalation__c OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_n26escalation__c TO {{ reader }};
+{%- endfor %}

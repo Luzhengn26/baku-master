@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.adamantium_scored_transaction CASCADE;
+
+CREATE VIEW public.adamantium_scored_transaction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    transaction_id,
+    status,
+    partition_date,
+    consumed,
+    model_name,
+    model_version,
+    risk_probability,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.adamantium_scored_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.adamantium_scored_transaction OWNER TO {{ default_owner }};

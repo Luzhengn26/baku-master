@@ -1,0 +1,36 @@
+name: cytosine_sumsub_analytics_events
+description: 'This table contains event-level analytics data retrieved daily from
+  Sumsub. It includes information related to user verification events, such as statuses,
+  timestamps, and associated metadata. The data analysis of verification behavior.
+  Event types include: - documentImageAdded: Event created every time new image created
+  for applicant - applicantCallRequested: Event created when applicant join VI room
+  - applicantCallDropped: Event created when applicant leaving VI room before operator
+  joins - operatorCallJoined: Event created when operator joins the call - operatorCallComplete:
+  Event created when operator complete the call - operatorSubmitLanguage: Event created
+  when operator specify the actual language of the call'
+columns:
+- name: ts
+  description: Timestamp when the event occurred.
+- name: applicant_id
+  description: ID of the applicant associated with the
+- name: event
+  description: Name of the verification-related event (e.g., operatorCallComplete,
+    documentImageAdded, operatorCallJoined, ...).
+- name: language
+  description: Language used during the verification process.
+- name: level_name
+  description: The level of the verification process.
+- name: document_country
+  description: Country code of the submitted document (e.g., DEU for Germany).
+- name: id_doc_type
+  description: Type of identification document submitted (e.g., ID_CARD, PASSPORT).
+- name: id_doc_subtype
+  description: Subtype of the ID document (e.g., FRONT_SIDE, BACK_SIDE).
+- name: image_id
+  description: image identifier of the uploaded document or selfie image.
+- name: image_upload_type
+  description: Context in which the image was uploaded (e.g., inCall, outCall).
+- name: batch_id
+  description: This column still needs a description
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

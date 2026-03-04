@@ -1,0 +1,37 @@
+-- Uncomment non-pii values here and remove this comment :)
+DROP VIEW IF EXISTS public.salesforce_surveyresponse CASCADE;
+
+CREATE VIEW public.salesforce_surveyresponse AS
+SELECT
+    id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    invitation_id,
+    interview_id,
+    --interview_guid,
+    --submitter_id,
+    status,
+    language,
+    completion_date_time,
+    --ip_address,
+    --latitude,
+    --longitude,
+    survey_version_id,
+    survey_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_surveyresponse
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_surveyresponse OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_surveyresponse TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,38 @@
+/*
+Copy the recently exported rows from the landing into the current table.
+*/
+DELETE FROM {{ table_schema|default('ods', true) }}.{{ current_table_name }} WHERE (1 = 1);
+INSERT INTO {{ table_schema|default('ods', true) }}.{{ current_table_name }} (
+    name_firm,
+    name_centre,
+    credit_rating_usage,
+    credit_rating_agency,
+    credit_rating_name,
+    internal_id,
+    internal_deleted,
+    updated_transaction_id,
+    updated_user_id,
+    updated_date_time,
+    deleted_transaction_id,
+    deleted_user_id,
+    change_type,
+    batch_id,
+    etl_updated
+)
+SELECT
+    name_firm,
+    name_centre,
+    credit_rating_usage,
+    credit_rating_agency,
+    credit_rating_name,
+    internal_id,
+    internal_deleted,
+    updated_transaction_id,
+    updated_user_id,
+    updated_date_time,
+    deleted_transaction_id,
+    deleted_user_id,
+    change_type,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ landing_table_name }};

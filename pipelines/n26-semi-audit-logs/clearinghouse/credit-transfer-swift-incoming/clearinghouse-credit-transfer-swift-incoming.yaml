@@ -1,0 +1,144 @@
+name: Clearinghouse_Credit_Transfer_Swift_Incoming
+tags:
+  - Import
+  - MySQL
+  - N26_Semi_Audit_Log
+  - Clearinghouse
+description: Deactivated since last data came in March 2023. Extract the Clearinghouse CreditTransferSwiftIncoming table from Clearinghouse db and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_clearinghouse_credit_transfer_swift_incoming_table.sql.jinja2
+        - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: clearinghouse_credit_transfer_swift_incoming_semi_audit_log
+        view_schema: etl_reporting
+        view_name: clearinghouse_credit_transfer_swift_incoming
+        source_primary_keys: ['id']
+
+  extract-data:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: clearinghouse_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: ClearingHouse
+        source_table_name: CreditTransferSwiftIncoming
+        source_columns:
+          - id
+          - debitorAccount
+          - debitorBic
+          - debitorName
+          - creditorIban
+          - creditorBic
+          - creditorName
+          - amount
+          - currency
+          - settlementDate
+          - referenceText
+          - message
+          - created
+          - filename
+          - updated
+          - submissionDateTime
+          - orderingInstitution
+          - detailsOfCharges
+          - referenceNumber
+          - expectedSubmissionDateTime
+          - batchId
+        batch_size: 10000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600 # 60 minutes
+        lock_source_table: false
+        default_fetch_start: 1502273208837 # Aug 9, 2017 in epoch_ms
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-data
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: clearinghouse_credit_transfer_swift_incoming_semi_audit_log
+      manifest_path: rdbms/Clearinghouse_Credit_Transfer_Swift_Incoming/manifest
+      source_pipeline_name: Clearinghouse_Credit_Transfer_Swift_Incoming
+      source_job_name: extract-data
+      max_files_per_batch: 100
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - debitor_account
+        - debitor_bic
+        - debitor_name
+        - creditor_iban
+        - creditor_bic
+        - creditor_name
+        - amount
+        - currency
+        - settlement_date
+        - reference_text
+        - message
+        - created
+        - filename
+        - updated
+        - submission_date_time
+        - ordering_institution
+        - details_of_charges
+        - reference_number
+        - expected_submission_date_time
+        - service_batch_id
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - cerate_public_clearinghouse_credit_transfer_swift_incoming_view.sql.jinja2

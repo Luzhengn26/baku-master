@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.silicon_content_text_input CASCADE;
+
+CREATE VIEW public.silicon_content_text_input AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    step_id,
+    title_translation_key,
+    description_translation_key,
+    subtitle_translation_key,
+    prefilled_text_translation_key,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.silicon_content_text_input
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_content_text_input OWNER TO {{ default_owner }};

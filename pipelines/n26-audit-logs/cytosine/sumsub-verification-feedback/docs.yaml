@@ -1,0 +1,50 @@
+name: cytosine_sumsub_verification_feedback
+description: Stores feedback received from Sumsub provider for KYC verification, including
+  status, attempts, and raw payload.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: year_month
+  description: "Partition key for the table, using the first day of the month to indicate\
+    \ the data\u2019s period."
+- name: id
+  description: Unique ID for each feedback entry.
+- name: created
+  description: Timestamp indicating when the feedback record was initially created
+- name: updated
+  description: Timestamp indicating the last time this record was updated
+- name: applicant_id
+  description: ID of the applicant associated with the feedback
+- name: external_user_id
+  description: UUID generated in Cytosine to avoid exposing the internal N26 user
+    ID to Sumsub
+- name: level_name
+  description: The level of the verification process
+- name: feedback_type
+  description: Type of feedback received from Sumsub (e.g., APPLICANT_REVIEWED, APPLICANT_PENDING,
+    VIDEO_COMPOSITION_READY, VIDEO_STATUS_CHANGED)
+- name: review_status
+  description: Result of the KYC review (e.g., "INIT", "ON_HOLD", "COMPLETED")
+- name: created_on_provider_at
+  description: Timestamp when the verification was created on the Sumsub system
+- name: status
+  description: Current status of the verification feedback (e.g., "PROCESSED", "FAILED",
+    "PENDING")
+- name: last_attempt_at
+  description: Timestamp of the most recent attempt to process the verification
+- name: retries_performed
+  description: Number of times the system attempted to retrieve or process the feedback
+- name: raw_payload
+  description: Full raw JSON payload sent by Sumsub for audit and debugging purposes
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

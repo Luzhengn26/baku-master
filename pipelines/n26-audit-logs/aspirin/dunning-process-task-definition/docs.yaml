@@ -1,0 +1,36 @@
+name: aspirin_dunning_process_task_definition
+description: Holds dunning process task definitions belonging to dunning steps.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key.
+- name: task_type
+  description: Type of the task.
+- name: dunning_process_step
+  description: ID of dunning step definition to which this task belongs. Foreign key
+    to dunning_process_step_definition table.
+- name: notification_template
+  description: Notification template used by this task.
+- name: notification_translation_key
+  description: Notification translation key used by this task.
+- name: sendgrid_translation_key
+  description: Sendgrid translation key used by this task.
+- name: sendgrid_template_key
+  description: Sendgrid message template key used by this task.
+- name: created
+  description: Creation timestamp set by database.
+- name: updated
+  description: Last update timestamp set by database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

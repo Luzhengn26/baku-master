@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS  sys.stl_querytext_hist (
+    userid   integer        NOT NULL ENCODE AZ64,
+    xid      bigint         NOT NULL ENCODE AZ64,
+    pid      integer        NOT NULL ENCODE AZ64,
+    query    integer        NOT NULL ENCODE AZ64,
+    sequence integer        NOT NULL ENCODE AZ64,
+    text     varchar(200)   NOT NULL
+)
+DISTKEY (query)
+SORTKEY (userid, xid, query);

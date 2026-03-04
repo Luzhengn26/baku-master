@@ -1,0 +1,176 @@
+name: Collagen_Bizum_Metadata
+schedule: 5 21 * * *
+owner: deloreans@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Collagen
+description: Extract audit logs from Collagen and filter data from the "bizum_metadata"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 148Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Collagen_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)bizum_metadata(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.amount
+        - row_data.currency
+        - row_data.execution_date
+        - row_data.creditor_phone_number
+        - row_data.creditor_alias
+        - row_data.debtor_id
+        - row_data.debtor_account_id
+        - row_data.reference_text
+        - row_data.payment_id
+        - row_data.frequency
+        - row_data.rule_id
+        - row_data.start_date
+        - row_data.end_date
+        - row_data.rejection_reason
+        - row_data.visible_to_users
+        - row_data.created
+        - row_data.updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_collagen_bizum_metadata_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: collagen_bizum_metadata_audit_log
+        view_schema: etl_reporting
+        view_name: collagen_bizum_metadata
+        source_primary_keys:
+        - id
+        - execution_date
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_collagen_bizum_metadata_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: collagen_bizum_metadata_audit_log
+      manifest_path: rdbms/Collagen_Bizum_Metadata/import-to-redshift/manifest
+      source_pipeline_name: Collagen_Bizum_Metadata
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - amount
+      - currency
+      - execution_date
+      - creditor_phone_number
+      - creditor_alias
+      - debtor_id
+      - debtor_account_id
+      - reference_text
+      - payment_id
+      - frequency
+      - rule_id
+      - start_date
+      - end_date
+      - rejection_reason
+      - visible_to_users
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

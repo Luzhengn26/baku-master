@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.sf_n26_transfer_request CASCADE;
+
+CREATE VIEW public.sf_n26_transfer_request AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_n26_transfer_request__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    intent_c,
+    language_c,
+    live_chat_transcript_c,
+    market_c,
+    skill_c,
+    status_c,
+    transfer_from_c,
+    transfer_to_c,
+    -- assigned_transfer_time_c,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_n26_transfer_request__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_n26_transfer_request__c OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_n26_transfer_request__c TO {{ reader }};
+{%- endfor %}

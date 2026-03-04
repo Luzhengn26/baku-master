@@ -1,0 +1,64 @@
+name: plumbum_transaction_embargo
+description: A record of transaction embargo (realtime transaction monitoring) events.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely
+- name: created
+  description: When embargo event was generated
+- name: updated
+  description: When row was added
+- name: status
+  description: Status of embargo ('PENDING', 'APPROVED', 'REJECTED')
+- name: outgoing
+  description: Whether the embargo is for an outgoing transaction
+- name: message_type
+  description: Type of SEPA message that caused the embargo event, if relevant
+- name: message
+  description: The content of the SEPA message, if relevant
+- name: additional_info
+  description: Additional information about the embargo event, if applicable
+- name: reason_for_hit
+  description: Cause of transaction embargo event
+- name: notes
+  description: Notes for the embargo event as entered in Dash, if applicable
+- name: message_id
+  description: The ID of the message that caused the embargo event
+- name: immediately_rejected
+  description: Whether the transaction was immediately rejected
+- name: reviewer
+  description: The email address of the person who reviewed the embargo event
+- name: user_id
+  description: Customer's user_id
+- name: account_id
+  description: The ID of the account that was involved in the embargo event, as found
+    in Carbonium
+- name: embargo_reason_option_id
+  description: The ID of the embargo reason option
+- name: payment_message
+  description: The payment message associated with the embargo event, if applicable
+- name: direction
+  description: The direction of the transaction ('INCOMING' or 'OUTGOING')
+- name: outcome
+  description: The outcome of the embargo event, if applicable
+- name: created_at
+  description: The timestamp when the embargo event was created
+- name: reason_for_hit_id
+  description: The ID of the reason for the hit, if applicable. Joins to the plumbum_reason_for_hit
+    table via the id column
+- name: scheme_id
+  description: The scheme ID associated with the embargo event. Joins to the plumbum_scheme
+    table via the id column
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

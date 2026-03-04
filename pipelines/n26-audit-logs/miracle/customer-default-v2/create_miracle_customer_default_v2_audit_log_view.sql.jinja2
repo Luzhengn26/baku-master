@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS {{ historical_view_schema }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema }}.{{ historical_view_name }} AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    status,
+    activation_date,
+    triggered_by,
+    created,
+    updated,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

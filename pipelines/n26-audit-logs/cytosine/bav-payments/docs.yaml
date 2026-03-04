@@ -1,0 +1,59 @@
+name: cytosine_bav_payments
+description: Stores payment information for Bank Account Verification, including originator details, amounts, and payment lifecycle timestamps.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the payment record
+- name: created
+  description: Timestamp when the payment record was created
+- name: updated
+  description: Timestamp when the payment record was last updated
+- name: account_id
+  description: ID of the BAV account this payment is associated with
+- name: originator_full_name
+  description: Full name of the person who originated the payment
+- name: originator_iban
+  description: IBAN of the account from which the payment originated
+- name: amount_value
+  description: Numeric value of the payment amount
+- name: amount_currency
+  description: Currency code of the payment amount (e.g., EUR, USD)
+- name: payment_method
+  description: Method used for the payment (e.g., SEPA_CREDIT_TRANSFER, SEPA_INSTANT_CREDIT_TRANSFER)
+- name: received_at
+  description: Timestamp when the payment was received
+- name: matched_at
+  description: Timestamp when the payment was matched to a BAV process
+- name: expired_at
+  description: Timestamp when the payment expired
+- name: top_up_requested_at
+  description: Timestamp when a top-up using this payment was requested
+- name: refund_requested_at
+  description: Timestamp when a refund for this payment was requested
+- name: refunded_at
+  description: Timestamp when the payment was refunded
+- name: rejected_at
+  description: Timestamp when the payment was rejected
+- name: rejection_reason
+  description: Reason why the payment was rejected
+- name: status
+  description: Current status of the payment (e.g., RECEIVED, MATCHED, EXPIRED, REFUNDED, REJECTED)
+- name: refund_payment_id
+  description: ID of the associated refund payment if this payment was refunded
+- name: user_acknowledged
+  description: Boolean indicating whether the user has acknowledged this payment
+- name: matching_score
+  description: Similarity score between the KYC name and the originator name
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

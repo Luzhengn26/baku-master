@@ -1,0 +1,10 @@
+INSERT INTO {{ table_name }}
+SELECT
+    CURRENT_TIMESTAMP AS snapshot_time,
+    schemaname,
+    tablename,
+    (megabytes / 1024) :: NUMERIC(6, 1) AS size_gb
+FROM admin.v_space_used_per_tbl
+WHERE
+    size_gb IS NOT NULL
+    AND schemaname NOT LIKE 'pg_temp%';

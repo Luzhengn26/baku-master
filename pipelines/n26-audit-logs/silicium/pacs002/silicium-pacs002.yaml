@@ -1,0 +1,198 @@
+name: Silicium_Pacs002
+schedule: 0 */7 * * *
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Silicium
+description: Extract audit logs from Silicium and filter data from the "pacs002" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 2520m
+  memory: 463Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Silicium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)pacs002(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.msg_id
+        - row_data.cre_dt_tm
+        - row_data.instd_agt
+        - row_data.orgnl_msg_id
+        - row_data.orgnl_msg_nm_id
+        - row_data.orgnl_ctrl_sum
+        - row_data.orgnl_nb_of_txs
+        - row_data.grp_sts
+        - row_data.sts_id
+        - row_data.orgnl_instr_id
+        - row_data.orgnl_end_to_end_id
+        - row_data.orgnl_tx_id
+        - row_data.tx_sts
+        - row_data.tx_prtry
+        - row_data.tx_cd
+        - row_data.accptnc_dt_tm
+        - row_data.intr_bk_sttlm_amt
+        - row_data.intr_bk_sttlm_ccy
+        - row_data.intr_bk_sttlm_dt
+        - row_data.dbtr_agt
+        - row_data.cdtr_agt
+        - row_data.report_id
+        - row_data.reconciliation_status
+        - row_data.reconciliation_sentinel
+        - row_data.reconciliation_description
+        - row_data.tx_type
+        - row_data.tx_direction
+        - row_data.tx_settlement
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_silicium_pacs002_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: silicium_pacs002_20230126153030_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: silicium_pacs002
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: silicium_pacs002_20230126153030_audit_log
+      manifest_path: rdbms/Silicium_Pacs002/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Silicium_Pacs002
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - msg_id
+      - cre_dt_tm
+      - instd_agt
+      - orgnl_msg_id
+      - orgnl_msg_nm_id
+      - orgnl_ctrl_sum
+      - orgnl_nb_of_txs
+      - grp_sts
+      - sts_id
+      - orgnl_instr_id
+      - orgnl_end_to_end_id
+      - orgnl_tx_id
+      - tx_sts
+      - tx_prtry
+      - tx_cd
+      - accptnc_dt_tm
+      - intr_bk_sttlm_amt
+      - intr_bk_sttlm_ccy
+      - intr_bk_sttlm_dt
+      - dbtr_agt
+      - cdtr_agt
+      - report_id
+      - reconciliation_status
+      - reconciliation_sentinel
+      - reconciliation_description
+      - tx_type
+      - tx_direction
+      - tx_settlement
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20230126153030:
+    depends_on:
+    - create-table-20230126153030
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_silicium_pacs002_view.sql.jinja2
+      run_mode: on-change

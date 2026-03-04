@@ -1,0 +1,193 @@
+name: Import_Shareholder_Loans_Data
+schedule: 35 17 * * *
+owner: accounting@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Loans
+description: Import delimiter separated files for shareholder_loans
+regions:
+  - fra
+resources:
+  cpu: 210m
+  memory: 173Mi
+jobs:
+  create-shareholder-loans-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_shareholder_loans_table.sql.jinja2
+        - create_etl_reporting_shareholder_loans_view.sql.jinja2
+      template_variables:
+        table_name: shareholder_loans_raw
+        view_name: shareholder_loans
+        view_readers:
+          - zurich_service_writer
+        sortkeys: none
+        diststyle: ALL
+
+  extract-shareholder-loans-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/Shareholder_loans/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-shareholder-loans-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-shareholder-loans-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Shareholder_Loans_Data
+      source_job_name:
+        - extract-shareholder-loans-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - date
+          - entid
+          - custid
+          - first_name
+          - last_name
+          - birthdate
+          - country
+          - zip_code
+          - city
+          - address
+          - economic_sector
+          - loan_type
+          - loanid
+          - date_loan_approval
+          - date_loan_end
+          - account_balance
+          - accrued_interest
+          - npl_status
+          - npl_status_change_date
+          - pd
+          - gllp
+          - sllp
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - date
+          - entid
+          - custid
+          - first_name
+          - last_name
+          - birthdate
+          - country
+          - zip_code
+          - city
+          - address
+          - economic_sector
+          - loan_type
+          - loanid
+          - date_loan_approval
+          - date_loan_end
+          - account_balance
+          - accrued_interest
+          - npl_status
+          - npl_status_change_date
+          - pd
+          - gllp
+          - sllp
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-shareholder-loans-table
+      - transform-shareholder-loans-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: shareholder_loans_raw
+      manifest_path: shareholder_loans/Import_Shareholder_Loans_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Shareholder_Loans_Data
+      source_job_name: transform-shareholder-loans-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - date
+        - entid
+        - custid
+        - first_name
+        - last_name
+        - birthdate
+        - country
+        - zip_code
+        - city
+        - address
+        - economic_sector
+        - loan_type
+        - loanid
+        - date_loan_approval
+        - date_loan_end
+        - account_balance
+        - accrued_interest
+        - npl_status
+        - npl_status_change_date
+        - pd
+        - gllp
+        - sllp
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        quotechar: '"'

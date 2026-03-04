@@ -1,0 +1,12 @@
+/*
+    The script removes historical data snapshots from the table by etl_updated column.
+    It aims to keep latest N snapshots (N is defined by snapshots_to_keep parameter).
+    Used by, for eample, ECB and OECD pipelines.
+*/
+DELETE FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE etl_updated IN (
+    SELECT DISTINCT etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    WHERE 1 = 1
+    QUALIFY DENSE_RANK() OVER (ORDER BY etl_updated DESC) > {{ snapshots_to_keep }} --noqa: LT14
+)

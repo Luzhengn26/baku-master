@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS etl_reporting_depr.{{ table_name }} (
+    id                              VARCHAR(64),
+    created                         TIMESTAMPTZ,
+    updated                         TIMESTAMPTZ,
+    account_id                      VARCHAR(64),
+    user_certified                  BIGINT,
+    type                            VARCHAR(128),
+    partner_bic                     VARCHAR(256),
+    partner_iban                    VARCHAR(256),
+    partner_name                    VARCHAR(256),
+    partner_bank                    VARCHAR(256),
+    merchant_name                   VARCHAR(256),
+    merchant_country                VARCHAR(256),
+    merchant_city                   VARCHAR(256),
+    terminal_id                     VARCHAR(256),
+    reference_text                  VARCHAR(256),
+    amount                          NUMERIC(16, 2),
+    currency                        VARCHAR(128),
+    link_id                         VARCHAR(256),
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    PRIMARY KEY (id, updated)
+)
+DISTKEY (account_id)
+SORTKEY (id, account_id, updated);
+
+ALTER TABLE etl_reporting_depr.{{ table_name }} OWNER TO {{ default_owner }};

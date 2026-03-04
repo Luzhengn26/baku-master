@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    record_type     VARCHAR(4000),
+    period          VARCHAR(4000),
+    operation_id    VARCHAR(4000),
+    result          VARCHAR(4000),
+    version         VARCHAR(4000),
+    batch_id        VARCHAR(36) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

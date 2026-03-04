@@ -1,0 +1,16 @@
+name: import_valium_topic_descriptions_data
+description: ''
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: cs_tag
+  description: 'CS Tag from salesforce'
+- name: topic_name
+  description: 'Topic name generated from Valium'
+- name: topic_description
+  description: 'Topic description'
+- name: conversation_samples
+  description: 'Sample conversations from customers'
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

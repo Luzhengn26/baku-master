@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.wdf_customer_tier CASCADE;
+CREATE VIEW public.wdf_customer_tier AS
+SELECT
+    raw_.customer_tier_id,
+    raw_.customer_tier_name,
+    raw_.availability_date,
+    raw_.active,
+    raw_.dimension_type_code,
+    raw_.dimension_type_name,
+    raw_.level_01_product_id,
+    raw_.level_01_product_name,
+    raw_.level_02_product_id,
+    raw_.level_02_product_name,
+    raw_.level_03_product_id,
+    raw_.level_03_product_name,
+    raw_.level_04_product_id,
+    raw_.level_04_product_name,
+    raw_.level_05_product_id,
+    raw_.level_05_product_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_customer_tier_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_customer_tier_raw.customer_tier_id,
+        max(wdf_customer_tier_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_customer_tier_raw
+    GROUP BY wdf_customer_tier_raw.customer_tier_id
+) AS b
+    ON
+        raw_.customer_tier_id = b.customer_tier_id
+        AND raw_.etl_source_file = b.customer_tier_id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_customer_tier OWNER TO data_admin;

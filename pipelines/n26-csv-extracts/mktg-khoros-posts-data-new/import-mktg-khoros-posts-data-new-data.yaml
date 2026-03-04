@@ -1,0 +1,409 @@
+name: Import_Mktg_Khoros_Posts_Data_New_Data
+schedule: "0 */6 * * *"
+owner: yu-huai.lin@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_khoros_posts_data_new
+description: Import delimiter separated files for table mktg_khoros_posts_data_new from s3:/n26-etl/@data_services/fargo/khoros/khoros_posts_data/*.tsv
+regions:
+  - fra
+
+resources:
+  cpu: 1060m
+  memory: 265Mi
+jobs:
+  create-mktg-khoros-posts-data-new-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_etl_reporting_mktg_khoros_posts_data_new_view.sql.jinja2
+        - create_mktg_khoros_posts_data_new_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_khoros_posts_data_new_raw
+        view_name: mktg_khoros_posts_data_new
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-mktg-khoros-posts-data-new-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/khoros/khoros_posts_data/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-khoros-posts-data-new-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-khoros-posts-data-new-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Khoros_Posts_Data_New_Data
+      source_job_name:
+        - extract-mktg-khoros-posts-data-new-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - khoros_post_id
+          - channel_post_id
+          - initiative
+          - account_set
+          - account_set_id
+          - account
+          - channel_account_id
+          - channel
+          - dark
+          - published_date
+          - media_type
+          - permalink
+          - image_link
+          - post_title
+          - post_text
+          - link
+          - labels
+          - facebook_post_impressions
+          - facebook_post_impressions_organic
+          - facebook_post_impressions_paid
+          - facebook_post_impressions_viral
+          - facebook_post_reach
+          - facebook_post_reach_organic
+          - facebook_post_reach_paid
+          - facebook_post_reach_viral
+          - facebook_post_video_average_watch_time
+          - facebook_post_video_views_3s
+          - facebook_post_video_viewers_3s
+          - facebook_post_video_views_3s_organic
+          - facebook_post_video_views_3s_paid
+          - facebook_post_engaged_users
+          - facebook_post_reactions_like
+          - facebook_post_reactions_love
+          - facebook_post_reactions_haha
+          - facebook_post_reactions_wow
+          - facebook_post_reactions_sad
+          - facebook_post_reactions_angry
+          - facebook_post_comments
+          - facebook_post_shares
+          - facebook_post_clicks_link_click
+          - facebook_post_negative_feedback
+          - instagram_post_likes
+          - instagram_post_comments
+          - linkedin_post_impressions
+          - linkedin_post_likes
+          - linkedin_post_comments
+          - linkedin_post_shares
+          - linkedin_post_clicks
+          - twitter_post_likes
+          - twitter_post_replies
+          - twitter_post_native_retweets
+          - twitter_post_native_retweet_audience
+          - youtube_post_video_views
+          - youtube_post_likes
+          - youtube_post_comments
+          - youtube_post_dislikes
+          - instagram_post_video_views
+          - instagram_post_impressions
+          - instagram_post_reach
+          - instagram_post_saves
+          - post_link_shortener_clicks
+          - post_engagement
+          - facebook_post_reactions
+          - post_engagement_rate
+          - twitter_post_impressions_advanced
+          - twitter_post_reach_advanced
+          - twitter_post_video_views_advanced
+          - twitter_post_clicks_url_clicks_advanced
+          - twitter_post_retweets_quoted_advanced
+          - twitter_post_retweets_unquoted_advanced
+          - twitter_post_video_views_25_percent_advanced
+          - twitter_post_video_views_50_percent_advanced
+          - twitter_post_video_views_75_percent_advanced
+          - twitter_post_video_views_95_percent_advanced
+          - twitter_post_retweets_advanced
+          - twitter_post_likes_advanced
+          - twitter_post_replies_advanced
+          - linkedin_post_video_views_3s
+          - linkedin_post_video_viewers
+          - instagram_story_exits
+          - instagram_story_impressions
+          - instagram_story_reach
+          - instagram_story_replies
+          - instagram_story_taps_back
+          - instagram_story_taps_forward
+          - instagram_post_shares_reels
+          - instagram_post_video_plays_reels
+          - batch_id
+          - etl_source_file
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - khoros_post_id
+          - channel_post_id
+          - initiative
+          - account_set
+          - account_set_id
+          - account
+          - channel_account_id
+          - channel
+          - dark
+          - published_date
+          - media_type
+          - permalink
+          - image_link
+          - post_title
+          - post_text
+          - link
+          - labels
+          - facebook_post_impressions
+          - facebook_post_impressions_organic
+          - facebook_post_impressions_paid
+          - facebook_post_impressions_viral
+          - facebook_post_reach
+          - facebook_post_reach_organic
+          - facebook_post_reach_paid
+          - facebook_post_reach_viral
+          - facebook_post_video_average_watch_time
+          - facebook_post_video_views_3s
+          - facebook_post_video_viewers_3s
+          - facebook_post_video_views_3s_organic
+          - facebook_post_video_views_3s_paid
+          - facebook_post_engaged_users
+          - facebook_post_reactions_like
+          - facebook_post_reactions_love
+          - facebook_post_reactions_haha
+          - facebook_post_reactions_wow
+          - facebook_post_reactions_sad
+          - facebook_post_reactions_angry
+          - facebook_post_comments
+          - facebook_post_shares
+          - facebook_post_clicks_link_click
+          - facebook_post_negative_feedback
+          - instagram_post_likes
+          - instagram_post_comments
+          - linkedin_post_impressions
+          - linkedin_post_likes
+          - linkedin_post_comments
+          - linkedin_post_shares
+          - linkedin_post_clicks
+          - twitter_post_likes
+          - twitter_post_replies
+          - twitter_post_native_retweets
+          - twitter_post_native_retweet_audience
+          - youtube_post_video_views
+          - youtube_post_likes
+          - youtube_post_comments
+          - youtube_post_dislikes
+          - instagram_post_video_views
+          - instagram_post_impressions
+          - instagram_post_reach
+          - instagram_post_saves
+          - post_link_shortener_clicks
+          - post_engagement
+          - facebook_post_reactions
+          - post_engagement_rate
+          - twitter_post_impressions_advanced
+          - twitter_post_reach_advanced
+          - twitter_post_video_views_advanced
+          - twitter_post_clicks_url_clicks_advanced
+          - twitter_post_retweets_quoted_advanced
+          - twitter_post_retweets_unquoted_advanced
+          - twitter_post_video_views_25_percent_advanced
+          - twitter_post_video_views_50_percent_advanced
+          - twitter_post_video_views_75_percent_advanced
+          - twitter_post_video_views_95_percent_advanced
+          - twitter_post_retweets_advanced
+          - twitter_post_likes_advanced
+          - twitter_post_replies_advanced
+          - linkedin_post_video_views_3s
+          - linkedin_post_video_viewers
+          - instagram_story_exits
+          - instagram_story_impressions
+          - instagram_story_reach
+          - instagram_story_replies
+          - instagram_story_taps_back
+          - instagram_story_taps_forward
+          - instagram_post_shares_reels
+          - instagram_post_video_plays_reels
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-khoros-posts-data-new-table
+      - transform-mktg-khoros-posts-data-new-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_khoros_posts_data_new_raw
+      manifest_path: mktg_khoros_posts_data_new/Import_Mktg_Khoros_Posts_Data_New_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Khoros_Posts_Data_New_Data
+      source_job_name: transform-mktg-khoros-posts-data-new-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - khoros_post_id
+          - channel_post_id
+          - initiative
+          - account_set
+          - account_set_id
+          - account
+          - channel_account_id
+          - channel
+          - dark
+          - published_date
+          - media_type
+          - permalink
+          - image_link
+          - post_title
+          - post_text
+          - link
+          - labels
+          - facebook_post_impressions
+          - facebook_post_impressions_organic
+          - facebook_post_impressions_paid
+          - facebook_post_impressions_viral
+          - facebook_post_reach
+          - facebook_post_reach_organic
+          - facebook_post_reach_paid
+          - facebook_post_reach_viral
+          - facebook_post_video_average_watch_time
+          - facebook_post_video_views_3s
+          - facebook_post_video_viewers_3s
+          - facebook_post_video_views_3s_organic
+          - facebook_post_video_views_3s_paid
+          - facebook_post_engaged_users
+          - facebook_post_reactions_like
+          - facebook_post_reactions_love
+          - facebook_post_reactions_haha
+          - facebook_post_reactions_wow
+          - facebook_post_reactions_sad
+          - facebook_post_reactions_angry
+          - facebook_post_comments
+          - facebook_post_shares
+          - facebook_post_clicks_link_click
+          - facebook_post_negative_feedback
+          - instagram_post_likes
+          - instagram_post_comments
+          - linkedin_post_impressions
+          - linkedin_post_likes
+          - linkedin_post_comments
+          - linkedin_post_shares
+          - linkedin_post_clicks
+          - twitter_post_likes
+          - twitter_post_replies
+          - twitter_post_native_retweets
+          - twitter_post_native_retweet_audience
+          - youtube_post_video_views
+          - youtube_post_likes
+          - youtube_post_comments
+          - youtube_post_dislikes
+          - instagram_post_video_views
+          - instagram_post_impressions
+          - instagram_post_reach
+          - instagram_post_saves
+          - post_link_shortener_clicks
+          - post_engagement
+          - facebook_post_reactions
+          - post_engagement_rate
+          - twitter_post_impressions_advanced
+          - twitter_post_reach_advanced
+          - twitter_post_video_views_advanced
+          - twitter_post_clicks_url_clicks_advanced
+          - twitter_post_retweets_quoted_advanced
+          - twitter_post_retweets_unquoted_advanced
+          - twitter_post_video_views_25_percent_advanced
+          - twitter_post_video_views_50_percent_advanced
+          - twitter_post_video_views_75_percent_advanced
+          - twitter_post_video_views_95_percent_advanced
+          - twitter_post_retweets_advanced
+          - twitter_post_likes_advanced
+          - twitter_post_replies_advanced
+          - linkedin_post_video_views_3s
+          - linkedin_post_video_viewers
+          - instagram_story_exits
+          - instagram_story_impressions
+          - instagram_story_reach
+          - instagram_story_replies
+          - instagram_story_taps_back
+          - instagram_story_taps_forward
+          - instagram_post_shares_reels
+          - instagram_post_video_plays_reels
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mktg-khoros-posts-data-new-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_khoros_posts_data_new_view.sql.jinja2

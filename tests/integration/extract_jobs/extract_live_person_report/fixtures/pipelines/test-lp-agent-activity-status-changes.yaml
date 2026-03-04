@@ -1,0 +1,28 @@
+name: LivePerson_Agent_Activity_Status_Changes_Test
+tags:
+  - Import
+  - API
+  - LivePerson
+  - Test
+description: Retrieve data from the "Agent Activity" domain using the "Get Status Change" method and import it to Redshift
+regions:
+  - local
+
+jobs:
+  extract-lp-data:
+    job_type: ExtractLivePersonReportJob
+    depends_on: []
+    source:
+      type: live_person
+      service_name: live_person
+    destination:
+      type: service
+      service_name: baku_s3_api
+    params:
+      input:
+        domain_api_name: Agent Activity API
+        method_name: Get Status Changes
+        default_fetch_start: '2024-02-01T00:00:00.000Z'
+      output:
+        data_level: level_3
+        compression: gzip

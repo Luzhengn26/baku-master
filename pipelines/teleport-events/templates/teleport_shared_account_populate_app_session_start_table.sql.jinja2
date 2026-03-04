@@ -1,0 +1,64 @@
+-- data for 'app.session.start' events, should match table name
+INSERT INTO ods.teleport_app_session_start (
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+    addr_remote,
+    cluster_name,
+    ei,
+    code,
+    app_name,
+    app_public_addr,
+    app_uri,
+    private_key_policy,
+    public_addr,
+    server_id,
+    sid,
+    uid,
+    "time", -- noqa: RF06
+    namespace,
+    user_kind,
+    event,
+    username,
+    access_requests,
+    event_type,
+    event_namespace,
+    created_at
+)
+SELECT
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    TRIM(json_message.sid::VARCHAR) AS session_id,
+    json_message.time::DATE AS created_at_date,
+    TRIM(json_message."addr.remote"::VARCHAR) AS addr_remote, -- noqa: RF05
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.code::VARCHAR) AS code,
+    TRIM(json_message.app_name::VARCHAR) AS app_name,
+    TRIM(json_message.app_public_addr::VARCHAR) AS app_public_addr,
+    TRIM(json_message.app_uri::VARCHAR) AS app_uri,
+    TRIM(json_message.private_key_policy::VARCHAR) AS private_key_policy,
+    TRIM(json_message.public_addr::VARCHAR) AS public_addr,
+    TRIM(json_message.server_id::VARCHAR) AS server_id,
+    TRIM(json_message.sid::VARCHAR) AS sid,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    json_message.time::TIMESTAMP AS time,
+    TRIM(json_message.namespace::VARCHAR) AS namespace,
+    json_message.user_kind::INTEGER AS user_kind,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.user::VARCHAR) AS username,
+    TRIM(JSON_SERIALIZE(json_message.access_requests)::VARCHAR) AS access_requests,
+    TRIM(json_message.event::VARCHAR) AS event_type,
+    TRIM(json_message.namespace::VARCHAR) AS event_namespace,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm -- array unnesting
+) AS sq
+WHERE json_message.event = 'app.session.start';

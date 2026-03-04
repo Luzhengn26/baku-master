@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.phosphate_account CASCADE;
+
+CREATE VIEW public.phosphate_account AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_info_id,
+    legal_entity,
+    tnc_country,
+    account_status,
+    product_type,
+    etl_updated
+FROM etl_reporting.phosphate_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.phosphate_account OWNER TO {{ default_owner }};

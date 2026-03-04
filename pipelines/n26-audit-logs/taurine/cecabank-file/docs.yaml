@@ -1,0 +1,38 @@
+name: taurine_cecabank_file
+description: Table contains information about the different settlement files received
+  from Cecabank.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier.
+- name: filename
+  description: Name of the file.
+- name: location
+  description: Storage location of the file.
+- name: type
+  description: Type of the file.
+- name: status
+  description: Current status of the file.
+- name: checksum
+  description: Checksum for verifying the integrity of the file.
+- name: metadata
+  description: JSONB field for storing additional metadata about the file.
+- name: created
+  description: Timestamp when the file record was created. Defaults to the current
+    timestamp.
+- name: updated
+  description: Timestamp when the file record was last updated. Defaults to the current
+    timestamp.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

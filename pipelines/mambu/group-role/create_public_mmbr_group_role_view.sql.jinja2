@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.mmbr_group_role CASCADE;
+CREATE VIEW public.mmbr_group_role AS
+SELECT
+    encoded_key,
+    client_key,
+    group_key,
+    group_role_name_key,
+    index_in_list,
+    created_etl,
+    updated_etl,
+    batch_id,
+    etl_updated
+FROM etl_reporting.mmbr_group_role
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_group_role OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_group_role TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} ( -- noqa: PRS
+    id                      VARCHAR(36),
+    user_id                 VARCHAR(36),
+    external_user_id        VARCHAR(36),
+    "time"                  BIGINT, -- noqa: RF06
+    timezone                VARCHAR(36),
+    canvas_id               VARCHAR(36),
+    canvas_name             VARCHAR(256),
+    canvas_variation_id     VARCHAR(36),
+    canvas_variation_name   VARCHAR(256),
+    canvas_step_id          VARCHAR(36),
+    canvas_step_name        VARCHAR(256),
+    in_control_group        BOOLEAN,
+    app_group_id            VARCHAR(36),
+    batch_id         VARCHAR(36) NOT NULL,
+    etl_updated      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file  VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

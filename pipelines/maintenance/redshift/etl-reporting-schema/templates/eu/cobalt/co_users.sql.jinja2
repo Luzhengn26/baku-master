@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.co_users CASCADE;
+
+CREATE VIEW etl_reporting.co_users  AS
+SELECT
+    co.audit_rev_timestamp,
+    co.audit_operation,
+
+    cmd_user.user_created,
+    co.user_id::VARCHAR(64),
+    co.account_id::VARCHAR(64),
+    co.phone::VARCHAR(256),
+    co.email::VARCHAR(256),
+    co.is_visible_as_contact,
+    co.status::VARCHAR(128),
+    co.legal_entity::VARCHAR(256),
+    co.created::TIMESTAMP WITHOUT TIME ZONE,
+    co.updated::TIMESTAMP WITHOUT TIME ZONE,
+
+    co.etl_updated
+FROM etl_reporting.cobalt_users AS co
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON co.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.co_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.co_users TO {{ reader }};
+{%- endfor %}

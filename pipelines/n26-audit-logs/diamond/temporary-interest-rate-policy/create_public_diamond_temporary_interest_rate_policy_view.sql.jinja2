@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.diamond_temporary_interest_rate_policy CASCADE;
+
+CREATE VIEW public.diamond_temporary_interest_rate_policy AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    type,
+    name,
+    date_range_start,
+    date_range_end,
+    priority,
+    rate,
+    aer,
+    new_users_date_range_start,
+    new_users_date_range_end,
+    offer_period,
+    tier,
+    market,
+    purpose,
+    new_savings_date_range_start,
+    new_savings_date_range_end,
+    etl_updated
+FROM etl_reporting.diamond_temporary_interest_rate_policy
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diamond_temporary_interest_rate_policy OWNER TO {{ default_owner }};

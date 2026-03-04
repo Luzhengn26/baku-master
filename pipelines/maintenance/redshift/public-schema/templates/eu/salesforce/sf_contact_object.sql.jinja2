@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.sf_contact_object;
+
+CREATE OR REPLACE VIEW public.sf_contact_object
+AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_contact. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS warning,
+    etl_updated,
+    id,
+    created_date,
+    system_modstamp AS systemmodstamp,
+    department,
+    has_opted_out_of_email,
+    blocking_issue_c AS blocking_issue,
+    don_t_send_reminder_emails_c AS dont_send_reminder_emails,
+    user_id_c AS user_id,
+    account_type_c AS account_type,
+    influencer_c AS influencer,
+    no_garnishment_c AS no_garnishment,
+    priority_c AS priority,
+    account_id,
+    tc_country_c AS tc_country,
+    kyc_fail_reason_c AS kyc_fail_reason
+FROM etl_reporting.salesforce_contact
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_contact_object OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_contact_object TO {{ reader }};
+{%- endfor %}

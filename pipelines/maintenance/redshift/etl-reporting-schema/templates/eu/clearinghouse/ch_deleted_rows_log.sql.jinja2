@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ch_deleted_rows_log CASCADE;
+
+CREATE VIEW etl_reporting.ch_deleted_rows_log AS
+SELECT
+    deletion_id,
+    deleted,
+    table_name,
+    id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_deleted_rows_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ch_deleted_rows_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_deleted_rows_log TO {{ reader }};
+{%- endfor %}

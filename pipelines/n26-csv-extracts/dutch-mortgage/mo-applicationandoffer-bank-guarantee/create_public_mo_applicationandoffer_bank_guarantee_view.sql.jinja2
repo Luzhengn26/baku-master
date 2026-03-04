@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.mo_applicationandoffer_bank_guarantee CASCADE;
+
+CREATE VIEW public.mo_applicationandoffer_bank_guarantee AS
+SELECT
+    administrationcosts,
+    applicationindexnumber,
+    closingcosts,
+    currentguaranteedeclarationdeleted,
+    dateissued,
+    datereceivingdeed,
+    guaranteeamount,
+    guaranteenumber,
+    interestmethod,
+    interestpercentage,
+    interestreferencedate,
+    interesttechnicalname,
+    interestversionnumber,
+    loanamount,
+    loaninteresttype,
+    loannumber,
+    realestate_ofkaid,
+    referencedate,
+    termamount,
+    totalcosts,
+    validityenddate,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.mo_applicationandoffer_bank_guarantee
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_applicationandoffer_bank_guarantee OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_applicationandoffer_bank_guarantee TO {{ reader }};
+{%- endfor %}

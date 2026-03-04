@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.bristol_question_assessment_results CASCADE;
+
+CREATE VIEW public.bristol_question_assessment_results AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    instance,
+    question_id,
+    runtime_pass,
+    join_count_pass,
+    failure_rate_pass,
+    last_updated_pass,
+    deprecated_sources_pass,
+    ownership_pass,
+    parsable_query_pass,
+    checks_passed,
+    question_standards_version,
+    shadow_mode,
+    assessed_at,
+    archived,
+    etl_updated
+FROM etl_reporting.bristol_question_assessment_results
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bristol_question_assessment_results OWNER TO {{ default_owner }};

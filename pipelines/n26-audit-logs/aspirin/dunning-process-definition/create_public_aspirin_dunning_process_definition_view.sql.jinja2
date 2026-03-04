@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.aspirin_dunning_process_definition CASCADE;
+
+CREATE VIEW public.aspirin_dunning_process_definition AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    product_type,
+    legal_entity,
+    created_at,
+    deactivated_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.aspirin_dunning_process_definition
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aspirin_dunning_process_definition OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.aspirin_dunning_process_definition TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.aspirin_dunning_process_definition
+ORDER BY 1 LIMIT 0;

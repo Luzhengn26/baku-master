@@ -1,0 +1,258 @@
+name: Adamantium_Transaction_Requests
+schedule: 2-59/15 * * * *
+tags:
+- Reschedule
+- Import
+- RDBMS
+- N26_Audit_Log
+- Adamantium
+- Data_Intensive
+description: Extract audit logs from Adamantium and filter data from the "transaction_requests"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 3250m
+  memory: 371Mi
+jobs:
+  transform-raw-to-csv-20241122174010:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Adamantium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2021-06-16
+      - extract-postgresql-table-restored-2022-11-28
+      source_file_filter: (\_\_|public/)transaction_requests(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: adamantium_transaction_requests
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.message_type
+        - row_data.deduplication_key
+        - row_data.status
+        - row_data.n26_received_time
+        - row_data.error_reason
+        - row_data.original_message.processingCode
+        - row_data.original_message.originalCurrencyAmount
+        - row_data.original_message.transactionAmount
+        - row_data.original_message.transmissionDateTime
+        - row_data.original_message.mptsTransmissionDateTime
+        - row_data.original_message.billingConversionRate
+        - row_data.original_message.traceNumber
+        - row_data.original_message.transactionDateTime
+        - row_data.original_message.settlementDate
+        - row_data.original_message.merchantType
+        - row_data.original_message.pointOfServiceEntryMode
+        - row_data.original_message.transactionFeeAmount
+        - row_data.original_message.retrievalReferenceNumber
+        - row_data.original_message.assignedAuthCode
+        - row_data.original_message.responseCode
+        - row_data.original_message.terminalId
+        - row_data.original_message.terminalCode
+        - row_data.original_message.merchantNameOrLocation
+        - row_data.original_message.transactionCurrency
+        - row_data.original_message.originalCurrency
+        - row_data.original_message.additionalAmounts
+        - row_data.original_message.additionalAmountsCurrency
+        - row_data.original_message.pointOfServiceData
+        - row_data.original_message.banknetReference
+        - row_data.original_message.replacementData
+        - row_data.original_message.moneySendReferenceData
+        - row_data.original_message.traceId
+        - row_data.original_message.receivedDateTime
+        - row_data.original_message.captureDate
+        - row_data.original_message.diScore
+        - row_data.original_message.diScoreReasonCode
+        - row_data.original_message.rulesScore
+        - row_data.original_message.rulesScoreReasonCode1
+        - row_data.original_message.rulesScoreReasonCode2
+        - row_data.original_message.riskScoring
+        - row_data.original_message.adviceReasonCode
+        - row_data.original_message.programProtocol
+        - row_data.original_message.acquirerSCAExemptionFlag
+        - row_data.original_message.directoryServerTransactionId
+        - row_data.original_message.onBehalfServiceResults
+        - row_data.original_message.ecommerceCategory
+        - row_data.original_message.tokenRequestor.id
+        - row_data.original_message.tokenRequestor.name
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20241122174010:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_adamantium_transaction_requests_20241122174010_table.sql.jinja2
+      - ../../audit_log_current_status_materialized.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: adamantium_transaction_requests_20241122174010_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: adamantium_transaction_requests
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  import-to-redshift-20241122174010:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20241122174010
+    - transform-raw-to-csv-20241122174010
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: adamantium_transaction_requests_20241122174010_audit_log
+      manifest_path: rdbms/Adamantium_Transaction_Requests/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Adamantium_Transaction_Requests
+      source_job_name: transform-raw-to-csv-20241122174010
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - message_type
+      - deduplication_key
+      - status
+      - n26_received_time
+      - error_reason
+      - processing_code
+      - original_currency_amount
+      - transaction_amount
+      - transmission_date_time
+      - mpts_transmission_date_time
+      - billing_conversion_rate
+      - trace_number
+      - transaction_date_time
+      - settlement_date
+      - merchant_type
+      - point_of_service_entry_mode
+      - transaction_fee_amount
+      - retrieval_reference_number
+      - assigned_auth_code
+      - response_code
+      - terminal_id
+      - terminal_code
+      - merchant_name_or_location
+      - transaction_currency
+      - original_currency
+      - additional_amounts
+      - additional_amounts_currency
+      - point_of_service_data
+      - banknet_reference
+      - replacement_data
+      - money_send_reference_data
+      - trace_id
+      - received_date_time
+      - capture_date
+      - di_score
+      - di_score_reason_code
+      - rules_score
+      - rules_score_reason_code1
+      - rules_score_reason_code2
+      - risk_scoring
+      - advice_reason_code
+      - program_protocol
+      - acquirer_sca_exemption_flag
+      - directory_server_transaction_id
+      - on_behalf_service_results
+      - ecommerce_category
+      - token_requestor_id
+      - token_requestor_name
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20241122174010:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20241122174010
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_adamantium_transaction_requests_view.sql.jinja2
+
+  refresh-materialized-view-20241122174010:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20241122174010
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+        - ods.adamantium_transaction_requests_latest_update_mv
+        - etl_reporting.adamantium_transaction_requests_mv

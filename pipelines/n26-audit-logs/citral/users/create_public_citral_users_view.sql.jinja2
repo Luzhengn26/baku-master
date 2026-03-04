@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.citral_users CASCADE;
+
+CREATE VIEW public.citral_users AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    tnc_country,
+    etl_updated
+FROM etl_reporting.citral_users
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.citral_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.citral_users TO {{ reader }};
+{%- endfor %}

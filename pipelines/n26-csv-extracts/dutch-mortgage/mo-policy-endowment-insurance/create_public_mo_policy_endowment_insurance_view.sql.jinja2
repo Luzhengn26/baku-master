@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.mo_policy_endowment_insurance CASCADE;
+
+CREATE VIEW public.mo_policy_endowment_insurance AS
+SELECT
+    security_identifier,
+    loannumber,
+    applicationindexnumber,
+    security_loanpart_numberexternal,
+    startdate,
+    insuredamountwhenliving,
+    totaladditionaldeposit,
+    policynumber,
+    duration,
+    company,
+    enddate,
+    interest,
+    status,
+    surrendervalue,
+    etl_updated
+FROM etl_reporting.mo_policy_endowment_insurance
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_policy_endowment_insurance OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_policy_endowment_insurance TO {{ reader }};
+{%- endfor %}

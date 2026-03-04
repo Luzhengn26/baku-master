@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.leibniz_flyway_schema_history CASCADE;
+
+CREATE VIEW public.leibniz_flyway_schema_history AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    -- installed_rank,
+    -- version,
+    -- description,
+    -- type,
+    -- script,
+    -- checksum,
+    -- installed_by,
+    -- installed_on,
+    -- execution_time,
+    -- success,
+
+    etl_updated
+FROM etl_reporting.leibniz_flyway_schema_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.leibniz_flyway_schema_history OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.leibniz_flyway_schema_history TO {{ reader }};
+{%- endfor %}

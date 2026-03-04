@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('sys', true) }}.stl_wlm_rule_action_hist (
+    userid integer,
+    query integer,
+    service_class integer,
+    rule character(256),
+    action character(256),
+    recordtime timestamp without time zone,
+    action_value character(256),
+    service_class_name character(64)
+)
+DISTKEY (query)
+SORTKEY (service_class, rule, recordtime)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('sys', true) }}.stl_wlm_rule_action_hist OWNER TO {{ default_owner }};

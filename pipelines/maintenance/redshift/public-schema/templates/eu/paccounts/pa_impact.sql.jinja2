@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.pa_impact CASCADE;
+CREATE VIEW public.pa_impact AS
+SELECT
+    etl_updated,
+    id,
+    created_timestamp,
+    created,
+    account_id,
+    type,
+    value_cents,
+    transaction_id
+FROM etl_reporting.pa_impact
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pa_impact OWNER TO {{ default_owner }};
+{% for reader in default_view_readers %}
+GRANT SELECT ON public.pa_impact TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,73 @@
+name: Mambu_GL_Journal_Entry_Import
+schedule: 4-59/10 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu gljournalentry table from Mambu DMS Replica and copy
+  it to Redshift.
+allow_parallel_pipelines: false
+pipeline_lock_time_minutes: 30
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 242Mi
+jobs:
+  extract-gl-journal-entry:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: gljournalentry
+        source_columns:
+        - ENCODEDKEY
+        - ACCOUNTKEY
+        - AMOUNT
+        - ENTRYID
+        - CREATIONDATE
+        - GLACCOUNT_ENCODEDKEY_OID
+        - NOTES
+        - PRODUCTTYPE
+        - ENTRYDATE
+        - TRANSACTIONID
+        - TYPE
+        - USERKEY
+        - ASSIGNEDBRANCHKEY
+        - REVERSALENTRYKEY
+        - PRODUCTKEY
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 500000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-public-view:
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_gl_journal_entry_view.sql.jinja2
+      run_mode: on-change

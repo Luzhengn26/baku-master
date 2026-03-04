@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    id                              NUMERIC(32, 16),
+    institutsnr                     VARCHAR(256),
+    compression_enabled             NUMERIC(32, 16),
+    is_sftp                         NUMERIC(32, 16),
+    ftp_host                        VARCHAR(256),
+    ftp_port                        NUMERIC(32, 16),
+    ftp_path                        VARCHAR(256),
+    ftp_username                    VARCHAR(256),
+    ftp_password                    VARCHAR(256),
+    response_timeout                NUMERIC(32, 16),
+    retry_count                     NUMERIC(32, 16),
+    retry_delay                     NUMERIC(32, 16),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

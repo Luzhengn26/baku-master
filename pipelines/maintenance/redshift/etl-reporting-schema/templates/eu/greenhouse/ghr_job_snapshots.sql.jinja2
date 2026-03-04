@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_job_snapshots CASCADE;
+
+CREATE VIEW etl_reporting.ghr_job_snapshots AS
+SELECT
+    job_id,
+    date,
+    hired_count,
+    prospect_count,
+    new_today,
+    rejected_today,
+    advanced_today,
+    interviews_today,
+    etl_updated
+FROM etl_reporting.greenhouse_job_snapshots
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_job_snapshots OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_job_snapshots TO {{ reader }};
+{%- endfor %}

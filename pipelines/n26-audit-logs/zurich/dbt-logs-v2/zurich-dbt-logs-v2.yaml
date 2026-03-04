@@ -1,0 +1,211 @@
+name: Zurich_Dbt_Logs_V2
+schedule: 15 * * * *
+owner: jesse.scherwitz@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Zurich
+description: Extract audit logs from Zurich and filter data from the "dbt_logs_v2"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 560m
+  memory: 238Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Zurich_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)dbt_logs_v2(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.code
+        - row_data.atomic_event_type
+        - row_data.execution_time
+        - row_data.test_failures
+        - row_data.log_description
+        - row_data.log_index
+        - row_data.materialized
+        - row_data.meta
+        - row_data.node_finished_at
+        - row_data.node_name
+        - row_data.node_name_hashed
+        - row_data.node_path
+        - row_data.node_started_at
+        - row_data.node_status
+        - row_data.resource_type
+        - row_data.node_id
+        - row_data.node_id_hashed
+        - row_data.num_models
+        - row_data.relation
+        - row_data.target_schema
+        - row_data.node_schema
+        - row_data.status_event
+        - row_data.total
+        - row_data.msg
+        - row_data.parsed_run_time
+        - row_data.invocation_id
+        - row_data.log_level
+        - row_data.log_version
+        - row_data.pid
+        - row_data.thread_name
+        - row_data.log_ts
+        - row_data.log_type
+        - row_data.log_id
+        - row_data.updated
+        - row_data.created
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_zurich_dbt_logs_v2_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: zurich_dbt_logs_v2_audit_log
+        view_schema: etl_reporting
+        view_name: zurich_dbt_logs_v2
+        source_primary_keys:
+        - node_id_hashed
+        - invocation_id
+        - log_ts
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: node_id_hashed
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_zurich_dbt_logs_v2_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: zurich_dbt_logs_v2_audit_log
+      manifest_path: rdbms/Zurich_Dbt_Logs_V2/import-to-redshift/manifest
+      source_pipeline_name: Zurich_Dbt_Logs_V2
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - code
+      - atomic_event_type
+      - execution_time
+      - test_failures
+      - log_description
+      - log_index
+      - materialized
+      - meta
+      - node_finished_at
+      - node_name
+      - node_name_hashed
+      - node_path
+      - node_started_at
+      - node_status
+      - resource_type
+      - node_id
+      - node_id_hashed
+      - num_models
+      - relation
+      - target_schema
+      - node_schema
+      - status_event
+      - total
+      - msg
+      - parsed_run_time
+      - invocation_id
+      - log_level
+      - log_version
+      - pid
+      - thread_name
+      - log_ts
+      - log_type
+      - log_id
+      - updated
+      - created
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

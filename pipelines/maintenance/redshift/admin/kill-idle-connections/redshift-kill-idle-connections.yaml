@@ -1,0 +1,35 @@
+name: Redshift_Kill_Idle_Connections
+schedule: "33 * * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Kill idle Redshift connections
+regions:
+  - fra
+
+resources:
+  cpu: 360m
+  memory: 184Mi
+jobs:
+  create-redshift-dependencies:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/create_view_open_transaction_state.sql.jinja2
+        - templates/create_sp_kill_idle_connections.sql.jinja2
+
+  kill-idle-connections:
+    job_type: RunSqlJob
+    depends_on: [create-redshift-dependencies]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/kill_idle_connections.sql.jinja2
+      template_variables:
+        connection_timeout: 1800

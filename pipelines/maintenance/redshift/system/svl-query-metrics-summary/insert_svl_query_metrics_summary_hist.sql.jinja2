@@ -1,0 +1,25 @@
+INSERT INTO sys.svl_query_metrics_summary_hist
+SELECT
+    sqms.userid,
+    sqms.query,
+    sqms.service_class,
+    sqms.query_cpu_time,
+    sqms.query_blocks_read,
+    sqms.query_execution_time,
+    sqms.query_cpu_usage_percent,
+    sqms.query_temp_blocks_to_disk,
+    sqms.segment_execution_time,
+    sqms.cpu_skew,
+    sqms.io_skew,
+    sqms.scan_row_count,
+    sqms.join_row_count,
+    sqms.nested_loop_join_row_count,
+    sqms.return_row_count,
+    sqms.spectrum_scan_row_count,
+    sqms.spectrum_scan_size_mb,
+    sqms.query_queue_time,
+    sqms.service_class_name
+FROM svl_query_metrics_summary AS sqms
+LEFT JOIN sys.svl_query_metrics_summary_hist AS h
+    USING(query)
+WHERE h.userid IS NULL;

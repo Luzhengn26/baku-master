@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    user_id                     VARCHAR(128) PRIMARY KEY,
+    phone_number                VARCHAR(256),
+    user_created                TIMESTAMP WITH TIME ZONE,
+    date_of_entry               TIMESTAMP WITH TIME ZONE,
+    carrier                     VARCHAR(256),
+    geo                         VARCHAR(1024),
+    country                     VARCHAR(128),
+    country_code                VARCHAR(36),
+    etl_source_file             VARCHAR(256),
+    batch_id                    VARCHAR(36),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

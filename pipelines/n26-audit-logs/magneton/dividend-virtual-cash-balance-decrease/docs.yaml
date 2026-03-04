@@ -1,0 +1,31 @@
+name: magneton_dividend_virtual_cash_balance_decrease
+description: When the customers receive a dividend payment we need to decrease the
+  balance on their virtual wallet so we can make an internal transfer and deposit
+  money on their N26 account.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: operation_id
+  description: The unique identifier of the operation id on the third party side
+- name: year_month
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: transaction_id
+  description: The unique identifier of the internal transfer in N26
+- name: created_at
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

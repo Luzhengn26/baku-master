@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.oganesson_vop_unknown_reason CASCADE;
+
+CREATE VIEW public.oganesson_vop_unknown_reason AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    unknown_reason_name,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oganesson_vop_unknown_reason
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oganesson_vop_unknown_reason OWNER TO {{ default_owner }};

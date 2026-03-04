@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    loannumber                  BIGINT,
+    applicationindexnumber      BIGINT,
+    type_code                   BIGINT,
+    sys_uniqueid                VARCHAR(64),
+    datelastreminder            TIMESTAMP WITHOUT TIME ZONE,
+    approvaldate                TIMESTAMP WITHOUT TIME ZONE,
+    manuallyadded               VARCHAR(2),
+    description                 VARCHAR(4096),
+    creditamount                DECIMAL(18, 9),
+    contractnumber              VARCHAR(4096),
+    creditinstitution           VARCHAR(4096),
+    receivaldate                TIMESTAMP WITHOUT TIME ZONE,
+    rejectiondate               TIMESTAMP WITHOUT TIME ZONE,
+    isdischarge                 VARCHAR(2),
+    hasattachment               VARCHAR(2),
+    rejectionreason             VARCHAR(4096),
+    documentsequencenumber      BIGINT,
+    isoriginalobligatory        VARCHAR(2),
+    purpose                     VARCHAR(4096),
+    descriptionfordocuments     VARCHAR(4096),
+    receivaldateforapproval     TIMESTAMP WITHOUT TIME ZONE,
+    receivedocumentagain        VARCHAR(2),
+    type                        VARCHAR(4096),
+    active                      VARCHAR(2),
+    additionreason              VARCHAR(4096),
+    batch_id                    VARCHAR(256) NOT NULL,
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file             VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

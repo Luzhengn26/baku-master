@@ -1,0 +1,149 @@
+name: Import_Radio_Data
+owner: marketing-analytics@n26.com
+tags:
+- Reschedule
+- Import
+- S3
+- Google_Sheets
+- Radio
+- Trigger_Manually
+description: Extract google sheet data from sheet_id -> 19R95Uc_0ngXCz5BBv6ASsIlyk8M7J6Un8E_g6avKvN8
+  and tab_name -> Radio. For updates trigger the pipeline manually through automation.
+regions:
+- fra
+resources:
+  cpu: 600m
+  memory: 128Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 19R95Uc_0ngXCz5BBv6ASsIlyk8M7J6Un8E_g6avKvN8
+        tab_name: Radio
+        tab_columns:
+        - country
+        - region
+        - channel
+        - expense_type
+        - campaign_date
+        - cost_with_vat
+        - total_cost_with_vat
+        - campaign_name
+        - impression
+        - total_impression
+        - reach
+        - total_reach
+        - grp
+        - total_grp
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_radio_table.sql.jinja2
+      - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_mktg_radio_totals_raw
+        view_schema: etl_reporting
+        view_name: gsheets_mktg_radio_totals
+        sortkeys: none
+        diststyle: ALL
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_mktg_radio_totals_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Radio_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - snapshot_time
+      - country
+      - region
+      - channel
+      - expense_type
+      - campaign_date
+      - cost_with_vat
+      - total_cost_with_vat
+      - campaign_name
+      - impression
+      - total_impression
+      - reach
+      - total_reach
+      - grp
+      - total_grp
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mktg_radio_totals_view.sql.jinja2
+      run_mode: on-change
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_mktg_radio_totals_raw
+        snapshot_limit: 10

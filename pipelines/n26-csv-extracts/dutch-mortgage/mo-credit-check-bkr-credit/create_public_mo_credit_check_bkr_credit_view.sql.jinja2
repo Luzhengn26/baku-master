@@ -1,0 +1,55 @@
+DROP VIEW IF EXISTS public.mo_credit_check_bkr_credit CASCADE;
+
+CREATE VIEW public.mo_credit_check_bkr_credit AS
+SELECT
+    loannumber,
+    applicationindexnumber,
+    bkrapplication_ordernumber,
+    sys_uniqueid,
+    isdba,
+    isunique,
+    isusedforcreditassessment,
+    isowncontract,
+    monthlychargemaximumallowed,
+    productname,
+    mustberelayed,
+    amountforcredittest,
+    monthlycharge,
+    amountmaximumallowed,
+    registrationdate,
+    remainingdebtamount,
+    neworexisting,
+    modifiedby,
+    displayname,
+    identifierexternal,
+    lastredemptionplanneddate,
+    lastredemptionactualdate,
+    duration,
+    subscriptionamount,
+    remainingduration,
+    subscriptionordernumber,
+    prematureredemptionpenaltyamount,
+    subscriptionamountplusinterest,
+    lendername,
+    contractnumber,
+    monthlychargecalculationmethodexplain,
+    monthlychargecalculated,
+    studentloan,
+    monthlychargemaximumallowed_readonly,
+    checkedforduplicate,
+    amountoverruled,
+    monthlychargecalculationmethod,
+    type,
+    amount,
+    firstredemptiondate,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.mo_credit_check_bkr_credit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_credit_check_bkr_credit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_credit_check_bkr_credit TO {{ reader }};
+{%- endfor %}

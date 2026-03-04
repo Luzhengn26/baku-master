@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.fe_refund CASCADE;
+
+CREATE VIEW etl_reporting.fe_refund  AS
+SELECT
+    fe.audit_rev_timestamp,
+    fe.audit_operation,
+
+    fe.refund_id,
+    fe.charge_id,
+    fe.percentage,
+    fe.amount_cents,
+    fe.currency,
+    fe.refund_status,
+    fe.created,
+    fe.updated,
+    fe.transaction_date,
+
+    fe.etl_updated
+FROM etl_reporting.ferrum_refund AS fe
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.fe_refund OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.fe_refund TO {{ reader }};
+{%- endfor %}

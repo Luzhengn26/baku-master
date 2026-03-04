@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.mktg_mmm_input_snapshot;
+
+CREATE VIEW public.mktg_mmm_input_snapshot AS
+SELECT
+    country,
+    date,
+    channel,
+    placement,
+    funnel_step,
+    campaign_cluster,
+    inventory_type,
+    cluster_type,
+    metric,
+    value,
+    inference_date,
+    model_version,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_mmm_input_snapshot
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_mmm_input_snapshot OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_mmm_input_snapshot TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_mmm_input_snapshot
+ORDER BY 1 LIMIT 0;

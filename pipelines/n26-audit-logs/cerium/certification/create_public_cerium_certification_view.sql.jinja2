@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.cerium_certification CASCADE;
+
+CREATE VIEW public.cerium_certification AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    category,
+    type,
+    ttl_in_seconds,
+    created,
+    updated,
+    process,
+    nonce,
+    initiatingdevicetoken,
+    devicecheckeligibility,
+    confirming_device_token,
+    n26_user_id AS user_id,
+    --payload,
+    --push_message,
+    --substitution_variables,
+    --push_title,
+    account_id,
+    etl_updated
+FROM etl_reporting.cerium_certification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cerium_certification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cerium_certification TO {{ reader }};
+{%- endfor %}

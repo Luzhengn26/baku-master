@@ -1,0 +1,32 @@
+name: valium_conversation_metadata
+description: Stores chat conversation details along for all agent escalated CS messaging
+  conversations (from LivePerson) with start and end timestamps.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: conversation_id
+  description: The primary key of the row, chat conversation ID
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: user_id
+  description: Unique identifier of the user
+- name: start_time
+  description: Timestamp of when the chat conversation started
+- name: end_time
+  description: Timestamp of when the chat conversation ended
+- name: post_contact_survey_triggered
+  description: Indicates if a post-contact survey was triggered
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

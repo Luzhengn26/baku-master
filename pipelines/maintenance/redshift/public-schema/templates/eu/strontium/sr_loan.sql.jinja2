@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.sr_loan CASCADE;
+
+CREATE OR REPLACE VIEW public.sr_loan AS
+SELECT
+    etl_updated,
+    id,
+    user_id,
+    status,
+    next_instalment_charge_date,
+    created,
+    updated,
+    not_check_repayment_until_date,
+    completed_date,
+    deduplication_id,
+    disbursement_date,
+    amount,
+    CAST(effective_interest_rate AS VARCHAR(256)) AS effective_interest_rate,
+    CAST(nominal_interest_rate AS VARCHAR(256)) AS nominal_interest_rate
+FROM etl_reporting.strontium_loan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sr_loan OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sr_loan TO {{ reader }};
+{%- endfor %}

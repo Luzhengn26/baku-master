@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    visible_ts,
+    type,
+    link_id,
+    currency_code,
+    original_amount,
+    original_currency,
+    issuer_fee,
+    reference_to_original_operation,
+    terminal_id,
+    merchant_city,
+    merchant_country,
+    merchant_name,
+    mcc,
+    card_id,
+    authorization_code,
+    user_id,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

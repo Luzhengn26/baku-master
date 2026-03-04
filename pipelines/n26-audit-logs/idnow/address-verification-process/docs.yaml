@@ -1,0 +1,41 @@
+name: idnow_address_verification_process
+description: Table contains data for each POA process (proof of address) done by IDNow/AriadNext.
+  For more info on the statuses, see https://number26-jira.atlassian.net/wiki/spaces/PS/pages/3321364602/Address+Verification+Initiative+-+Data+Overview#Backend-implementation.1
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier
+- name: created
+  description: Timestamp indicates when the row was created
+- name: updated
+  description: Timestamp indicates when the row was updated
+- name: user_id
+  description: Unique user identifier used across N26.
+- name: kalium_process_id
+  description: Process ID in kalium; joins to kalium_processes.id
+- name: file_id
+  description: This column still needs a description.
+- name: process_status
+  description: Status of the address verification process in the idnow service (our
+    backend). Can be one of the following FILE_CREATED, DOCUMENT_CREATED, VERIFICATION_REQUESTED,
+    VERIFICATION_FAIL, DONE or ERROR.
+- name: report_status
+  description: Status of the report that AriadNext shares with us (i.e. the result
+    of the address verification). Can be one of the following EMPTY, OK (address is
+    verified), WARN (report is not valid because file is null, report is null, checks
+    are null) or ERROR (address verification failed).
+- name: callback_url
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

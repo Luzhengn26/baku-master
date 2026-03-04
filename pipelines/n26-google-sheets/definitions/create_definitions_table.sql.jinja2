@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time         TIMESTAMP NOT NULL,
+    feature_name          VARCHAR(256),
+    feature_description   VARCHAR(256) NOT NULL,
+    category              VARCHAR(256) NOT NULL,
+    subcategory           VARCHAR(256) NOT NULL,
+    is_internal_reporting BOOLEAN,
+    internal_time_period  VARCHAR(256),
+    is_external_reporting BOOLEAN,
+    external_time_period  VARCHAR(256),
+    eligibility           VARCHAR(256),
+    batch_id              VARCHAR(256) NOT NULL,
+    etl_updated           TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT gs_definitions_sheet_pkey PRIMARY KEY (feature_name)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

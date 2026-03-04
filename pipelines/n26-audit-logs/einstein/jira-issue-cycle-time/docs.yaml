@@ -1,0 +1,32 @@
+name: einstein_jira_issue_cycle_time
+description: Contains the cycle time of Jira issues whose development has happened
+  in the Cousteau repository.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: issue_key
+  description: Jira issue key.
+- name: project_key
+  description: Key of the project a issue belongs to.
+- name: issue_type
+  description: Type of the issue (TASK, USER_STORY, BUG, )
+- name: cycle_time_seconds
+  description: Cycle time of an issue in seconds.
+- name: completion_date
+  description: Datetime when the issue was marked as completed.
+- name: created
+  description: When this record was created.
+- name: updated
+  description: When this record was updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,279 @@
+name: Live_Person_Messaging_Interactions_Conversations
+schedule: 0 * * * *
+tags:
+  - Import
+  - API
+  - LivePerson
+description: Retrieve data from the "Messaging Interactions" domain using the "Conversations" method and import it to Redshift
+allow_parallel_pipelines: False
+default_active_state: true
+regions:
+  - fra
+resources:
+  cpu: 640m
+  memory: 413Mi
+jobs:
+  create-table-2024082216000:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_messaging_interactions_conversations_table.sql.jinja2
+        - create_liveperson_messaging_interactions_conversations_view.sql.jinja2
+      template_variables:
+        table_name: liveperson_messaging_interactions_conversations_raw_2024082216000
+        view_name: liveperson_messaging_interactions_conversations
+        sortkeys: ['conversation_id', 'etl_updated']
+        distkey: conversation_id
+
+  extract-live-person-data-2024082216000:
+    job_type: ExtractLivePersonReportJob
+    depends_on: [ ]
+    source:
+      type: live_person
+      service_name: live_person
+    destination:
+      type: service
+      service_name: baku_s3_api
+    params:
+      input:
+        domain_api_name: Messaging Interactions API
+        method_name: Conversations
+        source_latency_minutes: 10
+        max_batch_hours: 48
+        request_query_parameters:
+          limit: 100  # Num conversations per page (100 is max value)
+      output:
+        data_level: level_3
+        compression: gzip
+
+  transform-source-files-2024082216000:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-live-person-data-2024082216000
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Live_Person_Messaging_Interactions_Conversations
+      source_job_name:
+        - extract-live-person-data-2024082216000
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        source_type: csv
+        nullchar: ""
+        quotechar: '"'
+        include_source: true
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - records.info.startTime
+          - records.info.startTimeL
+          - records.info.endTime
+          - records.info.endTimeL
+          - records.info.conversationEndTime
+          - records.info.conversationEndTimeL
+          - records.info.fullDialogEndTime
+          - records.info.fullDialogEndTimeL
+          - records.info.duration
+          - records.info.conversationId
+          - records.info.brandId
+          - records.info.latestAgentId
+          - records.info.latestAgentNickname
+          - records.info.latestAgentFullName
+          - records.info.latestAgentLoginName
+          - records.info.agentDeleted
+          - records.info.latestSkillId
+          - records.info.latestSkillName
+          - records.info.source
+          - records.info.closeReason
+          - records.info.closeReasonDescription
+          - records.info.mcs
+          - records.info.alertedMCS
+          - records.info.status
+          - records.info.fullDialogStatus
+          - records.info.firstConversation
+          - records.info.device
+          - records.info.deviceModel
+          - records.info.operatingSystem
+          - records.info.operatingSystemVersion
+          - records.info.latestAgentGroupId
+          - records.info.latestAgentGroupName
+          - records.info.latestQueueState
+          - records.info.isPartial
+          - records.info.visitorId
+          - records.info.sessionId
+          - records.info.interactionContextId
+          - records.info.timeZone
+          - records.info.features
+          - records.info.language
+          - records.info.integration
+          - records.info.integrationVersion
+          - records.info.appId
+          - records.info.appVersion
+          - records.info.ipAddress
+          - records.info.latestHandlerAccountId
+          - records.info.latestHandlerSkillId
+          - records.info.firstIntentName
+          - records.info.firstIntentLabel
+          - records.campaign.campaignEngagementId
+          - records.campaign.campaignEngagementName
+          - records.campaign.campaignId
+          - records.campaign.campaignName
+          - records.campaign.goalId
+          - records.campaign.goalName
+          - records.campaign.engagementSource
+          - records.campaign.visitorBehaviorId
+          - records.campaign.visitorBehaviorName
+          - records.campaign.engagementApplicationId
+          - records.campaign.engagementApplicationName
+          - records.campaign.engagementApplicationTypeId
+          - records.campaign.engagementApplicationTypeName
+          - records.campaign.visitorProfileId
+          - records.campaign.visitorProfileName
+          - records.campaign.lobId
+          - records.campaign.lobName
+          - records.campaign.locationId
+          - records.campaign.locationName
+          - records.campaign.profileSystemDefault
+          - records.campaign.behaviorSystemDefault
+          - etl_source_file
+          - batch_id
+
+  import-to-redshift-2024082216000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-2024082216000
+      - transform-source-files-2024082216000
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: liveperson_messaging_interactions_conversations_raw_2024082216000
+      manifest_path: import/Live_Person_Messaging_Interactions_Conversations/import-to-redshift/manifest
+      source_pipeline_name: Live_Person_Messaging_Interactions_Conversations
+      source_job_name: transform-source-files-2024082216000
+      max_files_per_batch: 100
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - start_time
+        - start_time_l
+        - end_time
+        - end_time_l
+        - conversation_end_time
+        - conversation_end_time_l
+        - full_dialog_end_time
+        - full_dialog_end_time_l
+        - duration
+        - conversation_id
+        - brand_id
+        - latest_agent_id
+        - latest_agent_nickname
+        - latest_agent_full_name
+        - latest_agent_login_name
+        - agent_deleted
+        - latest_skill_id
+        - latest_skill_name
+        - source
+        - close_reason
+        - close_reason_description
+        - mcs
+        - alerted_mcs
+        - status
+        - full_dialog_status
+        - first_conversation
+        - device
+        - device_model
+        - operating_system
+        - operating_system_version
+        - latest_agent_group_id
+        - latest_agent_group_name
+        - latest_queue_state
+        - is_partial
+        - visitor_id
+        - session_id
+        - interaction_context_id
+        - time_zone
+        - features
+        - language
+        - integration
+        - integration_version
+        - app_id
+        - app_version
+        - ip_address
+        - latest_handler_account_id
+        - latest_handler_skill_id
+        - first_intent_name
+        - first_intent_label
+        - campaign_engagement_id
+        - campaign_engagement_name
+        - campaign_id
+        - campaign_name
+        - goal_id
+        - goal_name
+        - engagement_source
+        - visitor_behavior_id
+        - visitor_behavior_name
+        - engagement_application_id
+        - engagement_application_name
+        - engagement_application_type_id
+        - engagement_application_type_name
+        - visitor_profile_id
+        - visitor_profile_name
+        - lob_id
+        - lob_name
+        - location_id
+        - location_name
+        - profile_system_default
+        - behavior_system_default
+        - etl_source_file
+        - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view-2024082216000:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-2024082216000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_messaging_interactions_conversations_public_view.sql.jinja2

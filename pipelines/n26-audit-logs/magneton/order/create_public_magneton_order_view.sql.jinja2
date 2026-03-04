@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.magneton_order CASCADE;
+
+CREATE VIEW public.magneton_order AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    year_month,
+    created,
+    updated,
+    account_id,
+    partner_order_id,
+    --isin,
+    side,
+    type,
+    value_type,
+    cash_amount,
+    quantity,
+    currency,
+    limit_price,
+    stop_price,
+    status,
+    creation_time,
+    --created_by,
+    --flow,
+    --external_reference,
+    --expiration_date,
+    product_type,
+    --termination_reason,
+    funding_account_id,
+    etl_updated
+FROM private.magneton_order
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_order OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_order TO {{ reader }};
+{%- endfor %}

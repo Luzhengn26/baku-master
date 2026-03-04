@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time  TIMESTAMP NOT NULL,
+    month          NUMERIC(32, 16) ENCODE ZSTD,
+    week           NUMERIC(32, 16) ENCODE ZSTD,
+    market         VARCHAR(256) ENCODE ZSTD,
+    date         DATE ENCODE RUNLENGTH,
+    media_name     VARCHAR(256) ENCODE ZSTD,
+    headline       VARCHAR(256) ENCODE ZSTD,
+    reach          NUMERIC(32, 16) ENCODE ZSTD,
+    media_type     VARCHAR(256) ENCODE ZSTD,
+    source         VARCHAR(256) ENCODE ZSTD,
+    quality        VARCHAR(256) ENCODE ZSTD,
+    campaign       VARCHAR(256) ENCODE ZSTD,
+    kn_one         VARCHAR(256) ENCODE ZSTD,
+    kn_two         VARCHAR(256) ENCODE ZSTD,
+    kn_three       VARCHAR(256) ENCODE ZSTD,
+    kn_four        VARCHAR(256) ENCODE ZSTD,
+    top_tier_media VARCHAR(256) ENCODE ZSTD,
+    media_category VARCHAR(256) ENCODE ZSTD,
+    sentiment      VARCHAR(256) ENCODE ZSTD,
+    product        VARCHAR(256) ENCODE ZSTD,
+    speaker        VARCHAR(256) ENCODE ZSTD,
+    backlink       VARCHAR(256) ENCODE ZSTD,
+    url            VARCHAR(256) ENCODE ZSTD,
+    batch_id       VARCHAR(256) NOT NULL,
+    etl_updated    TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

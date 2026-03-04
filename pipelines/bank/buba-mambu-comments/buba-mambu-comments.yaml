@@ -1,0 +1,143 @@
+name: Buba_Mambu_Comments_Import
+schedule: 55 */2 * * *
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - Bank
+  - CSV
+description: "Import comment files uploaded by treasury to S3. They contain status updates from a manual reconciliation process."
+regions:
+  - fra
+
+resources:
+  cpu: 580m
+  memory: 231Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../bank_current_status.sql.jinja2
+        - templates/create-buba-mambu-comments-table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: buba_mambu_comments_raw
+        view_name: buba_mambu_comments
+        sortkeys: none
+        diststyle: ALL
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_uploads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/buba_mambu_comments/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Buba_Mambu_Comments_Import
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: rdbms
+        include_source: true
+        fields:
+          - id
+          - comment
+          - comment_2
+          - booked_in_mambu
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - id
+          - comment
+          - comment_2
+          - booked_in_mambu
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: buba_mambu_comments_raw
+      manifest_path: import/Buba_Mambu_Comments_Import/import-files-to-redshift/manifest
+      source_pipeline_name: Buba_Mambu_Comments_Import
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - comment
+        - comment_2
+        - booked_in_mambu
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,25 @@
+CREATE TABLE {{ db }}.{{ schema }}.rides ( -- noqa: PRS
+    visit_id  INT NOT NULL,
+    username  VARCHAR(50) NOT NULL,
+    phone     VARCHAR(20),
+    store_id  INT NOT NULL
+);
+
+INSERT INTO {{ db }}.{{ schema }}.rides (
+    visit_id,
+    username,
+    phone,
+    store_id
+)
+VALUES (
+    1, 'vik', '123', 11
+),
+(
+    2, 'vim', '234', 22
+),
+(
+    3, 'vit', '567', 33
+),
+(
+    4, 'vil', '678', 44
+);

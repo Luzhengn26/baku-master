@@ -1,0 +1,9 @@
+name: Unit_Test_Pipeline
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractFromPostgresql
+    params:
+      output:
+        fields:
+        - id
+        - row_data

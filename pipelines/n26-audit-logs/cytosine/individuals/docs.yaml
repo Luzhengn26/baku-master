@@ -1,0 +1,47 @@
+name: cytosine_individuals
+description: Stores core information about each individual user, including contact
+  and legal address details.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the individual record
+- name: created
+  description: Timestamp indicating when the individual record was created
+- name: updated
+  description: Timestamp indicating when the individual record was last updated
+- name: user_id
+  description: Unique ID of the user from Kalium. One-to-one relationship with the
+    individual
+- name: email
+  description: Email address associated with the individual
+- name: phone_number
+  description: Phone number associated with the individual
+- name: legal_entity
+  description: Legal entity type of the user
+- name: tnc_country
+  description: Country for which the terms and conditions apply to this user
+- name: legal_address_street
+  description: Street name of the user's legal address
+- name: legal_address_house_number
+  description: House or building number of the user's legal address
+- name: legal_address_city
+  description: City of the user's legal address
+- name: legal_address_postal_code
+  description: Postal or ZIP code of the user's legal address
+- name: legal_address_country
+  description: Country of the user's legal address
+- name: legal_address_additional_information
+  description: Additional address information (e.g., apartment number, notes)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

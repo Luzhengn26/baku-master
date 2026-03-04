@@ -1,0 +1,44 @@
+name: magneton_internal_transfer
+description: Whenever a money movement needs to happen without an interaction from
+  the customer's perspective we need to make an internal transfer.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: transaction_id
+  description: The unique identifier of the internal transfer in N26
+- name: year_month
+  description: ''
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: account_id
+  description: The unique identifier of the N26 account id used on the internal transfer
+- name: fiat_amount
+  description: Amount of fiat used in the transfer
+- name: currency
+  description: The currency used in the internal transfer
+- name: operation_type
+  description: The type of the operation. It can be DEPOSIT or WITHDRAWAL
+- name: link_id
+  description: The link between the transaction and any other related transactions
+- name: transfer_status
+  description: The status of the internal transfer
+- name: internal_transfer_type
+  description: The trigger of the internal transfer (e.g. CASH_DIVIDEND)
+- name: creation_time
+  description: ''
+- name: isin
+  description: The universal identifier of an instrument in the stock market
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

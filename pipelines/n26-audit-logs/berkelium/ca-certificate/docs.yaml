@@ -1,0 +1,46 @@
+name: berkelium_ca_certificate
+description: table_berkelium_ca_certificate
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID of the certificate authority root certificate.
+- name: created
+  description: 'when the entry is created in the database (note: not when the certificate
+    is onboarded).'
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: subject_organization
+  description: Organization name of certificate authority (as specified on the certificate).
+- name: subject_name
+  description: Name of the certificate authority (as specified on the certificate).
+- name: issuer_organization
+  description: Organization name of certificate authority (as specified on the certificate).
+- name: issuer_name
+  description: Name of the issuer of the certificate authority root certificate (as
+    specified on the certificate).
+- name: key_id
+  description: Key ID of the certificate authority.
+- name: valid_from_date
+  description: Date the certificate is valid from.
+- name: valid_until_date
+  description: Date the certificate is valid until (i.e. expiry date).
+- name: status
+  description: Status of the certificate (0-VALID, 1-INVALID, 2-REVOKED, 3-DELETED).
+- name: content
+  description: Content of the certificate.
+- name: subject_country
+  description: Two letter ISO code for the subject country.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

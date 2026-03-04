@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.mizzium_tcn_log CASCADE;
+
+CREATE VIEW public.mizzium_tcn_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    received,
+    wallet,
+    card_id,
+    decision_code,
+    tokenization_decision,
+    tokenization_decision_indicator,
+    unique_reference,
+    token_id,
+    created,
+    updated,
+    correlation_id,
+    device_type,
+    tnc_date_time,
+    issuer_product_configuration_id,
+    product_code,
+    token_type,
+    tnc_identifier,
+    -- device_name, -- PII!!
+    primary_account_number_unique_reference,
+    number_of_active_tokens,
+    -- msisdn, -- PII!!
+    consumer_language,
+    token_assurance_method,
+    token_requestor_id,
+    storage_technology,
+    number_of_activation_attempts,
+    etl_updated
+FROM etl_reporting.mizzium_tcn_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mizzium_tcn_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mizzium_tcn_log TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,34 @@
+name: taxadiene_freelancer_tax_module_completion
+description: Table that contains freelancer tax module completion information for
+  a user.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, UUID of the freelancer tax module completion
+    row
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: user_id
+  description: UUID of the N26 user
+- name: use_case
+  description: The use_case for which the freelancer module was completed, e.g. ONBOARDING
+- name: completion_status
+  description: Status reflecting the outcome of the freelancer module. Possible values
+    {VERIFIED, NO_BUSINESS_INFO, VERIFICATION_PENDING, REJECTED}
+- name: completed_at
+  description: Timestamp when the freelancer module was completed
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

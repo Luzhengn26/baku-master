@@ -1,0 +1,10 @@
+INSERT INTO salesforce_exports.{{ blacklist_table }} (user_id, notes, expires_at)
+SELECT
+    user_id,
+    '{{ error }}' AS notes,
+    SYSDATE + INTERVAL '{{ expires_in }} seconds' AS expires_at
+FROM salesforce_exports.{{ export_table }}
+WHERE PersonEmail = '{{ invalid_email }}'
+LIMIT 1;
+
+ANALYZE salesforce_exports.{{ blacklist_table }};

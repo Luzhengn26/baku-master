@@ -1,0 +1,39 @@
+name: stibium_completion_details
+description: Details Fourthline gives us when it completes its evaluation of a user's
+  IDV, QES, etc. verification.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely
+- name: user_id
+  description: Customer's user_id
+- name: reference_id
+  description: ID of the verification (e.g., IDV, QES, etc.) that was completed
+- name: provider_completion_state
+  description: Completion state received from the provider (e.g., accepted, rejected,
+    sent back)
+- name: sent_back_state
+  description: Maps provider_codes to specific yellow flow states, which can in turn
+    be used to tailor the content of our yellow flow screens
+- name: provider_codes
+  description: An array of codes providing additional detail about the provider_completion_state
+- name: provider_messages
+  description: An array of Fourthline messages providing additional detail about the
+    provider_completion_state
+- name: created
+  description: Creation timestamp
+- name: updated
+  description: Modification timestamp
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

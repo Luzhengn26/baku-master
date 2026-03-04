@@ -1,0 +1,56 @@
+DROP VIEW IF EXISTS public.mktg_khoros_care_response CASCADE;
+
+CREATE VIEW public.mktg_khoros_care_response AS
+SELECT
+    conversation_id,
+    conversation_work_queue,
+    work_queue_at_time_of_event,
+    conversation_priority,
+    response_provider,
+    --external_response_id,
+    response_published_date,
+    response_tar,
+    response_handle,
+    --responding_agent_name,
+    responding_agent_display_id,
+    --responding_agent_email,
+    response_type,
+    --response_content,
+    response_order,
+    response_language,
+    response_location,
+    response_sentiment,
+    response_tags,
+    lsw_conversation_link,
+    --lsw_responded_to_external_post_id,
+    --lsw_responded_to_post_content,
+    lsw_responded_to_post_published_time,
+    lsw_responded_to_post_received_time,
+    lsw_responded_post_in_business_hours,
+    lsw_responded_to_post_author_uuid,
+    sentiment_conversion,
+    handle_time_responding_agent,
+    handle_time_approving_agent,
+    handle_time_other_agent,
+    handle_time_total_response,
+    auto_tag_num_tags,
+    auto_tag_tags,
+    manual_tag_num_tags,
+    manual_tag_tags,
+    source_tags,
+    date_claimed,
+    agent_activities_assistant_rht,
+    agent_activities_expert_rht,
+    unique_id,
+    bot_response_order,
+    agent_response_order,
+    khoros_report_from_dt,
+    khoros_report_to_dt,
+    etl_updated
+FROM etl_reporting.mktg_khoros_care_response
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_khoros_care_response OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_khoros_care_response TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,16 @@
+name: Test_Transactional_Scope
+tags:
+  - Test
+description: Test a `transaction_scope` attribute works as expected
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  run-query:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change

@@ -1,0 +1,62 @@
+name: neodymium_insolvency
+description: Contains information regarding the insolvencies
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a table
+- name: external_id
+  description: External file number
+- name: transfer_file_number
+  description: Tranfer file number
+- name: language
+  description: Language information
+- name: status
+  description: Current status
+- name: currency
+  description: Currency information
+- name: internal_file_number
+  description: Generated internal file number
+- name: type
+  description: Insolvency type
+- name: origin_date
+  description: Claim origin date specified in the document
+- name: original_amount
+  description: Initial amount of the claim
+- name: delivery_date
+  description: Document delived date
+- name: notify_customer
+  description: indicate whether the customer should be notified or not
+- name: district_court_file_number
+  description: district court file number specified
+- name: legacy_id
+  description: id of migrated netwon insolvency
+- name: legacy_insolvency_details
+  description: ''
+- name: rules
+  description: All the rules to calculate the effective amount of the claim. JSONB
+    column
+- name: created_at
+  description: created timestamp.introduced at the time of migration to preserve created
+    date
+- name: updated_at
+  description: updated timestamp.introduced at the time of migration to preserve updated
+    date
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: legacy_insolvency_details . jsonb column
+  description: legacy details migrated from Newton
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

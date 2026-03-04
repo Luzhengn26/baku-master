@@ -1,0 +1,106 @@
+INSERT INTO spark_data.transformed_transactions_w_aa_date
+(
+    etl_updated,
+    batch_id,
+    user_id,
+    transaction_id,
+    transaction_date,
+    transaction_type,
+    original_transaction_type,
+    cohort_id,
+    original_currency,
+    original_amount_with_noise,
+    amount_with_noise,
+    merchant_name_sanitized,
+    partner_iban_hashed,
+    partner_name_sanitized,
+    reference_text_sanitized,
+    iban_country_code,
+    story_first_operation_date
+)
+-- get new batch ids that haven't been enriched with AA date
+WITH should_be_there AS (
+    SELECT DISTINCT batch_id FROM spark_data.transformed_transactions
+),
+is_there AS (
+    SELECT DISTINCT batch_id
+    FROM spark_data.transformed_transactions_w_aa_date
+),
+get_in_there AS (
+    SELECT should_be_there.batch_id
+    FROM should_be_there
+    LEFT JOIN is_there ON should_be_there.batch_id = is_there.batch_id
+    WHERE is_there.batch_id IS NULL
+),
+add_story_first_operation_date AS (
+    SELECT
+        spark_data.transformed_transactions.etl_updated,
+        spark_data.transformed_transactions.batch_id,
+        spark_data.transformed_transactions.user_id,
+        spark_data.transformed_transactions.transaction_id,
+        spark_data.transformed_transactions.transaction_date,
+        spark_data.transformed_transactions.transaction_type,
+        spark_data.transformed_transactions.original_transaction_type,
+        spark_data.transformed_transactions.cohort_id,
+        spark_data.transformed_transactions.original_currency,
+        spark_data.transformed_transactions.original_amount_with_noise,
+        spark_data.transformed_transactions.amount_with_noise,
+        spark_data.transformed_transactions.merchant_name_sanitized,
+        spark_data.transformed_transactions.partner_iban_hashed,
+        spark_data.transformed_transactions.partner_name_sanitized,
+        spark_data.transformed_transactions.reference_text_sanitized,
+        spark_data.transformed_transactions.iban_country_code,
+        -- the new column. Will be NULL for not PRESENTMENT transactions and even then can be NULL at times.
+        coalesce(
+            etl_reporting.astatium_operation.story_first_operation_timestamp,
+            dwh_sneaky_transaction.visible_ts
+        )::date AS story_first_operation_date,
+        greatest( -- adding greatest(..., 1) here and below so we proceed batches without any card transactions
+            sum(
+                CASE -- we are interested in card transactions only
+                    WHEN spark_data.transformed_transactions.original_transaction_type IN ('PT', 'PRESENTMENT')
+                        AND story_first_operation_date IS NOT NULL THEN 1
+                    ELSE 0
+                END) OVER (PARTITION BY spark_data.transformed_transactions.batch_id
+            ), 1)::numeric(32, 4)
+        / greatest(
+            sum(
+                CASE
+                    WHEN spark_data.transformed_transactions.original_transaction_type IN ('PT', 'PRESENTMENT') THEN 1
+                    ELSE 0
+                END) OVER (PARTITION BY spark_data.transformed_transactions.batch_id
+            ), 1)::numeric(32, 4) > 0.99 AS include_batch
+    FROM get_in_there
+    INNER JOIN spark_data.transformed_transactions ON get_in_there.batch_id = transformed_transactions.batch_id
+    -- ast_operation has data for newere card transactions. Complete history starts in 2021-04-01
+    LEFT JOIN etl_reporting.astatium_operation ON spark_data.transformed_transactions.transaction_id = etl_reporting.astatium_operation.id
+        AND spark_data.transformed_transactions.transaction_date >= '2021-04-01'
+        AND spark_data.transformed_transactions.original_transaction_type IN ('PT', 'PRESENTMENT')
+    -- dwh_sneaky_transaction has complete information before 2021-04-01
+    LEFT JOIN dwh_sneaky_transaction ON spark_data.transformed_transactions.transaction_id = dwh_sneaky_transaction.id
+        AND spark_data.transformed_transactions.transaction_date < '2021-04-01'
+        AND spark_data.transformed_transactions.original_transaction_type IN ('PT', 'PRESENTMENT')
+)
+SELECT
+    etl_updated,
+    batch_id,
+    user_id,
+    transaction_id,
+    transaction_date,
+    transaction_type,
+    original_transaction_type,
+    cohort_id,
+    original_currency,
+    original_amount_with_noise,
+    amount_with_noise,
+    merchant_name_sanitized,
+    partner_iban_hashed,
+    partner_name_sanitized,
+    reference_text_sanitized,
+    iban_country_code,
+    story_first_operation_date
+FROM add_story_first_operation_date
+-- include_batch tells us that there are >99% rows where we got a story_first_operation_date from our left joins
+WHERE include_batch;
+
+ANALYZE spark_data.transformed_transactions_w_aa_date;

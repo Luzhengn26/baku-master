@@ -1,0 +1,182 @@
+name: Dutch_Mortgages_Import_Mo_Aanvraagenofferte_Aanvraag_Data
+schedule: 49 9 * * *
+owner: mark.vandergeer@n26.com
+tags:
+- Import
+- S3
+- CSV
+- Dutch_Mortgage
+description: Import delimiter separated files to mo_mortgage_application_and_offer_application
+regions:
+- fra
+resources:
+  cpu: 380m
+  memory: 237Mi
+jobs:
+  create-mo-mortgage-application-and-offer-application-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../csv_extracts_current_status.sql.jinja2
+      - create_mo_mortgage_application_and_offer_application_table.sql.jinja2
+      template_variables:
+        table_name: mo_mortgage_application_and_offer_application_raw
+        view_name: mo_mortgage_application_and_offer_application
+  transform-mo-mortgage-application-and-offer-application-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+      - extract-dm-archive-files
+      source_file_filter: .*/N26_MO_AanvraagEnOfferte_aanvraag_\d{8}.csv$
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ;
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        escapechar: "\\"
+        quoting: 0
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        fields:
+        - loannumber
+        - applicationindexnumber
+        - assignedteam
+        - team_identifier_commercialowner
+        - guaranteetype
+        - oldofkaapplicationtype
+        - costforclosure
+        - applicationdate
+        - costforclosurediscount
+        - deliverymethod
+        - purpose
+        - sellingparty_person_identifier
+        - lendernumber
+        - applicationinterestdeterminationdate
+        - consumingamount
+        - creditamountmaximumallowed
+        - guaranteedeclarationcost
+        - isexecutiononly
+        - keepconditions
+        - particularity
+        - passingprocesstype
+        - processtypecurrent
+        - rejectionreason
+        - startdate
+        - subtype
+        - type
+        - utmostpassingdeedbeforeprolonging
+        - validityenddate
+        - deliverydateapplicationform
+        - typeofapplicationdocument
+        - customernumber
+        - usealternativeclosingcosts
+        - serviceprovider_person_identifier
+        - interestpolicy
+        - sellingparty_category
+        - batch_id
+        - etl_source_file
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-mo-mortgage-application-and-offer-application-table
+    - transform-mo-mortgage-application-and-offer-application-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mo_mortgage_application_and_offer_application_raw
+      manifest_path: mo_mortgage_application_and_offer_application/Dutch_Mortgages_Import_Mo_Aanvraagenofferte_Aanvraag_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Mo_Aanvraagenofferte_Aanvraag_Data
+      source_job_name: transform-mo-mortgage-application-and-offer-application-reports
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - loannumber
+      - applicationindexnumber
+      - assignedteam
+      - team_identifier_commercialowner
+      - guaranteetype
+      - oldofkaapplicationtype
+      - costforclosure
+      - applicationdate
+      - costforclosurediscount
+      - deliverymethod
+      - purpose
+      - sellingparty_person_identifier
+      - lendernumber
+      - applicationinterestdeterminationdate
+      - consumingamount
+      - creditamountmaximumallowed
+      - guaranteedeclarationcost
+      - isexecutiononly
+      - keepconditions
+      - particularity
+      - passingprocesstype
+      - processtypecurrent
+      - rejectionreason
+      - startdate
+      - subtype
+      - type
+      - utmostpassingdeedbeforeprolonging
+      - validityenddate
+      - deliverydateapplicationform
+      - typeofapplicationdocument
+      - customernumber
+      - usealternativeclosingcosts
+      - serviceprovider_person_identifier
+      - interestpolicy
+      - sellingparty_category
+      - batch_id
+      - etl_source_file
+      input:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-mo-mortgage-application-and-offer-application-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mo_mortgage_application_and_offer_application_view.sql.jinja2
+      run_mode: on-change

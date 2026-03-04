@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.tele_mart_dim_shift_length CASCADE;
+
+CREATE VIEW etl_reporting.tele_mart_dim_shift_length AS
+SELECT
+    shift_length_id,
+    shift_length_m,
+    shift_length_h,
+    datasource_id,
+    insert_date,
+    update_date
+FROM etl_reporting.teleopti_dim_shift_length
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tele_mart_dim_shift_length OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tele_mart_dim_shift_length TO {{ reader }};
+{%- endfor %}

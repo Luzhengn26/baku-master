@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.regulus_application_memberships CASCADE;
+
+CREATE VIEW public.regulus_application_memberships AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    --email,
+    membership_status,
+    application_id,
+    application_role_id,
+    first_notification_sent_at,
+    second_notification_sent_at,
+    is_potentially_offboarded,
+    is_reconciled,
+    etl_updated
+FROM etl_reporting.regulus_application_memberships
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.regulus_application_memberships OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.regulus_application_memberships TO {{ reader }};
+{%- endfor %}

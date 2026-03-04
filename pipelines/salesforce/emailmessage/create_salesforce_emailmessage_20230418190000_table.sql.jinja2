@@ -1,0 +1,68 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    ParentId                                           VARCHAR(72),
+    ActivityId                                         VARCHAR(72),
+    CreatedById                                        VARCHAR(72),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    TextBody                                           VARCHAR(65535),
+    HtmlBody                                           VARCHAR(65535),
+    Headers                                            VARCHAR(65535),
+    Subject                                            VARCHAR(12000),
+    FromName                                           VARCHAR(4000),
+    FromAddress                                        VARCHAR(4000),
+    ValidatedFromAddress                               VARCHAR(1020),
+    ToAddress                                          VARCHAR(16000),
+    CcAddress                                          VARCHAR(16000),
+    BccAddress                                         VARCHAR(16000),
+    Incoming                                           BOOLEAN,
+    HasAttachment                                      BOOLEAN,
+    Status                                             VARCHAR(160),
+    MessageDate                                        TIMESTAMP WITH TIME ZONE,
+    IsDeleted                                          BOOLEAN,
+    ReplyToEmailMessageId                              VARCHAR(72),
+    IsPrivateDraft                                     BOOLEAN,
+    IsExternallyVisible                                BOOLEAN,
+    MessageIdentifier                                  VARCHAR(3060),
+    ThreadIdentifier                                   VARCHAR(3060),
+    IsClientManaged                                    BOOLEAN,
+    IsTracked                                          BOOLEAN,
+    IsOpened                                           BOOLEAN,
+    FirstOpenedDate                                    TIMESTAMP WITH TIME ZONE,
+    LastOpenedDate                                     TIMESTAMP WITH TIME ZONE,
+    IsBounced                                          BOOLEAN,
+    EmailTemplateId                                    VARCHAR(72),
+    Is_Senior_Agent__c                                 BOOLEAN,
+    ContentType__c                                     VARCHAR(200),
+    CreatedAt__c                                       VARCHAR(200),
+    MessageId__c                                       VARCHAR(200),
+    SecureInboxSenderType__c                           VARCHAR(320),
+    IsSecureInboxMessage__c                            BOOLEAN,
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

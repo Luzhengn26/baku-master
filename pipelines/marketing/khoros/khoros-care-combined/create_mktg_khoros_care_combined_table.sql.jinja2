@@ -1,0 +1,134 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    type                                                      VARCHAR(16),
+    conversation_id                                           BIGINT,
+    unique_id                                                 BIGINT,
+    conversation_work_queue                                   VARCHAR(64),
+    conversation_priority                                     BIGINT,
+    status                                                    VARCHAR(32),
+    published_date                                            TIMESTAMPTZ,
+    created_date                                              TIMESTAMPTZ,
+    closed_date                                               TIMESTAMPTZ,
+    assignee_author                                           VARCHAR(256),
+    assignee_author_display_id                                VARCHAR(128),
+    assignee_author_email                                     VARCHAR(256),
+    assignee_team                                             VARCHAR(64),
+    author_uuid                                               VARCHAR(64),
+    source                                                    VARCHAR(256),
+    author_tags                                               VARCHAR(512),
+    author_auto_tag_tags                                      VARCHAR(512),
+    author_manual_tag_tags                                    VARCHAR(512),
+    conversation_tags_or_post_tags                            VARCHAR(2048),
+    conversation_tags_or_post_tags_auto_assigned              VARCHAR(2048),
+    conversation_tags_or_post_tags_manually_assigned          VARCHAR(1024),
+    sentiment                                                 VARCHAR(16),
+    languages                                                 VARCHAR(256),
+    content                                                   VARCHAR(16384),
+    total_posts_order_in_convo                                BIGINT,
+    total_posts_post_order                                    BIGINT,
+    total_responses_response_order                            BIGINT,
+    private_post                                              VARCHAR(16),
+    conversation_response_handle_time                         NUMERIC(16, 2),
+    average_tar_minutes                                       NUMERIC(16, 2),
+    received_during_business_hours                            VARCHAR(4),
+    lsw_conversation_link                                     VARCHAR(256),
+    survey_type                                               VARCHAR(256),
+    survey_response                                           VARCHAR(256),
+    survey_comments                                           VARCHAR(1024),
+    survey_sent_time                                          VARCHAR(256),
+    survey_completed_time                                     VARCHAR(256),
+    survey_primary_responder_on_case                          VARCHAR(256),
+    date_claimed                                              TIMESTAMPTZ,
+    close_notes                                               VARCHAR(1024),
+    external_id                                               VARCHAR(256),
+    agent_activities_combined_responder_rht                   NUMERIC(16, 2),
+    agent_activities_combined_assistant_rht                   NUMERIC(16, 2),
+    agent_activities_combined_approver_rht                    NUMERIC(16, 2),
+    agent_activities_combined_expert_rht                      NUMERIC(16, 2),
+    agent_activities_combined_total_wcht                      NUMERIC(16, 2),
+    agent_activities_combined_closer_wcht                     NUMERIC(16, 2),
+    agent_activities_combined_other_wcht                      NUMERIC(16, 2),
+    work_queue_at_time_of_event                               VARCHAR(64),
+    total_in_progress_time                                    NUMERIC(16, 2),
+    batch_id                                                  VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                           VARCHAR(256),
+    etl_updated                                               TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    type,
+    conversation_id,
+    unique_id,
+    conversation_work_queue,
+    conversation_priority,
+    status,
+    published_date,
+    created_date,
+    closed_date,
+    assignee_author,
+    assignee_author_display_id,
+    assignee_author_email,
+    assignee_team,
+    author_uuid,
+    source,
+    author_tags,
+    author_auto_tag_tags,
+    author_manual_tag_tags,
+    conversation_tags_or_post_tags,
+    conversation_tags_or_post_tags_auto_assigned,
+    conversation_tags_or_post_tags_manually_assigned,
+    sentiment,
+    languages,
+    content,
+    total_posts_order_in_convo,
+    total_posts_post_order,
+    total_responses_response_order,
+    private_post,
+    conversation_response_handle_time,
+    average_tar_minutes,
+    received_during_business_hours,
+    lsw_conversation_link,
+    survey_type,
+    survey_response,
+    survey_comments,
+    survey_sent_time,
+    survey_completed_time,
+    survey_primary_responder_on_case,
+    date_claimed,
+    close_notes,
+    external_id,
+    agent_activities_combined_responder_rht,
+    agent_activities_combined_assistant_rht,
+    agent_activities_combined_approver_rht,
+    agent_activities_combined_expert_rht,
+    agent_activities_combined_total_wcht,
+    agent_activities_combined_closer_wcht,
+    agent_activities_combined_other_wcht,
+    work_queue_at_time_of_event,
+    total_in_progress_time,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 38, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_from_dt,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 52, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_to_dt,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,172 @@
+name: Clearinghouse_Credit_Transfer_Inquiry_Response_Incoming
+tags:
+- Import
+- MySQL
+- N26_Semi_Audit_Log
+- Clearinghouse
+description: Extract the CreditTransferInquiryResponseIncoming table from Clearinghouse
+  db and copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-table-202407121600:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_clearinghouse_credit_transfer_inquiry_response_incoming_202407121600.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: clearinghouse_credit_transfer_inquiry_response_incoming_semi_audit_log_202407121600
+        view_schema: etl_reporting
+        view_name: clearinghouse_credit_transfer_inquiry_response_incoming
+        source_primary_keys:
+        - id
+  create-public-view-202407121600:
+    depends_on:
+    - create-table-202407121600
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_clearinghouse_credit_transfer_inquiry_response_incoming_view_202407121600.sql.jinja2
+  extract-data-202407121600:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: clearinghouse_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: ClearingHouse
+        source_table_name: CreditTransferInquiryResponseIncoming
+        source_columns:
+        - id
+        - bulkId
+        - expectedSubmissionDateTime
+        - submissionDateTime
+        - resolvedCaseId
+        - investigationOriginatorBic
+        - originalMessageId
+        - originalMessageNameId
+        - originalCreditorBic
+        - originalCreditorIban
+        - originalCreditorName
+        - originalDebtorBic
+        - originalDebtorIban
+        - originalDebtorName
+        - originalInstructionId
+        - originalEndToEndId
+        - originalReferenceText
+        - originalTransactionId
+        - originalSettlementAmount
+        - originalSettlementCurrency
+        - originalSettlementDate
+        - status
+        - modificationStatusId
+        - processedDate
+        - originalNextAgent
+        - claimOfNonReceiptRejectionReason
+        - newSettlementDate
+        - created
+        - updated
+        - originalCategoryPurposeCode
+        - resolutionFeeAmount
+        - resolutionFeeCreditorIban
+        - resolutionFeeCreditorBic
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1274486400000
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-to-redshift-202407121600:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-data-202407121600
+    - create-table-202407121600
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: clearinghouse_credit_transfer_inquiry_response_incoming_semi_audit_log_202407121600
+      manifest_path: rdbms/Clearinghouse_Credit_Transfer_Inquiry_Response_Incoming/manifest
+      source_pipeline_name: Clearinghouse_Credit_Transfer_Inquiry_Response_Incoming
+      source_job_name: extract-data-202407121600
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - bulk_id
+      - expected_submission_date_time
+      - submission_date_time
+      - resolved_case_id
+      - investigation_originator_bic
+      - original_message_id
+      - original_message_name_id
+      - original_creditor_bic
+      - original_creditor_iban
+      - original_creditor_name
+      - original_debtor_bic
+      - original_debtor_iban
+      - original_debtor_name
+      - original_instruction_id
+      - original_end_to_end_id
+      - original_reference_text
+      - original_transaction_id
+      - original_settlement_amount
+      - original_settlement_currency
+      - original_settlement_date
+      - status
+      - modification_status_id
+      - processed_date
+      - original_next_agent
+      - claim_of_non_receipt_rejection_reason
+      - new_settlement_date
+      - created
+      - updated
+      - original_category_purpose_code
+      - resolution_fee_amount
+      - resolution_fee_creditor_iban
+      - resolution_fee_creditor_bic
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

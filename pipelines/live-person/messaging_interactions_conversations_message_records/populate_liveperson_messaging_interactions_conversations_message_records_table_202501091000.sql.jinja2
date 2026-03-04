@@ -1,0 +1,72 @@
+-- analyze landing table because it was truncated and populated in the previous steps
+ANALYZE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+-- insert into staging table exploded messages
+INSERT INTO {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} (
+    conversation_id,
+    brand_id,
+    type,
+    message_id,
+    audience,
+    seq,
+    dialog_id,
+    participant_id,
+    source,
+    "time",  -- noqa: RF06
+    time_l,
+    integration_source,
+    sent_by,
+    message_text,
+    context_data,
+    etl_source_file,
+    batch_id
+)
+SELECT
+    t.conversation_id,
+    t.brand_id,
+    TRIM(mr.type::VARCHAR) AS type,
+    TRIM(mr.messageId::VARCHAR) AS message_id,
+    TRIM(mr.audience::VARCHAR) AS audience,
+    mr.seq::BIGINT AS seq,
+    TRIM(mr.dialogId::VARCHAR) AS dialog_id,
+    TRIM(mr.participantId::VARCHAR) AS participant_id,
+    TRIM(mr.source::VARCHAR) AS source,
+    mr."time"::TIMESTAMP WITH TIME ZONE AS "time",    -- noqa: RF06
+    mr.timeL::BIGINT AS time_l,
+    TRIM(mr.integrationSource::VARCHAR) AS integration_source,
+    TRIM(mr.sentBy::VARCHAR) AS sent_by,
+    TRIM(mr.messageData.msg.text::VARCHAR) AS message_text, -- noqa: RF01
+    mr.contextData AS context_data,
+    t.etl_source_file,
+    t.batch_id
+FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS t, t.message_records AS mr;
+
+ANALYZE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};
+
+-- delete records from the target table which's more recent counterpart is present in the stg table
+DELETE
+FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+USING {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    TRUE
+    AND stg.conversation_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.conversation_id
+    AND stg.message_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.message_id
+    AND stg."time" > {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}."time";  -- noqa: RF06
+
+-- insert into target table
+INSERT INTO {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+SELECT *
+FROM {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }} AS target
+        WHERE
+            TRUE
+            AND stg.conversation_id = target.conversation_id
+            AND stg.message_id = target.message_id
+    )
+QUALIFY ROW_NUMBER() OVER (PARTITION BY conversation_id, message_id ORDER BY "time" DESC) = 1;  -- noqa: RF06, LT14
+
+-- Truncate landing / staging table
+TRUNCATE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+TRUNCATE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};

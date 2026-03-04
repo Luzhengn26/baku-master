@@ -1,0 +1,14 @@
+environment: dev
+region: fra
+
+dev_mode: True
+debug: True
+
+read_namespace:
+  name: "live"
+write_namespace:
+  name: "dev_baku_"
+  default_owner: "data_admin"
+
+pipeline_folders:
+  - "../pipelines/"

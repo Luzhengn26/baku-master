@@ -1,0 +1,31 @@
+name: silicon_user_answer_history
+description: This table is used for checking if a user has already submitted a survey.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the survey submission
+- name: survey_id
+  description: Unique survey id
+- name: user_id
+  description: Unique user id
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: type
+  description: DISMISSED or ANSWERED
+- name: created_at
+  description: Time when the answer was created
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

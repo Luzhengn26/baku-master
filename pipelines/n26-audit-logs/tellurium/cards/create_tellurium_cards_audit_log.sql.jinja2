@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    audit_operation AS audit_action,
+    audit_rev_timestamp AS audit_action_tstamp_stm,
+    id,
+    created,
+    user_id,
+    account_id,
+    card_type,
+    card_design,
+    card_country,
+    bin_range,
+    replaced_card_id,
+    replacement_reason,
+    order_id,
+    delivery_method,
+    embossed_name,
+    updated,
+    pin_set,
+    status,
+    card_activated,
+    batch_id,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

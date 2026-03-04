@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.te_delivery CASCADE;
+
+CREATE VIEW etl_reporting.te_delivery  AS
+SELECT
+    te.audit_rev_timestamp,
+    te.audit_operation,
+
+    te.created,
+    te.updated,
+    te.id,
+    te.external_id,
+    te.card_id::VARCHAR(256),
+
+    te.etl_updated
+FROM etl_reporting.tellurium_delivery AS te
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.te_delivery OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.te_delivery TO {{ reader }};
+{%- endfor %}

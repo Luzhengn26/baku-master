@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.test_lapsing_model_predictions;
+
+CREATE VIEW public.test_lapsing_model_predictions AS
+SELECT
+    user_id,
+    observation_date,
+    predicted_lapse_probability,
+    model_version,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.test_lapsing_model_predictions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.test_lapsing_model_predictions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.test_lapsing_model_predictions TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.test_lapsing_model_predictions 
+ORDER BY 1 
+LIMIT 0;

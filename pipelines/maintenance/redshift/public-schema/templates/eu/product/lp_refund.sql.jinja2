@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.lp_refund CASCADE;
+
+CREATE VIEW public.lp_refund  AS
+SELECT
+    lp.audit_rev_timestamp,
+    lp.audit_operation,
+
+    lp.id,
+    lp.created::TIMESTAMP WITHOUT TIME ZONE,
+    lp.updated::TIMESTAMP WITHOUT TIME ZONE,
+    lp.user_product_history_id::VARCHAR(128),
+    lp.refund_transaction_id::VARCHAR(128),
+    lp.status::VARCHAR(128),
+    lp.refund_percentage,
+
+    lp.etl_updated
+FROM etl_reporting.product_refund AS lp
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lp_refund OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lp_refund TO {{ reader }};
+{%- endfor %}

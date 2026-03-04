@@ -1,0 +1,71 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_push_s3;
+
+CREATE OR REPLACE VIEW public_depr.mktg_lifecycle_push_s3 AS
+WITH latest_state AS (
+    SELECT
+        user_id,
+        DeviceID,
+        MessageName,
+        DateTimeSend,
+        MAX(etl_updated) AS etl_updated
+    FROM
+        etl_reporting_depr.mktg_lifecycle_push_s3
+    GROUP BY 1, 2, 3, 4
+)
+SELECT
+    a.ContactKey AS contact_key,
+    a.user_id,
+    a.AppName AS app_name,
+    a.MessageName AS message_name,
+    a.category,
+    a.subcategory,
+    a.name,
+    a.abtest,
+    a.channel,
+    a.feature,
+    a.partner,
+    a.incentive,
+    a.kpi,
+    a.next_action,
+    a.MessageID AS message_id,
+    a.Campaigns,
+    a.DeviceID AS device_id,
+    a.DateTimeSend AS datetime_send,
+    a.MessageOpened AS message_opened,
+    a.OpenDate AS open_date,
+    a.TimeInApp AS time_in_app,
+    a.Platform,
+    a.PlatformVersion AS platform_version,
+    a.MessageStatus AS message_status,
+    a.ServiceResponse AS service_response,
+    a.GeofenceName AS geofence_name,
+    a.Template,
+    a.Format,
+    a.PageName AS page_name,
+    a.PushJobID AS push_job_id,
+    a.InboxMessageDownloaded AS inbox_message_downloaded,
+    a.InboxMessageOpened AS inbox_message_opened,
+    a.IosMediaUrl AS ios_media_url,
+    a.AndroidMediaUrl AS android_media_url,
+    a.MediaAlt AS media_alt,
+    a.Device_CreatedDate AS device_created_date,
+    a.Device_ModifiedDate AS device_modified_date,
+    a.Device_OptInDate AS device_optin_date,
+    a.Device_OptInMethodID AS device_optin_method_id,
+    a.Device_OptInStatusID AS device_optin_status_id,
+    a.Device_OptOutDate AS device_optout_date,
+    a.Device_OptOutMethodID AS device_optout_method_id,
+    a.Device_OptOutStatusID AS device_optout_status_id,
+    a.Device_Source,
+    a.Device_Status,
+    a.HardwareId AS hardware_id,
+    a.batch_id,
+    a.etl_source_file,
+    a.etl_updated
+FROM
+    etl_reporting_depr.mktg_lifecycle_push_s3 AS a
+INNER JOIN
+    latest_state USING (user_id, etl_updated, DeviceID, MessageName, DateTimeSend)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_push_s3 OWNER TO {{ default_owner }};

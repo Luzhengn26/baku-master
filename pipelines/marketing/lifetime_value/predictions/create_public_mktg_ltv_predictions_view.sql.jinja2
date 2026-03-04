@@ -1,0 +1,48 @@
+DROP VIEW IF EXISTS public_depr.dwh_mktg_ltv_predictions CASCADE;
+
+CREATE VIEW public_depr.dwh_mktg_ltv_predictions AS
+WITH max_etl_updated AS (
+    SELECT
+        user_id,
+        model_name,
+        model_version,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting_depr.dwh_mktg_ltv_predictions
+    GROUP BY user_id, model_name, model_version
+),
+
+latest_state AS (
+    SELECT
+        sub_t.user_id,
+        sub_t.model_name,
+        sub_t.model_version,
+        sub_t.etl_updated,
+        MAX(sub_t.etl_source_file) AS etl_source_file
+    FROM etl_reporting_depr.dwh_mktg_ltv_predictions AS sub_t
+    INNER JOIN max_etl_updated
+        USING (user_id, model_name, model_version, etl_updated)
+    GROUP BY sub_t.user_id, sub_t.model_name, sub_t.model_version, sub_t.etl_updated
+)
+SELECT
+    t.user_id,
+    t.kyc_month,
+    t."2y_profit_forecast", --noqa: L059
+    t.inference_date,
+    t.model_name,
+    t.datediff, --noqa: L010
+    t.model_version,
+    1 AS last_model_run,
+    t.part_of_training,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting_depr.dwh_mktg_ltv_predictions AS t
+INNER JOIN latest_state
+    USING (user_id, model_name, model_version, etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.dwh_mktg_ltv_predictions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.dwh_mktg_ltv_predictions TO {{ reader }};
+{%- endfor %}

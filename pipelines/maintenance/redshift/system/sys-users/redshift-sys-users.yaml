@@ -1,0 +1,39 @@
+name: Redshift_Sys_Users
+schedule: 0 */12 * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Maintenance
+description: Pipeline persist system table of Provisioned cluster
+regions:
+- fra
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 7200
+environments:
+- live
+resources:
+  cpu: 450m
+  memory: 213Mi
+jobs:
+  create-sys-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_users.sql.jinja2
+      template_variables:
+        default_cluster_name: provisioned
+
+  insert-to-sys-table:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - insert_to_sys_users_table.sql.jinja2

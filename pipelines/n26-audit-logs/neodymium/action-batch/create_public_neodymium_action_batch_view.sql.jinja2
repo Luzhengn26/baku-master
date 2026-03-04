@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.neodymium_action_batch CASCADE;
+
+CREATE VIEW public.neodymium_action_batch AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    external_batch_id,
+    source,
+    total_count,
+    processed_count,
+    reported_at,
+    etl_updated
+FROM etl_reporting.neodymium_action_batch
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_action_batch OWNER TO {{ default_owner }};

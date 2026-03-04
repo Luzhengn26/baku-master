@@ -1,0 +1,97 @@
+name: neptunium_outgoing_credit
+description: Table contains information about outgoing SEPA credit transfers
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when the row was inserted in the table.
+- name: updated
+  description: Timestamp for the last time the row was modified.
+- name: creditor_name
+  description: creditor full name
+- name: creditor_iban
+  description: IBAN or account number of the creditor (receiver) of the transfer
+- name: creditor_bic
+  description: BIC of the creditor (receiver) banking institution
+- name: debtor_iban
+  description: IBAN or account number of the debtor (sender) of the transfer (i.e.
+    N26 customer)
+- name: debtor_bic
+  description: BIC of the debtor (sender, originator) banking institution (usually
+    N26 BIC)
+- name: debtor_name
+  description: full name of the debtor
+- name: amount
+  description: amount of the transfer
+- name: reference_text
+  description: reference text, unstructured remittance info (ISO RmtInf->Ustrd)
+- name: settlement_date
+  description: settlement date of the transfer
+- name: sepa_transaction_id
+  description: SEPA transaction id. Is used as a point-to-point reference number of
+    the instructing agent (ISO PmtId -> InstrId)
+- name: debtor_address_country
+  description: Debtor country
+- name: debtor_address_line1
+  description: Debtor address line 1
+- name: debtor_address_line2
+  description: Debtor address line 2
+- name: operation_id
+  description: operation id used for transfer confirmation identifying single transaction
+    in the batch
+- name: user_id
+  description: N26 user ID representing debtor/sender in this transfer
+- name: account_id
+  description: N26 user account ID (carbonium account)
+- name: account_audit_id
+  description: ''
+- name: batchref
+  description: batch reference which comes from ACH either in confirmation or rejection
+- name: payment_created
+  description: transaction initiated timestamp (actually duplication of created)
+- name: status
+  description: current state of the transfer
+- name: rejection_reason
+  description: rejection reason
+- name: payment_rejected
+  description: timestamp when the transfer was rejected
+- name: compliance_validated_date_time
+  description: timestamp when compliance approval was received
+- name: payment_rejection_type
+  description: payment rejection type common for multiple reasons (i.e. PAYMENT_REJECTION_COMPLIANCE)
+- name: is_operational
+  description: is transfer OPERATIONAL or not
+- name: initiator_name
+  description: initiator name, can be different from debtor_name when another customer
+    originates via spaces
+- name: member_ids
+  description: user ids of account
+- name: purpose_code
+  description: Category purpose code to specify the type of payment that comes from
+    the Clearer or originator.
+- name: creditor_reference_information
+  description: redundant duplication of reference_text, not used, should be dropped.
+- name: end_to_end_id
+  description: End-to-end id.
+- name: local_instrument
+  description: Local instrument to specify the type of payment (e.g. IDEAL)
+- name: product
+  description: N26 internal type of the payment (e.g. CORE or IDEAL)
+- name: debtor_address
+  description: Full address of debtor
+- name: business_id
+  description: Business ID
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

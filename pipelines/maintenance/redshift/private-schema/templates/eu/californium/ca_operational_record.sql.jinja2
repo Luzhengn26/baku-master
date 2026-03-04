@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS private.ca_operational_record CASCADE;
+
+CREATE VIEW private.ca_operational_record  AS
+SELECT
+    ca.audit_rev_timestamp,
+    ca.audit_operation,
+
+    ca.id,
+    ca.entity_id,
+    ca.operation,
+    ca.created,
+    ca.requested_on,
+    ca.updated,
+
+    ca.etl_updated
+FROM private.californium_operational_record AS ca
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.ca_operational_record OWNER TO {{ default_owner }};

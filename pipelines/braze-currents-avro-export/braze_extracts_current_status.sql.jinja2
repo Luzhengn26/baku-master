@@ -1,0 +1,12 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+
+SELECT t.*
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+WHERE true
+QUALIFY ROW_NUMBER() OVER (PARTITION BY id ORDER BY "time" DESC) = 1 -- noqa: RF06,LT14
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

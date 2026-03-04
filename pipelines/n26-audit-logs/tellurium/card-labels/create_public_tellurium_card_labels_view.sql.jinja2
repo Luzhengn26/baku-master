@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.tellurium_card_labels CASCADE;
+
+CREATE VIEW public.tellurium_card_labels AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    card_id,
+    label,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.tellurium_card_labels
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_card_labels OWNER TO {{ default_owner }};

@@ -1,0 +1,34 @@
+name: plutonium_overdraft_credit_risk_history
+description: We add an entry in this table every time an user try to get an overdraft
+  and we request his eligibility to einsteinium.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the (user_id, credit_risk_request_id, overdraft_history_id)
+    result
+- name: user_id
+  description: Customer's user_id
+- name: credit_risk_request_id
+  description: Customer credit request unique identifier, it changes every time a
+    user tries to apply. This should be used to join the einisteinium table es_requested_eligibility,
+    to verify in case overdraft was not eligile the reasons why.
+- name: overdraft_history_id
+  description: ovderdraft_history identifier that should be used to join plutonium_overdraft_history
+    and understand the overdraft status and amounts for this request.
+- name: created
+  description: Timestamp that specify when the result was saved
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

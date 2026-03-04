@@ -1,0 +1,144 @@
+name: Live_Person_Messaging_Interactions_Conversations_Message_Records
+schedule: "20 * * * *"
+tags:
+  - Import
+  - API
+  - LivePerson
+description: transform files from the `Live_Person_Messaging_Interactions_Conversations` and then explode `messageRecords` column
+allow_parallel_pipelines: False
+default_active_state: true
+regions:
+  - fra
+resources:
+  cpu: 850m
+  memory: 359Mi
+jobs:
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Live_Person_Messaging_Interactions_Conversations
+      source_job_name:
+        - extract-live-person-data
+        - extract-live-person-data-2024082216000
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        source_type: csv
+        nullchar: ""
+        quotechar: '"'
+        include_source: true
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - records.info.conversationId
+          - records.info.brandId
+          - records.messageRecords
+          - etl_source_file
+          - batch_id
+
+  create-table-202501091000:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_messaging_interactions_conversations_message_records_table_202501091000.sql.jinja2
+        - create_liveperson_messaging_interactions_conversations_message_records_landing_table.sql.jinja2
+        - ../create_etl_reporting_live_person_view.sql.jinja2
+      template_variables:
+        table_name: liveperson_messaging_interactions_conversations_message_records_202501091000_raw
+        view_name: liveperson_messaging_interactions_conversations_message_records
+        landing_table_name: liveperson_messaging_interactions_conversations_message_records_202501091000_landing
+        sortkeys: auto
+        diststyle: AUTO
+
+  import-to-redshift-202501091000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table-202501091000
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: liveperson_messaging_interactions_conversations_message_records_202501091000_landing
+      manifest_path: import/Live_Person_Messaging_Interactions_Conversations_Message_Records/import-to-redshift/manifest
+      source_pipeline_name: Live_Person_Messaging_Interactions_Conversations_Message_Records
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - conversation_id
+        - brand_id
+        - message_records
+        - etl_source_file
+        - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  populate-target-table-202501091000:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift-202501091000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - populate_liveperson_messaging_interactions_conversations_message_records_table_202501091000.sql.jinja2
+      template_variables:
+        stg_table_schema: ods
+        stg_table_name: liveperson_messaging_interactions_conversations_message_records_202501091000_raw_stg
+        landing_table_schema: ods
+        landing_table_name: liveperson_messaging_interactions_conversations_message_records_202501091000_landing
+        target_table_schema: ods
+        target_table_name: liveperson_messaging_interactions_conversations_message_records_202501091000_raw
+
+  create-public-view-202501091000:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-202501091000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_messaging_interactions_conversations_message_records_public_view.sql.jinja2

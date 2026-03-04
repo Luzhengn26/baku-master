@@ -1,0 +1,29 @@
+INSERT INTO sys.stl_query_metrics_hist
+SELECT
+    sqm.userid,
+    sqm.service_class,
+    sqm.query,
+    sqm.segment,
+    sqm.step_type,
+    sqm.starttime,
+    sqm.slices,
+    sqm.max_rows,
+    sqm.rows,
+    sqm.max_cpu_time,
+    sqm.cpu_time,
+    sqm.max_blocks_read,
+    sqm.blocks_read,
+    sqm.max_run_time,
+    sqm.run_time,
+    sqm.max_blocks_to_disk,
+    sqm.blocks_to_disk,
+    sqm.step,
+    sqm.max_query_scan_size,
+    sqm.query_scan_size,
+    sqm.query_priority,
+    sqm.query_queue_time,
+    sqm.service_class_name
+FROM stl_query_metrics AS sqm
+LEFT JOIN sys.stl_query_metrics_hist AS h
+    USING (query, segment, step)
+WHERE h.query IS NULL;

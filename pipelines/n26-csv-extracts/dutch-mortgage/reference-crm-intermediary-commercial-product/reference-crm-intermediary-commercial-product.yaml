@@ -1,0 +1,120 @@
+name: Dutch_Mortgages_Import_Reference_Crm_Tussenpersoon_Commercieel_Produkt_Data
+schedule: 48 9 * * *
+owner: mark.vandergeer@n26.com
+tags:
+- Import
+- S3
+- CSV
+- Dutch_Mortgage
+description: Import delimiter separated files to reference_crm_intermediary_commercial_product
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 238Mi
+jobs:
+  create-reference-crm-intermediary-commercial-product-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../csv_extracts_current_status.sql.jinja2
+      - create_reference_crm_intermediary_commercial_product_table.sql.jinja2
+      template_variables:
+        table_name: reference_crm_intermediary_commercial_product_raw
+        view_name: reference_crm_intermediary_commercial_product
+  transform-reference-crm-intermediary-commercial-product-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+      - extract-dm-archive-files
+      source_file_filter: .*/N26_Reference_CRM_tussenpersoon_commercieel_produkt_\d{8}.csv$
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ;
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        escapechar: "\\"
+        quoting: 0
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        fields:
+        - nr_pers_tssnpers
+        - nr_cmmrcl_prod
+        - nr_tssnpers_extrn
+        - ind_deflt_tssnpers
+        - batch_id
+        - etl_source_file
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-reference-crm-intermediary-commercial-product-table
+    - transform-reference-crm-intermediary-commercial-product-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: reference_crm_intermediary_commercial_product_raw
+      manifest_path: reference_crm_intermediary_commercial_product/Dutch_Mortgages_Import_Reference_Crm_Tussenpersoon_Commercieel_Produkt_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Reference_Crm_Tussenpersoon_Commercieel_Produkt_Data
+      source_job_name: transform-reference-crm-intermediary-commercial-product-reports
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - nr_pers_tssnpers
+      - nr_cmmrcl_prod
+      - nr_tssnpers_extrn
+      - ind_deflt_tssnpers
+      - batch_id
+      - etl_source_file
+      input:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-reference-crm-intermediary-commercial-product-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_reference_crm_intermediary_commercial_product_view.sql.jinja2
+      run_mode: on-change

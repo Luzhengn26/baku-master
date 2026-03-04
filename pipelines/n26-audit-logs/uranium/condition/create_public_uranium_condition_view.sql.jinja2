@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.uranium_condition CASCADE;
+
+CREATE VIEW public.uranium_condition AS
+SELECT
+    id,
+    name,
+    description,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_condition
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_condition OWNER TO {{ default_owner }};

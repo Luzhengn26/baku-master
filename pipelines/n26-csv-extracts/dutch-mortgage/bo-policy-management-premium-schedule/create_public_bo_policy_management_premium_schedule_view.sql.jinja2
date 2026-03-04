@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.bo_policy_management_premium_schedule CASCADE;
+
+CREATE VIEW public.bo_policy_management_premium_schedule AS
+SELECT
+    nr_pls,
+    nr_verz_my,
+    dtm_ing_prem,
+    dtm_eind_prem,
+    prem_aanvl,
+    prem_risk,
+    prem_sprvst,
+    etl_updated
+FROM etl_reporting.bo_policy_management_premium_schedule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_policy_management_premium_schedule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_policy_management_premium_schedule TO {{ reader }};
+{%- endfor %}

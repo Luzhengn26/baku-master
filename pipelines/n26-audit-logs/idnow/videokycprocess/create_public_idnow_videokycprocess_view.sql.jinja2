@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.idnow_videokycprocess CASCADE;
+
+CREATE VIEW public.idnow_videokycprocess AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    idnow_token,
+    created,
+    updated,
+    status,
+    reason,
+    result_fetch_count,
+    result_fetch_ts,
+    kalium_process_id,
+    downloaded,
+    download_retries,
+    --device_token,
+    type,
+    is_address_validated,
+    batch_id,
+    idnow_code,
+    company_id,
+    process_type,
+    etl_updated
+FROM etl_reporting.idnow_videokycprocess
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.idnow_videokycprocess OWNER TO {{ default_owner }};

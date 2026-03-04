@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.km_processes CASCADE;
+
+CREATE VIEW public.km_processes  AS
+SELECT
+    km.audit_rev_timestamp,
+    km.audit_operation,
+
+    km.id,
+    km.created,
+    km.updated,
+    km.user_id::VARCHAR(256),
+    km.provider,
+    km.provider_reference_id,
+    km.status,
+    km.status_reason::VARCHAR(4096),
+    km.initiated,
+    km.completed,
+    km.primary_document,
+    km.secondary_document,
+    km.type,
+
+    km.etl_updated
+FROM etl_reporting.kalium_processes AS km
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.km_processes OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.km_processes TO {{ reader }};
+{%- endfor %}

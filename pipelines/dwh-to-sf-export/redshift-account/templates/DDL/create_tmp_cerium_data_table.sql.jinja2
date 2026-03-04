@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS salesforce_exports.tmp_{{ tmp_cerium_data_table }} (
+    user_id                      TEXT NOT NULL,
+    mobilePairedDateTime__pc     TEXT NOT NULL,
+    pinDefinedDateTime__pc       TEXT NOT NULL
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_cerium_data_table }} OWNER TO {{ default_owner }};

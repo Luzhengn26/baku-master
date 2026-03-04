@@ -1,0 +1,60 @@
+DROP VIEW IF EXISTS public.ecb_exchange_rates CASCADE;
+CREATE VIEW public.ecb_exchange_rates AS (
+    SELECT
+        date AS day,
+        UPPER(currency) AS currency,
+        MAX(rate) AS rate
+    FROM ods.ecb_exchange_rates UNPIVOT INCLUDE NULLS (
+        rate FOR currency IN (
+            usd,
+            jpy,
+            bgn,
+            cyp,
+            czk,
+            dkk,
+            eek,
+            gbp,
+            huf,
+            ltl,
+            lvl,
+            mtl,
+            pln,
+            rol,
+            ron,
+            sek,
+            sit,
+            skk,
+            chf,
+            isk,
+            nok,
+            hrk,
+            rub,
+            trl,
+            try,
+            aud,
+            brl,
+            cad,
+            cny,
+            hkd,
+            idr,
+            ils,
+            inr,
+            krw,
+            mxn,
+            myr,
+            nzd,
+            php,
+            sgd,
+            thb,
+            zar
+        )
+    )
+    GROUP BY 1, 2
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ecb_exchange_rates OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ecb_exchange_rates TO {{ reader }};
+{% endfor %}

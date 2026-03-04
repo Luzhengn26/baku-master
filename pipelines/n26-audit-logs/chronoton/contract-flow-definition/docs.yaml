@@ -1,0 +1,27 @@
+name: chronoton_contract_flow_definition
+description: Contract flow definitions are used to add/update contract flow templates.
+  Those definitions are holding meta information required to generate/sign contracts
+  and are also used to validate the correctness of contracts.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key of the row
+- name: content
+  description: Full content of the contract flow definition
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

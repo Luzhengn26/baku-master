@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.cortisol_categorized_transaction_sample CASCADE;
+
+CREATE VIEW public.cortisol_categorized_transaction_sample AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    transaction_id,
+    account_id,
+    user_id,
+    amount,
+    currency,
+    raw_category,
+    transaction_timestamp,
+    --created,
+    --updated,
+    etl_updated
+FROM etl_reporting.cortisol_categorized_transaction_sample
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cortisol_categorized_transaction_sample OWNER TO {{ default_owner }};

@@ -1,0 +1,38 @@
+name: stibium_qes_process
+description: Table documenting all Qualified e-Signature (QES) processes through Fourthline
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely
+- name: user_id
+  description: Customer's user_id
+- name: contract_id
+  description: ID of the contract in Chronotron
+- name: flow_id
+  description: ID of the QeS flow in Chronotron
+- name: status
+  description: Current status of the QES flow. Can be one of PROCESSING, SIGNING,
+    SIGNED, VERIFIED, COMPLETED, QES_FAILED or KYC_FAILED
+- name: created
+  description: Creation timestamp
+- name: updated
+  description: Modification timestamp
+- name: kalium_process_id
+  description: ID of the KYC process in Kalium. Can be used to join to km_processes
+    on stibium_qes_process.kalium_process_id = km.id
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: process_id
+  description: ID of the KYC process in Kalium (Unique Key). Can be used to join to
+    km_processes on stibium_qes_process.process_id = km.id
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

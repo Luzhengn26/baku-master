@@ -1,0 +1,93 @@
+name: neptunium_collection
+description: This table contains all the requests for SePA Direct Debit Collections
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: amount
+  description: Amount of the collection in euro
+- name: operation_id
+  description: Reference ID of an incoming operation
+- name: sepa_transaction_id
+  description: SEPA transaction id
+- name: requested_settlement_date
+  description: Settlement date of the collection
+- name: requested_collection_date
+  description: Collection date
+- name: status
+  description: Status of the collection ('CollectionReceived', 'PreCollectionPassed',
+    'CollectionRejected', 'CollectionDebited', 'CollectionFailed', 'CollectionReturned',
+    'CollectionDue', 'OnCollectionAccountCheckPassed', 'OnCollectionAccountCheckFailed',
+    'PreCollectionAccountCheckFailed', 'PreCollectionAccountCheckPassed', 'OnCollectionBlockingCheckFailed',
+    'OnCollectionBlockingCheckPassed', 'DuplicateCheckPassed', 'DuplicateCheckFailed')
+- name: debtor_iban
+  description: IBAN of the debtor
+- name: rejection_reason
+  description: Optional collection rejection reason ('CLOSED_ACCOUNT', 'ACCOUNT_NOT_FOUND',
+    'BLOCKED_ACCOUNT', 'BLOCKING_RULE', 'FRAUD', 'DUPLICATE_MESSAGE')
+- name: transaction_id
+  description: Transaction id
+- name: installment_type
+  description: Collection installment type ('FIRST', 'FINAL', 'RECURRING', 'ONE_OFF')
+- name: mandate_signature_date
+  description: Signature date of the mandate
+- name: mandate_id
+  description: Id of the mandate
+- name: reference_text
+  description: Notes about the collection request
+- name: debtor_bic
+  description: BIC of the debtor
+- name: debtor_name
+  description: Name of the debtor
+- name: creditor_iban
+  description: IBAN of the creditor
+- name: creditor_bic
+  description: BIC of the creditor
+- name: creditor_name
+  description: Name of the creditor
+- name: return_reason
+  description: Optional return reason ('CLOSED_ACCOUNT', 'BLOCKED_ACCOUNT', 'INSUFFICIENT_FUNDS',
+    'BLOCKING_RULE', 'FRAUD', 'DUPLICATE_MESSAGE')
+- name: account_audit_id
+  description: Internal user account id
+- name: creditor_id
+  description: Id of the creditor
+- name: notification_check_done
+  description: Flag to mark if the notification check was made
+- name: merchant_fee
+  description: Amount of fee to charge the merchant
+- name: sent_for_collection
+  description: Flag to mark if the collection was sent to collect
+- name: user_id
+  description: N26 user Id
+- name: account_id
+  description: Id of the N26 user account
+- name: account_currency
+  description: Currency of the N26 user account
+- name: account_status
+  description: Status of the N26 user account
+- name: clearer_created
+  description: Date and time of when the operation was created by the clearer.
+- name: unsuccessful_status
+  description: Internal failure reason of collection processing
+- name: member_ids
+  description: User ids of account
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

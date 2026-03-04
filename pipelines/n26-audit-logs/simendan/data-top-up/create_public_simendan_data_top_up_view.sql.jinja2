@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.simendan_data_top_up CASCADE;
+
+CREATE VIEW public.simendan_data_top_up AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    external_id,
+    status,
+    plan_id,
+    data_top_up_offering_id,
+    purchased_at,
+    activated_at,
+    deactivated_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_data_top_up
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_data_top_up OWNER TO {{ default_owner }};

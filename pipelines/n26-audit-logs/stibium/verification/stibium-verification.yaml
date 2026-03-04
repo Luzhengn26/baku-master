@@ -1,0 +1,199 @@
+name: Stibium_Verification
+schedule: 35 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Stibium
+description: Extract audit logs from Stibium and filter data from the "verification"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 2920m
+  memory: 478Mi
+jobs:
+  create-table-20251021095737:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_stibium_verification_20251021095737_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: stibium_verification_20251021095737_audit_log
+        view_schema: etl_reporting
+        view_name: stibium_verification
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20251021095737:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Stibium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)verification(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.client_id
+        - row_data.partner_verification_id
+        - row_data.status
+        - row_data.cmd_status
+        - row_data.latitude
+        - row_data.longitude
+        - row_data.accuracy
+        - row_data.verification_started
+        - row_data.version
+        - row_data.created
+        - row_data.updated
+        - row_data.md5_hash
+        - row_data.process_id
+        - row_data.created_on_partner
+        - row_data.kyc_received
+        - row_data.sla_start
+        - row_data.sla_end
+        - row_data.within_sla
+        - row_data.elapsed_time
+        - row_data.device_model
+        - row_data.device_language
+        - row_data.device_region
+        - row_data.device_ip_address
+        - row_data.type
+        - row_data.sla_bucket
+        - row_data.branch
+        - row_data.user_id
+        - row_data.status_v2
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251021095737:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251021095737
+    - transform-raw-to-csv-20251021095737
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: stibium_verification_20251021095737_audit_log
+      manifest_path: rdbms/Stibium_Verification/import-to-redshift-20251021095737/manifest
+      source_pipeline_name: Stibium_Verification
+      source_job_name: transform-raw-to-csv-20251021095737
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - client_id
+      - partner_verification_id
+      - status
+      - cmd_status
+      - latitude
+      - longitude
+      - accuracy
+      - verification_started
+      - version
+      - created
+      - updated
+      - md5_hash
+      - process_id
+      - created_on_partner
+      - kyc_received
+      - sla_start
+      - sla_end
+      - within_sla
+      - elapsed_time
+      - device_model
+      - device_language
+      - device_region
+      - device_ip_address
+      - type
+      - sla_bucket
+      - branch
+      - user_id
+      - status_v2
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20251021095737:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251021095737
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_stibium_verification_view.sql.jinja2

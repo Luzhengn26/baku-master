@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.cn_card_transaction_event CASCADE;
+
+CREATE VIEW public.cn_card_transaction_event  AS
+SELECT
+    cn.audit_rev_timestamp,
+    cn.audit_operation,
+
+    cn.id,
+    cn.account_id,
+    cn.rule_execution_id,
+    cn.amount,
+    cn.status,
+    cn.created,
+    cn.updated,
+    cn.roundup_amount,
+    cn.transaction_link_id,
+    cn.type,
+    cn.card_id,
+    cn.rule_transferred_amount,
+    cn.action_type,
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_card_transaction_event AS cn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cn_card_transaction_event OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cn_card_transaction_event TO {{ reader }};
+{%- endfor %}

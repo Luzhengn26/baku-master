@@ -1,0 +1,33 @@
+name: Redshift_Svv_Table_Info
+schedule: 0 23 * * *
+tags:
+- Maintenance
+- svv_table_info
+description: Pipeline persist Redshift system tables.
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 214Mi
+jobs:
+  create-svv-table-info-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_svv_table_info_hist.sql.jinja2
+      - create_svv_table_info_all.sql.jinja2
+      - create_svv_table_info.sql.jinja2
+  insert-svv-table-info-history:
+    job_type: RunSqlJob
+    depends_on:
+    - create-svv-table-info-history
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - insert_svv_table_info_hist.sql.jinja2

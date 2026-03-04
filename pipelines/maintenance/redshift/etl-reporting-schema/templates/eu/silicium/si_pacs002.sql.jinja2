@@ -1,0 +1,47 @@
+DROP VIEW IF EXISTS etl_reporting.si_pacs002 CASCADE;
+
+CREATE VIEW etl_reporting.si_pacs002  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id,
+    si.created,
+    si.updated,
+    si.msg_id::VARCHAR(256),
+    si.cre_dt_tm,
+    si.instd_agt::VARCHAR(256),
+    si.orgnl_msg_id::VARCHAR(256),
+    si.orgnl_msg_nm_id::VARCHAR(256),
+    si.orgnl_ctrl_sum,
+    si.orgnl_nb_of_txs::NUMERIC(5, 0),
+    si.grp_sts::VARCHAR(256),
+    si.sts_id::VARCHAR(256),
+    si.orgnl_instr_id::VARCHAR(256),
+    si.orgnl_end_to_end_id::VARCHAR(256),
+    si.orgnl_tx_id::VARCHAR(256),
+    si.tx_sts::VARCHAR(256),
+    si.tx_prtry::VARCHAR(256),
+    si.tx_cd::VARCHAR(256),
+    si.accptnc_dt_tm,
+    si.intr_bk_sttlm_amt,
+    si.intr_bk_sttlm_ccy::VARCHAR(256),
+    si.intr_bk_sttlm_dt,
+    si.dbtr_agt::VARCHAR(256),
+    si.cdtr_agt::VARCHAR(256),
+    si.report_id::VARCHAR(256),
+    si.reconciliation_status::VARCHAR(256),
+    si.reconciliation_sentinel::VARCHAR(256),
+    si.reconciliation_description,
+    si.tx_type::VARCHAR(256),
+    si.tx_direction::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_pacs002 AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.si_pacs002 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.si_pacs002 TO {{ reader }};
+{%- endfor %}

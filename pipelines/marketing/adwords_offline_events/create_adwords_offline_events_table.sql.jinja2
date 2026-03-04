@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    conversion_name         TEXT,
+    conversion_time         TIMESTAMP,
+    user_created            TIMESTAMP,
+    google_click_id         TEXT,
+    operation_type          TEXT,
+    operation_time          TIMESTAMP,
+    conversion_value        DECIMAL(19, 2),
+    created_dd              TEXT,
+    batch_id                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file         VARCHAR(256),
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY             (conversion_name, conversion_time, user_created, google_click_id, operation_type, operation_time)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

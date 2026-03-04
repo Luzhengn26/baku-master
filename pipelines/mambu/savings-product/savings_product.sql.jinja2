@@ -1,0 +1,134 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    encoded_key                                 VARCHAR(32) NOT NULL,
+    activated                                   SMALLINT ENCODE ZSTD,
+    collect_interest_when_locked                SMALLINT ENCODE ZSTD,
+    creation_date                               TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    default_maturity_period                     INTEGER ENCODE LZO,
+    default_opening_balance                     DECIMAL(38, 10) ENCODE LZO,
+    description                                 VARCHAR(256) ENCODE LZO,
+    for_groups                                  SMALLINT ENCODE LZO,
+    for_individuals                             SMALLINT ENCODE LZO,
+    for_all_branches                            SMALLINT ENCODE LZO,
+    id                                          VARCHAR(32) ENCODE LZO,
+    interest_calculation_balance                VARCHAR(256) ENCODE LZO,
+    interest_payment_point                      VARCHAR(256) ENCODE LZO,
+    interest_payment_dates                      VARCHAR(1024) ENCODE LZO,
+    interest_rate_settings_key                  VARCHAR(32) ENCODE LZO,
+    interest_paid_into_account                  SMALLINT ENCODE LZO,
+    last_modified_date                          TIMESTAMP WITHOUT TIME ZONE ENCODE LZO,
+    maturity_period_unit                        VARCHAR(256) ENCODE LZO,
+    max_maturity_period                         INTEGER ENCODE LZO,
+    max_opening_balance                         DECIMAL(38, 10) ENCODE LZO,
+    max_withdrawal_amount                       DECIMAL(38, 10) ENCODE LZO,
+    min_maturity_period                         INTEGER ENCODE LZO,
+    min_opening_balance                         DECIMAL(38, 10) ENCODE LZO,
+    name                                        VARCHAR(256) ENCODE LZO,
+    product_type                                VARCHAR(256) ENCODE LZO,
+    recommended_deposit_amount                  DECIMAL(38, 10) ENCODE LZO,
+    min_overdraft_interest_rate                 DECIMAL(38, 10) ENCODE LZO,
+    max_overdraft_interest_rate                 DECIMAL(38, 10) ENCODE LZO,
+    max_overdraft_limit                         DECIMAL(38, 10) ENCODE LZO,
+    allow_overdraft                             SMALLINT ENCODE LZO,
+    allow_arbitrary_fees                        SMALLINT ENCODE LZO,
+    id_generator_type                           VARCHAR(256) ENCODE LZO,
+    id_pattern                                  VARCHAR(256) ENCODE LZO,
+    accounting_method                           VARCHAR(256) ENCODE LZO,
+    dormancy_period_days                        INTEGER ENCODE LZO,
+    overdraft_days_in_year                      VARCHAR(256) ENCODE LZO,
+    withholding_tax_enabled                     SMALLINT ENCODE LZO,
+    overdraft_interest_rate_settings_key        VARCHAR(32) ENCODE LZO,
+    line_of_credit_requirement                  VARCHAR(255) ENCODE LZO,
+    interest_accrued_accounting_method          VARCHAR(32) ENCODE LZO,
+    interest_days_in_year                       VARCHAR(256) ENCODE LZO,
+    allow_offset                                SMALLINT ENCODE LZO,
+    maximum_balance                             DECIMAL(38, 10) ENCODE LZO,
+    allow_technical_overdraft                   SMALLINT ENCODE LZO,
+    overdraft_interest_calculation_balance      VARCHAR(256) ENCODE LZO,
+    created_etl                                 TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    updated_etl                                 TIMESTAMP WITHOUT TIME ZONE NOT NULL ENCODE ZSTD,
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                                 TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH,
+    PRIMARY KEY (encoded_key, updated_etl)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }} CASCADE;
+CREATE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.activated,
+    t.collect_interest_when_locked,
+    t.creation_date,
+    t.default_maturity_period,
+    t.default_opening_balance,
+    t.description,
+    t.for_groups,
+    t.for_individuals,
+    t.for_all_branches,
+    t.id,
+    t.interest_calculation_balance,
+    t.interest_payment_point,
+    t.interest_payment_dates,
+    t.interest_rate_settings_key,
+    t.interest_paid_into_account,
+    t.last_modified_date,
+    t.maturity_period_unit,
+    t.max_maturity_period,
+    t.max_opening_balance,
+    t.max_withdrawal_amount,
+    t.min_maturity_period,
+    t.min_opening_balance,
+    t.name,
+    t.product_type,
+    t.recommended_deposit_amount,
+    t.min_overdraft_interest_rate,
+    t.max_overdraft_interest_rate,
+    t.max_overdraft_limit,
+    t.allow_overdraft,
+    t.allow_arbitrary_fees,
+    t.id_generator_type,
+    t.id_pattern,
+    t.accounting_method,
+    t.dormancy_period_days,
+    t.overdraft_days_in_year,
+    t.withholding_tax_enabled,
+    t.overdraft_interest_rate_settings_key,
+    t.line_of_credit_requirement,
+    t.interest_accrued_accounting_method,
+    t.interest_days_in_year,
+    t.allow_offset,
+    t.maximum_balance,
+    t.allow_technical_overdraft,
+    t.overdraft_interest_calculation_balance,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};

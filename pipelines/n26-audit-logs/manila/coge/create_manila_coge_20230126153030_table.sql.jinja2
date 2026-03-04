@@ -1,0 +1,54 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id                   TEXT,
+    audit_rev_timestamp              TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema                 TEXT ENCODE RUNLENGTH,
+    audit_tbl_name                   TEXT ENCODE RUNLENGTH,
+    audit_operation                  VARCHAR(4) ENCODE BYTEDICT,
+    id                               TEXT,
+    created                          TIMESTAMP WITH TIME ZONE,
+    reporting_month                  TEXT,
+    submitted_on                     TEXT,
+    data_cont_operaz                 TEXT,
+    data_contabile                   TEXT,
+    importo_operaz                   TEXT,
+    importo_cont                     TEXT,
+    numero_rapporto                  TEXT,
+    ndg                              TEXT,
+    codice_fiscale                   TEXT,
+    pf_nome                          TEXT,
+    pf_cognome                       TEXT,
+    pf_sesso                         TEXT,
+    pf_datanascita                   TEXT,
+    pf_comunenascita                 TEXT,
+    pf_statonascita                  TEXT,
+    pf_ind_stato                     TEXT,
+    pf_ind_comune                    TEXT,
+    sgrp_attivita_ec                 TEXT,
+    user_id                          TEXT,
+    transaction_id                   TEXT,
+    updated                          TIMESTAMP WITH TIME ZONE,
+
+    batch_id                         TEXT,
+    etl_updated                      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+{% endfor %}

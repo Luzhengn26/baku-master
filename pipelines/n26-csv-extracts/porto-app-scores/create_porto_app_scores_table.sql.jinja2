@@ -1,0 +1,36 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    user_id                        VARCHAR(256),
+    instrument_id                  VARCHAR(256),
+    credit_creation_date           DATE,
+    product_flag                   VARCHAR(256),
+    tnc_country                    VARCHAR(256),
+    pd                             NUMERIC(16, 8),
+    rating_class                   INTEGER,
+    calibration_alpha              NUMERIC(16, 8),
+    calibration_beta               NUMERIC(16, 8),
+    pd_wo_smoothing                NUMERIC(16, 8),
+    rating_class_wo_smoothing      INTEGER,
+    calibration_alpha_wo_smoothing NUMERIC(16, 8),
+    calibration_beta_wo_smoothing  NUMERIC(16, 8),
+    model_name                     VARCHAR(256),
+    model_version                  VARCHAR(256),
+    created                        TIMESTAMPTZ,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file     VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,43 @@
+name: copernicium_incoming_transaction_event
+description: This table stores details of each income sorter execution.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Id of the event
+- name: transaction_link_id
+  description: Unique identifier of the original transaction.
+- name: external_payment_id
+  description: Unique identifier of the external transaction.
+- name: action_type
+  description: Rule type, income sorter or income sorter fixed amount
+- name: account_id
+  description: Customer's account_id
+- name: amount
+  description: Amount of the incoming txn
+- name: rule_execution_id
+  description: Rule execution linked to this particular rule transaction
+- name: rule_transferred_amount
+  description: Amount this execution transferred
+- name: type
+  description: Type of the txn
+- name: status
+  description: Status of the txn
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

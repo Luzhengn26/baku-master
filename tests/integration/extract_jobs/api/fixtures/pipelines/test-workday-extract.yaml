@@ -1,0 +1,28 @@
+name: Test_File_Extract
+tags:
+  - Import
+  - Workday
+  - HTTP
+description:
+  Blah.
+regions:
+  - local
+
+jobs:
+  extract-file:
+    job_type: ExtractWorkdayReportJob
+    depends_on: []
+    source:
+      type: workday
+      service_name: "workday_test"
+    destination:
+      type: service
+      service_name: baku_s3_api
+    params:
+      input:
+        report_path: 'ccx/service/customreport2/jupiter/ISU_INT015_DW_NON_PI/INT015_DataWarehouse_JobProfiles_Custom_Report'
+        request_query_parameters:
+          format: json
+      output:
+        write_header: true
+        data_level: level_3

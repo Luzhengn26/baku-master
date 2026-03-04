@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public_depr.mktg_mmm_s3_input_mirror;
+
+CREATE VIEW public_depr.mktg_mmm_s3_input_mirror AS
+SELECT
+    date,
+    market,
+    channel,
+    platform,
+    product,
+    campaign_type,
+    campaign_name,
+    metric,
+    value,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting_depr.mktg_mmm_s3_input_mirror
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_mmm_s3_input_mirror OWNER TO {{ default_owner }};

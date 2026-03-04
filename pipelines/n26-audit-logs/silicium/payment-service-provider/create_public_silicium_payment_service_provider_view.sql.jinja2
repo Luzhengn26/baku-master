@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.silicium_payment_service_provider CASCADE;
+
+CREATE VIEW public.silicium_payment_service_provider AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    bic,
+    name,
+    init_date,
+    end_date,
+    p_lsp_bic,
+    settlement_bic,
+    status,
+    payment_types,
+    report_id,
+    country_code
+FROM etl_reporting.silicium_payment_service_provider
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_payment_service_provider OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.silicium_payment_service_provider TO {{ reader }};
+{%- endfor %}

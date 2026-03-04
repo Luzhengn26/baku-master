@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.simendan_porting_out CASCADE;
+
+CREATE VIEW public.simendan_porting_out AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    external_id,
+    esim_id,
+    scheduled_at,
+    recipient_service_provider_id,
+    status,
+    user_id,
+    created,
+    updated,
+    cancelation_deadline_at,
+    completed_at,
+    rejected_at,
+    rejected_reason,
+    canceled_at,
+    etl_updated
+FROM etl_reporting.simendan_porting_out
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_porting_out OWNER TO {{ default_owner }};

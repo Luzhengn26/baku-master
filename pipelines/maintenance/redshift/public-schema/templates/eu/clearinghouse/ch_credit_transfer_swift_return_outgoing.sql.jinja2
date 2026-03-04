@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.ch_credit_transfer_swift_return_outgoing CASCADE;
+
+CREATE VIEW public.ch_credit_transfer_swift_return_outgoing AS
+SELECT
+    id,
+    operation_id,
+    transaction_reference_number,
+    rejection_reason,
+    ordering_institution,
+    beneficiary_institution,
+    settlement_date,
+    original_settlement_date,
+    original_amount,
+    original_currency,
+    original_reference,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_swift_return_outgoing
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ch_credit_transfer_swift_return_outgoing OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ch_credit_transfer_swift_return_outgoing TO {{ reader }};
+{%- endfor %}

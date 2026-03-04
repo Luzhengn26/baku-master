@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.ce_pairing_confirmation CASCADE;
+
+CREATE VIEW public.ce_pairing_confirmation AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    device_id,
+    user_id,
+    user_created,
+    type,
+    try_count,
+    resend_count
+FROM etl_reporting.ce_pairing_confirmation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_pairing_confirmation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ce_pairing_confirmation TO {{ reader }};
+{%- endfor %}

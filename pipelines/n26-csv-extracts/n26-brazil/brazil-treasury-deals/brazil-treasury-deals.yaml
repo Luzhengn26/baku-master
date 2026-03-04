@@ -1,0 +1,260 @@
+name: Import_Brazil_Tsy_Deals_Data
+schedule: "20 21 * * *"
+owner: hanna.churay@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Brazil_treasury
+  - redeploy
+description: Import delimiter separated files for brazil_treasury_deals
+regions:
+  - fra
+
+resources:
+  cpu: 330m
+  memory: 195Mi
+jobs:
+  create-brazil-treasury-deals-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_etl_reporting_brazil_treasury_deals_view.sql.jinja2
+        - create_brazil_treasury_deals_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: brazil_treasury_deals_raw
+        view_schema: etl_reporting
+        view_name: brazil_treasury_deals
+        view_readers:
+          - zurich_service_writer
+        sortkeys: none
+        diststyle: ALL
+
+  extract-brazil-treasury-deals-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_n26_brazil_import_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/treasury_deals_brazil/treasury_deals_brazil_\\d{8}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-brazil-treasury-deals-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-brazil-treasury-deals-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Brazil_Tsy_Deals_Data
+      source_job_name:
+        - extract-brazil-treasury-deals-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - reporting_date
+          - entity_id
+          - position_id
+          - secondary_id
+          - counterparty_id
+          - instrument_type
+          - currency
+          - coupon_type
+          - maturity
+          - notional_amount
+          - settlement_date
+          - purchase_price
+          - book_quote
+          - market_value
+          - market_price
+          - accrued_interest
+          - market_value_eur
+          - accrued_interest_eur
+          - book_value_eur
+          - notional_amount_eur
+          - lcr_class
+          - nc030
+          - instrument
+          - coupon_frequency
+          - collateral
+          - coupon_rate
+          - risk_weight_overwrite
+          - seniority
+          - coupon_benchmark
+          - powb_eur
+          - coupon_margin_bps
+          - next_coupon_date
+          - coupon_floor
+          - trade_date
+          - coupon_reset_frequency
+          - principal_paydown
+          - issued_currency
+          - issued_notional
+          - ifrs9_category
+          - fair_value_hierarchy
+          - ifrs9_value
+          - ifrs9_fair_value_change_period
+          - ifrs9_fair_value_change_accumulated
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - reporting_date
+          - entity_id
+          - position_id
+          - secondary_id
+          - counterparty_id
+          - instrument_type
+          - currency
+          - coupon_type
+          - maturity
+          - notional_amount
+          - settlement_date
+          - purchase_price
+          - book_quote
+          - market_value
+          - market_price
+          - accrued_interest
+          - market_value_eur
+          - accrued_interest_eur
+          - book_value_eur
+          - notional_amount_eur
+          - lcr_class
+          - nc030
+          - instrument
+          - coupon_frequency
+          - collateral
+          - coupon_rate
+          - risk_weight_overwrite
+          - seniority
+          - coupon_benchmark
+          - powb_eur
+          - coupon_margin_bps
+          - next_coupon_date
+          - coupon_floor
+          - trade_date
+          - coupon_reset_frequency
+          - principal_paydown
+          - issued_currency
+          - issued_notional
+          - ifrs9_category
+          - fair_value_hierarchy
+          - ifrs9_value
+          - ifrs9_fair_value_change_period
+          - ifrs9_fair_value_change_accumulated
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-brazil-treasury-deals-table
+      - transform-brazil-treasury-deals-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: brazil_treasury_deals_raw
+      manifest_path: brazil_treasury_deals/Import_Brazil_Tsy_Deals_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Brazil_Tsy_Deals_Data
+      source_job_name: transform-brazil-treasury-deals-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - reporting_date
+        - entity_id
+        - position_id
+        - secondary_id
+        - counterparty_id
+        - instrument_type
+        - currency
+        - coupon_type
+        - maturity
+        - notional_amount
+        - settlement_date
+        - purchase_price
+        - book_quote
+        - market_value
+        - market_price
+        - accrued_interest
+        - market_value_eur
+        - accrued_interest_eur
+        - book_value_eur
+        - notional_amount_eur
+        - lcr_class
+        - nc030
+        - instrument
+        - coupon_frequency
+        - collateral
+        - coupon_rate
+        - risk_weight_overwrite
+        - seniority
+        - coupon_benchmark
+        - powb_eur
+        - coupon_margin_bps
+        - next_coupon_date
+        - coupon_floor
+        - trade_date
+        - coupon_reset_frequency
+        - principal_paydown
+        - issued_currency
+        - issued_notional
+        - ifrs9_category
+        - fair_value_hierarchy
+        - ifrs9_value
+        - ifrs9_fair_value_change_period
+        - ifrs9_fair_value_change_accumulated
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        quotechar: '"'

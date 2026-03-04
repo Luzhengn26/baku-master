@@ -1,0 +1,32 @@
+name: adrenaline_module_state_log
+description: Audit table that stores module state changes for each reverification
+  process.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: UUID of the module state log entry
+- name: created
+  description: Timestamp when the row was created
+- name: reverification_process_id
+  description: UUID foreign key for reverification_process
+- name: module_name
+  description: Name of the changed module (e.g. personalInformation, address, tax,
+    business, idDocument, aml)
+- name: module_state
+  description: State of the module at the time of the change (e.g. OPEN, IN_PROGRESS,
+    COMPLETED, etc)
+- name: done_by
+  description: Service or user that made the change
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

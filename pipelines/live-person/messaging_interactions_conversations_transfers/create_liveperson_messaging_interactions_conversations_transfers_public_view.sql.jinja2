@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.liveperson_messaging_interactions_conversations_transfers CASCADE;
+
+CREATE VIEW public.liveperson_messaging_interactions_conversations_transfers AS
+SELECT
+    conversation_id,
+    brand_id,
+
+    time_l,
+    "time",  -- noqa: RF06
+    assigned_agent_id,
+    target_skill_id,
+    target_skill_name,
+    reason,
+    "by",   -- noqa: RF06
+    source_skill_id,
+    source_skill_name,
+    source_agent_id,
+    dialog_id,
+
+    etl_source_file,
+    batch_id,
+    etl_updated
+FROM etl_reporting.liveperson_messaging_interactions_conversations_transfers
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.liveperson_messaging_interactions_conversations_transfers OWNER TO {{ default_owner }};

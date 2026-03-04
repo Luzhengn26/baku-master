@@ -1,0 +1,25 @@
+name: hollandium_profile_status_history
+description: Table contains information for iDEAL profile status updates.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for a profile status update.
+- name: created
+  description: Timestamp when the row was created.
+- name: profile_id
+  description: Unique identifier for a customer profile.
+- name: status
+  description: Status of the profile. Can be INITIATED, REGISTERED, REMOVED, or FAILED
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

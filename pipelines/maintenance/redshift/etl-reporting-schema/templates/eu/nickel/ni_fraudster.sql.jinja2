@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS etl_reporting.ni_fraudster CASCADE;
+
+CREATE VIEW etl_reporting.ni_fraudster  AS
+SELECT
+    ni.audit_rev_timestamp,
+    ni.audit_operation,
+
+    ni.id,
+    ni.created,
+    ni.updated,
+    ni.first_name,
+    ni.last_name,
+    ni.birth_date::CHARACTER VARYING(256),
+    ni.user_id::VARCHAR(256),
+    cmd_user.user_created,
+    ni.user_token,
+    ni.comments,
+    ni.reporter,
+    ni.reported_at,
+    ni.category_id::VARCHAR(256),
+
+    ni.etl_updated
+FROM etl_reporting.nickel_fraudster AS ni
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ni.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ni_fraudster OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ni_fraudster TO {{ reader }};
+{%- endfor %}

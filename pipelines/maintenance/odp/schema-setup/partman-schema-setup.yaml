@@ -1,0 +1,17 @@
+name: ODP_PG_Partman_Setup
+tags:
+  - ODP
+  - Maintenance
+description: Maintenance pipeline to create the schema for pg_partman.
+regions:
+  - fra
+jobs:
+  setup-pg-partman:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: once
+      sql_template_paths:
+        - templates/setup_pg_partman.sql.jinja2

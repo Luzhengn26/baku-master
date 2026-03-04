@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.sf_contact CASCADE;
+
+CREATE VIEW etl_reporting.sf_contact AS
+SELECT
+    'This object is deprecated and will be removed on 2022-09-30. Please change your scripts to point to public.salesforce_account. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    etl_updated,
+    person_contact_id                           AS id,
+    created_date,
+    person_birthdate                            AS birthdate,
+    person_department                           AS department,
+    person_has_opted_out_of_email               AS has_opted_out_of_email,
+    don_t_send_reminder_emails_pc               AS don_t_send_reminder_emails,
+    account_type_pc                             AS account_type,
+    account_number_pc                           AS account_number,
+    influencer_pc                               AS influencer,
+    no_garnishment_pc                           AS no_garnishment,
+    priority_pc                                 AS priority,
+    id                                          AS account_id,
+    tc_country_pc                               AS tc_country,
+    system_modstamp                             AS systemmodstamp,
+    account_assessment_c                        AS account_assessment,
+    hrc_tag_c                                   AS hrc_tag,
+    hrc_category_c                              AS hrc_category,
+    account_blocking_rule_c                     AS account_blocking_rule,
+    cancellation_type_c                         AS cancellation_type,
+    COALESCE(user_id_c, user_id_pc)             AS user_id
+FROM etl_reporting.salesforce_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_contact OWNER TO {{ default_owner }};

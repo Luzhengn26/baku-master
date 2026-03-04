@@ -1,0 +1,8 @@
+Flask-Login==0.6.3
+Flask==2.3.3
+Jinja2==3.1.6
+PyYAML==6.0.2
+google-auth==1.27.0
+graphviz==0.13.2
+psycopg2-binary==2.9.10
+requests==2.32.4

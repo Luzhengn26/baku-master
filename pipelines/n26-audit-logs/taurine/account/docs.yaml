@@ -1,0 +1,47 @@
+name: taurine_account
+description: Table contains information about user accounts. This information comes
+  from Carbonium.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ''
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: iban
+  description: ''
+- name: status
+  description: ''
+- name: type
+  description: ''
+- name: members
+  description: ''
+- name: is_preferred
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: iban,
+  description: Account IBAN.
+- name: id,
+  description: Unique account identifier.
+- name: is_preferred,
+  description: Reflects if it is set as preferred account for the user's profile on
+    iDEAL's side.
+- name: members,
+  description: User Ids of the members in this account.
+- name: status,
+  description: Account status.
+- name: type,
+  description: Account type (CURRENT, SAVINGS, DEPRECATED_SHARED_SPACE, etc).
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

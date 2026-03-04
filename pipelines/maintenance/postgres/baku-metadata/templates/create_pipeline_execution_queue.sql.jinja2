@@ -1,0 +1,40 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS baku_metadata.pipeline_execution_queue (
+    execution_id          UUID NOT NULL DEFAULT uuid_generate_v4() PRIMARY KEY,
+    pipeline_config       TEXT NOT NULL,
+    pipeline_parameters   TEXT,
+    created_by            TEXT NOT NULL DEFAULT current_user,
+    created               TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated               TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    run_after             TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+ALTER TABLE baku_metadata.pipeline_execution_queue OWNER TO {{ default_owner }};
+
+-- Archive pipeline execution when they are removed from execution queue.
+--
+CREATE TABLE IF NOT EXISTS baku_metadata.pipeline_execution_queue_archive (
+    execution_id          UUID NOT NULL PRIMARY KEY,
+    pipeline_config       TEXT NOT NULL,
+    pipeline_parameters   TEXT,
+    created_by            TEXT NOT NULL,
+    created               TIMESTAMP NOT NULL,
+    updated               TIMESTAMP NOT NULL,
+    run_after             TIMESTAMP NOT NULL,
+    archived              TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+ALTER TABLE baku_metadata.pipeline_execution_queue_archive OWNER TO {{ default_owner }};
+--
+CREATE OR REPLACE FUNCTION archive_pipeline_execution() RETURNS trigger AS
+$$BEGIN
+    INSERT INTO baku_metadata.pipeline_execution_queue_archive(execution_id, pipeline_config, pipeline_parameters, created_by, created, updated, run_after)
+        VALUES (OLD.execution_id, OLD.pipeline_config, OLD.pipeline_parameters, OLD.created_by, OLD.created, OLD.updated, OLD.run_after);
+   RETURN OLD;
+END;$$ LANGUAGE plpgsql;
+--
+DROP TRIGGER IF EXISTS archive_pipeline_execution on baku_metadata.pipeline_execution_queue;
+CREATE TRIGGER archive_pipeline_execution
+   BEFORE DELETE ON baku_metadata.pipeline_execution_queue FOR EACH ROW
+   EXECUTE PROCEDURE archive_pipeline_execution();
+
+-- noqa: enable=all

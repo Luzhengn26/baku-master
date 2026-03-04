@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS salesforce_exports.tmp_{{ tmp_kyc_data_table }} (
+    user_id                               TEXT NOT NULL,
+    kycType__pc                           TEXT NOT NULL,
+    kyc_initiated__pc                     TEXT NOT NULL,
+    kycCompletedDateTime__pc              TEXT NOT NULL,
+    KYC_ID_Type__pc                       TEXT NOT NULL,
+    KYC_fail_reason__pc                   TEXT NOT NULL,
+    kyc_status__pc                        TEXT NOT NULL
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_kyc_data_table }} OWNER TO {{ default_owner }};

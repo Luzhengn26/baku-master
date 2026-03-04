@@ -1,0 +1,52 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(23),
+    OwnerId                                            VARCHAR(23),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(331),
+    CurrencyIsoCode                                    VARCHAR(3),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(23),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(23),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    UserId                                             VARCHAR(23),
+    ServicePresenceStatusId                            VARCHAR(23),
+    StatusStartDate                                    TIMESTAMP WITH TIME ZONE,
+    ConfiguredCapacity                                 INT,
+    StatusEndDate                                      TIMESTAMP WITH TIME ZONE,
+    IsAway                                             BOOLEAN,
+    IdleDuration                                       INT,
+    AtCapacityDuration                                 INT,
+    AverageCapacity                                    FLOAT,
+    IsCurrentState                                     BOOLEAN,
+    StatusDuration                                     INT,
+    ServicePresenceStatus__c                           VARCHAR(1690),
+    RBR_User__c                                        BOOLEAN,
+    Billable_Presence_Status__c                        BOOLEAN,
+    Productive_Presence_Status__c                      BOOLEAN,
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

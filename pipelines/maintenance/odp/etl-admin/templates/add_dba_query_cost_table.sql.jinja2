@@ -1,0 +1,28 @@
+-- Create table to store complex queries
+CREATE TABLE IF NOT EXISTS etl_admin.dba_query_cost(
+    query_id BIGINT,
+    query_txt TEXT,
+    cost VARCHAR(2048),
+    elt_updated TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+ALTER TABLE etl_admin.dba_query_cost OWNER TO {{ default_owner }};
+
+-- Create function to persist complex queries
+DROP FUNCTION IF EXISTS etl_admin.persist_query_cost;
+CREATE OR REPLACE FUNCTION etl_admin.persist_query_cost(queryid BIGINT, querytxt TEXT) RETURNS TABLE(_c1 TEXT, _c2 BOOLEAN) AS
+$BODY$
+    DECLARE
+        line VARCHAR(2048);
+BEGIN
+    FOR line IN EXECUTE 'EXPLAIN ' || querytxt
+    LOOP
+        EXECUTE 'INSERT INTO etl_admin.dba_query_cost(query_id, query_txt, cost) values('|| queryid || ', ''' || querytxt || ''', ''' || line || ''')';
+        exit;
+    END LOOP;
+    RETURN query SELECT querytxt, true;
+EXCEPTION
+    WHEN OTHERS THEN RETURN query SELECT querytxt, false;
+END;
+$BODY$
+LANGUAGE plpgsql;

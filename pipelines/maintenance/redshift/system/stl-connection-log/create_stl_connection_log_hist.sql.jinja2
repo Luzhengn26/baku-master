@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS  sys.stl_connection_log_hist (
+    event            varchar(50)    NOT NULL,
+    recordtime       timestamp      NOT NULL ENCODE AZ64,
+    remotehost       varchar(32)    NOT NULL,
+    remoteport       varchar(32)    NOT NULL,
+    pid              integer        NOT NULL ENCODE AZ64,
+    dbname           varchar(50)    NOT NULL,
+    username         varchar(50)    NOT NULL,
+    authmethod       varchar(32)    NOT NULL,
+    duration         bigint         NOT NULL ENCODE AZ64,
+    sslversion       varchar(50)    NOT NULL,
+    sslcipher        varchar(128)   NOT NULL,
+    mtu              integer        NOT NULL ENCODE AZ64,
+    sslcompression   varchar(64)    NOT NULL,
+    sslexpansion     varchar(64)    NOT NULL,
+    iamauthguid      varchar(36)    NOT NULL,
+    application_name varchar(250)   NOT NULL,
+    os_version       varchar(64)    NOT NULL,
+    driver_version   varchar(64)    NOT NULL,
+    plugin_name      varchar(32)    NOT NULL,
+    protocol_version integer        NOT NULL ENCODE AZ64,
+    sessionid        varchar(36)    NOT NULL
+)
+DISTKEY (sessionid)
+SORTKEY (event, username, recordtime, pid);

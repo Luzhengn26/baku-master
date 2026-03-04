@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('sys', true) }}.svv_table_info_hist (
+    database                       TEXT,
+    schema                         TEXT,
+    table_id                       INTEGER,
+    "table"                        TEXT,
+    encoded                        TEXT,
+    diststyle                      TEXT,
+    sortkey1                       TEXT,
+    max_varchar                    INTEGER,
+    sortkey1_enc                   CHARACTER(32),
+    sortkey_num                    INTEGER,
+    size                           BIGINT,
+    pct_used                       NUMERIC(10, 4),
+    empty                          BIGINT,
+    unsorted                       NUMERIC(5, 2),
+    stats_off                      NUMERIC(5, 2),
+    tbl_rows                       NUMERIC(38, 0),
+    skew_sortkey1                  NUMERIC(19, 2),
+    skew_rows                      NUMERIC(19, 2),
+    estimated_visible_rows         NUMERIC(38, 0),
+    risk_event                     TEXT,
+    vacuum_sort_benefit            NUMERIC(12, 2),
+    create_time                    TIMESTAMP WITHOUT TIME ZONE,
+    snapshot_dt                    DATE DEFAULT CURRENT_DATE NOT NULL
+)
+DISTKEY (table_id)
+SORTKEY (snapshot_dt, schema, table_id, "table");
+
+ALTER TABLE {{ table_schema|default('sys', true) }}.svv_table_info_hist OWNER TO {{ default_owner }};

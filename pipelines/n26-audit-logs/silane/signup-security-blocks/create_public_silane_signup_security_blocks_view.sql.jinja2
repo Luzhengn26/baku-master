@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.silane_signup_security_blocks CASCADE;
+
+CREATE VIEW public.silane_signup_security_blocks AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    device_token,
+    shadow_user_id,
+    user_id,
+    security_check_type,
+    tnc_country,
+    blocked_at,
+    description,
+    etl_updated
+FROM etl_reporting.silane_signup_security_blocks
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silane_signup_security_blocks OWNER TO {{ default_owner }};

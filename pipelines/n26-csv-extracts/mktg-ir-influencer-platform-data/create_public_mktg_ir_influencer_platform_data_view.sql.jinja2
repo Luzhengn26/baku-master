@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public_depr.mktg_ir_influencer_platform_data;
+
+CREATE VIEW public_depr.mktg_ir_influencer_platform_data AS
+SELECT
+    date,
+    partner_id,
+    partner_name,
+    partner_country,
+    shared_id,
+    ad_id,
+    ad_name,
+    ip_country,
+    raw_clicks,
+    clicks,
+    actions,
+    actions_cost,
+    total_cost,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_ir_influencer_platform_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_ir_influencer_platform_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.mktg_ir_influencer_platform_data TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public_depr.mktg_ir_influencer_platform_data
+ORDER BY 1 LIMIT 0;

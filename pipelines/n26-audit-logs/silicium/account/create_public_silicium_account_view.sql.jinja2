@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.silicium_account CASCADE;
+
+CREATE VIEW public.silicium_account AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    created,
+    updated,
+    account_status,
+    members,
+    type,
+    etl_updated
+FROM etl_reporting.silicium_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.silicium_account TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    user_id,
+    type,
+    country,
+    city,
+    zip_code,
+    house_number_block,
+    street,
+    address_line1,
+    address_line2,
+    state,
+    is_co_address,
+    created,
+    updated,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WHERE audit_operation != 'D';

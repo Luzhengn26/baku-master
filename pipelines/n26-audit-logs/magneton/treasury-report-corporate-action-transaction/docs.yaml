@@ -1,0 +1,42 @@
+name: magneton_treasury_report_corporate_action_transaction
+description: This table stores corporate action transactions along with links to their
+  reports. It includes information related to the corporate action, such as settlement
+  amount, tax, report ID, and the creation date of the corporate action.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: corporate_action_transaction_id
+  description: Unique ID of the corporate action
+- name: year_month
+  description: In what month the transaction was added (to control what partition
+    we should look into)
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: transaction_date
+  description: corporate action date
+- name: tax_amount
+  description: Tax collected on the corporate action
+- name: settlement_amount
+  description: The amount received for the corporate action
+- name: gross_amount
+  description: Total amount ( tax_amount + settlement_amount)
+- name: isin
+  description: The universal identifier of an instrument in the stock market
+- name: currency
+  description: The currency used in the corporate action
+- name: report_id
+  description: The link with the report id added on treasury_report table
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

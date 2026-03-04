@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.u_referral_code CASCADE;
+
+CREATE VIEW public.u_referral_code  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to uranium_referral_code.' AS _WARNING,
+    urc.id,
+    urc.user_id,
+    cmd_user.user_created,
+    TIMESTAMP 'epoch' + urc.created / 1000 * INTERVAL '1 second' AS created,
+    TIMESTAMP 'epoch' + urc.updated / 1000 * INTERVAL '1 second' AS updated
+FROM etl_reporting.uranium_referral_code AS urc
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON urc.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_referral_code OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_referral_code TO {{ reader }};
+{%- endfor %}

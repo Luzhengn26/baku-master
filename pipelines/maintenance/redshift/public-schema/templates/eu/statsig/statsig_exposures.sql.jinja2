@@ -1,0 +1,11 @@
+DROP VIEW IF EXISTS public.statsig_exposures CASCADE;
+
+CREATE VIEW public.statsig_exposures AS
+SELECT * --noqa: AM04
+FROM public_statsig.exposures
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.statsig_exposures OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.statsig_exposures TO {{ reader }};
+{%- endfor %}

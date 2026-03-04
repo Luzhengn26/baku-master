@@ -1,0 +1,35 @@
+name: Snowplow_Import_Group_3
+schedule: "*/5 * * * *"
+tags:
+  - Import
+  - Kinesis
+description:
+  Collect enriched messages of Snowplow from Kinesis
+allow_parallel_pipelines: False
+regions:
+  - fra
+active_deadline_seconds: 3600  # 60 minutes
+pipeline_lock_time_minutes: 59
+resources:
+  cpu: 660m
+  memory: 834Mi
+jobs:
+  extract-from-spenricher-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: snowplow_spenricher_stream_shard_group_3
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      total_expected_shards_in_stream: 16
+      shard_batch_size: 250000
+      extract_iterations_limit: 100
+      folder_name: snowplow_spenricher_concurrent
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip

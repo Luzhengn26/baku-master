@@ -1,0 +1,45 @@
+name: Madrid_Categorization_Backfill
+schedule: "45 7 * * MON"
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Madrid
+description: "Create only the tables and views for categorization/backfill files. The files themselves are imported manually (only once)"
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_categorization_backfill_table.sql.jinja2
+        - ../current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: madrid_categorization_backfill_raw
+        view_schema: etl_reporting
+        view_name: madrid_categorization_backfill
+        sort_column: etl_updated
+        source_primary_keys:
+          - transaction_id
+
+  create-public-view:
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_categorization_backfill_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.kalium_modules CASCADE;
+
+CREATE VIEW public.kalium_modules AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    process_id,
+    type,
+    status,
+    user_initiated_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.kalium_modules
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_modules OWNER TO {{ default_owner }};

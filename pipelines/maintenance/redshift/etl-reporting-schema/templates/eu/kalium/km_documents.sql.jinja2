@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.km_documents CASCADE;
+
+CREATE VIEW etl_reporting.km_documents  AS
+SELECT
+    km.audit_rev_timestamp,
+    km.audit_operation,
+
+    km.id,
+    km.created,
+    km.updated,
+    km.user_id::VARCHAR(256),
+    km.kyc_process_id::VARCHAR(256),
+    km.document_type,
+
+    km.etl_updated
+FROM etl_reporting.kalium_documents AS km
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.km_documents OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.km_documents TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.n26_live_transferwise_transfer CASCADE;
+
+CREATE VIEW public.n26_live_transferwise_transfer AS (
+    SELECT
+        t.eventName,
+        TIMESTAMP 'epoch' + t.eventTimestamp / 1000.0 * INTERVAL '1 second'          AS event_ts,
+        -- t.id,
+        -- t.user_id,
+        t.version,
+        -- t.currency,
+        -- t.rate,
+        -- t.reference,
+        -- t.fee::BIGINT * 100                                                          AS fee_cents,
+        -- t.target_amount::BIGINT * 100                                                AS target_amount_cents,
+        -- t.quote_type,
+        -- t.quote_id,
+        -- t.source_amount::BIGINT * 100                                                AS source_amount_cents,
+        -- t.subtitle,
+        -- t.country,
+        -- t.name,
+        -- t.accountHash,
+        -- TRUNC(TIMESTAMP 'epoch' + t.deliver_estimate / 1000.0 * INTERVAL '1 second') AS estimated_delivery_date,
+        -- t.email,
+        -- TIMESTAMP 'epoch' + t.certified_ts / 1000.0 * INTERVAL '1 second'            AS certified_ts,
+        -- t.tw_response,
+        -- t.type,
+        -- TIMESTAMP 'epoch' + t.created_ts / 1000.0 * INTERVAL '1 second'              AS created_ts,
+        -- TIMESTAMP 'epoch' + t.cancelled_ts / 1000.0 * INTERVAL '1 second'            AS cancelled_ts,
+        -- t.tw_reference,
+        -- t.target_account_details,
+        -- t.target_account,
+        t.batch_id
+    FROM etl_reporting.n26_live_transferwise_transfer AS t
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.n26_live_transferwise_transfer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.n26_live_transferwise_transfer TO {{ reader }};
+{%- endfor %}

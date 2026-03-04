@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.simendan_travel_plan_offering CASCADE;
+
+CREATE VIEW public.simendan_travel_plan_offering AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    external_id,
+    name,
+    status,
+    price,
+    currency,
+    duration,
+    data_allowance_value,
+    data_allowance_unit,
+    coverage_area_external_id,
+    coverage_area_name,
+    coverage_area_type,
+    coverage_area_countries,
+    created,
+    updated,
+    type,
+    etl_updated
+FROM etl_reporting.simendan_travel_plan_offering
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_travel_plan_offering OWNER TO {{ default_owner }};

@@ -1,0 +1,66 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id                  BIGINT,
+    audit_rev_timestamp             TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema                VARCHAR(50),
+    audit_tbl_name                  VARCHAR(50),
+    audit_operation                 VARCHAR(4),
+
+    id                              VARCHAR(64),
+    created                         TIMESTAMPTZ,
+    updated                         TIMESTAMPTZ,
+    account_id                      VARCHAR(64),
+    payment_scheme                  VARCHAR(256),
+    type                            VARCHAR(128),
+    currency                        VARCHAR(128),
+    user_certified                  BIGINT,
+    bank_balance_impact             NUMERIC(16, 2),
+    partner_name                    VARCHAR(256),
+    partner_bic                     VARCHAR(256),
+    partner_iban                    VARCHAR(256),
+    reference_text                  VARCHAR(2048),
+    reference_to_original_operation VARCHAR(1024),
+    mcc_group                       INTEGER,
+    merchant_name                   VARCHAR(256),
+    exchange_rate                   NUMERIC(16, 2),
+    original_amount                 NUMERIC(16, 2),
+    original_currency               VARCHAR(256),
+    card_type                       VARCHAR(256),
+    partner_account_number          VARCHAR(256),
+    partner_routing_number          VARCHAR(256),
+    merchant_country                VARCHAR(256),
+    merchant_state                  VARCHAR(256),
+    merchant_city                   VARCHAR(256),
+    value_date                      DATE,
+    display_date                    DATE,
+    creditor_id                     VARCHAR(256),
+    mandate_id                      VARCHAR(256),
+    terminal_id                     VARCHAR(256),
+    partner_bank_name               VARCHAR(256),
+    link_id                         VARCHAR(256),
+    sepa_product_type               VARCHAR(256),
+    chain_id                        VARCHAR(36),
+
+    batch_id                        VARCHAR(36) NOT NULL,
+    etl_updated                     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

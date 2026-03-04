@@ -1,0 +1,111 @@
+name: Clearinghouse_Deleted_Rows_Log
+tags:
+- Import
+- MySQL
+- N26_Semi_Audit_Log
+- Clearinghouse
+description: Extract the deleted_rows_log table from Clearinghouse db and copy it
+  to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_clearinghouse_deleted_rows_log.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: clearinghouse_deleted_rows_log_semi_audit_log
+        view_schema: etl_reporting
+        view_name: clearinghouse_deleted_rows_log
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_clearinghouse_deleted_rows_log_view.sql.jinja2
+  extract-data:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: clearinghouse_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: ClearingHouse
+        source_table_name: deleted_rows_log
+        source_columns:
+        - deletion_id
+        - deleted
+        - table_name
+        - id
+        batch_size: 100000
+        fetch_column: deleted
+        fetch_column_type: bigint
+        source_latency_column: deleted
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1274486400000
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-data
+    - create-table
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: clearinghouse_deleted_rows_log_semi_audit_log
+      manifest_path: rdbms/Clearinghouse_Deleted_Rows_Log/manifest
+      source_pipeline_name: Clearinghouse_Deleted_Rows_Log
+      source_job_name: extract-data
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT AS 'auto'
+      copy_columns:
+      - deletion_id
+      - deleted
+      - table_name
+      - id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

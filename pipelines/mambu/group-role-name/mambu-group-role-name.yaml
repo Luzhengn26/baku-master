@@ -1,0 +1,112 @@
+name: Mambu_Group_Role_Name_Import
+schedule: 29 */12 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract Mambu grouprolename table from Mambu DMS Replica and copy to
+  Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 227Mi
+jobs:
+  create-group-role-name-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - group_role_name.sql.jinja2
+      template_variables:
+        table_name: mmbr_group_role_name_raw
+        etl_reporting_view_name: mmbr_group_role_name
+        sortkeys: none
+        diststyle: ALL
+  extract-group-role-name:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-group-role-name-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: grouprolename
+        source_columns:
+        - ENCODEDKEY
+        - NAME
+        - CREATED_ETL
+        - UPDATED_ETL
+        - ID
+        batch_size: 50000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-group-role-name-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-group-role-name
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_group_role_name_raw
+      manifest_path: rdbms/Mambu_Group_Role_Name_Import/extract-group-role-name/manifest
+      source_pipeline_name: Mambu_Group_Role_Name_Import
+      source_job_name: extract-group-role-name
+      max_files_per_batch: 500
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - encoded_key
+      - name
+      - created_etl
+      - updated_etl
+      - id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-group-role-name-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_group_role_name_view.sql.jinja2
+      run_mode: on-change

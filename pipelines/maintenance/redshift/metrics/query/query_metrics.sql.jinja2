@@ -1,0 +1,71 @@
+DROP TABLE IF EXISTS maintenance.user_group;
+CREATE TABLE maintenance.user_group (
+    user_id    INTEGER PRIMARY KEY,
+    user_group TEXT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (user_id);
+
+ALTER TABLE maintenance.user_group OWNER TO data_admin;
+GRANT SELECT ON maintenance.user_group TO GROUP metabase;
+
+INSERT INTO maintenance.user_group
+SELECT
+    usesysid,
+    CASE
+        WHEN usename ILIKE '%service%' THEN split_part(usename, '_', 1)
+        WHEN usename ILIKE 'mb_%' THEN 'Metabase'
+        WHEN usename = 'business_ops_product' THEN 'Metabase'
+        WHEN usename ILIKE '%etl%' THEN 'ETL'
+        WHEN usename ILIKE '%admin%' THEN 'Admin'
+        WHEN usename ILIKE '%reader%' THEN 'Reader'
+        ELSE 'Other'
+    END AS user_group
+FROM pg_user;
+
+
+CREATE TABLE IF NOT EXISTS maintenance.query_runtimes (
+    user_id         INTEGER,
+    aborted         BOOLEAN,
+    day             DATE,
+    start_hour      INT,
+    num_queries     INT,
+    runtime_minutes INT,
+    PRIMARY KEY (user_id, aborted, day, start_hour)
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (day, user_id, start_hour);
+ALTER TABLE maintenance.query_runtimes OWNER TO data_admin;
+GRANT SELECT ON maintenance.query_runtimes TO GROUP metabase;
+
+
+DROP VIEW IF EXISTS maintenance.query_runtimes_current;
+CREATE VIEW maintenance.query_runtimes_current AS
+SELECT
+    t.userid AS user_id,
+    t.aborted = 1 AS aborted,
+    t.starttime :: DATE AS day,
+    extract(HOUR FROM t.starttime) AS start_hour,
+    count(*) AS num_queries,
+    sum(datediff(MINUTE, t.starttime, t.endtime)) AS runtime
+FROM pg_catalog.stl_query AS t
+GROUP BY t.userid, t.aborted, day, start_hour
+WITH NO SCHEMA BINDING;
+
+-- Step 1: "Update" values from today.
+DELETE FROM maintenance.query_runtimes
+WHERE day >= current_date - 1;
+ALTER TABLE maintenance.query_runtimes_current OWNER TO data_admin;
+
+-- Step 2: Insert new values.
+INSERT INTO maintenance.query_runtimes
+SELECT
+    c.user_id,
+    c.aborted,
+    c.day,
+    c.start_hour,
+    c.num_queries,
+    c.runtime
+FROM maintenance.query_runtimes_current AS c
+LEFT JOIN maintenance.query_runtimes AS q USING (user_id, aborted, day, start_hour)
+WHERE q.user_id IS NULL;

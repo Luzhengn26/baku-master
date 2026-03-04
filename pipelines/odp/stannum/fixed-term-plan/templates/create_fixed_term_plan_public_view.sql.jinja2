@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    customer_id,
+    deposit_id,
+    offer_id,
+    order_id,
+    name,
+    status,
+    bank_id,
+    deposit_amount,
+    interest_rate,
+    months,
+    answers,
+    tan,
+    user_certification_date,
+    activation_date,
+    starting_date,
+    end_date,
+    letter_to_yourself,
+    version,
+    created,
+    updated,
+    payout_transaction_id,
+    country,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

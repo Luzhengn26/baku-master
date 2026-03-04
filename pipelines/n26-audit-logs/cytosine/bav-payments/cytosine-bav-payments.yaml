@@ -1,0 +1,180 @@
+name: Cytosine_Bav_Payments
+schedule: 1-59/30 * * * *
+owner: legal-identity-sumsub-int-tech@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Cytosine
+description: Extract audit logs from Cytosine and filter data from the "bav_payments"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+jobs:
+  create-table-20260130100749:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_cytosine_bav_payments_20260130100749_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cytosine_bav_payments_20260130100749_audit_log
+        view_schema: etl_reporting
+        view_name: cytosine_bav_payments
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20260130100749:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Cytosine_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)bav_payments(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.account_id
+        - row_data.originator_full_name
+        - row_data.originator_iban
+        - row_data.amount_value
+        - row_data.amount_currency
+        - row_data.payment_method
+        - row_data.received_at
+        - row_data.matched_at
+        - row_data.expired_at
+        - row_data.top_up_requested_at
+        - row_data.refund_requested_at
+        - row_data.refunded_at
+        - row_data.rejected_at
+        - row_data.rejection_reason
+        - row_data.status
+        - row_data.refund_payment_id
+        - row_data.user_acknowledged
+        - row_data.matching_score
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20260130100749:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20260130100749
+    - transform-raw-to-csv-20260130100749
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cytosine_bav_payments_20260130100749_audit_log
+      manifest_path: rdbms/Cytosine_Bav_Payments/import-to-redshift-20260130100749/manifest
+      source_pipeline_name: Cytosine_Bav_Payments
+      source_job_name: transform-raw-to-csv-20260130100749
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - account_id
+      - originator_full_name
+      - originator_iban
+      - amount_value
+      - amount_currency
+      - payment_method
+      - received_at
+      - matched_at
+      - expired_at
+      - top_up_requested_at
+      - refund_requested_at
+      - refunded_at
+      - rejected_at
+      - rejection_reason
+      - status
+      - refund_payment_id
+      - user_acknowledged
+      - matching_score
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20260130100749:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20260130100749
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_cytosine_bav_payments_view.sql.jinja2

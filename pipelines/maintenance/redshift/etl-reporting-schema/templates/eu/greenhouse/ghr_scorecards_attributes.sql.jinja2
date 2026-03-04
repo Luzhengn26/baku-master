@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_scorecards_attributes CASCADE;
+
+CREATE VIEW etl_reporting.ghr_scorecards_attributes AS
+SELECT
+    scorecard_id,
+    attribute_id,
+    rating,
+    notes,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_scorecards_attributes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_scorecards_attributes OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_scorecards_attributes TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.mktg_mmm_model_output;
+
+CREATE VIEW public.mktg_mmm_model_output AS
+SELECT
+    date,
+    model_version,
+    channel,
+    product_category_media,
+    campaign_type,
+    campaign,
+    category,
+    non_media_breakdown,
+    kpi_customer_type,
+    kpi_sales_channel,
+    country,
+    kpi_brand,
+    kpi,
+    CAST(attribution AS DECIMAL(38, 10)) AS attribution,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.mktg_mmm_model_output
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_mmm_model_output OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_mmm_model_output TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,24 @@
+name: Manage_Redshift_Group_Permissions
+schedule: "*/5 * * * *"
+tags:
+  - Maintenance
+  - Permissions
+  - type:security
+  - team:datagovernance
+  - jira:dam
+description: Manage group access on tables
+regions:
+  - fra
+jobs:
+  manage-permissions:
+    job_type: RedshiftManageTablesAccessJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      dry_run: False
+      table_mapping:
+        other_existing_group:
+          identity_type: GROUP
+          tables:
+            - schema1.some_table

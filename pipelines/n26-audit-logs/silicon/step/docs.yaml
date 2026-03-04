@@ -1,0 +1,30 @@
+name: silicon_step
+description: This table stores steps for each survey.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of a step
+- name: survey_id
+  description: Unique survey id
+- name: step_name
+  description: Name of the step
+- name: type
+  description: Type of the step - LIST_SELECTION, CHECKBOX_LIST_SELECTION, FLOWKIT_ASSET,
+    TEXT_INPUT or MULTI_LINE_TEXT_INPUT
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.gsheets_ucm_payments_mc_bonus_rev CASCADE;
+
+CREATE VIEW public.gsheets_ucm_payments_mc_bonus_rev AS
+SELECT
+    label,
+    month,
+    value,
+    unit,
+    description,
+    business_owner,
+    etl_updated
+FROM etl_reporting.gsheets_ucm_payments_mc_bonus_rev
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_ucm_payments_mc_bonus_rev OWNER TO {{ default_owner }};
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_ucm_payments_mc_bonus_rev
+ORDER BY 1 LIMIT 0;

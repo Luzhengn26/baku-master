@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.phone_number_enriched CASCADE;
+CREATE OR REPLACE VIEW public.phone_number_enriched AS
+WITH base AS (
+    SELECT
+        user_id,
+        user_created,
+        date_of_entry AS created_ts,
+        carrier,
+        country AS country_iso,
+        geo AS country,
+        country_code AS country_code_phone,
+        etl_updated,
+        etl_source_file,
+        ROW_NUMBER() OVER (PARTITION BY user_id, date_of_entry, phone_number) AS rn
+    FROM etl_reporting.phone_number_enriched
+)
+SELECT
+    user_id,
+    user_created,
+    created_ts,
+    carrier,
+    country_iso,
+    country,
+    country_code_phone,
+    etl_updated,
+    etl_source_file
+FROM base
+WHERE rn = 1 -- remove any duplicates
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.phone_number_enriched OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.phone_number_enriched TO {{ reader }};
+{%- endfor %}

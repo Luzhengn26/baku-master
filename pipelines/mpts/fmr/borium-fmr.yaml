@@ -1,0 +1,219 @@
+name: Borium_FMR
+schedule: "20 14 * * *"
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - AFC
+  - AML
+  - CSV
+  - GFP
+description: "Import daily FMR (Fraud Monitoring Report) files from MPTS into Redshift. More details: https://number26-jira.atlassian.net/wiki/spaces/BO/pages/1509328048/FMR+-+Fraud+Monitoring+Report+DE#"
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 287Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/borium_fmr.sql.jinja2
+      template_variables:
+        table_name: bo_fmr_raw
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: borium_fmr_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/FMR_N26_\\d{8}_\\d{3}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Borium_FMR
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: "\u001E"
+        source_type: rdbms
+        include_source: true
+        fields:
+          - doc_id
+          - doc_date
+          - doc_hour
+          - client_id
+          - doc_susp_degree
+          - rule_name
+          - transaction_date
+          - transaction_hour
+          - trans_amount
+          - trans_currency
+          - return_code
+          - settl_amount
+          - settl_currency
+          - is_authorisation
+          - mcc_code
+          - client_phone
+          - client_mobile_phone
+          - merchant_name
+          - merchant_id
+          - trans_country
+          - trans_city
+          - source_number
+          - request_category
+          - trans_type
+          - trans_condition
+          - message_code
+          - trans_cond_attr
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: "\u001E"
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - doc_id
+          - doc_date
+          - doc_hour
+          - client_id
+          - doc_susp_degree
+          - rule_name
+          - transaction_date
+          - transaction_hour
+          - trans_amount
+          - trans_currency
+          - return_code
+          - settl_amount
+          - settl_currency
+          - is_authorisation
+          - mcc_code
+          - client_phone
+          - client_mobile_phone
+          - merchant_name
+          - merchant_id
+          - trans_country
+          - trans_city
+          - source_number
+          - request_category
+          - trans_type
+          - trans_condition
+          - message_code
+          - trans_cond_attr
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: bo_fmr_raw
+      manifest_path: import/Borium_FMR/import-files-to-redshift/manifest
+      source_pipeline_name: Borium_FMR
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - doc_id
+        - doc_date
+        - doc_hour
+        - client_id
+        - doc_susp_degree
+        - rule_name
+        - transaction_date
+        - transaction_hour
+        - trans_amount
+        - trans_currency
+        - return_code
+        - settl_amount
+        - settl_currency
+        - is_authorisation
+        - mcc_code
+        - client_phone
+        - client_mobile_phone
+        - merchant_name
+        - merchant_id
+        - trans_country
+        - trans_city
+        - source_number
+        - request_category
+        - trans_type
+        - trans_condition
+        - message_code
+        - trans_cond_attr
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: "\u001E"
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - templates/create_public_bo_fmr_view.sql.jinja2

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.cro_merchant CASCADE;
+
+CREATE VIEW etl_reporting.cro_merchant  AS
+SELECT
+    cr.audit_rev_timestamp,
+    cr.audit_operation,
+
+    cr.id,
+    cr.enabled,
+    cr.title,
+    cr.reference,
+    cr.country,
+    cr.mcc,
+    cr.brand_id,
+    cr.third_party_payment_provider,
+    cr.created,
+    cr.updated,
+    cr.match_rule_id,
+
+    cr.etl_updated
+FROM etl_reporting.chromium_merchant AS cr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cro_merchant OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cro_merchant TO {{ reader }};
+{%- endfor %}

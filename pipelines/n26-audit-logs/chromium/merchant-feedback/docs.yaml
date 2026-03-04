@@ -1,0 +1,28 @@
+name: chromium_merchant_feedback
+description: Store user's feedback about chromium not recognising a merchant correctly.
+  This table _chromium_merchant_feedback_ can be joined with _chromium_merchant_ through
+  _chromium_merchant_feedback.merchant_id = chromium_merchant.id_ to get information
+  about the merchant _._
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: identifier of the entry (merchant feedback id)
+- name: user_id
+  description: user reporting the feedback
+- name: merchant_id
+  description: identifies merchant for which this feedback is.
+- name: created
+  description: when the entry is created in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,12 @@
+{% for shard in shards_info %}
+  {{ microservice }}_db_shard_{{ shard.shard_id }}:
+    type: db
+    host: {{ shard.instance_name }}-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: {{ shard.shard_name }}
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: {{ microservice | upper }}_DB_USER
+        password_key: {{ microservice | upper }}_DB_PASSWORD
+{% endfor %}

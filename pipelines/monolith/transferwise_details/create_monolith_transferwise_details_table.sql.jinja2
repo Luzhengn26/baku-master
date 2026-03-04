@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    id                                      VARCHAR(128),
+    created                                 BIGINT,
+    updated                                 BIGINT,
+    estimatedReceiptTime                    BIGINT,
+    exchangeRate                            DECIMAL(16,6),
+    externalReferenceText                   VARCHAR(300),
+    fee                                     DECIMAL(19,2),
+    quoteId                                 BIGINT,
+    quoteType                               VARCHAR(50),
+    recipientEmail                          VARCHAR(150),
+    recipientName                           VARCHAR(350),
+    targetAccount                           VARCHAR(1000),
+    targetAmount                            DECIMAL(19,2),
+    transferId                              BIGINT,
+    userTransferId                          VARCHAR(75),
+    country                                 VARCHAR(10),
+    currency                                VARCHAR(10),
+    targetAccountSubtitle                   VARCHAR(150),
+    accountHash                             VARCHAR(250),
+    additionalData                          VARCHAR(1000),
+
+    batch_id                                VARCHAR(36) NOT NULL,
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

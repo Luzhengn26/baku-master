@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.cbs_user_events CASCADE;
+
+CREATE VIEW public.cbs_user_events AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    base_event_id,
+    event_type,
+    retry_count,
+    user_id
+FROM etl_reporting.cbs_user_events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_user_events OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_user_events TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.reference_crm_address_intermediaries CASCADE;
+
+CREATE VIEW public.reference_crm_address_intermediaries AS
+SELECT -- noqa: L036
+    nr_pers,
+    kd_adrs,
+    dtm_invr_adrs,
+    kd_lnd,
+    adrs_email,
+    hsnr,
+    nr_tel,
+    nr_tel_fax,
+    nr_tel_wrk,
+    pstkd,
+    str,
+    wnplts,
+    dtm_ing_adrs,
+    dtm_eind_adrs,
+    etl_updated
+FROM etl_reporting.reference_crm_address_intermediaries
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.reference_crm_address_intermediaries OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.reference_crm_address_intermediaries TO {{ reader }};
+{%- endfor %}

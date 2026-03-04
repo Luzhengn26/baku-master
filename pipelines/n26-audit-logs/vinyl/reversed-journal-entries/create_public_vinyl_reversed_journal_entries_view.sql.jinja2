@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.vinyl_reversed_journal_entries CASCADE;
+
+CREATE VIEW public.vinyl_reversed_journal_entries AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    reversed_entry_id,
+    reversal_entry_id,
+    created,
+    updated,
+    reversed_creation_date,
+    reversal_creation_date,
+    reversed_external_accepted_at,
+    reason,
+    --user_info_data,
+    partition_key,
+    etl_updated
+FROM etl_reporting.vinyl_reversed_journal_entries
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_reversed_journal_entries OWNER TO {{ default_owner }};

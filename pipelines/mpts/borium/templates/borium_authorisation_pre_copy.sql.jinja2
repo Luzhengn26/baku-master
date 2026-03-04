@@ -1,0 +1,101 @@
+-- Redshift
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    card_number                   VARCHAR(32),
+    date                          DATE,
+    time                          VARCHAR(8),
+    mti                           SMALLINT,
+    txn_condition                 VARCHAR(50),
+    pos_entry_mode                VARCHAR(10),
+    pin_capability                SMALLINT,
+    orig_txn_amount               VARCHAR(50),
+    orig_txn_curr                 VARCHAR(10),
+    auth_amount                   VARCHAR(50),
+    auth_curr                     VARCHAR(10),
+    reversal_amount               VARCHAR(50),
+    reversal_curr                 VARCHAR(10),
+    reversal_reason               VARCHAR(50),
+    int_rsp                       VARCHAR(10),
+    pin_ind                       VARCHAR(10),
+    auth_id                       VARCHAR(50),
+    mcc                           VARCHAR(10),
+    acq_id                        VARCHAR(10),
+    country                       VARCHAR(10),
+    city                          VARCHAR(50),
+    merchant_name                 VARCHAR(256),
+    caid                          VARCHAR(256),
+    source_reg_number             VARCHAR(256),
+    terminal_id                   VARCHAR(50),
+    merchant_location             VARCHAR(50),
+    atc                           VARCHAR(10),
+    terminal_capability_profile   VARCHAR(256),
+    terminal_verification_results VARCHAR(256),
+    card_verification_results     VARCHAR(256),
+    originator                    VARCHAR(10),
+    responder                     VARCHAR(10),
+    condition                     VARCHAR(256),
+    condition_details             VARCHAR(1000),
+    transaction_code              VARCHAR(50),
+    batch_id                      VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file               VARCHAR(256),
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT {{ table_name | replace(".", "_") }}_pk
+    PRIMARY KEY (date, card_number, auth_id)
+)
+DISTSTYLE KEY
+DISTKEY(card_number)
+COMPOUND SORTKEY (date, card_number, auth_id);
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.card_number,
+    t.date,
+    t.time,
+    t.mti,
+    t.txn_condition,
+    t.pos_entry_mode,
+    t.pin_capability,
+    t.orig_txn_amount,
+    t.orig_txn_curr,
+    t.auth_amount,
+    t.auth_curr,
+    t.reversal_amount,
+    t.reversal_curr,
+    t.reversal_reason,
+    t.int_rsp,
+    t.pin_ind,
+    t.auth_id,
+    t.mcc,
+    t.acq_id,
+    t.country,
+    t.city,
+    t.merchant_name,
+    t.caid,
+    t.source_reg_number,
+    t.terminal_id,
+    t.merchant_location,
+    t.atc,
+    t.terminal_capability_profile,
+    t.terminal_verification_results,
+    t.card_verification_results,
+    t.originator,
+    t.responder,
+    t.condition,
+    t.condition_details,
+    t.transaction_code,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

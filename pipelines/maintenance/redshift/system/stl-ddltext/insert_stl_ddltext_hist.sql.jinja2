@@ -1,0 +1,14 @@
+INSERT INTO sys.stl_ddltext_hist
+SELECT DISTINCT
+    stl_ddltext.userid,
+    stl_ddltext.xid,
+    stl_ddltext.pid,
+    stl_ddltext.label,
+    stl_ddltext.starttime,
+    stl_ddltext.endtime,
+    stl_ddltext.sequence,
+    stl_ddltext.text
+FROM stl_ddltext
+LEFT JOIN sys.stl_ddltext_hist AS h
+    USING(xid, sequence, starttime)
+WHERE h.userid IS NULL;

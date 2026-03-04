@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.silicon_content_list_selection CASCADE;
+
+CREATE VIEW public.silicon_content_list_selection AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    step_id,
+    title_translation_key,
+    subtitle_translation_key,
+    image_url,
+    footnote_translation_key,
+    created,
+    updated,
+    order_type,
+    etl_updated
+FROM etl_reporting.silicon_content_list_selection
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_content_list_selection OWNER TO {{ default_owner }};

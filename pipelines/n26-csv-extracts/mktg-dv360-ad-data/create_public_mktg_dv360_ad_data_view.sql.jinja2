@@ -1,0 +1,54 @@
+DROP VIEW IF EXISTS public.mktg_dv360_ad_data;
+
+CREATE VIEW public.mktg_dv360_ad_data AS
+SELECT
+    date,
+    site_id,
+    site,
+    advertiser_id,
+    advertiser,
+    campaign_id,
+    campaign,
+    campaign_start,
+    campaign_end,
+    placement_id,
+    placement,
+    ad_id,
+    ad,
+    creative_id,
+    creative,
+    creative_type,
+    dv360_partner_id,
+    dv360_partner,
+    dv360_advertiser_id,
+    dv360_advertiser,
+    dv360_insertion_order_id,
+    dv360_insertion_order,
+    dv360_line_item_id,
+    dv360_line_item,
+    platform_type,
+    media_type,
+    dv360_cost,
+    impressions,
+    clicks,
+    video_views,
+    video_skips,
+    video_completions,
+    video_first_quartile_completions,
+    video_midpoints,
+    video_third_quartile_completions,
+    video_average_view_time,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_dv360_ad_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_dv360_ad_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_dv360_ad_data TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_dv360_ad_data
+ORDER BY 1 LIMIT 0;

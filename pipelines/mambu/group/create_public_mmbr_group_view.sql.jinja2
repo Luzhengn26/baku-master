@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.mmbr_group CASCADE;
+CREATE VIEW public.mmbr_group AS
+SELECT
+    assigned_branch_key,
+    assigned_centre_key,
+    assigned_user_key,
+    client_role_key,
+    creation_date,
+    encoded_key,
+    group_name,
+    id,
+    last_modified_date,
+    loan_cycle,
+    migration_event_key,
+    preferred_language,
+    updated_etl,
+    batch_id,
+    etl_updated
+FROM etl_reporting.mmbr_group
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_group OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_group TO {{ reader }};
+{%- endfor %}

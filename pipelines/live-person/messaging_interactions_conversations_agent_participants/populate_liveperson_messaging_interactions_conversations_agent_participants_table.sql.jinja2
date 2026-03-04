@@ -1,0 +1,69 @@
+-- analyze landing table because it was truncated and populated in the previous steps
+ANALYZE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+-- insert into staging table exploded messages
+INSERT INTO {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} (
+    conversation_id,
+    brand_id,
+    agent_full_name,
+    agent_nickname,
+    agent_login_name,
+    agent_deleted,
+    agent_id,
+    agent_pid,
+    user_type,
+    user_type_name,
+    "role",  -- noqa: RF06
+    agent_group_name,
+    agent_group_id,
+    "time",  -- noqa: RF06
+    time_l,
+    permission,
+    dialog_id,
+    participant_used,
+    etl_source_file,
+    batch_id
+)
+SELECT
+    t.conversation_id,
+    t.brand_id,
+    TRIM(ap.agentFullName::VARCHAR) AS agent_full_name,
+    TRIM(ap.agentNickname::VARCHAR) AS agent_nickname,
+    TRIM(ap.agentLoginName::VARCHAR) AS agent_login_name,
+    ap.agent_deleted::BOOLEAN AS agent_deleted,
+    TRIM(ap.agentId::VARCHAR) AS agent_id,
+    TRIM(ap.agentPid::VARCHAR) AS agent_pid,
+    TRIM(ap.userType::VARCHAR) AS user_type,
+    TRIM(ap.userTypeName::VARCHAR) AS user_type_name,
+    TRIM(ap.role::VARCHAR) AS "role",  -- noqa: RF06
+    TRIM(ap.agentGroupName::VARCHAR) AS agent_group_name,
+    ap.agentGroupId::BIGINT AS agent_group_id,
+    ap."time"::TIMESTAMP WITH TIME ZONE AS "time",    -- noqa: RF06
+    ap.timeL::BIGINT AS time_l,
+    TRIM(ap.permission::VARCHAR) AS permission,
+    TRIM(ap.dialogId::VARCHAR) AS dialog_id,
+    ap.participantUsed::BOOLEAN AS participant_used,
+    t.etl_source_file,
+    t.batch_id
+FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS t, t.agent_participants AS ap;
+
+ANALYZE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};
+
+-- insert into target table
+INSERT INTO {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+SELECT *
+FROM {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }} AS target
+        WHERE
+            TRUE
+            AND stg.conversation_id = target.conversation_id
+            AND stg.agent_id = target.agent_id
+            AND stg."time" = target."time"  -- noqa: RF06
+    )
+QUALIFY ROW_NUMBER() OVER (PARTITION BY conversation_id, agent_id, "time") = 1;  -- noqa: RF06, LT14
+
+-- Truncate landing / staging table
+TRUNCATE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+TRUNCATE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};

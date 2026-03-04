@@ -1,0 +1,35 @@
+name: adamantium_scored_transaction
+description: Table that keeps the scoring results for authorisations.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: transaction_id
+  description: Id of the scored transaction
+- name: status
+  description: Scoring status
+- name: partition_date
+  description: Partition date
+- name: consumed
+  description: Timestamp to determine when the event was consumed
+- name: model_name
+  description: Name of the scoring model
+- name: model_version
+  description: Version of the scoring model
+- name: risk_probability
+  description: Risk probability
+- name: created
+  description: Timestamp to determine when the record was created in the database
+- name: updated
+  description: Timestamp to determine when the record was last updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

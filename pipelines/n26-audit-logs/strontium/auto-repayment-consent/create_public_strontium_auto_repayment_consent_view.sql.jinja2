@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.strontium_auto_repayment_consent CASCADE;
+
+CREATE VIEW public.strontium_auto_repayment_consent AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    given,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.strontium_auto_repayment_consent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.strontium_auto_repayment_consent OWNER TO {{ default_owner }};

@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.stripe_fee_report CASCADE;
+CREATE VIEW public.stripe_fee_report AS
+SELECT
+    balance_debited_at,
+    incurred_at,
+    event_type,
+    card_brand,
+    card_funding,
+    card_country,
+    card_present,
+    fee_category,
+    fee_name,
+    fee_currency,
+    plan_name,
+    additional_explanation,
+    variable_rate,
+    fixed_per_item_amount,
+    variable_volume_amount,
+    fixed_per_item_count,
+    min_amount,
+    max_amount,
+    subtotal_amount,
+    tax_rate,
+    tax_amount,
+    total_amount,
+    fx_rate,
+    billing_currency,
+    billing_amount
+FROM etl_reporting.stripe_fee_report
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.stripe_fee_report OWNER TO {{ default_owner }};

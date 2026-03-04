@@ -1,0 +1,173 @@
+name: Live_Person_Messaging_Operations_Messaging_Conversations
+schedule: 0 0 * * *
+tags:
+  - Import
+  - API
+  - LivePerson
+description: Retrieve data from the "Messaging Operations API" domain using the "Messaging Conversations" method and import it to Redshift
+allow_parallel_pipelines: False
+default_active_state: true
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 246Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_messaging_operations_messaging_conversations_table.sql.jinja2
+      template_variables:
+        table_name: liveperson_messaging_operations_messaging_conversations_raw
+        view_name_hourly: liveperson_messaging_operations_messaging_conversations_hourly
+        view_name_daily: liveperson_messaging_operations_messaging_conversations_daily
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-live-person-data:
+    job_type: ExtractLivePersonReportJob
+    depends_on: []
+    source:
+      type: live_person
+      service_name: live_person
+    destination:
+      type: service
+      service_name: baku_s3_api
+    params:
+      input:
+        domain_api_name: Messaging Operations API
+        method_name: Messaging Conversations
+        request_query_parameters:
+          timeframe: 1440  # The time range (in minutes) by which the data can be filtered. Where: end time is the current time and the start time = end time – timeframe
+          interval: 60     # Interval size in minutes. When provided, the returned data will be aggregated by intervals of the requested size
+          v: 1             # version of API (only v=1 is currently available)
+      output:
+        data_level: level_3
+        compression: gzip
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-live-person-data
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Live_Person_Messaging_Operations_Messaging_Conversations
+      source_job_name:
+        - extract-live-person-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        source_type: csv
+        nullchar: ""
+        quotechar: '"'
+        include_source: true
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - records.is_metrics_totals
+          - records.extract_interval_minutes
+          - records.extract_timeframe_minutes
+          - records.extract_timestamp
+          - records.interval_timestamp
+          - records.resolvedConversations_byCCP
+          - records.resolvedConversations_byConsumer
+          - records.resolvedConversations_bySystem
+          - records.totalResolvedConversations
+          - records.totalHandlingTime_resolvedConversations_byCCP
+          - records.totalHandlingTime_resolvedConversations_byConsumer
+          - records.totalHandlingTime_resolvedConversations_bySystem
+          - records.totalHandlingTime_resolvedConversations
+          - records.avgTime_resolvedConversations_byCCP
+          - records.avgTime_resolvedConversations_byConsumer
+          - records.avgTime_resolvedConversations_bySystem
+          - records.avgTime_resolvedConversations
+          - etl_source_file
+          - batch_id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: liveperson_messaging_operations_messaging_conversations_raw
+      manifest_path: import/Live_Person_Messaging_Operations_Messaging_Conversations/import-to-redshift/manifest
+      source_pipeline_name: Live_Person_Messaging_Operations_Messaging_Conversations
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - is_metrics_totals
+        - extract_interval_minutes
+        - extract_timeframe_minutes
+        - extract_timestamp
+        - interval_timestamp
+        - resolved_conversations_by_ccp
+        - resolved_conversations_by_consumer
+        - resolved_conversations_by_system
+        - total_resolved_conversations
+        - total_handling_time_resolved_conversations_by_ccp
+        - total_handling_time_resolved_conversations_by_consumer
+        - total_handling_time_resolved_conversations_by_system
+        - total_handling_time_resolved_conversations
+        - avg_time_resolved_conversations_by_ccp
+        - avg_time_resolved_conversations_by_consumer
+        - avg_time_resolved_conversations_by_system
+        - avg_time_resolved_conversations
+        - etl_source_file
+        - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on: [ create-table ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_liveperson_messaging_operations_messaging_conversations_hourly_public_view.sql.jinja2
+        - create_liveperson_messaging_operations_messaging_conversations_daily_public_view.sql.jinja2

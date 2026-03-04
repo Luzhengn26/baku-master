@@ -1,0 +1,83 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT,
+    audit_tbl_name      TEXT,
+    audit_operation     VARCHAR(4),
+
+    id                  VARCHAR(64),
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    message_type        VARCHAR(256),
+    deduplication_key   VARCHAR(256),
+    status              VARCHAR(256),
+    n26_received_time   TIMESTAMPTZ,
+    error_reason        VARCHAR(256),
+
+    processing_code                     VARCHAR(256),
+    original_currency_amount            VARCHAR(256),
+    transaction_amount                  VARCHAR(256),
+    transmission_date_time              VARCHAR(256),
+    mpts_transmission_date_time         VARCHAR(256),
+    billing_conversion_rate             VARCHAR(256),
+    trace_number                        VARCHAR(256),
+    transaction_date_time               VARCHAR(256),
+    settlement_date                     VARCHAR(256),
+    merchant_type                       VARCHAR(256),
+    point_of_service_entry_mode         VARCHAR(256),
+    transaction_fee_amount              VARCHAR(256),
+    retrieval_reference_number          VARCHAR(256),
+    assigned_auth_code                  VARCHAR(256),
+    response_code                       VARCHAR(256),
+    terminal_id                         VARCHAR(256),
+    terminal_code                       VARCHAR(256),
+    merchant_name_or_location           VARCHAR(256),
+    transaction_currency                VARCHAR(256),
+    original_currency                   VARCHAR(256),
+    additional_amounts                  VARCHAR(256),
+    additional_amounts_currency         VARCHAR(256),
+    point_of_service_data               VARCHAR(256),
+    banknet_reference                   VARCHAR(256),
+    replacement_data                    VARCHAR(256),
+    money_send_reference_data           VARCHAR(512),
+    trace_id                            VARCHAR(256),
+    received_date_time                  VARCHAR(256),
+    capture_date                        VARCHAR(256),
+    di_score                            VARCHAR(256),
+    di_score_reason_code                VARCHAR(256),
+    rules_score                         VARCHAR(256),
+    rules_score_reason_code1            VARCHAR(256),
+    rules_score_reason_code2            VARCHAR(256),
+    risk_scoring                        VARCHAR(256),
+    advice_reason_code                  VARCHAR(256),
+    program_protocol                    VARCHAR(256),
+    acquirer_sca_exemption_flag         VARCHAR(64) ,
+    directory_server_transaction_id     VARCHAR(128),
+    on_behalf_service_results           VARCHAR(4096),
+    ecommerce_category                  VARCHAR(256),
+    token_requestor_id                  VARCHAR(128),
+    token_requestor_name                VARCHAR(256),
+
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

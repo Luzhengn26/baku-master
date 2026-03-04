@@ -1,0 +1,167 @@
+name: Import_Dwh_Zurich_Test_Coverage_Data
+schedule: "50 9 * * *"
+owner:
+tags:
+  - Import
+  - S3
+  - CSV
+  - dwh_zurich_test_coverage
+description: Import delimiter separated files for table dwh_zurich_test_coverage from s3:/n26-etl/@data_services/fargo/zurich_test_coverage/2023/3/1/*.csv
+regions:
+  - fra
+resources:
+  cpu: 720m
+  memory: 232Mi
+jobs:
+  create-dwh-zurich-test-coverage-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_dwh_zurich_test_coverage_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: dwh_zurich_test_coverage_raw
+        view_schema: etl_reporting
+        view_name: dwh_zurich_test_coverage
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: none
+        diststyle: AUTO
+
+  extract-dwh-zurich-test-coverage-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/zurich_test_coverage/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-dwh-zurich-test-coverage-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-dwh-zurich-test-coverage-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Dwh_Zurich_Test_Coverage_Data
+      source_job_name:
+        - extract-dwh-zurich-test-coverage-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - covered_models
+          - covered_columns
+          - total_models
+          - total_columns
+          - columns_test_coverage
+          - model_test_coverage
+          - timestamp
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - covered_models
+          - covered_columns
+          - total_models
+          - total_columns
+          - columns_test_coverage
+          - model_test_coverage
+          - timestamp
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-dwh-zurich-test-coverage-table
+      - transform-dwh-zurich-test-coverage-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: dwh_zurich_test_coverage_raw
+      manifest_path: dwh_zurich_test_coverage_raw/Import_Dwh_Zurich_Test_Coverage_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Dwh_Zurich_Test_Coverage_Data
+      source_job_name: transform-dwh-zurich-test-coverage-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - covered_models
+          - covered_columns
+          - total_models
+          - total_columns
+          - columns_test_coverage
+          - model_test_coverage
+          - timestamp
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-dwh-zurich-test-coverage-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_dwh_zurich_test_coverage_view.sql.jinja2

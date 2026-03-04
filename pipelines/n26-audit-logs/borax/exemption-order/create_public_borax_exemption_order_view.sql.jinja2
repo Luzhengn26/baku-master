@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.borax_exemption_order CASCADE;
+
+CREATE VIEW public.borax_exemption_order AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    amount,
+    created,
+    updated,
+    reported,
+    valid_from,
+    valid_until,
+    status,
+    consumed_amount,
+    etl_updated
+FROM etl_reporting.borax_exemption_order
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.borax_exemption_order OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.borax_exemption_order TO {{ reader }};
+{%- endfor %}

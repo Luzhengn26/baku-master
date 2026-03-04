@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cpd_closures_final_analysis_sep_2024;
+
+CREATE VIEW public.cpd_closures_final_analysis_sep_2024 AS
+SELECT
+    date,
+    user_id,
+    balance,
+    derecognised,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.cpd_closures_final_analysis_sep_2024
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cpd_closures_final_analysis_sep_2024 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cpd_closures_final_analysis_sep_2024 TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.cpd_closures_final_analysis_sep_2024
+ORDER BY 1 LIMIT 0;

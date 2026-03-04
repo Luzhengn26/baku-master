@@ -1,0 +1,150 @@
+name: Import_Etf_Lifecycle_Push_Data
+schedule: "0 */5 * * *"
+owner: lu.zheng@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - etf_lifecycle_push
+description: Import delimiter separated files for table etf_lifecycle_push from s3:/n26-etl/@data_services/fargo/ETFs/lifecycle_push/*.csv
+regions:
+  - fra
+
+resources:
+  cpu: 1220m
+  memory: 232Mi
+jobs:
+  create-etf-lifecycle-push-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_etf_lifecycle_push_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: etf_lifecycle_push_raw
+        view_schema: etl_reporting
+        view_name: etf_lifecycle_push
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-etf-lifecycle-push-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/ETFs/lifecycle_push/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-etf-lifecycle-push-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-etf-lifecycle-push-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Etf_Lifecycle_Push_Data
+      source_job_name:
+        - extract-etf-lifecycle-push-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - user_id
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - user_id
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-etf-lifecycle-push-table
+      - transform-etf-lifecycle-push-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: etf_lifecycle_push_raw
+      manifest_path: Import_Etf_Lifecycle_Push_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Etf_Lifecycle_Push_Data
+      source_job_name: transform-etf-lifecycle-push-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - user_id
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-etf-lifecycle-push-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_etf_lifecycle_push_raw_view.sql.jinja2

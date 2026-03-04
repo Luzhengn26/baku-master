@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    compensation_grade           VARCHAR(50),
+    job_code                     VARCHAR(34) NOT NULL,
+    job_exempt                   SMALLINT,
+    job_family                   VARCHAR(64),
+    job_family_group             VARCHAR(64),
+    job_profile                  VARCHAR(50),
+    management_level             VARCHAR(4),
+    pay_rate_type                VARCHAR(10),
+    pay_rate_type_country        VARCHAR(32),
+
+    batch_id                     VARCHAR(36),
+    etl_updated                  TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE ALL
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

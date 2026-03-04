@@ -1,0 +1,37 @@
+name: phosphate_account
+description: Table that keeps information about user accounts, including their status,
+  legal entity, and product type.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, UUID of the account
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was last updated
+- name: user_info_id
+  description: Foreign key referencing the user that owns the account
+- name: legal_entity
+  description: Legal entity where the account is registered ( EU | AT | ES | FR |
+    IT | OTHER)
+- name: tnc_country
+  description: Country where the T&C were accepted
+- name: account_status
+  description: Status of the account ( CREATED | OPEN | SEIZED | IN_CLOSURE | IN_ARREARS
+    | LOCKED | CLOSED | INVALID | UNKNOWN)
+- name: product_type
+  description: Type of account product ( PERSONAL_INSTANT_SAVINGS | FREELANCER_INSTANT_SAVINGS
+    )
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

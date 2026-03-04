@@ -1,0 +1,32 @@
+jobs:
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    params:
+      schema_name: test_schema
+      table_name: test_table
+      manifest_path: rdbms/Openmetadata_Entity_Extension_TS_SAL/import-to-redshift/manifest
+      source_pipeline_name: Openmetadata_Entity_Extension_TS_SAL
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - test_column_a
+        - dropped_column
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

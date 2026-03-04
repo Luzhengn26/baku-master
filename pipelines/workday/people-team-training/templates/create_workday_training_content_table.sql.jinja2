@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    learning_content                        VARCHAR(200),
+    access_type                             VARCHAR(40),
+    availability_status                     VARCHAR(40),
+    content_provider                        VARCHAR(120),
+    learning_content_type                   VARCHAR(40),
+    created_by_worker                       VARCHAR(40),
+    inactive_status                         BOOLEAN,
+    instructors                             VARCHAR(200),
+    instructor_type                         VARCHAR(36),
+    language                                VARCHAR(128),
+    learning_assessors                      VARCHAR(200),
+    primary_location                        VARCHAR(36),
+    rating                                  FLOAT,
+    skill_level                             VARCHAR(36),
+    topic                                   VARCHAR(128),
+    batch_id                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                         VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

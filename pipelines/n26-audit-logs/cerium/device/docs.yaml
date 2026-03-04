@@ -1,0 +1,46 @@
+name: cerium_device
+description: Pairing status information of users. Each row is the current pairing
+  status of a user. For pairing history of our users, consider ce_device_aud. This
+  also includes pre-kyc device pairing.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: n26_device_id
+  description: ID of paired device.
+- name: n26_user_id
+  description: unique user id for each user at n26
+- name: public_key
+  description: ''
+- name: private_key_passphrase
+  description: ''
+- name: status
+  description: Either of paired (successfully paired), pairing (customer has newly
+    joined us and has not yet finished pairing their phone) and unpaired.
+- name: created
+  description: record created timestamp
+- name: updated
+  description: record updated timestamp
+- name: key_type
+  description: Encryption key type (RSA or ECC)
+- name: initial_paired_on
+  description: Timestamp of initial pairing.
+- name: repaired_on
+  description: Timestamp of repairing.
+- name: verified
+  description: Boolean column identifying devices that were successfully verified
+- name: device_token
+  description: Device token from the device that initiated pairing
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

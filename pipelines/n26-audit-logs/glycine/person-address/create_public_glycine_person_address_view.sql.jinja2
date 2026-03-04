@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.glycine_person_address CASCADE;
+
+CREATE VIEW public.glycine_person_address AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    person_id,
+    type,
+    --country_code_iso3,
+    --zip_code,
+    --city,
+    --street,
+    --house_number,
+    --additional_information,
+    --is_co_address,
+    validation_status,
+    validated_at,
+    collected_at,
+    changed_at,
+    etl_updated
+FROM etl_reporting.glycine_person_address
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.glycine_person_address OWNER TO {{ default_owner }};

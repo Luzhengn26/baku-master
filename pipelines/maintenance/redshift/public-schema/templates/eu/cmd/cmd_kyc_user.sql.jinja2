@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.cmd_kyc_user CASCADE;
+
+CREATE VIEW public.cmd_kyc_user AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to customer_kycuser.' AS _WARNING,
+    ck.user_id,
+    cu.user_created,
+    ck.kyc_process_id,
+    CASE
+        WHEN ck.birth_date <= -55843523000000 THEN '1900-01-01'::DATE
+        ELSE TO_DATE(DATE_TRUNC('year', (TIMESTAMP 'epoch' + ck.birth_date/1000 * INTERVAL '1 second')), 'YYYY-MM-DD')
+    END AS birth_date_trunc,
+    ck.nationality,
+    ck.gender,
+    ck.created,
+    EXTRACT(EPOCH FROM DATE_TRUNC('second', ck.updated)) * 1000 AS updated
+FROM etl_reporting.customer_kycuser AS ck
+LEFT JOIN etl_reporting.cmd_users AS cu
+    ON ck.user_id = cu.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_kyc_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_kyc_user TO {{ reader }};
+{%- endfor %}

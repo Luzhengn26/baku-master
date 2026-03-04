@@ -1,0 +1,68 @@
+DROP VIEW IF EXISTS public.pu_overdraft_settings_aud CASCADE;
+
+CREATE VIEW public.pu_overdraft_settings_aud AS
+SELECT
+    union_query.user_created,
+    union_query.rev_timestamp,
+    CASE
+        WHEN union_query.status::text = 'ENABLED'::character varying::text THEN 1
+        ELSE 0
+    END                                                                                               AS "enable",
+    union_query.amount_cents                                                                              AS max_amount_cents,
+    union_query.user_amount_cents,
+    union_query.changed_by,
+    union_query.potential_amount_cents,
+    COALESCE(LEAD(union_query.rev_timestamp - '00:00:00.000001'::interval, 1)
+        OVER (PARTITION BY union_query.user_id ORDER BY union_query.rev_timestamp), '2100-01-01 00:00:00+00'::timestamp with time zone)                                          AS end_timestamp,
+    union_query.etl_updated,
+    union_query.user_id,
+    union_query.source_table
+FROM (
+    SELECT
+        pu_overdraft_history.user_created,
+        pu_overdraft_history.created              AS rev_timestamp,
+        pu_overdraft_history.status,
+        pu_overdraft_history.amount_cents,
+        pu_overdraft_history.user_amount_cents,
+        pu_overdraft_history.changed_by,
+        pu_overdraft_history.potential_amount_cents,
+        pu_overdraft_history.etl_updated,
+        pu_overdraft_history.user_id,
+        'pu_overdraft_history'::character varying AS source_table
+    FROM etl_reporting.pu_overdraft_history
+    UNION ALL
+    SELECT
+        pu_overdraft.user_created,
+        pu_overdraft.updated              AS rev_timestamp,
+        pu_overdraft.status,
+        pu_overdraft.amount_cents,
+        pu_overdraft.user_amount_cents,
+        pu_overdraft.changed_by,
+        pu_overdraft.potential_amount_cents,
+        pu_overdraft.etl_updated,
+        pu_overdraft.user_id,
+        'pu_overdraft'::character varying AS source_table
+    FROM etl_reporting.pu_overdraft
+) AS union_query
+UNION ALL
+SELECT
+    c.user_created,
+    c.rev_timestamp,
+    c.enabled                                       AS "enable",
+    c.max_amount_cents,
+    c.user_amount_cents,
+    c.changed_by,
+    c.potential_max_amount_cents                    AS potential_amount_cents,
+    c.end_timestamp,
+    c.etl_updated,
+    c.user_id,
+    'ddb_overdraft_settings_aud'::character varying AS source_table
+FROM public.ddb_overdraft_settings_aud2 AS c
+WHERE NOT(c.user_id IN (SELECT pu_overdraft.user_id FROM etl_reporting.pu_overdraft))
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pu_overdraft_settings_aud OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.pu_overdraft_settings_aud TO {{ reader }};
+{% endfor %}

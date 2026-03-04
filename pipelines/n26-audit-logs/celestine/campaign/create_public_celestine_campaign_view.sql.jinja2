@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.celestine_campaign CASCADE;
+
+CREATE VIEW public.celestine_campaign AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    campaign_id,
+    campaign_type,
+    start_date,
+    end_date,
+    eligibility,
+    reward_config,
+    created,
+    updated,
+    card_transaction_condition_amount_in_cents,
+    reward_campaign_id,
+    etl_updated
+FROM etl_reporting.celestine_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.celestine_campaign OWNER TO {{ default_owner }};

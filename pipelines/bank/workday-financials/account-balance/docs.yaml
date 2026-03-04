@@ -1,0 +1,26 @@
+name: wdf_dwh_account_balance
+description: This table contains the account balance extracted from the datawarehouse
+  for workday.
+columns:
+- name: company_code
+  description: company number against which account is audited.
+- name: company_name
+  description: company name against which account is audited.
+- name: accounting_period
+  description: period when reported.
+- name: ledger_account_code
+  description: ledger account number.
+- name: ledger_account_name
+  description: ledger account name.
+- name: transaction_currency
+  description: currency of the amount.
+- name: total_transaction_credit_amount
+  description: ending credit amount of the account.
+- name: total_transaction_debit_amount
+  description: ending debit amount of the account.
+- name: ending_balance
+  description: ending balance of the account
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

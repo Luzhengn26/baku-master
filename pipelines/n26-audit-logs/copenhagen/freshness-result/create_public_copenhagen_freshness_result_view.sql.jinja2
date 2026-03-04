@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.copenhagen_freshness_result CASCADE;
+
+CREATE VIEW public.copenhagen_freshness_result AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    is_test_passed,
+    record_count,
+    lower_bound,
+    upper_bound,
+    entity_test_id,
+    collection_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.copenhagen_freshness_result
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.copenhagen_freshness_result OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.copenhagen_freshness_result TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.copenhagen_freshness_result
+ORDER BY 1 LIMIT 0;

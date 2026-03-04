@@ -1,0 +1,71 @@
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH reversals AS (
+    SELECT
+      av.retrieval_reference_number AS rrn,
+       av.id AS av_id,
+       av.banknet_reference AS banknet_reference,
+       av.transaction_amount AS av_transaction_amount,
+       av.assigned_auth_code AS av_auth_code,
+       av.created AS av_created
+    FROM ad_transaction_requests av
+    WHERE av.created BETWEEN '2021-05-19 12:39:00' AND '2021-05-20 12:55:00'
+      AND av.message_type = 'REVERSAL'
+      AND av.status = 'ERROR'
+      AND av.error_reason = 'NO_MATCHING_TRANSACTION_FOUND'
+  ),
+  advices AS (
+    SELECT
+      adv.retrieval_reference_number AS rrn,
+      adv.id AS adv_id,
+      adv.response_code AS adv_response_code,
+      adv.banknet_reference AS banknet_reference,
+      adv.transaction_amount AS adv_transaction_amount,
+      adv.assigned_auth_code AS adv_auth_code,
+      adv.created AS adv_created
+    FROM ad_transaction_requests adv
+    -- The below date range needs to cover the 30 day auth window, to find active holds
+    WHERE adv.created BETWEEN '2021-04-20 12:55:00' and '2021-05-20 12:55:00'
+      -- Cases where we received a positive-advice after booking (double booked)
+      AND adv.response_code IN ('0', '00')
+      AND adv.message_type = 'ADVICE'
+  ),
+  auths AS (
+    SELECT
+      aa.retrieval_reference_number AS rrn,
+      aa.id AS aa_id,
+      aa.banknet_reference AS banknet_reference,
+      aa.transaction_amount AS aa_transaction_amount,
+      aa.assigned_auth_code AS aa_auth_code,
+      aa.created AS aa_created
+    FROM ad_transaction_requests aa
+    WHERE aa.created BETWEEN '2021-05-19 12:39:00' AND '2021-05-20 12:55:00'
+      AND aa.message_type = 'AUTHORIZATION'
+  ),
+  booked_tx AS (
+    SELECT
+      bt.id,
+      bt.account_id
+    FROM ad_booked_transactions bt
+    WHERE bt.created BETWEEN '2021-05-19 12:39:00' AND '2021-05-20 12:55:00'
+  ),
+  affected_users AS (
+    SELECT DISTINCT
+      ad_set.card_user_id AS user_id
+    FROM reversals rev
+    JOIN advices adv ON adv.rrn = rev.rrn AND adv.banknet_reference = rev.banknet_reference
+    JOIN auths aa ON rev.rrn = aa.rrn AND aa.banknet_reference = rev.banknet_reference
+    JOIN booked_tx bt ON bt.id = aa.aa_id
+    JOIN ad_card_settings ad_set ON ad_set.account_id = bt.account_id
+    WHERE aa.aa_transaction_amount = adv_transaction_amount
+  )
+  SELECT
+    '2021-05-19' :: DATE AS incident_start,
+    '2021-05-20' :: DATE AS incident_end,
+    '1462' AS incident_id,
+    2 AS incident_type,
+    u.user_id,
+    'query' AS source
+  FROM affected_users u
+  LEFT JOIN etl_reporting.{{ table_name }} i ON i.user_id = u.user_id
+                                                                      AND i.incident_id = '1462'
+  WHERE i.user_id IS NULL;

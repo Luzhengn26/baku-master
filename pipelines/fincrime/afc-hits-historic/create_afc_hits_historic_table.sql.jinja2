@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    primary_event               VARCHAR(256),
+    event                       VARCHAR(256),
+    macro_event                 VARCHAR(256),
+    user_id                     VARCHAR(128),
+    market                      VARCHAR(36),
+    iban                        VARCHAR(36),
+    created_date                TIMESTAMP WITH TIME ZONE,
+    closed_date                 TIMESTAMP WITH TIME ZONE,
+    id                          VARCHAR(256) PRIMARY KEY,
+    additional_info             VARCHAR(256),
+    investigation_id            VARCHAR(256),
+    sl_target_afc               VARCHAR(256),
+    sl_target_bank              VARCHAR(256),
+    housecleaning               BOOLEAN,
+    updated                     TIMESTAMP WITH TIME ZONE,
+    batch_id                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file             VARCHAR(256),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

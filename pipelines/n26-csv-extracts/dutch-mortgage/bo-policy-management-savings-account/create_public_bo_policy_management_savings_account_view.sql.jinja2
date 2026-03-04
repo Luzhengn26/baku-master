@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.bo_policy_management_savings_account CASCADE;
+
+CREATE VIEW public.bo_policy_management_savings_account AS
+SELECT
+    nr_pls,
+    nr_verz_my,
+    kd_verz_stat_aktl,
+    dtm_ing_verz,
+    lptd_verz,
+    nr_lnng,
+    nr_lnngdl,
+    bedr_sprwrde,
+    dtm_eind_verz,
+    kd_fin_dekking,
+    kd_srt_pls,
+    kd_srt_pls_oms,
+    kd_verz_stat_oms,
+    nr_klnt,
+    perc_rnte_tl,
+    etl_updated
+FROM etl_reporting.bo_policy_management_savings_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_policy_management_savings_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_policy_management_savings_account TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,92 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+    {% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    id                                                            VARCHAR(64),
+    first_day_of_the_month                                        DATE,
+    created                                                       TIMESTAMPTZ,
+    updated                                                       TIMESTAMPTZ,
+    status_id                                                     INTEGER,
+    source_currency_id                                            INTEGER,
+    target_currency_id                                            INTEGER,
+    failure_reason_id                                             INTEGER,
+    initiator_user_id                                             VARCHAR(64),
+    external_quote_id                                             VARCHAR(64),
+    external_payment_id                                           NUMERIC(16, 2),
+    onboarding_id                                                 VARCHAR(64),
+    internal_payment_id                                           VARCHAR(64),
+    fee_id                                                        VARCHAR(64),
+    cover_payment_id                                              VARCHAR(64),
+    debtor_account_id                                             VARCHAR(64),
+    source_amount                                                 NUMERIC(16, 2),
+    conversion_amount                                             NUMERIC(16, 2),
+    target_amount                                                 NUMERIC(16, 2),
+    total_fee                                                     NUMERIC(16, 2),
+    internal_fee                                                  NUMERIC(16, 2),
+    external_fee                                                  NUMERIC(16, 2),
+    creation_date                                                 DATE,
+    beneficiary                                                   VARCHAR(MAX),
+    estimated_delivery_timestamp                                  TIMESTAMPTZ,
+    external_exchange_rate                                        VARCHAR(256),
+    quote_expiration_timestamp                                    TIMESTAMPTZ,
+    debtor_first_name                                             VARCHAR(256),
+    debtor_last_name                                              VARCHAR(256),
+    debtor_date_of_birth                                          DATE,
+    debtor_address_house_number                                   VARCHAR(256),
+    debtor_address_street                                         VARCHAR(256),
+    debtor_address_line                                           VARCHAR(256),
+    debtor_address_city                                           VARCHAR(256),
+    debtor_address_zipcode                                        VARCHAR(256),
+    debtor_address_country                                        VARCHAR(256),
+    reference_text                                                VARCHAR(256),
+    transfer_details                                              VARCHAR(MAX),
+    internal_payment_reversal_id                                  VARCHAR(64),
+    created_at                                                    TIMESTAMPTZ,
+    updated_at                                                    TIMESTAMPTZ,
+    cover_payment_creditor_iban                                   VARCHAR(256),
+    cover_payment_creditor_bic                                    VARCHAR(256),
+    cover_payment_creditor_full_name                              VARCHAR(256),
+    internal_payment_account_id                                   VARCHAR(64),
+    internal_payment_user_id                                      VARCHAR(64),
+    external_payment_failure_reason_id                            INTEGER,
+    internal_account_id                                           VARCHAR(64),
+    internal_account_user_id                                      VARCHAR(64),
+    external_payment_status_id                                    INTEGER,
+    external_payment_status_occurred_at                           TIMESTAMPTZ,
+    previous_external_payment_status_id                           INTEGER,
+    compliance_denial_reasons                                     VARCHAR(MAX),
+    external_payment_order_failure_reason_message                 VARCHAR(256),
+    external_succeeded_at                                         TIMESTAMPTZ,
+    external_returned_at                                          TIMESTAMPTZ,
+    external_payment_created_at                                   TIMESTAMPTZ,
+    external_payment_updated_at                                   TIMESTAMPTZ,
+    external_payment_succeeded_at                                 TIMESTAMPTZ,
+    external_payment_returned_at                                  TIMESTAMPTZ,
+    initiator_account_purpose_id                                  INTEGER,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

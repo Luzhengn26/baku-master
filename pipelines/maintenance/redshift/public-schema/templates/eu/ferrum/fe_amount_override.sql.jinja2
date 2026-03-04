@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.fe_amount_override CASCADE;
+
+CREATE VIEW public.fe_amount_override  AS
+SELECT
+    fe.audit_rev_timestamp,
+    fe.audit_operation,
+
+    fe.id,
+    fe.fee_id,
+    fe.created,
+    fe.updated,
+    fe.from_date,
+    fe.to_date,
+    fe.amount_cents,
+
+    fe.etl_updated
+FROM etl_reporting.ferrum_amount_override AS fe
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fe_amount_override OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.fe_amount_override TO {{ reader }};
+{%- endfor %}

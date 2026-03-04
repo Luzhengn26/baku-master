@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.ethanol_ucamp CASCADE;
+
+CREATE VIEW public.ethanol_ucamp AS
+SELECT
+    evaluationId,
+    evaluatedAt,
+    cardId,
+    userId,
+    accountId,
+    triggeringTransaction,
+    involvedTransactions,
+    riskType,
+    limit_value AS "limit",
+    totalSpentOrTransactionCount,
+    timeSpanSeconds,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.ethanol_ucamp
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ethanol_ucamp OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ethanol_ucamp TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.dubnium_card_not_enrolled_secure_transaction CASCADE;
+
+CREATE VIEW public.dubnium_card_not_enrolled_secure_transaction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    acs_transaction_id,
+    external_transaction_id,
+    acs_card_id,
+    external_ecommerce_indicator,
+    exemption_identifier,
+    merchant_url,
+    merchant_id,
+    merchant_name,
+    merchant_country_code,
+    original_amount,
+    original_currency,
+    cardholder_ip,
+    acq_bin,
+    transaction_channel,
+    protocol_version,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.dubnium_card_not_enrolled_secure_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dubnium_card_not_enrolled_secure_transaction OWNER TO {{ default_owner }};

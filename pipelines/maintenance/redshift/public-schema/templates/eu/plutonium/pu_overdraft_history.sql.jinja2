@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.pu_overdraft_history CASCADE;
+
+CREATE VIEW public.pu_overdraft_history  AS
+SELECT
+    pu.audit_rev_timestamp,
+    pu.audit_operation,
+
+    pu.history_id::VARCHAR(256),
+    pu.user_id,
+    cmd_user.user_created,
+    pu.account_id::VARCHAR(256),
+    pu.user_amount * 100 AS user_amount_cents,
+    pu.potential_amount * 100 AS potential_amount_cents,
+    pu.amount * 100 AS amount_cents,
+    pu.type::VARCHAR(256),
+    pu.status::VARCHAR(256),
+    pu.changed_by::VARCHAR(256),
+    pu.created,
+    pu.currency::VARCHAR(256),
+
+    pu.etl_updated
+FROM etl_reporting.plutonium_overdraft_history AS pu
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON pu.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pu_overdraft_history OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pu_overdraft_history TO {{ reader }};
+{%- endfor %}

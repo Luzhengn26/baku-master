@@ -1,0 +1,24 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    b1              VARCHAR(4000),
+    b2              VARCHAR(4000),
+    b3              VARCHAR(4000),
+    b4              VARCHAR(4000),
+    b5              VARCHAR(4000),
+    b6              VARCHAR(4000),
+    b7              VARCHAR(4000),
+    b8              VARCHAR(4000),
+    b9              VARCHAR(4000),
+    b10             VARCHAR(4000),
+    b11             VARCHAR(4000),
+    b12             VARCHAR(4000),
+    b13             VARCHAR(4000),
+    b14             VARCHAR(4000),
+    b15             VARCHAR(4000),
+    batch_id        VARCHAR(36) NOT NULL,
+    etl_updated     TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

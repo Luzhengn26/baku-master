@@ -1,0 +1,42 @@
+name: caffeine_transaction
+description: Holds the state and basic information of the Cash26 transaction performed
+  by the customer.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update).
+- name: id
+  description: Transaction id (UUID format).
+- name: status
+  description: Status of the transaction
+- name: user_id
+  description: User id that performed the transaction
+- name: comment
+  description: ''
+- name: amount
+  description: Amount of the transaction
+- name: operation
+  description: Type of transaction, can be DEPOSIT or WITHDRAW
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: currency
+  description: Currency of the transaction
+- name: account_id
+  description: Account id where the transaction has been performed
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: partner
+  description: Partner name that handles the transaction. Can be PAYSAFE or VIAFINTECH.
+- name: user_ip_address
+  description: Ip address of the user when performing the transaction
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

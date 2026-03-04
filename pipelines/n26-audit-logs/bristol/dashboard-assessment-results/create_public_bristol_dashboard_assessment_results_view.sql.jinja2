@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.bristol_dashboard_assessment_results CASCADE;
+
+CREATE VIEW public.bristol_dashboard_assessment_results AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    instance,
+    dashboard_id,
+    description_pass,
+    runtime_pass,
+    failure_rate_pass,
+    card_count_pass,
+    last_updated_pass,
+    ownership_pass,
+    checks_passed,
+    dashboard_standards_version,
+    shadow_mode,
+    assessed_at,
+    archived,
+    etl_updated
+FROM etl_reporting.bristol_dashboard_assessment_results
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bristol_dashboard_assessment_results OWNER TO {{ default_owner }};

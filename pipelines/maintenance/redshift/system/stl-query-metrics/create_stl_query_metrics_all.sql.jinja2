@@ -1,0 +1,63 @@
+DROP VIEW IF EXISTS sys.stl_query_metrics_all;
+
+CREATE VIEW sys.stl_query_metrics_all AS
+
+SELECT
+    h.userid,
+    h.service_class,
+    h.query,
+    h.segment,
+    h.step_type,
+    h.starttime,
+    h.slices,
+    h.max_rows,
+    h.rows,
+    h.max_cpu_time,
+    h.cpu_time,
+    h.max_blocks_read,
+    h.blocks_read,
+    h.max_run_time,
+    h.run_time,
+    h.max_blocks_to_disk,
+    h.blocks_to_disk,
+    h.step,
+    h.max_query_scan_size,
+    h.query_scan_size,
+    h.query_priority,
+    h.query_queue_time,
+    h.service_class_name
+FROM sys.stl_query_metrics_hist AS h
+
+UNION ALL
+
+SELECT
+    sqm.userid,
+    sqm.service_class,
+    sqm.query,
+    sqm.segment,
+    sqm.step_type,
+    sqm.starttime,
+    sqm.slices,
+    sqm.max_rows,
+    sqm.rows,
+    sqm.max_cpu_time,
+    sqm.cpu_time,
+    sqm.max_blocks_read,
+    sqm.blocks_read,
+    sqm.max_run_time,
+    sqm.run_time,
+    sqm.max_blocks_to_disk,
+    sqm.blocks_to_disk,
+    sqm.step,
+    sqm.max_query_scan_size,
+    sqm.query_scan_size,
+    sqm.query_priority,
+    sqm.query_queue_time,
+    sqm.service_class_name
+FROM stl_query_metrics AS sqm
+LEFT JOIN sys.stl_query_metrics_hist AS h
+    USING (query, segment, step)
+WHERE h.query IS NULL;
+
+ALTER TABLE sys.stl_query_metrics_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.stl_query_metrics_all TO GROUP admins;

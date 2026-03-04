@@ -1,0 +1,25 @@
+name: PG_DWH_Vacuum_Analyze
+schedule: "0 19 * * *"
+tags:
+  - Maintenance
+description: Run VACUUM and Analyze on PG DWH.
+active_deadline_seconds: 21600  # 6 hours
+pipeline_lock_time_minutes: 359 # 6 hours
+allow_parallel_pipelines: false
+regions:
+  - fra
+
+resources:
+  cpu: 350m
+  memory: 213Mi
+jobs:
+  run-vacuum-analyze:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      run_mode: always
+      transaction_scope: no_transaction
+      sql_template_paths:
+        - templates/vacuum_analyze.sql.jinja2

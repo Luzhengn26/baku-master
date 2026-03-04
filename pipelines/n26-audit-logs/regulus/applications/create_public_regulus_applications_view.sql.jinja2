@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.regulus_applications CASCADE;
+
+CREATE VIEW public.regulus_applications AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    name,
+    --access_manager_email,
+    --data_owner_email,
+    --recertification_manager_email,
+    application_status,
+    instance_id,
+    reconciliation_engine_finished_at,
+    reconciliation_privileged_revocation_emails_sent_at,
+    reconciliation_revocation_emails_sent_at,
+    reconciliation_non_privileged_emails_sent_at,
+    received_memberships_count,
+    etl_updated
+FROM etl_reporting.regulus_applications
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.regulus_applications OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.regulus_applications TO {{ reader }};
+{%- endfor %}

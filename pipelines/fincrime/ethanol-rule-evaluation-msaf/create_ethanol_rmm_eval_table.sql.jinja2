@@ -1,0 +1,47 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    evaluationId            TEXT,
+    userId                  TEXT,
+    outTxOriginatorUserId   TEXT,
+    accountOwnerIds         TEXT,
+    paymentId               TEXT,
+    paymentSource           TEXT,
+    paymentDirection        TEXT,
+    paymentType             TEXT,
+    paymentAmount           NUMERIC(38, 10),
+    paymentCreatedTime      TIMESTAMPTZ,
+    panamaScore             TEXT,
+    ruleId                  TEXT,
+    isHit                   BOOLEAN,
+    ruleName                TEXT,
+    ruleVersion             TEXT,
+    ruleStatus              TEXT,
+    windowSize              TEXT,
+    logicalExpression       TEXT,
+    evaluatedExpression     TEXT,
+    evaluatedAt             TIMESTAMPTZ,
+    accountId               TEXT,
+    paymentsWindow          TEXT,
+    counterpartyName        TEXT,
+    referenceText           TEXT,
+    outgoingBucketSum       NUMERIC(38, 10),
+    cooldownable            TEXT,
+    panama_whitelistable    TEXT,
+    batch_id                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file         VARCHAR(256),
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

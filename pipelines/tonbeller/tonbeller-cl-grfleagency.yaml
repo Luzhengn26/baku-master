@@ -1,0 +1,111 @@
+name: Tonbeller_CL_GRFLEAGENCY_Import
+schedule: "45 18 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GRFLEAGENCY table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-cl-grfleagency-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_grfleagency.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_grfleagency_raw
+        view_name: tonbeller_cl_grfleagency
+
+  extract-cl-grfleagency:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-grfleagency-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GRFLEAGENCY
+        source_columns:
+        - ID
+        - INSTITUTSNR
+        - STELLE_ID
+        - AGENCY_NAME
+        - CONTACT_NAME
+        - CONTACT_TELEPHONE
+        - CONTACT_TELEPHONEEXT
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-grfleagency-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-grfleagency
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_grfleagency_raw
+      manifest_path: rdbms/Tonbeller_CL_GRFLEAGENCY_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GRFLEAGENCY_Import
+      source_job_name: extract-cl-grfleagency
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - id
+        - institutsnr
+        - stelle_id
+        - agency_name
+        - contact_name
+        - contact_telephone
+        - contact_telephoneext
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

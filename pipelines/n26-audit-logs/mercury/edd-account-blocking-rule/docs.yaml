@@ -1,0 +1,33 @@
+name: mercury_edd_account_blocking_rule
+description: This table contains all the account blocking done by EDD
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the table
+- name: account_id
+  description: Unique identifier of the account
+- name: edd_request_id
+  description: Unique identifier of the EDD case
+- name: placed_at
+  description: Timestamp when the blocking was placed at
+- name: lifted_at
+  description: Timestamp when the blocking was lifted
+- name: created
+  description: Timestamp when it was created
+- name: updated
+  description: Timestamp of the update
+- name: rule_type
+  description: Type of rule block (CT_BLOCK or DT_BLOCK)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

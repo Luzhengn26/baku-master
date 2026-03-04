@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.bo_insurance_policy_management_account_holder CASCADE;
+
+CREATE VIEW public.bo_insurance_policy_management_account_holder AS
+SELECT
+    nr_pls,
+    nr_verz_my,
+    nr_pers_verznmr,
+    vlgnr_verznmr,
+    nm_verz_my_offrte,
+    etl_updated
+FROM etl_reporting.bo_insurance_policy_management_account_holder
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_insurance_policy_management_account_holder OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_insurance_policy_management_account_holder TO {{ reader }};
+{%- endfor %}

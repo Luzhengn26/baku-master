@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    component                       VARCHAR(256),
+    subcomponent                    VARCHAR(256),
+    client                          VARCHAR(256),
+    instance                        VARCHAR(256),
+    pid                             NUMERIC(32, 16),
+    progname                        VARCHAR(256),
+    server                          VARCHAR(256),
+    state                           VARCHAR(256),
+    statedetails                    VARCHAR(256),
+    startuptime                     VARCHAR(256),
+    alivetime                       VARCHAR(256),
+    shutdowntime                    VARCHAR(256),
+    deltatime                       NUMERIC(32, 16),
+    maxtrx                          NUMERIC(32, 16),
+    planserver                      VARCHAR(256),
+    action                          VARCHAR(256),
+    validfrom                       VARCHAR(256),
+    validto                         VARCHAR(256),
+    anwend_kz                       VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public_depr.taxadiene_valid_user_tax_information CASCADE;
+
+CREATE VIEW public_depr.taxadiene_valid_user_tax_information AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    tax_country,
+    --tax_number,
+    upserted_at,
+    etl_updated
+FROM etl_reporting_depr.taxadiene_valid_user_tax_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.taxadiene_valid_user_tax_information OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.taxadiene_valid_user_tax_information TO {{ reader }};
+{%- endfor %}

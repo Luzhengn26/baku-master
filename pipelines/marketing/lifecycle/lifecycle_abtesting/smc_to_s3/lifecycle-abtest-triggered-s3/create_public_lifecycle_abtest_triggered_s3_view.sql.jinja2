@@ -1,0 +1,74 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_abtest_triggered_s3 CASCADE;
+
+CREATE VIEW public_depr.mktg_lifecycle_abtest_triggered_s3 AS
+WITH latest_state AS (
+    SELECT
+        UserID__pc,
+        RTRIM(LEFT(Message_Name, CHARINDEX('[AB', Message_Name)), '[') AS campaign_id,
+        Message_tst,
+        MAX(etl_updated) AS etl_updated
+    FROM
+        etl_reporting_depr.mktg_lifecycle_abtest_triggered_s3
+    GROUP BY 1, 2, 3
+
+), abtest_campaigns AS (
+    SELECT
+        t.UserID__pc AS user_id, --noqa: L027
+        t.JourneyName AS journey_name,
+        t.Message_Name,
+        RTRIM(LEFT(t.Message_Name, CHARINDEX('[AB', t.Message_Name)), '[') AS campaign_id,
+        t.Message_tst::DATE AS date,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[C\;[a-zA-Z0-9_]*'), '[C;', 2), '') AS category,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[SC\;[a-zA-Z0-9_]*'), '[SC;', 2), '') AS subcategory,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[N\;[a-zA-Z0-9_]*'), '[N;', 2), '') AS name,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[AB\;[a-zA-Z0-9_]*'), '[AB;', 2), '') AS abtest,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[CH\;[a-zA-Z0-9_]*'), '[CH;', 2), '') AS channel,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[F\;[a-zA-Z0-9_]*'), '[F;', 2), '') AS feature,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[PA\;[a-zA-Z0-9_]*'), '[PA;', 2), '') AS partner,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[INC\;[a-zA-Z0-9_]*'), '[INC;', 2), '') AS incentive,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[KPI\;[a-zA-Z0-9_]*'), '[KPI;', 2), '') AS kpi,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.Message_Name, '\\[NBA\;[a-zA-Z0-9_]*'), '[NBA;', 2), '') AS next_action,
+        t.batch_id,
+        t.etl_source_file,
+        t.etl_updated
+    FROM
+        etl_reporting_depr.mktg_lifecycle_abtest_triggered_s3 AS t
+    INNER JOIN latest_state AS ls
+        ON
+            t.UserID__pc = ls.UserID__pc
+            AND RTRIM(LEFT(t.Message_Name, CHARINDEX('[AB', t.Message_Name)), '[') = ls.campaign_id
+            AND t.Message_tst = ls.Message_tst
+            AND t.etl_updated = ls.etl_updated
+)
+
+SELECT
+    user_id,
+    journey_name,
+    message_name,
+    campaign_id,
+    date,
+    category,
+    subcategory,
+    name,
+    abtest,
+    channel,
+    feature,
+    partner,
+    incentive,
+    kpi,
+    next_action,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM abtest_campaigns
+WHERE
+    TRUE
+    AND date IS NOT NULL
+    AND category IS NOT NULL
+    AND subcategory IS NOT NULL
+    AND name IS NOT NULL
+    AND abtest IS NOT NULL
+    AND channel IS NOT NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_abtest_triggered_s3 OWNER TO {{ default_owner }};

@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.potassium_accounts CASCADE;
+
+CREATE VIEW public.potassium_accounts AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    account_id,
+    created,
+    updated,
+    status,
+    legal_entity,
+    account_overrides,
+    product_id,
+    currency,
+    opened_at,
+    whitelisted_on,
+    whitelisted_at,
+    etl_updated
+FROM etl_reporting.potassium_accounts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.potassium_accounts OWNER TO {{ default_owner }};

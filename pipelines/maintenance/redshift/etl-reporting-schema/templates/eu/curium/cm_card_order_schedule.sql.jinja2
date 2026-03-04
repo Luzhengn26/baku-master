@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.cm_card_order_schedule CASCADE;
+
+CREATE VIEW etl_reporting.cm_card_order_schedule  AS
+SELECT
+    cm.audit_rev_timestamp,
+    cm.audit_operation,
+
+    cm.created,
+    cm.updated,
+    cm.id,
+    cm.user_id,
+    cm.hydra_card_id,
+    cm.country,
+    cm.ordered_on,
+    cm.expected_delivery_date,
+    cm.delivery_status,
+    cm.delivery_mode,
+    cm.expected_transit_date,
+    cm.user_locale,
+
+    cm.etl_updated
+FROM etl_reporting.curium_card_order_schedule AS cm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cm_card_order_schedule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cm_card_order_schedule TO {{ reader }};
+{%- endfor %}

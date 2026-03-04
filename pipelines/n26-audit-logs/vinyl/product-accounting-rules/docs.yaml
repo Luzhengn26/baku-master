@@ -1,0 +1,27 @@
+name: vinyl_product_accounting_rules
+description: ''
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: configuration_id
+  description: 'UUID identifier of the configuration. Primary key of the table'
+- name: created
+  description: 'Creation date of the record'
+- name: updated
+  description: 'Date of the last update of the record'
+- name: product_id
+  description: 'Product identifier string'
+- name: accounting_rules_data
+  description: 'JSON object containing accounting rules data'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

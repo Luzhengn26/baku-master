@@ -1,0 +1,264 @@
+name: ODP_Luminol_Customer_Risk_Rating
+schedule: 2/15 * * * *
+owner:
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Luminol
+  - ODP
+description: Extract audit logs from Luminol and filter data from the "customer_risk_rating" table.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 590m
+  memory: 202Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Luminol_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)customer_risk_rating(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - row_data.id
+          - row_data.user_id
+          - row_data.crr_trigger
+          - row_data.scoring_time
+          - row_data.weighting_model_version
+          - row_data.risk_rating
+          - row_data.risk_category
+          - row_data.created
+          - row_data.updated
+          - row_data.market
+          - row_data.unnormalized_score
+          - row_data.request_id
+          - row_data.notes
+          - row_data.user_weightings
+          - row_data.feature_ratings
+          - batch_id
+        filters:
+          -  # operation != 'T'
+            field: operation
+            operator: ne
+            value: T
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  transform-raw-to-csv-truncates:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Luminol_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)customer_risk_rating(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - row_data.id
+          - row_data.user_id
+          - row_data.crr_trigger
+          - row_data.scoring_time
+          - row_data.weighting_model_version
+          - row_data.risk_rating
+          - row_data.risk_category
+          - row_data.created
+          - row_data.updated
+          - row_data.market
+          - row_data.unnormalized_score
+          - row_data.request_id
+          - row_data.notes
+          - row_data.user_weightings
+          - row_data.feature_ratings
+          - batch_id
+        filters:
+          -  # operation == 'T'
+            field: operation
+            operator: eq
+            value: T
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_luminol
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_luminol_customer_risk_rating_table.sql.jinja2
+      template_variables:
+        table_schema: luminol
+        table_name: customer_risk_rating
+        source_pkeys:
+          - user_id
+          - scoring_time
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_luminol
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_luminol_customer_risk_rating_private_view.sql.jinja2
+        - templates/create_luminol_customer_risk_rating_public_view.sql.jinja2
+      template_variables:
+        table_schema: luminol
+        table_name: customer_risk_rating
+        private_schema: luminol_private
+        public_schema: luminol_public
+        view_name: customer_risk_rating
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_luminol
+    params:
+      schema_name: luminol
+      table_name: customer_risk_rating
+      source_pipeline_name: ODP_Luminol_Customer_Risk_Rating
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: audit_rev_timestamp
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - id
+        - user_id
+        - crr_trigger
+        - scoring_time
+        - weighting_model_version
+        - risk_rating
+        - risk_category
+        - created
+        - updated
+        - market
+        - unnormalized_score
+        - request_id
+        - notes
+        - user_weightings
+        - feature_ratings
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8
+
+  import-to-odp-truncates:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv-truncates
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_luminol
+    params:
+      schema_name: luminol
+      table_name: customer_risk_rating_truncate
+      source_pipeline_name: ODP_Luminol_Customer_Risk_Rating
+      source_job_name: transform-raw-to-csv-truncates
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: append
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

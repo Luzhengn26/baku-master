@@ -1,0 +1,39 @@
+#header, .title {
+    display: inline-block;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+#header, .logo {
+    height: 30px;
+    vertical-align: middle;
+    margin-right: 2rem;
+}
+
+.pipeline-status {
+    text-align: right;
+}
+
+#pipeline-graph {
+    display: flex;
+    justify-content: center;
+}
+
+.job-parameters {
+    line-height: normal;
+}
+
+.job-parameters .val {
+    font-weight: bold;
+}
+
+.job-parameters td {
+    vertical-align: top;
+    font-family: monospace;
+}
+
+.job-parameters ul,
+.job-parameters dl {
+    list-style-type: disc;
+    margin-block-end: 0;
+}

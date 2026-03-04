@@ -1,0 +1,84 @@
+name: Baku_Local_Test_HTTP_Request_Extract
+description: Test pipeline for extractint and transforming request stream data
+allow_parallel_pipelines: False
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  extract-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: integration_test_stream
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    database:
+      service_name: baku_db
+    params:
+      shard_batch_size: 500
+      folder_name: http-api-logs
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip
+
+  transform-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    database:
+      service_name: baku_db
+    params:
+      source_pipeline_name: Baku_Local_Test_HTTP_Request_Extract # used to lookup pipeline entries (data can potentially be from a different pipeline)
+      source_job_name:
+        - extract-stream # used to lookup pipeline entries
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 20
+      max_records_per_batch: 20000000
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.hassium.v1.customer_http_request_pb2.CustomerHttpRequest
+        fields:
+          - user_agent
+          - user_ip
+          - user_id
+          - user_locale
+          - device_token
+          - method
+          - path
+          - time.seconds
+          - time.nanos
+      output:
+          format: csv
+          fields:
+            - shard_id
+            - sequence_number
+            - user_agent
+            - user_ip
+            - user_id
+            - user_locale
+            - device_token
+            - method
+            - path
+            - time.seconds
+            - time.nanos
+            - batch_id
+          delimiter: "\t"
+          quotechar: '"'
+          header: false
+          encoding: utf8
+          compression: gzip
+          nullchar: ""

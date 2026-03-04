@@ -1,0 +1,63 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ staging_table }} (
+    id                    VARCHAR(64) NOT NULL,
+    name                  VARCHAR(512) NOT NULL,
+    owner_id              VARCHAR(64) NOT NULL,
+    creator_id            VARCHAR(64) NOT NULL,
+    is_active             VARCHAR(10) NOT NULL,
+    last_activated_date   VARCHAR(32),
+    last_modified_date    VARCHAR(32),
+    questions             SUPER,
+
+    batch_id             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE ALL -- ask end user about how they will query
+SORTKEY (etl_updated);
+
+ALTER TABLE etl_reporting.{{ staging_table }} OWNER TO {{ default_owner }};
+
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ survey_table }} (
+    id                    VARCHAR(64) NOT NULL,
+    name                  VARCHAR(512) NOT NULL,
+    owner_id              VARCHAR(64) NOT NULL,
+    creator_id            VARCHAR(64) NOT NULL,
+    is_active             VARCHAR(10) NOT NULL,
+    last_activated_date   TIMESTAMPTZ,
+    last_modified_date    TIMESTAMPTZ, -- for versioning
+
+    batch_id             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE ALL -- ask end user about how they will query
+SORTKEY (etl_updated);
+
+ALTER TABLE etl_reporting.{{ survey_table }} OWNER TO {{ default_owner }};
+
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ question_table }} (
+    survey_id             VARCHAR(64) NOT NULL,
+    id                    VARCHAR(32) NOT NULL,
+    description           VARCHAR(MAX) NOT NULL,
+    last_modified_date    TIMESTAMPTZ, -- for versioning
+
+    batch_id             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE ALL -- ask end user about how they will query
+SORTKEY (etl_updated);
+
+ALTER TABLE etl_reporting.{{ question_table }} OWNER TO {{ default_owner }};
+
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ option_table }} (
+    survey_id             VARCHAR(64) NOT NULL,
+    question_id           VARCHAR(32) NOT NULL,
+    id                    INT NOT NULL,
+    choice_value          VARCHAR(512) NOT NULL,
+    last_modified_date    TIMESTAMPTZ, -- for versioning
+
+    batch_id             VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE ALL -- ask end user about how they will query
+SORTKEY (etl_updated);
+
+ALTER TABLE etl_reporting.{{ option_table }} OWNER TO {{ default_owner }};

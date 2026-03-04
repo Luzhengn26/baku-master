@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.cr_account_external_id CASCADE;
+
+CREATE VIEW public.cr_account_external_id AS
+SELECT
+    cr.external_id_type,
+    cr.account_id,
+    cr.created,
+    cr.updated
+FROM etl_reporting.carbonium_account_external_id AS cr
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cr_account_external_id OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cr_account_external_id TO {{ reader }};
+{%- endfor %}

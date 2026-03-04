@@ -1,0 +1,77 @@
+name: Baku_Local_Test_Kafka_Extract
+description: Test if we can run a pipeline locally extracting data from Kafka
+allow_parallel_pipelines: False
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  extract-kafka-messages:
+    job_type: ExtractKafkaTopicJob
+    depends_on: []
+    source:
+      type: service
+      service_name: local_kafka
+      topic: baku_test_topic
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      batch_size: 20
+      group_id: 'baku_test'
+      poll_timeout: 2 # 2 second - time to wait for a new message appears
+      polling_period: 5 # 5 seconds max for the whole extraction process
+      schema: raw/v1
+      data_level: level_3
+      data_partition_attribute: key
+      starting_offset: earliest
+      compression: gzip
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-kafka-messages
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    database:
+      service_name: baku_db
+    params:
+      source_pipeline_name: Baku_Local_Test_Kafka_Extract
+      source_job_name:
+        - extract-kafka-messages
+      source_schema: raw/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 20
+#      parallel_files: 1
+      max_records_per_batch: 20000000
+      data_level: level_3
+      input:
+        source_type: kafka
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        quoting: 3
+        fields:
+          - field_1
+          - field_2
+      output:
+        format: csv
+        fields:
+          - _kafka_partition_id
+          - _kafka_offset
+          - _kafka_timestamp_type
+          - _kafka_timestamp
+          - _kafka_key
+          - field_1
+          - field_2
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ""

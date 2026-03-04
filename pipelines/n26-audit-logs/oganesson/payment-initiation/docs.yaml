@@ -1,0 +1,47 @@
+name: oganesson_payment_initiation
+description: This table stores payment initiations.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: initiator
+  description: Initiator of the payment (ex. STANDING_ORDERS, OVERNIGHT_SAVINGS, INTERNAL_TOOLS).
+- name: channel
+  description: Channel through which the payment was initiated (ex. SEPA_CT).
+- name: originator
+  description: Identification data of payment initiator. Currently represents an N26
+    user (accountId, userId)
+- name: beneficiary
+  description: Identification data of payment beneficiary. May vary for different
+    channels
+- name: amount
+  description: Payment amount.
+- name: currency
+  description: Payment currency code (EUR).
+- name: reference_text
+  description: Payment reference text.
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: status
+  description: Payment initiation status ('PENDING', 'SUCCESSFUL', 'FAILED')
+- name: reachable_channels
+  description: ''
+- name: vop_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

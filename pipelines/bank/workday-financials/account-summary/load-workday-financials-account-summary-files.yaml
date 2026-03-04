@@ -1,0 +1,191 @@
+name: Workday_Financials_Ledger_Account_Summary
+schedule: 0 */8 * * *
+tags:
+- Reschedule
+- Import
+- S3
+- Workday Financials
+- CSV
+description: Import Workday Financials Account Details files from S3 to DWH.
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 264Mi
+jobs:
+  create-workday-financials-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../bank_current_status.sql.jinja2
+      - create_workday_financials_account_summary_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: wdf_ledger_account_summary_raw
+        view_name: wdf_ledger_account_summary
+        sortkeys: none
+        diststyle: AUTO
+  extract-workday-financials-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: workday_financials_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: .*/WD_DWH_DWH_Ledger_Account_Summaries_\d{14}.txt$
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+  transform-workday-financials-files:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-workday-financials-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Workday_Financials_Ledger_Account_Summary
+      source_job_name:
+      - extract-workday-financials-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        source_type: rdbms
+        include_source: true
+        fields:
+        - ledger_account_summary_reference_id
+        - ledger_account_summary_name
+        - level_code
+        - level_name
+        - account_set_code
+        - account_set_name
+        - ledger_account_summary_level_1_code
+        - ledger_account_summary_level_1_name
+        - ledger_account_summary_level_2_code
+        - ledger_account_summary_level_2_name
+        - ledger_account_summary_level_3_code
+        - ledger_account_summary_level_3_name
+        - ledger_account_summary_level_4_code
+        - ledger_account_summary_level_4_name
+        - ledger_account_summary_level_5_code
+        - ledger_account_summary_level_5_name
+        - ledger_account_summary_level_6_code
+        - ledger_account_summary_level_6_name
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        compression: gzip
+        header: true
+        fields:
+        - ledger_account_summary_reference_id
+        - ledger_account_summary_name
+        - level_code
+        - level_name
+        - account_set_code
+        - account_set_name
+        - ledger_account_summary_level_1_code
+        - ledger_account_summary_level_1_name
+        - ledger_account_summary_level_2_code
+        - ledger_account_summary_level_2_name
+        - ledger_account_summary_level_3_code
+        - ledger_account_summary_level_3_name
+        - ledger_account_summary_level_4_code
+        - ledger_account_summary_level_4_name
+        - ledger_account_summary_level_5_code
+        - ledger_account_summary_level_5_name
+        - ledger_account_summary_level_6_code
+        - ledger_account_summary_level_6_name
+        - batch_id
+        - etl_source_file
+  import-workday-financials-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-workday-financials-table
+    - transform-workday-financials-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: wdf_ledger_account_summary_raw
+      manifest_path: workday-financials/Workday_Financials_Ledger_Account_Summary/import-workday-financials-files-to-redshift/manifest
+      source_pipeline_name: Workday_Financials_Ledger_Account_Summary
+      source_job_name: transform-workday-financials-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - ledger_account_summary_reference_id
+      - ledger_account_summary_name
+      - level_code
+      - level_name
+      - account_set_code
+      - account_set_name
+      - ledger_account_summary_level_1_code
+      - ledger_account_summary_level_1_name
+      - ledger_account_summary_level_2_code
+      - ledger_account_summary_level_2_name
+      - ledger_account_summary_level_3_code
+      - ledger_account_summary_level_3_name
+      - ledger_account_summary_level_4_code
+      - ledger_account_summary_level_4_name
+      - ledger_account_summary_level_5_code
+      - ledger_account_summary_level_5_name
+      - ledger_account_summary_level_6_code
+      - ledger_account_summary_level_6_name
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-workday-financials-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_wdf_ledger_account_summary_view.sql.jinja2
+      run_mode: on-change

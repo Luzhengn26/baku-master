@@ -1,0 +1,165 @@
+name: Silicium_Recall
+schedule: 20 */4 * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Silicium
+description: Extract audit logs from Silicium and filter data from the "recall" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 450m
+  memory: 237Mi
+jobs:
+  create-table-20250424132236:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_silicium_recall_20250424132236_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: silicium_recall_20250424132236_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: silicium_recall
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20250424132236:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Silicium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)recall(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.status
+        - row_data.type
+        - row_data.reason_code
+        - row_data.original_payment_id
+        - row_data.response_code
+        - row_data.received
+        - row_data.reversal_id
+        - row_data.external_id
+        - row_data.external_payment_id
+        - row_data.space_member_list
+        - row_data.scheme_transaction_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250424132236:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250424132236
+    - transform-raw-to-csv-20250424132236
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: silicium_recall_20250424132236_audit_log
+      manifest_path: rdbms/Silicium_Recall/import-to-redshift-20250424132236/manifest
+      source_pipeline_name: Silicium_Recall
+      source_job_name: transform-raw-to-csv-20250424132236
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - status
+      - type
+      - reason_code
+      - original_payment_id
+      - response_code
+      - received
+      - reversal_id
+      - external_id
+      - external_payment_id
+      - space_member_list
+      - scheme_transaction_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250424132236:
+    depends_on:
+    - create-table-20250424132236
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_silicium_recall_view.sql.jinja2
+      run_mode: on-change

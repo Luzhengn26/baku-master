@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.mcv_infocard CASCADE;
+
+CREATE VIEW public.mcv_infocard  AS
+SELECT
+    mc.audit_rev_timestamp,
+    mc.audit_operation,
+
+    mc.id,
+    mc.user_id::VARCHAR(256),
+    mc.template_id::VARCHAR(256),
+    mc.type_ext AS type,
+    mc.sorting_timestamp,
+    mc.transaction_id::VARCHAR(256),
+    mc.dismissed,
+    mc.created,
+    mc.updated,
+
+    mc.etl_updated
+FROM etl_reporting.moscovium_infocards AS mc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mcv_infocard OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mcv_infocard TO {{ reader }};
+{%- endfor %}

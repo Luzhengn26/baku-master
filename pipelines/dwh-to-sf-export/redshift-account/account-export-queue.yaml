@@ -1,0 +1,449 @@
+name: DWH_To_Salesforce_Account_Export_Queue
+owner: anna.lakhmakova@n26.com,salesforce-guild@n26.com,afc-sme@n26.com
+schedule: "2-59/15 * * * *"
+tags:
+  - Export
+  - Salesforce
+description: Collect updates from multiple tables and use a queue to mark rows to be exported to SF.
+allow_parallel_pipelines: false
+pipeline_lock_time_minutes: 90
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 214Mi
+jobs:
+  create-and-reset-queue:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/create_queue.sql.jinja2
+      template_variables:
+        queue_name: sf_account_export_queue
+        tmp_queue_name: sf_account_export_tmp_queue
+
+  collect-cerium-devices-log:
+    job_type: RunSqlJob
+    depends_on: [create-and-reset-queue]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: cerium_device_audit_log
+        user_id_column: n26_user_id
+        batch_limit: 5000
+
+  collect-cerium-pin-log:
+    job_type: RunSqlJob
+    depends_on: [collect-cerium-devices-log]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: cerium_pin_audit_log
+        user_id_column: n26_user_id
+        batch_limit: 5000
+
+  collect-cmd-users:
+    job_type: RunSqlJob
+    depends_on: [collect-cerium-pin-log]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_cmd_users.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: customer_users_audit_log
+        user_id_column: id
+        batch_limit: 5000
+
+  collect-cmd-address:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-users]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: customer_address_audit_log
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-cmd-shadow-user:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-address]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: ods
+        table_name: silane_shadow_user_audit_log
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-cmd-kyc-process:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-shadow-user]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: ods
+        table_name: customer_kycprocess_audit_log
+        user_id_column: user_id
+        batch_limit: 5000
+
+  collect-cmd-kyc-user:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-kyc-process]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: cmd_kyc_user
+        user_id_column: user_id
+        batch_limit: 5000
+
+  collect-kalium-processes:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-kyc-user]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: kalium_processes
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-cmd-user-preferences:
+    job_type: RunSqlJob
+    depends_on: [collect-kalium-processes]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: ods
+        table_name: customer_userpreferences_audit_log
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-cmd-user-signup-status:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-user-preferences]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: ods
+        table_name: customer_usersignupstatus_audit_log
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-carbonium-user-account:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-user-signup-status]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: carbonium_user_account_audit_log
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-carbonium-account:
+    job_type: RunSqlJob
+    depends_on: [collect-carbonium-user-account]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_carbonium_account.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: carbonium_account
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-product-user-membership:
+    job_type: RunSqlJob
+    depends_on: [collect-carbonium-account]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: product_usermembership
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-lr-card:
+    job_type: RunSqlJob
+    depends_on: [collect-product-user-membership]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_lr_card.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: public
+        table_name: lr_card
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-lr-card-public-tokens:
+    job_type: RunSqlJob
+    depends_on: [collect-lr-card]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: lr_card_public_tokens
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-tellurium-cards:
+    job_type: RunSqlJob
+    depends_on: [collect-lr-card-public-tokens]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: tellurium_cards
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-cmd-user-terms:
+    job_type: RunSqlJob
+    depends_on: [collect-tellurium-cards]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: customer_userterms
+        user_id_column: user_id
+        batch_limit: 5000
+
+  collect-user-activities:
+    job_type: RunSqlJob
+    depends_on: [collect-cmd-user-terms]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_user_activities.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: dbt
+        table_name: zrh_user_activity_txn
+        batch_limit: 100000
+
+  collect-ferrum-charges:
+    job_type: RunSqlJob
+    depends_on: [collect-user-activities]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_ferrum_charges.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: ferrum_charge
+        batch_limit: 100000
+
+  collect-platinum-top-up:
+    job_type: RunSqlJob
+    depends_on: [collect-ferrum-charges]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: platinum_top_up
+        user_id_column: user_id
+        batch_limit: 100000
+
+  collect-zirconium-transactions:
+    job_type: RunSqlJob
+    depends_on: [collect-platinum-top-up]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_zirconium_transactions.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: zirconium_transaction_semi_audit_log
+        batch_limit: 100000
+
+  collect-magneton-crypto-user-account:
+    job_type: RunSqlJob
+    depends_on: [collect-zirconium-transactions]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: etl_reporting
+        table_name: magneton_crypto_user_account
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-cinnabars-migrations:
+    job_type: RunSqlJob
+    depends_on: [collect-magneton-crypto-user-account]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_cinnabar_migrations.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        schema_name: ods
+        table_name: cinnabar_migration_state_audit_log
+        user_id_column: user_id
+        batch_limit: 50000
+
+  collect-manual-updates:
+    job_type: RunSqlJob
+    depends_on: [collect-cinnabars-migrations]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/collect_and_enqueue_manual_updates.sql.jinja2
+      template_variables:
+        export_log_table: sf_account_export_log
+        queue_name: sf_account_export_tmp_queue
+        table_name: sf_manual_updates
+        batch_limit: 100000
+
+  bookkeeping:
+    job_type: RunSqlJob
+    depends_on: [collect-manual-updates]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/switch_queues.sql.jinja2
+        - templates/archive_updates_queue.sql.jinja2
+      template_variables:
+        queue_name: sf_account_export_queue
+        tmp_queue_name: sf_account_export_tmp_queue
+        queue_log_name: sf_account_export_queue_log
+        table_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow

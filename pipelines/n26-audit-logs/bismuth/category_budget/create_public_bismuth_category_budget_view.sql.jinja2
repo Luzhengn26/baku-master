@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.bismuth_category_budget CASCADE;
+
+CREATE VIEW public.bismuth_category_budget AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    etl_updated,
+    id,
+    monthly_budget,
+    expenses_amount,
+    budget_id,
+    category,
+    created,
+    updated,
+    batch_id
+FROM etl_reporting.bismuth_category_budget
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bismuth_category_budget OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bismuth_category_budget TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,54 @@
+name: molybdenum_moneybeam
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: This column still needs a description.
+- name: created
+  description: Time stamp for when row is added to table.
+- name: updated
+  description: Time stamp for when row is updated in a a table.
+- name: amount
+  description: The moneybeam amount in decimal.
+- name: currency
+  description: The currency of the Moneybeam.
+- name: reference_text
+  description: ''
+- name: initiator_user_id
+  description: The user_id of the user that initiated the moneybeam.
+- name: initiator_account_id
+  description: The account_id of the user that initiated the moneybeam.
+- name: target_name
+  description: ''
+- name: type
+  description: The type of the Moneybeam, it can be REQUEST or SEND.
+- name: status
+  description: The status which the moneybeam instance is in, eg. INITIATED, PENDING_CERTIFICATION,
+    COMPLETED.
+- name: deduplication_id
+  description: The unique identifier which is send by the client (Web, App) that initiated
+    the moneybeam.
+- name: target_user_id
+  description: The user_id of the user that was the target of the moneybeam.
+- name: target_account_id
+  description: The account_id of the user that was the target of the moneybeam.
+- name: relationship_id
+  description: The relationship_id that exists in co_financial_relationships and defines
+    the relationship between initiator and target.
+- name: initiator_name
+  description: ''
+- name: reference_text_gif_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

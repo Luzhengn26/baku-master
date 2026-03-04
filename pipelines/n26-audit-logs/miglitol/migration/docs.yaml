@@ -1,0 +1,29 @@
+name: miglitol_migration
+description: Contains the mapping between user_id and migration version. Can be joined
+  to miglitol_migration_state on miglitol_migration.id = miglitol_migration_state.migration_id.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the row.
+- name: user_id
+  description: unique N26 user identifier
+- name: migration_version
+  description: combination of source iban, destination iban and the version of the
+    migration flow (for example, "DE_FR_V1")
+- name: created
+  description: timestamp when the row was created in the backend database
+- name: updated
+  description: timestamp when the row was updated in the backend database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

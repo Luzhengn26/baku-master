@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    encoded_key,
+    assigned_branch_key,
+    assigned_user_key,
+    -- birth_date,
+    creation_date,
+    -- email_address,
+    -- first_name,
+    -- middle_name,
+    -- gender,
+    -- grouploancycle,
+    -- home_phone,
+    id,
+    -- last_modified_date,
+    -- last_name,
+    -- profile_picture_key,
+    -- profile_signature_key,
+    -- loan_cycle,
+    -- mobile_phone1,
+    -- mobile_phone2,
+    -- notes,
+    -- migration_event_key,
+    -- assigned_centre_key,
+    -- state,
+    -- approved_date,
+    activation_date,
+    closed_date,
+    -- portal_preferences_key,
+    client_role_key,
+    -- preferred_language,
+    created_etl,
+    updated_etl,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

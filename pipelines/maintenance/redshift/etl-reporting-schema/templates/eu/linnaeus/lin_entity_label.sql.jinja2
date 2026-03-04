@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.lin_entity_label CASCADE;
+
+CREATE VIEW etl_reporting.lin_entity_label  AS
+SELECT
+    li.audit_rev_timestamp,
+    li.audit_operation,
+
+    li.id,
+    li.entity_type_id,
+    li.label_id,
+    li.entity_id,
+    li.created,
+    li.updated,
+    li.note,
+    li.created_by,
+    li.updated_by,
+
+    li.etl_updated
+FROM etl_reporting.linnaeus_entity_label AS li
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lin_entity_label OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lin_entity_label TO {{ reader }};
+{%- endfor %}

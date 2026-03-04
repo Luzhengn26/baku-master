@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    product_id,
+    status,
+    user_id,
+    country,
+    order_id,
+    start_time,
+    subscription_id,
+    CAST(timestamp 'epoch' + subscription_valid_from /1000.0 * INTERVAL '1 second' AS date) AS subscription_valid_from,
+    CAST(timestamp 'epoch' + subscription_valid_until /1000.0 * INTERVAL '1 second' AS date) AS subscription_valid_until,
+    created,
+    updated,
+    id,
+    created_at,
+    updated_at,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WHERE audit_operation != 'D';

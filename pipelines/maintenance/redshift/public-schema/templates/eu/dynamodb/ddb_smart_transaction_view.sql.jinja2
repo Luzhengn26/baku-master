@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.ddb_smart_transaction CASCADE;
+
+CREATE VIEW public.ddb_smart_transaction AS (
+    SELECT
+        'WARNING! This table is deprecated! Please, switch your queries to public.n26_live_transaction.' AS _WARNING,
+        removed,
+        id,
+        created,
+        smart_last_modified,
+        visible_ts,
+        type,
+        user_id,
+        user_created,
+        amount_cents,
+        system_smart_category,
+        user_smart_category,
+        transaction_nature,
+        link_id_bigint,
+        linker_bigint
+    FROM etl_reporting.ddb_smart_transaction
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ddb_smart_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ddb_smart_transaction TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,33 @@
+name: cinnabar_customer_migration
+description: A row in this table represents a customer migration.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The primary key of the row. Generated UUID
+- name: migrate_from
+  description: LegalEntity to be migrated from
+- name: migrate_to
+  description: LegalEntity to be migrated to
+- name: migration_version
+  description: ''
+- name: version
+  description: ''
+- name: created
+  description: Provisioned database trigger based creation timestamp of the row
+- name: updated
+  description: Provisioned database trigger based update timestamp of the row
+- name: migration_request_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

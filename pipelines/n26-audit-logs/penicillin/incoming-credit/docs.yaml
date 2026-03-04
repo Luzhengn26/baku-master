@@ -1,0 +1,95 @@
+name: penicillin_incoming_credit
+description: Table stores information about a T2 incoming credit transfer
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Id of the transaction.
+- name: settlement_date
+  description: Settlement date of the transaction
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: status
+  description: Status of the transaction
+- name: creditor_name
+  description: Name of the creditor
+- name: creditor_iban
+  description: IBAN of the creditor
+- name: debtor_name
+  description: Name of the debtor
+- name: debtor_iban
+  description: IBAN of the debtor
+- name: amount
+  description: Amount of the transaction
+- name: account_id
+  description: Id of the account
+- name: account_owner_id
+  description: Id of the account owner (deprecated since February 2024; use account_owner_ids
+    instead)
+- name: reference_text
+  description: Reference text of the transaction
+- name: charge_bearer
+  description: Specify which part will bear the charge of the transaction
+- name: instruction_id
+  description: Instruction identification of the transaction
+- name: end_to_end_id
+  description: Unique end to end identification of the transaction
+- name: uetr
+  description: Unique end to end transaction reference
+- name: instructing_agent
+  description: ''
+- name: instructed_agent
+  description: ''
+- name: debtor_country_of_residence
+  description: ''
+- name: debtor_account_identification
+  description: ''
+- name: creditor_account_identification
+  description: ''
+- name: debtor_postal_address
+  description: ''
+- name: remote_id
+  description: ID we used to download the distribution from SWIFT
+- name: creditor_postal_address
+  description: ''
+- name: creditor_agent
+  description: ''
+- name: debtor_agent
+  description: debtor agent information, containing address, bic of debtor bank
+- name: ultimate_creditor
+  description: ''
+- name: ultimate_debtor
+  description: ''
+- name: initiating_party
+  description: ''
+- name: previous_instructing_agents
+  description: ''
+- name: intermediary_agents
+  description: ''
+- name: creditor_bic
+  description: BIC of the creditor
+- name: debtor_bic
+  description: BIC of the debtor
+- name: creditor_country_of_residence
+  description: ''
+- name: account_owner_ids
+  description: List of ids of the account owners (there will be more than 1 user ID
+    for accounts with multiple owners, e.g. joint accounts)
+- name: product_id
+  description: ''
+- name: creditor_account_type_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

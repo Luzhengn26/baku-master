@@ -1,0 +1,225 @@
+GITHUB_APP_ID: vault:services/data/baku/github_app/id#app_id
+GITHUB_APP_NAME: vault:services/data/baku/github_app/name#app_name
+GITHUB_PRIVATE_KEY: vault:services/data/baku/github_app#private_key
+
+BAKU_DB_USER: vault:databases/data/psql/baku/migration#db.username
+BAKU_DB_PASSWORD: vault:databases/data/psql/baku/migration#db.password
+
+ADAMANTIUM_DB_USER: vault:databases/data/psql/adamantium/baku/reader#db.username
+ADAMANTIUM_DB_PASSWORD: vault:databases/data/psql/adamantium/baku/reader#db.password
+
+ARGENTUM_DB_USER: vault:databases/data/psql/argentum/baku/reader#db.username
+ARGENTUM_DB_PASSWORD: vault:databases/data/psql/argentum/baku/reader#db.password
+
+ASTATIUM_DB_USER: vault:databases/data/psql/astatium/baku/reader#db.username
+ASTATIUM_DB_PASSWORD: vault:databases/data/psql/astatium/baku/reader#db.password
+
+BERYL_DB_USER: vault:databases/data/psql/beryl/baku/reader#db.username
+BERYL_DB_PASSWORD: vault:databases/data/psql/beryl/baku/reader#db.password
+
+CAFFEINE_DB_USER: vault:databases/data/psql/caffeine/baku/reader#db.username
+CAFFEINE_DB_PASSWORD: vault:databases/data/psql/caffeine/baku/reader#db.password
+
+CARBONIUM_DB_USER: vault:databases/data/psql/carbonium/baku/reader#db.username
+CARBONIUM_DB_PASSWORD: vault:databases/data/psql/carbonium/baku/reader#db.password
+
+CERIUM_DB_USER: vault:databases/data/psql/cerium/baku/reader#db.username
+CERIUM_DB_PASSWORD: vault:databases/data/psql/cerium/baku/reader#db.password
+
+CMD_DB_USER: vault:databases/data/psql/cmd/baku/reader#db.username
+CMD_DB_PASSWORD: vault:databases/data/psql/cmd/baku/reader#db.password
+
+COBALT_DB_USER: vault:databases/data/psql/cobalt/baku/reader#db.username
+COBALT_DB_PASSWORD: vault:databases/data/psql/cobalt/baku/reader#db.password
+
+CONSUMERCREDIT_DB_USER: vault:databases/data/psql/consumercredit/baku/reader#db.username
+CONSUMERCREDIT_DB_PASSWORD: vault:databases/data/psql/consumercredit/baku/reader#db.password
+
+COPERNICIUM_DB_USER: vault:databases/data/psql/copernicium/baku/reader#db.username
+COPERNICIUM_DB_PASSWORD: vault:databases/data/psql/copernicium/baku/reader#db.password
+
+DARWIN_DB_USER: vault:databases/data/psql/darwin/baku/reader#db.username
+DARWIN_DB_PASSWORD: vault:databases/data/psql/darwin/baku/reader#db.password
+
+DIAMOND_DB_PASSWORD: "vault:databases/data/psql/diamond/baku/reader#db.password"
+DIAMOND_DB_USER: "vault:databases/data/psql/diamond/baku/reader#db.username"
+
+DOLOMITE_DB_PASSWORD: "vault:databases/data/psql/dolomite/baku/reader#db.password"
+DOLOMITE_DB_USER: "vault:databases/data/psql/dolomite/baku/reader#db.username"
+
+FLUORINE_DB_USER: "vault:databases/data/psql/fluorine/baku/reader#db.username"
+FLUORINE_DB_PASSWORD: "vault:databases/data/psql/fluorine/baku/reader#db.password"
+
+FLUORIUM_DB_USER: vault:databases/data/psql/fluorium/baku/reader#db.username
+FLUORIUM_DB_PASSWORD: vault:databases/data/psql/fluorium/baku/reader#db.password
+
+LINNAEUS_DB_USER: vault:databases/data/psql/linnaeus/baku/reader#db.username
+LINNAEUS_DB_PASSWORD: vault:databases/data/psql/linnaeus/baku/reader#db.password
+
+MAGNETON_DB_USER: vault:databases/data/psql/magneton/baku/reader#db.username
+MAGNETON_DB_PASSWORD: vault:databases/data/psql/magneton/baku/reader#db.password
+
+NICKEL_DB_USER: vault:databases/data/psql/nickel/baku/reader#db.username
+NICKEL_DB_PASSWORD: vault:databases/data/psql/nickel/baku/reader#db.password
+
+OXYGENIUM_DB_USER: vault:databases/data/psql/oxygenium/baku/reader#db.username
+OXYGENIUM_DB_PASSWORD: vault:databases/data/psql/oxygenium/baku/reader#db.password
+
+PLATINUM_DB_USER: vault:databases/data/psql/platinum/baku/reader#db.username
+PLATINUM_DB_PASSWORD: vault:databases/data/psql/platinum/baku/reader#db.password
+
+PLUMBUM_DB_USER: vault:databases/data/psql/plumbum/baku/reader#db.username
+PLUMBUM_DB_PASSWORD: vault:databases/data/psql/plumbum/baku/reader#db.password
+
+PLUTONIUM_DB_USER: vault:databases/data/psql/plutonium/baku/reader#db.username
+PLUTONIUM_DB_PASSWORD: vault:databases/data/psql/plutonium/baku/reader#db.password
+
+PRODUCT_DB_USER: vault:databases/data/psql/product/baku/reader#db.username
+PRODUCT_DB_PASSWORD: vault:databases/data/psql/product/baku/reader#db.password
+
+SAMARIUM_DB_USER: vault:databases/data/psql/samarium/baku/reader#db.username
+SAMARIUM_DB_PASSWORD: vault:databases/data/psql/samarium/baku/reader#db.password
+
+SILICIUM_DB_USER: vault:databases/data/psql/silicium/baku/reader#db.username
+SILICIUM_DB_PASSWORD: vault:databases/data/psql/silicium/baku/reader#db.password
+
+STIBIUM_DB_USER: vault:databases/data/psql/stibium/baku/reader#db.username
+STIBIUM_DB_PASSWORD: vault:databases/data/psql/stibium/baku/reader#db.password
+
+TOURMALINE_DB_PASSWORD: "vault:databases/data/psql/tourmaline/baku/reader#db.password"
+TOURMALINE_DB_USER: "vault:databases/data/psql/tourmaline/baku/reader#db.username"
+
+URANIUM_DB_USER: vault:databases/data/psql/uranium/baku/reader#db.username
+URANIUM_DB_PASSWORD: vault:databases/data/psql/uranium/baku/reader#db.password
+
+WOLFRAMIUM_DB_USER: vault:databases/data/psql/wolframium/baku/reader#db.username
+WOLFRAMIUM_DB_PASSWORD: vault:databases/data/psql/wolframium/baku/reader#db.password
+
+ZINCUM_DB_USER: vault:databases/data/psql/zincum/baku/reader#db.username
+ZINCUM_DB_PASSWORD: vault:databases/data/psql/zincum/baku/reader#db.password
+
+ZIRCONIUM_DB_USER: vault:databases/data/psql/zirconium/baku/reader#db.username
+ZIRCONIUM_DB_PASSWORD: vault:databases/data/psql/zirconium/baku/reader#db.password
+
+REDSHIFT_DWH_PASSWORD: vault:databases/data/redshift/n26-dwh/default/master#db.password
+REDSHIFT_DWH_USER: vault:databases/data/redshift/n26-dwh/default/master#db.username
+
+ODP_ARGENTUM_USERNAME: vault:databases/data/psql/odp/argentum/writer#db.username
+ODP_ARGENTUM_PASSWORD: vault:databases/data/psql/odp/argentum/writer#db.password
+
+ODP_ARAGONITE_USERNAME: vault:databases/data/psql/odp/aragonite/writer#db.username
+ODP_ARAGONITE_PASSWORD: vault:databases/data/psql/odp/aragonite/writer#db.password
+
+ODP_ASTATIUM_USERNAME: vault:databases/data/psql/odp/astatium/writer#db.username
+ODP_ASTATIUM_PASSWORD: vault:databases/data/psql/odp/astatium/writer#db.password
+
+ODP_BERYL_USERNAME: vault:databases/data/psql/odp/beryl/writer#db.username
+ODP_BERYL_PASSWORD: vault:databases/data/psql/odp/beryl/writer#db.password
+
+ODP_CAFFEINE_USERNAME: vault:databases/data/psql/odp/caffeine/writer#db.username
+ODP_CAFFEINE_PASSWORD: vault:databases/data/psql/odp/caffeine/writer#db.password
+
+ODP_CARBONIUM_USERNAME: vault:databases/data/psql/odp/carbonium/writer#db.username
+ODP_CARBONIUM_PASSWORD: vault:databases/data/psql/odp/carbonium/writer#db.password
+
+ODP_CERIUM_USERNAME: vault:databases/data/psql/odp/cerium/writer#db.username
+ODP_CERIUM_PASSWORD: vault:databases/data/psql/odp/cerium/writer#db.password
+
+ODP_CONSUMERCREDIT_USERNAME: vault:databases/data/psql/odp/consumercredit/writer#db.username
+ODP_CONSUMERCREDIT_PASSWORD: vault:databases/data/psql/odp/consumercredit/writer#db.password
+
+ODP_COPERNICIUM_USERNAME: vault:databases/data/psql/odp/copernicium/writer#db.username
+ODP_COPERNICIUM_PASSWORD: vault:databases/data/psql/odp/copernicium/writer#db.password
+
+ODP_CMD_USERNAME: vault:databases/data/psql/odp/cmd/writer#db.username
+ODP_CMD_PASSWORD: vault:databases/data/psql/odp/cmd/writer#db.password
+
+ODP_COBALT_USERNAME: vault:databases/data/psql/odp/cobalt/writer#db.username
+ODP_COBALT_PASSWORD: vault:databases/data/psql/odp/cobalt/writer#db.password
+
+ODP_DARWIN_USERNAME: vault:databases/data/psql/odp/darwin/writer#db.username
+ODP_DARWIN_PASSWORD: vault:databases/data/psql/odp/darwin/writer#db.password
+
+ODP_DUBNIUM_USERNAME: vault:databases/data/psql/odp/dubnium/writer#db.username
+ODP_DUBNIUM_PASSWORD: vault:databases/data/psql/odp/dubnium/writer#db.password
+
+ODP_DYNAMO_USERNAME: "vault:databases/data/psql/odp/dynamo/writer#db.username"
+ODP_DYNAMO_PASSWORD: "vault:databases/data/psql/odp/dynamo/writer#db.password"
+
+ODP_FLUORINE_USERNAME: vault:databases/data/psql/odp/fluorine/writer#db.username
+ODP_FLUORINE_PASSWORD: vault:databases/data/psql/odp/fluorine/writer#db.password
+
+ODP_FLUORIUM_USERNAME: vault:databases/data/psql/odp/fluorium/writer#db.username
+ODP_FLUORIUM_PASSWORD: vault:databases/data/psql/odp/fluorium/writer#db.password
+
+ODP_HASSIUM_USERNAME: vault:databases/data/psql/odp/hassium/writer#db.username
+ODP_HASSIUM_PASSWORD: vault:databases/data/psql/odp/hassium/writer#db.password
+
+ODP_LINNAEUS_USERNAME: vault:databases/data/psql/odp/linnaeus/writer#db.username
+ODP_LINNAEUS_PASSWORD: vault:databases/data/psql/odp/linnaeus/writer#db.password
+
+ODP_MAGNETON_USERNAME: vault:databases/data/psql/odp/magneton/writer#db.username
+ODP_MAGNETON_PASSWORD: vault:databases/data/psql/odp/magneton/writer#db.password
+
+ODP_MAMBU_USERNAME: vault:databases/data/psql/odp/mambu/writer#db.username
+ODP_MAMBU_PASSWORD: vault:databases/data/psql/odp/mambu/writer#db.password
+
+ODP_MASTER_USERNAME: vault:databases/data/psql/odp/master#db.username
+ODP_MASTER_PASSWORD: vault:databases/data/psql/odp/master#db.password
+
+ODP_MODELS_WRITER_USERNAME: vault:databases/data/psql/odp/odp_models/writer#db.username
+ODP_MODELS_WRITER_PASSWORD: vault:databases/data/psql/odp/odp_models/writer#db.password
+
+ODP_NICKEL_USERNAME: vault:databases/data/psql/odp/nickel/writer#db.username
+ODP_NICKEL_PASSWORD: vault:databases/data/psql/odp/nickel/writer#db.password
+
+ODP_OYXGENIUM_USERNAME: vault:databases/data/psql/odp/oxygenium/writer#db.username
+ODP_OYXGENIUM_PASSWORD: vault:databases/data/psql/odp/oxygenium/writer#db.password
+
+ODP_PLATINUM_USERNAME: vault:databases/data/psql/odp/platinum/writer#db.username
+ODP_PLATINUM_PASSWORD: vault:databases/data/psql/odp/platinum/writer#db.password
+
+ODP_PLUMBUM_USERNAME: vault:databases/data/psql/odp/plumbum/writer#db.username
+ODP_PLUMBUM_PASSWORD: vault:databases/data/psql/odp/plumbum/writer#db.password
+
+ODP_PLUTONIUM_USERNAME: vault:databases/data/psql/odp/plutonium/writer#db.username
+ODP_PLUTONIUM_PASSWORD: vault:databases/data/psql/odp/plutonium/writer#db.password
+
+ODP_PRODUCT_USERNAME: vault:databases/data/psql/odp/product/writer#db.username
+ODP_PRODUCT_PASSWORD: vault:databases/data/psql/odp/product/writer#db.password
+
+ODP_SALESFORCE_USERNAME: vault:databases/data/psql/odp/salesforce/writer#db.username
+ODP_SALESFORCE_PASSWORD: vault:databases/data/psql/odp/salesforce/writer#db.password
+
+ODP_SAMARIUM_USERNAME: vault:databases/data/psql/odp/samarium/writer#db.username
+ODP_SAMARIUM_PASSWORD: vault:databases/data/psql/odp/samarium/writer#db.password
+
+ODP_SILICIUM_USERNAME: vault:databases/data/psql/odp/silicium/writer#db.username
+ODP_SILICIUM_PASSWORD: vault:databases/data/psql/odp/silicium/writer#db.password
+
+ODP_STANNUM_USERNAME: vault:databases/data/psql/odp/stannum/writer#db.username
+ODP_STANNUM_PASSWORD: vault:databases/data/psql/odp/stannum/writer#db.password
+
+ODP_STIBIUM_USERNAME: vault:databases/data/psql/odp/stibium/writer#db.username
+ODP_STIBIUM_PASSWORD: vault:databases/data/psql/odp/stibium/writer#db.password
+
+ODP_ZINCUM_USERNAME: vault:databases/data/psql/odp/zincum/writer#db.username
+ODP_ZINCUM_PASSWORD: vault:databases/data/psql/odp/zincum/writer#db.password
+
+ODP_ZIRCONIUM_USERNAME: vault:databases/data/psql/odp/zirconium/writer#db.username
+ODP_ZIRCONIUM_PASSWORD: vault:databases/data/psql/odp/zirconium/writer#db.password
+
+ODP_SNOWPLOW_USERNAME: vault:databases/data/psql/odp/snowplow/writer#db.username
+ODP_SNOWPLOW_PASSWORD: vault:databases/data/psql/odp/snowplow/writer#db.password
+
+ODP_TOURMALINE_USERNAME: vault:databases/data/psql/odp/tourmaline/writer#db.username
+ODP_TOURMALINE_PASSWORD: vault:databases/data/psql/odp/tourmaline/writer#db.password
+
+ODP_URANIUM_USERNAME: vault:databases/data/psql/odp/uranium/writer#db.username
+ODP_URANIUM_PASSWORD: vault:databases/data/psql/odp/uranium/writer#db.password
+
+ODP_WOLFRAMIUM_USERNAME: vault:databases/data/psql/odp/wolframium/writer#db.username
+ODP_WOLFRAMIUM_PASSWORD: vault:databases/data/psql/odp/wolframium/writer#db.password
+
+ODP_SILANE_USERNAME: vault:databases/data/psql/odp/silane/writer#db.username
+ODP_SILANE_PASSWORD: vault:databases/data/psql/odp/silane/writer#db.password

@@ -1,0 +1,49 @@
+name: glycine_person_address
+description: 'Stores the latest legal addresses on a person level – there is a unique constraint on (person_id, type). Contains address data and address validation info.'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: 'Primary key for the table, UUID of the legal address submission row'
+- name: created
+  description: 'Timestamp when the row was created'
+- name: updated
+  description: 'Timestamp when the row was updated'
+- name: person_id
+  description: 'UUID of the person entity in N26 (user, child, etc.)'
+- name: type
+  description: 'The type of the stored address. Possible values {RESIDENCE, DOMICILE, SHIPPING, BUSINESS}'
+- name: country_code_iso3
+  description: 'ISO3 code of the country of submitted address'
+- name: zip_code
+  description: 'Submitted address zip code'
+- name: city
+  description: 'Submitted address city'
+- name: street
+  description: 'Submitted address street'
+- name: house_number
+  description: 'Submitted address house number'
+- name: additional_information
+  description: 'Submitted address additional information'
+- name: is_co_address
+  description: 'Determines whether an address has additional c/o info'
+- name: validation_status
+  description: 'Address validation status. Possible values {FORMAT_INVALID, FORMAT_VALID}'
+- name: validated_at
+  description: 'Timestamp when the address was validated'
+- name: collected_at
+  description: 'Timestamp when the address data was initially collected (= created)'
+- name: changed_at
+  description: 'imestamp when the address data was last changed (= updated)'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

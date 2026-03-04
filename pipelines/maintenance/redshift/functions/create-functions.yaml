@@ -1,0 +1,18 @@
+name: Redshift_Functions
+tags:
+  - Maintenance
+description: Create user functions in Redshift.
+regions:
+  - fra
+
+jobs:
+  create-functions:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - create_hex_to_int64.sql
+        - create_pb_transaction_embargo__reason_for_hit_filter.sql

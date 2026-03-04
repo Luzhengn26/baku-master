@@ -1,0 +1,177 @@
+name: Workday_People_Training_Content
+schedule: "10 4 * * *"
+owner: pa@n26.com
+tags:
+  - Import
+  - S3
+  - Analytics
+  - Workday Training
+  - CSV
+description:
+  Import Workday People Team Employee Training Content files from S3 to DWH.
+regions:
+  - fra
+
+resources:
+  cpu: 320m
+  memory: 252Mi
+jobs:
+  create-workday-training-content-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_workday_training_content_table.sql.jinja2
+        - templates/create_workday_training_content_view.sql.jinja2
+      template_variables:
+        table_name: workday_training_content_raw
+        view_name: workday_training_content
+
+  extract-workday-training-content-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: workday_training_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*wdl_content_\\d{14}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-workday-training-content-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-workday-training-content-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Workday_People_Training_Content
+      source_job_name:
+        - extract-workday-training-content-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - learning_content
+          - access_type
+          - availability_status
+          - content_provider
+          - learning_content_type
+          - created_by_worker
+          - inactive_status
+          - instructors
+          - instructor_type
+          - language
+          - learning_assessors
+          - primary_location
+          - rating
+          - skill_level
+          - topic
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: ""
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - learning_content
+          - access_type
+          - availability_status
+          - content_provider
+          - learning_content_type
+          - created_by_worker
+          - inactive_status
+          - instructors
+          - instructor_type
+          - language
+          - learning_assessors
+          - primary_location
+          - rating
+          - skill_level
+          - topic
+          - batch_id
+          - etl_source_file
+
+  import-workday-training-content-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-workday-training-content-table
+      - extract-workday-training-content-files
+      - transform-workday-training-content-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: workday_training_content_raw
+      manifest_path: workday-training/Workday_People_Training_Content/import-workday-training-content-files-to-redshift/manifest
+      source_pipeline_name: Workday_People_Training_Content
+      source_job_name: transform-workday-training-content-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - learning_content
+        - access_type
+        - availability_status
+        - content_provider
+        - learning_content_type
+        - created_by_worker
+        - inactive_status
+        - instructors
+        - instructor_type
+        - language
+        - learning_assessors
+        - primary_location
+        - rating
+        - skill_level
+        - topic
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF8
+        compression: GZIP

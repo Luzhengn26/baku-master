@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.plumbum_kyc_embargo CASCADE;
+
+CREATE VIEW public.plumbum_kyc_embargo AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    status,
+    kyc_type,
+    user_id,
+    reason_for_hit,
+    --info4c_row,
+    --raw_message,
+    --notes,
+    --reviewer,
+    --watchlist_entries,
+    etl_updated
+FROM etl_reporting.plumbum_kyc_embargo
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.plumbum_kyc_embargo OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.plumbum_kyc_embargo TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.plumbum_kyc_embargo
+ORDER BY 1 LIMIT 0;

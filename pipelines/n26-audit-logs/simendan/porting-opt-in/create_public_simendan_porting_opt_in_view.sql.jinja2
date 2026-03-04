@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.simendan_porting_opt_in CASCADE;
+
+CREATE VIEW public.simendan_porting_opt_in AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    phone_number_id,
+    phone_number,
+    esim_id,
+    requested_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_porting_opt_in
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_porting_opt_in OWNER TO {{ default_owner }};

@@ -1,0 +1,5 @@
+# Environment
+env/
+venv/
+config.ini
+*.csv

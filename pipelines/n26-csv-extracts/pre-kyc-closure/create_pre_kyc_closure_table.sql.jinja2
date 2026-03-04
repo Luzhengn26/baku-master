@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    user_id                    VARCHAR(36),
+    first_name                 VARCHAR(512),
+    last_name                  VARCHAR(512),
+    birth_date                 TIMESTAMP,
+    email                      VARCHAR(512),
+    gender                     VARCHAR(16),
+    zip_code                   VARCHAR(16),
+    city                       VARCHAR(512),
+    street                     VARCHAR(512),
+    house_number_block         VARCHAR(512),
+    country_tnc_legal          VARCHAR(10),
+    legal_entity               VARCHAR(10),
+    language                   VARCHAR(10),
+    signup_completed_timestamp TIMESTAMP,
+    email_confirm_group        VARCHAR(512),
+    email_confirmed_timestamp  TIMESTAMP,
+    nationality                VARCHAR(10),
+    newsletter_opt_in          BOOLEAN,
+    rk                         INTEGER,
+    batch_id                   VARCHAR(36) NOT NULL,
+    etl_updated                TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file            VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

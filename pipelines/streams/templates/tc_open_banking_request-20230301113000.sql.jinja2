@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }}  (
+    shard_id        CHARACTER VARYING(20) NOT NULL ENCODE BYTEDICT,
+    sequence_number CHARACTER VARYING(56) NOT NULL ENCODE ZSTD,
+    type            CHARACTER VARYING(100) ENCODE ZSTD,
+    interface       CHARACTER VARYING(8) ENCODE ZSTD,
+    user_id         CHARACTER VARYING(36) ENCODE ZSTD,
+    tpp_name        CHARACTER VARYING(64) ENCODE ZSTD,
+    tpp_role        CHARACTER VARYING(4) ENCODE ZSTD,
+    seconds         BIGINT ENCODE AZ64,
+    nanos           BIGINT ENCODE AZ64,
+    status_code     INTEGER ENCODE ZSTD,
+    error_message   CHARACTER VARYING(512) ENCODE ZSTD,
+    request_id      CHARACTER VARYING(36) ENCODE ZSTD,
+    batch_id        VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH,
+    PRIMARY KEY (shard_id, sequence_number)
+)
+DISTKEY (sequence_number)
+COMPOUND SORTKEY (sequence_number, etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }}  OWNER TO data_admin;
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    etl_updated,
+    type,
+    interface,
+    user_id,
+    tpp_name,
+    tpp_role,
+    seconds,
+    nanos,
+    status_code,
+    error_message,
+    request_id,
+    shard_id,
+    sequence_number
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} TO {{ reader }};
+{% endfor %}

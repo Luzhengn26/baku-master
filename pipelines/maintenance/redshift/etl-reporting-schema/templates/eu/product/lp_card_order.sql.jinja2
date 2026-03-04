@@ -1,0 +1,81 @@
+DROP VIEW IF EXISTS etl_reporting.lp_card_order CASCADE;
+
+CREATE VIEW etl_reporting.lp_card_order  AS
+SELECT
+    lp.id::VARCHAR(128),
+    cmd_user.user_created,
+    lp.order_id::VARCHAR(256),
+    NULL AS card_id,
+    lp.order_status::VARCHAR(128),
+    lp.delivery_mode::VARCHAR(128),
+    lp.reissue_reason::VARCHAR(128),
+    lp.price_override::NUMERIC(18, 0),
+    lp.created::TIMESTAMP WITHOUT TIME ZONE,
+    lp.updated::TIMESTAMP WITHOUT TIME ZONE,
+    NULL AS replace_card_id,
+    NULL AS card_design,
+    lp.hydra_card_id::VARCHAR(256),
+    lp.physical_card_design::VARCHAR(256),
+    lp.physical_card_type::VARCHAR(256),
+    lp.order_requested_date::TIMESTAMP WITHOUT TIME ZONE,
+    lp.base_price::NUMERIC(12, 2),
+    lp.issue_price::NUMERIC(12, 2),
+    lp.incident_description::VARCHAR(1024),
+    lp.incident_location,
+    lp.created_at::TIMESTAMP WITHOUT TIME ZONE,
+    lp.card_country::VARCHAR(256),
+    lp.delivery_price::NUMERIC(12, 2),
+    lp.user_id::VARCHAR(256),
+    lp.initial_reissue_reason::VARCHAR(256),
+    lp.issued_by::VARCHAR(256),
+    lp.user_membership_id::VARCHAR(256),
+
+    lp.etl_updated
+FROM etl_reporting.product_cardorder AS lp
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON lp.user_id = cmd_user.id
+WHERE lp.created > '2023-06-12'
+
+
+UNION ALL
+
+SELECT
+    depr.id,
+    depr.user_created,
+    depr.order_id,
+    depr.card_id,
+    depr.order_status,
+    depr.delivery_mode,
+    depr.reissue_reason,
+    depr.price_override,
+    depr.created,
+    depr.updated,
+    depr.replace_card_id,
+    depr.card_design,
+    depr.hydra_card_id,
+    depr.physical_card_design,
+    depr.physical_card_type,
+    depr.order_requested_date,
+    depr.base_price,
+    depr.issue_price,
+    depr.incident_description,
+    depr.incident_location,
+    depr.created_at,
+    depr.card_country,
+    depr.delivery_price,
+    depr.user_id,
+    depr.initial_reissue_reason,
+    depr.issued_by,
+    depr.user_membership_id,
+
+    depr.etl_updated
+FROM etl_reporting_depr.lp_card_order AS depr
+WHERE depr.created <= '2023-06-12'
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lp_card_order OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lp_card_order TO {{ reader }};
+{%- endfor %}

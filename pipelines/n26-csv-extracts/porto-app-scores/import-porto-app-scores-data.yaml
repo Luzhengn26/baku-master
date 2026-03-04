@@ -1,0 +1,175 @@
+name: Import_Porto_App_Scores_Data
+owner: ds-credit@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - porto_app_scores
+description: Import delimiter separated files for table porto_app_scores from s3:/n26-live-global-sagemaker/data_science/porto/backfill/*.csv.gz
+regions:
+  - fra
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_porto_app_scores_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: porto_app_scores_raw
+        view_schema: etl_reporting
+        view_name: porto_app_scores
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: sagemaker_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/data_science/porto/backfill/.*.csv.gz$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Porto_App_Scores_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - user_id
+          - instrument_id
+          - credit_creation_date
+          - product_flag
+          - tnc_country
+          - pd
+          - rating_class
+          - calibration_alpha
+          - calibration_beta
+          - pd_wo_smoothing
+          - rating_class_wo_smoothing
+          - calibration_alpha_wo_smoothing
+          - calibration_beta_wo_smoothing
+          - model_name
+          - model_version
+          - created
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - user_id
+          - instrument_id
+          - credit_creation_date
+          - product_flag
+          - tnc_country
+          - pd
+          - rating_class
+          - calibration_alpha
+          - calibration_beta
+          - pd_wo_smoothing
+          - rating_class_wo_smoothing
+          - calibration_alpha_wo_smoothing
+          - calibration_beta_wo_smoothing
+          - model_name
+          - model_version
+          - created
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: porto_app_scores_raw
+      manifest_path: Import_Porto_App_Scores_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Porto_App_Scores_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 5000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - user_id
+        - instrument_id
+        - credit_creation_date
+        - product_flag
+        - tnc_country
+        - pd
+        - rating_class
+        - calibration_alpha
+        - calibration_beta
+        - pd_wo_smoothing
+        - rating_class_wo_smoothing
+        - calibration_alpha_wo_smoothing
+        - calibration_beta_wo_smoothing
+        - model_name
+        - model_version
+        - created
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP

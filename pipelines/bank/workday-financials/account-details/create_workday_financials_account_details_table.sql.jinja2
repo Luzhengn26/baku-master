@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    ledger_account_code                         INTEGER,
+    ledger_account_name                         VARCHAR(200),
+    ledger_account_type                         VARCHAR(40),
+    account_set_code                            VARCHAR(40),
+    account_set_name                            VARCHAR(200),
+    active                                      VARCHAR(3),
+    parent_ledger_account_summary_code          VARCHAR(40),
+    parent_ledger_account_summary_name          VARCHAR(200),
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                             VARCHAR(256),
+    etl_updated                                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

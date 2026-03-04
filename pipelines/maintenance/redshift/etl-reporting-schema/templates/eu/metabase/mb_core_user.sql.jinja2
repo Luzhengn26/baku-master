@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.mb_core_user CASCADE;
+
+CREATE VIEW etl_reporting.mb_core_user AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    email,
+    first_name,
+    last_name,
+    date_joined,
+    last_login,
+    is_superuser,
+    is_active,
+    is_qbnewb,
+    null AS google_auth,
+    null AS ldap_auth,
+    login_attributes,
+    updated_at,
+    sso_source,
+    locale
+FROM etl_reporting.metabase_core_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mb_core_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mb_core_user TO {{ reader }};
+{%- endfor %}

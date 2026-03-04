@@ -1,0 +1,59 @@
+DROP VIEW IF EXISTS public.salesforce_livechatbutton CASCADE;
+
+CREATE VIEW public.salesforce_livechatbutton AS
+SELECT
+    --id,
+    --is_deleted,
+    --developer_name,
+    --language,
+    --master_label,
+    --created_date,
+    --created_by_id,
+    --last_modified_date,
+    --last_modified_by_id,
+    --system_modstamp,
+    --skill_id,
+    --site_id,
+    --online_image_id,
+    --offline_image_id,
+    --chat_page_id,
+    --prechat_form_page_id,
+    --prechat_form_url,
+    --postchat_page_id,
+    --postchat_url,
+    --routing_type,
+    --push_timeout,
+    --has_queue,
+    --per_agent_queue_length,
+    --overall_queue_length,
+    --window_language,
+    --type,
+    --is_active,
+    --options_is_invite_auto_remove,
+    --options_has_invite_after_accept,
+    --options_has_invite_after_reject,
+    --options_has_reroute_declined_request,
+    --options_is_auto_accept,
+    --options_has_chasitor_idle_timeout,
+    --time_to_remove_invite,
+    --animation,
+    --invite_start_position,
+    --invite_end_position,
+    --invite_image_id,
+    --auto_greeting,
+    --custom_agent_name,
+    --number_of_rerouting_attempts,
+    --chasitor_idle_timeout,
+    --chasitor_idle_timeout_warning,
+    --queue_id,
+    --routing_configuration_id,
+    --is_routing_flow_enabled,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_livechatbutton
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_livechatbutton OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_livechatbutton TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.peppermint_question CASCADE;
+
+CREATE VIEW public.peppermint_question AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    questionnaire_id,
+    type,
+    name,
+    search_enabled,
+    image_url,
+    display_config,
+    display_order,
+    answer_options_order,
+    variation,
+    title_translation_key,
+    subtitle_translation_key,
+    footnote_translation_key,
+    hint_translation_key,
+    created,
+    updated
+FROM etl_reporting.peppermint_question
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.peppermint_question OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.peppermint_question TO {{ reader }};
+{%- endfor %}

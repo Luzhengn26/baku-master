@@ -1,0 +1,360 @@
+name: Salesforce_N26escalation__C
+schedule: 37 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "n26escalation__c" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 240Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_n26escalation__c_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_n26escalation__c_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting
+        view_name: salesforce_n26escalation__c
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: OwnerId
+          alias: owner_id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: Name
+          alias: name
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: LastActivityDate
+          alias: last_activity_date
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: Account__c
+          alias: account_c
+        - name: Confirmation_Language__c
+          alias: confirmation_language_c
+        - name: Details__c
+          alias: details_c
+        - name: Escalation_Subject__c
+          alias: escalation_subject_c
+        - name: Has_Balance__c
+          alias: has_balance_c
+        - name: Origin__c
+          alias: origin_c
+        - name: Related_Case__c
+          alias: related_case_c
+        - name: Related_Contact__c
+          alias: related_contact_c
+        - name: Status__c
+          alias: status_c
+        - name: Transaction_Amount__c
+          alias: transaction_amount_c
+        - name: Transaction_Id__c
+          alias: transaction_id_c
+        - name: Dash_Link__c
+          alias: dash_link_c
+        - name: Justification__c
+          alias: justification_c
+        - name: Created_by_Current_user__c
+          alias: created_by_current_user_c
+        - name: AR_Response_Code__c
+          alias: ar_response_code_c
+        - name: Authorization_Date__c
+          alias: authorization_date_c
+        - name: Balance_Date__c
+          alias: balance_date_c
+        - name: Balance_End_Date__c
+          alias: balance_end_date_c
+        - name: Balance_Start_Date__c
+          alias: balance_start_date_c
+        - name: Checkboxes_Checked__c
+          alias: checkboxes_checked_c
+        - name: Creditor_ID__c
+          alias: creditor_id_c
+        - name: First_Name_Change__c
+          alias: first_name_change_c
+        - name: KYC_Fail_Reason__c
+          alias: kyc_fail_reason_c
+        - name: Last_Name_Change__c
+          alias: last_name_change_c
+        - name: Nationality_Change__c
+          alias: nationality_change_c
+        - name: New_IBAN__c
+          alias: new_iban_c
+        - name: Old_IBAN__c
+          alias: old_iban_c
+        - name: POP_Reason__c
+          alias: pop_reason_c
+        - name: Payment_Reference_Number__c
+          alias: payment_reference_number_c
+        - name: Presentment_Date__c
+          alias: presentment_date_c
+        - name: Refund_Amount__c
+          alias: refund_amount_c
+        - name: Refund_Date__c
+          alias: refund_date_c
+        - name: Escalation_Type__c
+          alias: escalation_type_c
+        - name: TW_POP_Reason__c
+          alias: tw_pop_reason_c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: n26escalation__c
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_N26escalation__C
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.OwnerId
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastActivityDate
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.Account__c
+        - row_data.Confirmation_Language__c
+        - row_data.Details__c
+        - row_data.Escalation_Subject__c
+        - row_data.Has_Balance__c
+        - row_data.Origin__c
+        - row_data.Related_Case__c
+        - row_data.Related_Contact__c
+        - row_data.Status__c
+        - row_data.Transaction_Amount__c
+        - row_data.Transaction_Id__c
+        - row_data.Dash_Link__c
+        - row_data.Justification__c
+        - row_data.Created_by_Current_user__c
+        - row_data.AR_Response_Code__c
+        - row_data.Authorization_Date__c
+        - row_data.Balance_Date__c
+        - row_data.Balance_End_Date__c
+        - row_data.Balance_Start_Date__c
+        - row_data.Checkboxes_Checked__c
+        - row_data.Creditor_ID__c
+        - row_data.First_Name_Change__c
+        - row_data.KYC_Fail_Reason__c
+        - row_data.Last_Name_Change__c
+        - row_data.Nationality_Change__c
+        - row_data.New_IBAN__c
+        - row_data.Old_IBAN__c
+        - row_data.POP_Reason__c
+        - row_data.Payment_Reference_Number__c
+        - row_data.Presentment_Date__c
+        - row_data.Refund_Amount__c
+        - row_data.Refund_Date__c
+        - row_data.Escalation_Type__c
+        - row_data.TW_POP_Reason__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_n26escalation__c_20230418190000_landing
+      manifest_path: salesforce/Salesforce_N26escalation__C/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_N26escalation__C
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - OwnerId
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastActivityDate
+      - LastViewedDate
+      - LastReferencedDate
+      - Account__c
+      - Confirmation_Language__c
+      - Details__c
+      - Escalation_Subject__c
+      - Has_Balance__c
+      - Origin__c
+      - Related_Case__c
+      - Related_Contact__c
+      - Status__c
+      - Transaction_Amount__c
+      - Transaction_Id__c
+      - Dash_Link__c
+      - Justification__c
+      - Created_by_Current_user__c
+      - AR_Response_Code__c
+      - Authorization_Date__c
+      - Balance_Date__c
+      - Balance_End_Date__c
+      - Balance_Start_Date__c
+      - Checkboxes_Checked__c
+      - Creditor_ID__c
+      - First_Name_Change__c
+      - KYC_Fail_Reason__c
+      - Last_Name_Change__c
+      - Nationality_Change__c
+      - New_IBAN__c
+      - Old_IBAN__c
+      - POP_Reason__c
+      - Payment_Reference_Number__c
+      - Presentment_Date__c
+      - Refund_Amount__c
+      - Refund_Date__c
+      - Escalation_Type__c
+      - TW_POP_Reason__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_n26escalation__c_20230418190000
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      sql_template_paths:
+      - create_public_salesforce_n26escalation__c_view.sql.jinja2
+      run_mode: on-change

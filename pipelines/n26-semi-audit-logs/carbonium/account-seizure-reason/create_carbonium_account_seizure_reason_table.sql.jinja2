@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS etl_reporting_depr.{{ table_name }} (
+    account_id          VARCHAR(64),
+    seizure_reason_id   VARCHAR(64),
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (account_id)
+SORTKEY (account_id, updated);
+
+ALTER TABLE etl_reporting_depr.{{ table_name }} OWNER TO {{ default_owner }};

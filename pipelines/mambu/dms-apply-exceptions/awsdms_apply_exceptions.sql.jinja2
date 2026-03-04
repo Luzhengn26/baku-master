@@ -1,0 +1,40 @@
+/*
+https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TaskSettings.ControlTable.html
+
+awsdms_control.awsdms_apply_exceptions
+
+TASK_NAME   nvchar          The name of the AWS DMS task.
+TABLE_OWNER nvchar          The table owner.
+TABLE_NAME  nvchar          The table name.
+ERROR_TIME  timestamp       The time the exception (error) occurred.
+STATEMENT   nvchar          The statement that was being run when the error occurred.
+ERROR       nvchar          The error name and description.
+
+ */
+
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+(
+    task_name           VARCHAR(64),
+    table_owner         VARCHAR(64),
+    table_name          VARCHAR(64),
+    error_time          TIMESTAMP,
+    statement           VARCHAR(512),
+    error               VARCHAR(512),
+    batch_id            VARCHAR(36),
+    etl_updated         TIMESTAMP DEFAULT SYSDATE
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.tourmaline_quote_status CASCADE;
+
+CREATE VIEW public.tourmaline_quote_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    status,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.tourmaline_quote_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tourmaline_quote_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tourmaline_quote_status TO {{ reader }};
+{%- endfor %}

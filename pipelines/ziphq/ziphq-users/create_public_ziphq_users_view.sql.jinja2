@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.ziphq_users CASCADE;
+
+CREATE VIEW public.ziphq_users AS
+SELECT
+    id                    ,
+    type                  ,
+    is_active             ,
+    -- first_name            ,
+    -- last_name             ,
+    -- email                 ,
+    department            ,
+    subsidiary            ,
+    -- manager               ,
+    sso_enforced          ,
+    -- groups                ,
+    -- external_data         ,
+    -- roles                 ,
+    -- attributes            ,
+    batch_id              ,
+    etl_source_file       ,
+    etl_updated
+FROM etl_reporting.ziphq_users
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ziphq_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ziphq_users TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,60 @@
+DROP VIEW IF EXISTS etl_reporting.w_space_aud CASCADE;
+
+CREATE VIEW etl_reporting.w_space_aud AS
+WITH entire_history AS (
+    SELECT
+        wolf.id,
+        wolf.audit_rev_timestamp AS rev_timestamp,
+        wolf.user_id,
+        wolf.account_id,
+        wolf.space_name,
+        wolf.image_id,
+        wolf.is_primary,
+        wolf.status,
+        wolf.time_bucket,
+        wolf.is_locked,
+        NULL AS is_hidden_from_balance
+    FROM etl_reporting.wolframium_space_audit_log AS wolf
+    WHERE wolf.audit_rev_timestamp >= '2023-06-01'
+
+    UNION ALL
+
+    SELECT
+        wolf_aud.id,
+        wolf_aud.rev_timestamp,
+        u.id AS user_id,
+        wolf_aud.account_id,
+        wolf_aud.space_name,
+        wolf_aud.image_id,
+        wolf_aud.is_primary,
+        wolf_aud.status,
+        wolf_aud.time_bucket,
+        wolf_aud.is_locked,
+        wolf_aud.is_hidden_from_balance
+    FROM etl_reporting_depr.w_space_aud AS wolf_aud
+    LEFT JOIN etl_reporting.cmd_users AS u
+        ON wolf_aud.user_created = u.user_created
+    WHERE wolf_aud.rev_timestamp < '2023-06-01'
+)
+
+SELECT
+    id,
+    rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(rev_timestamp) OVER(PARTITION BY id ORDER BY rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    user_id,
+    account_id,
+    space_name,
+    image_id,
+    is_primary,
+    status,
+    time_bucket,
+    is_locked,
+    is_hidden_from_balance
+FROM entire_history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.w_space_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.w_space_aud TO {{ reader }};
+{%- endfor %}

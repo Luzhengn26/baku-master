@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.pa_paccount_aud CASCADE;
+CREATE VIEW public.pa_paccount_aud AS
+SELECT
+    rev_timestamp,
+    end_timestamp,
+    created_raw,
+    account_id,
+    active,
+    allowance_cents,
+    updated
+FROM etl_reporting.pa_paccount_aud
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pa_paccount_aud OWNER TO {{ default_owner }};
+{% for reader in default_view_readers %}
+GRANT SELECT ON public.pa_paccount_aud TO {{ reader }};
+{%- endfor %}

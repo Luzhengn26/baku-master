@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    group_page_id INTEGER NOT NULL,
+    person_id     INTEGER NOT NULL,
+    datasource_id INTEGER,
+    insert_date   TIMESTAMP,
+    update_date   TIMESTAMP,
+
+    batch_id      TEXT,
+    etl_updated   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (person_id)
+SORTKEY (person_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

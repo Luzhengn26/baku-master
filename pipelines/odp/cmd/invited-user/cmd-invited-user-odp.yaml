@@ -1,0 +1,228 @@
+name: ODP_Customer_Invited_User
+tags:
+  - Import
+  - RDBMS
+  - CMD
+  - ODP
+  - GDPR
+description: Load CMD's invited_user table into ODP
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+
+jobs:
+  extract-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: redshift_dwh
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: cmd_invited_user
+        source_columns:
+          - contact_type
+          - country
+          - created
+          - invitation_status
+          - invited_contact_bigint
+          - invited_date
+          - referral_user_created
+          - reward_amount_cents
+          - reward_id
+          - rewarded
+          - token
+          - token_type
+          - updated
+          - user_created
+          - user_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_interval_seconds: 600
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+        - extract-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: ODP_Customer_Invited_User
+      source_job_name:
+        - extract-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - contact_type
+          - country
+          - created
+          - invitation_status
+          - invited_contact_bigint
+          - invited_date
+          - referral_user_created
+          - reward_amount_cents
+          - reward_id
+          - rewarded
+          - token
+          - token_type
+          - updated
+          - user_created
+          - user_id
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - contact_type
+          - country
+          - created
+          - invitation_status
+          - invited_contact_bigint
+          - invited_date
+          - referral_user_created
+          - reward_amount_cents
+          - reward_id
+          - rewarded
+          - token
+          - token_type
+          - updated
+          - user_created
+          - user_id
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_cmd
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_cmd_invited_user_table.sql.jinja2
+      template_variables:
+        table_schema: cmd
+        table_name: invited_user
+        source_pkeys:
+          - invited_contact_bigint
+        source_event_ts_column: created
+
+  create-table-partitions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: odp_cmd
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: cmd
+        table_name: invited_user
+        partition_column: created
+        partition_premake: 12
+        partition_start: '2014-09-30'
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_cmd
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_invited_user_public_view.sql.jinja2
+      template_variables:
+        table_schema: cmd
+        table_name: invited_user
+        public_schema: cmd_public
+        view_name: invited_user
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - create-table-partitions
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_cmd
+    params:
+      schema_name: cmd
+      table_name: invited_user
+      source_pipeline_name: ODP_Customer_Invited_User
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: merge
+      sort_column: updated
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - contact_type
+        - country
+        - created
+        - invitation_status
+        - invited_contact_bigint
+        - invited_date
+        - referral_user_created
+        - reward_amount_cents
+        - reward_id
+        - rewarded
+        - token
+        - token_type
+        - updated
+        - user_created
+        - user_id
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

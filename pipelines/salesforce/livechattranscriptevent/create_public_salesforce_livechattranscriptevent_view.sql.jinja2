@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.salesforce_livechattranscriptevent CASCADE;
+
+CREATE VIEW public.salesforce_livechattranscriptevent AS
+SELECT
+    id,
+    is_deleted,
+    --name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    last_viewed_date,
+    last_referenced_date,
+    --live_chat_transcript_id,
+    --type,
+    agent_id,
+    "time", -- noqa: L059
+    --detail,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_livechattranscriptevent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_livechattranscriptevent OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_livechattranscriptevent TO {{ reader }};
+{%- endfor %}

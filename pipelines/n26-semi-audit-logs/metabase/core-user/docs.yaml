@@ -1,0 +1,51 @@
+name: metabase_core_user
+description: This table contains all metadata on all Metabase instances' users.
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: email
+  description: Email used by user to log in to the Metabase instance at hand
+- name: first_name
+  description: User's first name
+- name: last_name
+  description: User's last name
+- name: date_joined
+  description: Date when user joined Metabase
+- name: last_login
+  description: Last login in Metabase
+- name: is_superuser
+  description: Boolean (True/False) value indicating if a user has Admin privileges.
+- name: is_active
+  description: Boolean (True/False) value indicating a user's activity status
+- name: reset_triggered
+  description: Timestamp when the user triggered a password reset
+- name: is_qbnewb
+  description: Boolean (True/False) value indicating if a user is new to the query
+    builder. False if they have used it before or dismissed the intro guide.
+- name: login_attributes
+  description: JSON serialized map with attributes used for row level permissions
+- name: updated_at
+  description: When was the last time the user's data was updated
+- name: sso_source
+  description: String to indicate the SSO backend the user is from
+- name: locale
+  description: Preferred ISO locale (language/country) code, e.g. "en" or "en-US",
+    for this User. Overrides site default.
+- name: is_datasetnewb
+  description: Boolean (True/False) value indicating if a user is new to the dataset
+    builder. False if they have used it before or dismissed the intro guide.
+- name: settings
+  description: JSON serialized map with user-specific settings
+- name: type
+  description: The type of user, which determines how they behave in certain edge
+    cases
+- name: entity_id
+  description: ID of the entity this User is associated with
+- name: deactivated_at
+  description: Timestamp when this user was deactivated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

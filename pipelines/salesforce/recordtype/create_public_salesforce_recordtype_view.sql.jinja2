@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.salesforce_recordtype CASCADE;
+
+CREATE VIEW public.salesforce_recordtype AS
+SELECT
+    id,
+    name,
+    developer_name,
+    namespace_prefix,
+    description,
+    business_process_id,
+    sobject_type,
+    is_active,
+    is_person_type,
+    created_by_id,
+    created_date,
+    last_modified_by_id,
+    last_modified_date,
+    system_modstamp,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_recordtype
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_recordtype OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_recordtype TO {{ reader }};
+{%- endfor %}

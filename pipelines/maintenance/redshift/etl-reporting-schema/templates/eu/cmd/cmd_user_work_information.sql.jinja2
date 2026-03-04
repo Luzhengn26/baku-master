@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_work_information CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_user_work_information AS
+SELECT
+    id,
+    created,
+    updated,
+    user_id,
+    country,
+    region,
+    ateco_code
+FROM etl_reporting.customer_user_work_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_work_information OWNER TO {{ default_owner }};

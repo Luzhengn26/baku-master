@@ -1,0 +1,39 @@
+DROP VIEW IF EXISTS public.np_incoming_credit CASCADE;
+
+CREATE VIEW public.np_incoming_credit AS
+SELECT
+    id,
+    created,
+    updated,
+    --creditor_iban,
+    creditor_bic,
+    --debtor_iban,
+    debtor_bic,
+    --debtor_name,
+    cast(amount * 100 AS BIGINT) AS amount_cents,
+    --reference_text,
+    settlement_date,
+    transaction_id,
+    --creditor_name,
+    status,
+    sepa_transaction_id,
+    --debtor_address_country,
+    --debtor_address_line1,
+    --debtor_address_line2,
+    rejection_reason,
+    account_audit_id,
+    purpose_code,
+    operation_id,
+    suspension_reason,
+    batch_ref,
+    --clearer_created,
+    --member_ids,
+    etl_updated
+FROM etl_reporting.neptunium_incoming_credit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.np_incoming_credit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.np_incoming_credit TO {{ reader }};
+{%- endfor %}

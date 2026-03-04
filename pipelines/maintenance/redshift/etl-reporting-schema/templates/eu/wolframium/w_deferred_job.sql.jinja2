@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.w_deferred_job CASCADE;
+
+CREATE VIEW etl_reporting.w_deferred_job  AS
+SELECT
+    w_.audit_rev_timestamp,
+    w_.audit_operation,
+
+    w_.id,
+    w_.created::TIMESTAMP WITH TIME ZONE,
+    w_.updated::TIMESTAMP WITH TIME ZONE,
+    w_.status::VARCHAR(256),
+    w_.type,
+    w_.attempt_count,
+
+    w_.etl_updated
+FROM etl_reporting.wolframium_deferred_job AS w_
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.w_deferred_job OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.w_deferred_job TO {{ reader }};
+{%- endfor %}

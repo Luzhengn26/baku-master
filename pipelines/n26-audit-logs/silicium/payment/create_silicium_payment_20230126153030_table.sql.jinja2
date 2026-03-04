@@ -1,0 +1,58 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    id                    VARCHAR(64),
+    created               TIMESTAMPTZ,
+    updated               TIMESTAMPTZ,
+    status                VARCHAR(256),
+    type                  VARCHAR(128),
+    amount                NUMERIC(30, 2),
+    currency              VARCHAR(128),
+    reference_text        VARCHAR(256),
+    customer_user_id      VARCHAR(64),
+    customer_account_id   VARCHAR(64),
+    creditor_iban         VARCHAR(256),
+    creditor_bic          VARCHAR(256),
+    creditor_name         VARCHAR(256),
+    debtor_iban           VARCHAR(256),
+    debtor_bic            VARCHAR(256),
+    debtor_name           VARCHAR(256),
+    debtor_address_line1  VARCHAR(512),
+    debtor_address_line2  VARCHAR(512),
+    debtor_country        VARCHAR(2),
+    processing_date       DATE,
+    reversal_id           VARCHAR(64),
+    scheme_transaction_id VARCHAR(256),
+    external_id           VARCHAR(64),
+    space_member_list     VARCHAR(512),
+    ach                   VARCHAR(32),
+    product               VARCHAR(32),
+    ach_reference_id      VARCHAR(64),
+
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.cn_rule_pending_certification CASCADE;
+
+CREATE VIEW public.cn_rule_pending_certification  AS
+SELECT
+    cn.audit_rev_timestamp,
+    cn.audit_operation,
+
+    cn.id,
+    cn.rule_id,
+    cn.type,
+    cn.created,
+    cn.updated,
+    cn.user_id,
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_rule_pending_certification AS cn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cn_rule_pending_certification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cn_rule_pending_certification TO {{ reader }};
+{%- endfor %}

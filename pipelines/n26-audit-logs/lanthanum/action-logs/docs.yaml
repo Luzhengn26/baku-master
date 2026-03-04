@@ -1,0 +1,49 @@
+name: lanthanum_action_logs
+description: Shows the dunning user journey of each customer
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: year_month
+  description: ''
+- name: action_log_id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: arrears_id
+  description: Uniquely identifies each arrears case for individual uses. Use this
+    column to join with lanthanum_arrears, using the namesake column
+- name: actions_id
+  description: ''
+- name: content
+  description: ''
+- name: user_id
+  description: Customer's user_id
+- name: dunning_process_id
+  description: Can be joined with dunning_process_id in lanthanum_dunning_process
+- name: current_balance_in_arrears_amount
+  description: ''
+- name: current_balance_in_arrears_currency
+  description: Currency
+- name: created_at
+  description: Timestamp of when the action occured
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: action_id
+  description: Stage of dunning process that a user has entered
+- name: current_balance_in_arrears_amount_cents
+  description: Amount of money that a customer has exceeded their allowed balance
+    (default 0 or overdraft amount)
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

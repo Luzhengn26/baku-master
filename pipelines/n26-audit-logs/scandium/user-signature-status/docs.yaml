@@ -1,0 +1,38 @@
+name: scandium_user_signature_status
+description: Tracks whether a user has to do eSignature for signup or not.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key of rows in this table
+- name: created
+  description: Time stamp for when row is added to table
+- name: updated
+  description: Time stamp for when row is updated in a a table
+- name: user_id
+  description: Unique identifier for the user
+- name: signature_status
+  description: One of REQUIRED, NOT_REQUIRED, SKIPPED
+- name: user_agent
+  description: App version used by the user for signup
+- name: country
+  description: Legal country of the user
+- name: action
+  description: Always SIGNUP
+- name: signature_version
+  description: Either 1, 2 or 3. Depending on the app version different eSignature
+    features are available (3 being the full feature set)
+- name: last_known_error
+  description: An error description if something went wrong during eSignature
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

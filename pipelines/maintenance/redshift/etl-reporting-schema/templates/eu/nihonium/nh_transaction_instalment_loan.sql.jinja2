@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS etl_reporting.nh_transaction_instalment_loan CASCADE;
+
+CREATE VIEW etl_reporting.nh_transaction_instalment_loan AS
+SELECT
+    id,
+    user_id,
+    transaction_id,
+    amount,
+    merchant_name,
+    transaction_date,
+    created,
+    updated,
+    loan_id,
+    currency,
+    merchant_category,
+    loan_status,
+    completed_date,
+    approved_date,
+    disbursement_date,
+    pending_amount,
+    --written_off_date,
+    --account_id,
+    NULL AS merchant_logo,
+    batch_id,
+    etl_updated
+FROM etl_reporting.nihonium_transactioninstalmentloan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.nh_transaction_instalment_loan OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.nh_transaction_instalment_loan TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,40 @@
+name: metabase_pulse_card
+description: This table contains metadata on pulses stored on Metabase, which will
+  be discontinued by dashboard subscriptions soon. Unclear if this table will contain
+  metadata related to those then.
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: pulse_id
+  description: Unique identifier for the pulse
+- name: card_id
+  description: Unique identifier for the card. Joinable to metabase_report_card
+- name: position
+  description: Numeric position of the card within the pulse. Determines the order
+    in which cards appear in the pulse output.
+- name: include_csv
+  description: Boolean value if the pulse outputs a CSV file
+- name: include_xls
+  description: Boolean value if the pulse outputs an XLS file
+- name: dashboard_card_id
+  description: Identifier of the dashboard card associated with this pulse card, if
+    applicable.
+- name: entity_id
+  description: Unique identifier of the pulse card entity. Used internally by Metabase
+    for cross-references and embedding.
+- name: format_rows
+  description: ''
+- name: pivot_results
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: is_format_rows
+  description: Boolean flag indicating whether the rows of this pulse card should
+    be formatted before sending.
+- name: is_pivot_results
+  description: Boolean flag indicating whether the results of this pulse card should
+    be pivoted before sending.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,35 @@
+name: hollandium_account
+description: Table contains information about user accounts for iDEAL profile linking.
+  This information comes from Carbonium.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique account identifier.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: iban
+  description: Account IBAN.
+- name: status
+  description: Account status.
+- name: type
+  description: Account type (CURRENT, SAVINGS, DEPRECATED_SHARED_SPACE, etc).
+- name: members
+  description: User Ids of the members in this account.
+- name: is_preferred
+  description: Reflects if it is set as preferred account for the user's profile on
+    iDEAL's side.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

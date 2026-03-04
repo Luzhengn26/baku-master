@@ -1,0 +1,14 @@
+INSERT INTO sys.stl_wlm_rule_action_hist
+SELECT
+    stl.userid,
+    stl.query,
+    stl.service_class,
+    stl.rule,
+    stl.action,
+    stl.recordtime,
+    stl.action_value,
+    stl.service_class_name
+FROM stl_wlm_rule_action AS stl
+LEFT JOIN sys.stl_wlm_rule_action_hist AS h
+    USING (query, rule, recordtime)
+WHERE h.userid IS NULL;

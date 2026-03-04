@@ -1,0 +1,25 @@
+name: platinum_user_fee_free_top_up_period_eligibility_group
+description: 'A reference table that defines the allowed eligibility groups used by the “fee-free top up period” feature/experiment: ZERO_FEE, STANDARD_FEE, NOT_ELIGIBLE'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key of the table, a stable numeric identifier referenced by other tables
+- name: eligibility_group_name
+  description: 'Name of the eligibility group that must match the application enum name: ZERO_FEE, STANDARD_FEE, NOT_ELIGIBLE'
+- name: created
+  description: Timestamp at the time of creation
+- name: updated
+  description: Timestamp at the time of update
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

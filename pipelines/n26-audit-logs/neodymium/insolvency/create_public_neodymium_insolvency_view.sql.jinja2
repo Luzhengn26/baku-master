@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.neodymium_insolvency CASCADE;
+
+CREATE VIEW public.neodymium_insolvency AS
+SELECT
+    id,
+    created,
+    updated,
+    --external_id,
+    --transfer_file_number,
+    language,
+    status,
+    currency,
+    --internal_file_number,
+    type,
+    origin_date,
+    original_amount,
+    delivery_date,
+    notify_customer,
+    district_court_file_number,
+    legacy_id,
+    legacy_insolvency_details,
+    --rules,
+    created_at,
+    updated_at
+FROM etl_reporting.neodymium_insolvency
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_insolvency OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.neodymium_insolvency TO {{ reader }};
+{%- endfor %}

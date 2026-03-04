@@ -1,0 +1,224 @@
+name: Ziphq_Vendors
+schedule: "0 18 * * 6"
+tags:
+- Ziphq
+description: >-
+  Extract Vendors from the Zip Hq's API. Due to the nature of the API we're always
+  doing a full extract and exposing only the latest snapthost through the etl_reporting view's logic.
+regions:
+  - fra
+active_deadline_seconds: 7200
+pipeline_lock_time_minutes: 120
+resources:
+  cpu: 520m
+  memory: 252Mi
+jobs:
+  extract-ziphq-api:
+    job_type: ExtractZiphqJob
+    depends_on: []
+    source:
+      type: service
+      service_name: ziphq
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        endpoint: vendors
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-ziphq-api]
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Ziphq_Vendors
+      source_job_name:
+      - extract-ziphq-api
+      source_schema: api
+      destination_schema: api
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      parallel_files: 1
+      data_level: level_3
+      input:
+        source_type: csv
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        nullchar: ""
+        include_source: true
+        fields:
+        - row_data
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        encoding: utf8
+        nullchar: ""
+        compression: gzip
+        fields:
+        - row_data.id
+        - row_data.type
+        - row_data.tax_id_type
+        - row_data.risk
+        - row_data.vat_number
+        - row_data.alternate_name_usage
+        - row_data.tax_id_number
+        - row_data.created_at
+        - row_data.name
+        - row_data.primary_phone
+        - row_data.currency
+        - row_data.primary_phone_country
+        - row_data.alternate_name
+        - row_data.duns_number
+        - row_data.address
+        - row_data.last_reviewed_at
+        - row_data.tier
+        - row_data.remittance_email
+        - row_data.status
+        - row_data.legal_name
+        - row_data.po_email
+        - row_data.subsidiaries
+        - row_data.currencies
+        - row_data.owners
+        - row_data.categories
+        - row_data.department
+        - row_data.parent_vendor
+        - row_data.updated_at
+        - row_data.description
+        - row_data.child_vendor_ids
+        - row_data.external_id
+        - row_data.website_link
+        - row_data.contacts
+        - row_data.external_data
+        - batch_id
+        - etl_source_file
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_ziphq_vendors_table.sql.jinja2
+      - ../ziphq_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_vendors
+        view_schema: etl_reporting
+        view_name: ziphq_vendors
+        sortkeys: ['etl_updated']
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ziphq_vendors_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ziphq_vendors
+      manifest_path: api/Ziphq_Vendors/import-to-redshift/manifest
+      source_pipeline_name: Ziphq_Vendors
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 200
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - EMPTYASNULL
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - type
+      - tax_id_type
+      - risk
+      - vat_number
+      - alternate_name_usage
+      - tax_id_number
+      - created_at
+      - name
+      - primary_phone
+      - currency
+      - primary_phone_country
+      - alternate_name
+      - duns_number
+      - address
+      - last_reviewed_at
+      - tier
+      - remittance_email
+      - status
+      - legal_name
+      - po_email
+      - subsidiaries
+      - currencies
+      - owners
+      - categories
+      - department
+      - parent_vendor
+      - updated_at
+      - description
+      - child_vendor_ids
+      - external_id
+      - website_link
+      - contacts
+      - external_data
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  remove-historical-data-snapshots:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../remove_historical_data_snapshots.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_vendors
+        snapshots_to_keep: 3

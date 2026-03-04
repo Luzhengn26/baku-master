@@ -1,0 +1,203 @@
+name: Import_Pre_Kyc_Closure_Data
+schedule: "5 17 * * *"
+owner: margarita.kurdyumova@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - pre_kyc_closure
+description: Import delimiter separated files for table pre_kyc_closure from s3:/n26-etl/@data_services/fargo/acquire/signup_pre_kyc/*.csv
+regions:
+  - fra
+resources:
+  cpu: 910m
+  memory: 232Mi
+jobs:
+  create-pre-kyc-closure-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_pre_kyc_closure_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: pre_kyc_closure_raw
+        view_schema: etl_reporting
+        view_name: pre_kyc_closure
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        distkey: user_id
+
+  extract-pre-kyc-closure-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/acquire/signup_pre_kyc/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-pre-kyc-closure-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-pre-kyc-closure-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Pre_Kyc_Closure_Data
+      source_job_name:
+        - extract-pre-kyc-closure-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - user_id
+          - first_name
+          - last_name
+          - birth_date
+          - email
+          - gender
+          - zip_code
+          - city
+          - street
+          - house_number_block
+          - country_tnc_legal
+          - legal_entity
+          - language
+          - signup_completed_timestamp
+          - email_confirm_group
+          - email_confirmed_timestamp
+          - nationality
+          - newsletter_opt_in
+          - rk
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - user_id
+          - first_name
+          - last_name
+          - birth_date
+          - email
+          - gender
+          - zip_code
+          - city
+          - street
+          - house_number_block
+          - country_tnc_legal
+          - legal_entity
+          - language
+          - signup_completed_timestamp
+          - email_confirm_group
+          - email_confirmed_timestamp
+          - nationality
+          - newsletter_opt_in
+          - rk
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-pre-kyc-closure-table
+      - transform-pre-kyc-closure-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: pre_kyc_closure_raw
+      manifest_path: Import_Pre_Kyc_Closure_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Pre_Kyc_Closure_Data
+      source_job_name: transform-pre-kyc-closure-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 5000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - user_id
+        - first_name
+        - last_name
+        - birth_date
+        - email
+        - gender
+        - zip_code
+        - city
+        - street
+        - house_number_block
+        - country_tnc_legal
+        - legal_entity
+        - language
+        - signup_completed_timestamp
+        - email_confirm_group
+        - email_confirmed_timestamp
+        - nationality
+        - newsletter_opt_in
+        - rk
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-pre-kyc-closure-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_pre_kyc_closure_raw_view.sql.jinja2

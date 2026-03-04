@@ -1,0 +1,160 @@
+name: facebook_ad_sets
+description: The Meta Ad Set resource represents a group of ads that share the same
+  budget, schedule, bidding, and targeting. It is a key object in the ad campaign
+  structure, controlling how and to whom ads are delivered.
+columns:
+- name: account_id
+  description: The unique identifier of the ad account to which the ad set belongs.
+- name: adlabels
+  description: Labels used to categorize and organize ad sets.
+- name: adset_schedule
+  description: The schedule for ad set delivery.
+- name: asset_feed_id
+  description: The ID of the asset feed for dynamic creative.
+- name: attribution_spec
+  description: The specification for how conversions are attributed to the ad set.
+- name: bid_adjustments
+  description: Adjustments to the bid amount based on audience segments.
+- name: bid_amount
+  description: The bid amount for the ad set, typically in cents of the ad account
+    currency.
+- name: bid_constraints
+  description: Constraints or limits on the bid.
+- name: bid_info
+  description: A map containing information about the bidding strategy.
+- name: bid_strategy
+  description: The bidding strategy used to control ad spend.
+- name: billing_event
+  description: The event that triggers a billable action (e.g., LINK_CLICKS, IMPRESSIONS).
+- name: brand_safety_config
+  description: Configuration for brand safety settings.
+- name: budget_remaining
+  description: The remaining budget for the ad set.
+- name: campaign
+  description: A reference to the parent campaign object.
+- name: campaign_active_time
+  description: The total time the campaign has been active.
+- name: campaign_attribution
+  description: Attribution settings at the campaign level.
+- name: campaign_id
+  description: The unique identifier of the parent campaign.
+- name: configured_status
+  description: The status of the ad set as configured by the user.
+- name: created_time
+  description: The time the ad set was created.
+- name: creative_sequence
+  description: The sequence in which ads are delivered within the ad set.
+- name: daily_budget
+  description: The average amount to spend on the ad set per day.
+- name: daily_min_spend_target
+  description: The minimum daily spend target for the ad set.
+- name: daily_spend_cap
+  description: The maximum daily spend cap for the ad set.
+- name: destination_type
+  description: The type of destination a user is directed to after clicking an ad.
+- name: dsa_beneficiary
+  description: Beneficiary for Dynamic Social Ads.
+- name: dsa_payor
+  description: Payor for Dynamic Social Ads.
+- name: effective_status
+  description: The current, effective status of the ad set, which can differ from
+    the configured status.
+- name: end_time
+  description: The end time for the ad set's delivery.
+- name: existing_customer_budget_percentage
+  description: The percentage of the budget allocated to existing customers.
+- name: frequency_control_specs
+  description: Specifications for controlling ad frequency.
+- name: id
+  description: The unique identifier for the ad set object.
+- name: instagram_user_id
+  description: The unique identifier of the Instagram user associated with the ad
+    set.
+- name: is_budget_schedule_enabled
+  description: A flag indicating if budget scheduling is enabled.
+- name: is_dynamic_creative
+  description: A flag indicating if the ad set uses dynamic creative.
+- name: issues_info
+  description: Information about any issues or warnings related to the ad set.
+- name: learning_stage_info
+  description: Information about the ad set's learning stage status.
+- name: lifetime_budget
+  description: The total amount to spend over the lifetime of the ad set.
+- name: lifetime_imps
+  description: The total number of impressions over the lifetime of the ad set.
+- name: lifetime_min_spend_target
+  description: The minimum lifetime spend target for the ad set.
+- name: lifetime_spend_cap
+  description: The maximum lifetime spend cap for the ad set.
+- name: max_budget_spend_percentage
+  description: The maximum percentage over the budget that can be spent on certain
+    days.
+- name: min_budget_spend_percentage
+  description: The minimum percentage of the budget to be spent.
+- name: multi_optimization_goal_weight
+  description: The weight of different optimization goals when multiple are used.
+- name: name
+  description: The name of the ad set.
+- name: optimization_goal
+  description: The advertising goal that the ad set is optimized for (e.g., REACH,
+    LINK_CLICKS).
+- name: optimization_sub_event
+  description: A sub-event for optimization.
+- name: pacing_type
+  description: The pacing type for ad delivery (e.g., standard, accelerated).
+- name: promoted_object
+  description: The object being promoted by the ad set, such as a Page or app.
+- name: recommendations
+  description: Recommendations from Meta for optimizing the ad set's performance.
+- name: recurring_budget_semantics
+  description: Semantics for recurring budgets.
+- name: regional_regulated_categories
+  description: The regional regulated ad categories associated with the ad set.
+- name: regional_regulation_identities
+  description: Identities for regional regulations.
+- name: review_feedback
+  description: Feedback from the ad set review process.
+- name: rf_prediction_id
+  description: The ID for a Reach and Frequency prediction.
+- name: source_adset
+  description: A reference to the source ad set object, if the ad set was copied.
+- name: source_adset_id
+  description: The unique identifier of the source ad set from which this ad set was
+    copied.
+- name: start_time
+  description: The start time for the ad set's delivery.
+- name: status
+  description: The user-specified status of the ad set (e.g., ACTIVE, PAUSED).
+- name: targeting
+  description: Details of the ad set's audience targeting.
+- name: targeting_optimization_types
+  description: Optimization types for targeting.
+- name: time_based_ad_rotation_id_blocks
+  description: Blocks of ad IDs for time-based rotation.
+- name: time_based_ad_rotation_intervals
+  description: Intervals for time-based ad rotation.
+- name: updated_time
+  description: The time the ad set was last updated.
+- name: use_new_app_click
+  description: A flag to use new app click tracking.
+- name: campaign_spec
+  description: A specification used for creating or updating a campaign.
+- name: date_format
+  description: The format for date and time fields.
+- name: execution_options
+  description: Additional options provided when executing API calls.
+- name: is_sac_cfca_terms_certified
+  description: A flag to certify compliance with special ad category terms.
+- name: rb_prediction_id
+  description: The ID for a Reach and Budget prediction.
+- name: time_start
+  description: The start time for the ad set's delivery.
+- name: time_stop
+  description: The end time for the ad set's delivery.
+- name: tune_for_category
+  description: A flag to automatically adjust targeting to comply with special ad
+    categories.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

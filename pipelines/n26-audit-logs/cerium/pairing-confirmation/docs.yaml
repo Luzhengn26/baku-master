@@ -1,0 +1,43 @@
+name: cerium_pairing_confirmation
+description: Information on pairing confirmation process.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: n26_device_id
+  description: ''
+- name: n26_user_id
+  description: ''
+- name: recipient
+  description: ''
+- name: code
+  description: ''
+- name: type
+  description: ''
+- name: try_count
+  description: Number of times confirmation was tried.
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: resend_count
+  description: Number of times confirmation had to be resend.
+- name: hashed_phone_number
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: device_id
+  description: ID of paired device.
+- name: user_id
+  description: unique user id for each user at n26
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

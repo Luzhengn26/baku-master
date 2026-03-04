@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS {{ write_schema_prefix }}{{ table_schema|default('ods', true) }}.{{ table_name }} (
+    user_id                   VARCHAR(4000) ENCODE ZSTD,
+    first_name                VARCHAR(4000) ENCODE ZSTD,
+    last_name                 VARCHAR(4000) ENCODE ZSTD,
+    birth_date                VARCHAR(4000) ENCODE ZSTD,
+    email                     VARCHAR(4000) ENCODE ZSTD,
+    country_tnc_legal         VARCHAR(4000) ENCODE ZSTD,
+    legal_entity              VARCHAR(4000) ENCODE ZSTD,
+    language                  VARCHAR(4000) ENCODE ZSTD,
+    user_created              VARCHAR(4000) ENCODE ZSTD,
+    email_confirm_group       VARCHAR(4000) ENCODE ZSTD,
+    email_confirmed_timestamp VARCHAR(4000) ENCODE ZSTD,
+    nationality               VARCHAR(4000) ENCODE ZSTD,
+    newsletter_opt_in         VARCHAR(4000) ENCODE ZSTD,
+    user_signed_up_month      VARCHAR(4000) ENCODE ZSTD,
+    user_signed_up_period     VARCHAR(4000) ENCODE ZSTD,
+    batch_id                  VARCHAR(256) NOT NULL,
+    etl_updated               TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file           VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

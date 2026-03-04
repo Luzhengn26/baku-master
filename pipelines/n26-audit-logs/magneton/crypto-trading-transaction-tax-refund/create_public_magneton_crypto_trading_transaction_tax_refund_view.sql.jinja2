@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.magneton_crypto_trading_transaction_tax_refund CASCADE;
+
+CREATE VIEW public.magneton_crypto_trading_transaction_tax_refund AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --year_month,
+    created,
+    updated,
+    offer_id,
+    crypto_user_account_id,
+    amount,
+    status,
+    initiated_at,
+    etl_updated
+FROM etl_reporting.magneton_crypto_trading_transaction_tax_refund
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_crypto_trading_transaction_tax_refund OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_crypto_trading_transaction_tax_refund TO {{ reader }};
+{%- endfor %}

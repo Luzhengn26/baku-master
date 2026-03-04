@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.aragonite_product CASCADE;
+
+CREATE VIEW public.aragonite_product AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    product_id,
+    created,
+    updated,
+    product_category,
+    product_purpose,
+    product_group,
+    product_ownership,
+    product_classification_type,
+    etl_updated
+FROM etl_reporting.aragonite_product
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aragonite_product OWNER TO {{ default_owner }};

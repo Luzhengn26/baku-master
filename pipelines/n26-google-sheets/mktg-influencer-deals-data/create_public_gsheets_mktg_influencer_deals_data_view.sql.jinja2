@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_influencer_deals_data CASCADE;
+
+CREATE VIEW public.gsheets_mktg_influencer_deals_data AS
+SELECT
+    partner,
+    deal_id,
+    deal_status,
+    content_status,
+    go_live_date,
+    is_go_live_date_confirmed,
+    fixed_cost_without_vat,
+    cpa,
+    offer,
+    offer_campaign_id,
+    core_message,
+    campaign_nickname,
+    placement,
+    media_type,
+    url,
+    actual_views,
+    actual_engagement_rate,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_influencer_deals_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_influencer_deals_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_influencer_deals_data TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_mktg_influencer_deals_data
+ORDER BY 1 LIMIT 0;

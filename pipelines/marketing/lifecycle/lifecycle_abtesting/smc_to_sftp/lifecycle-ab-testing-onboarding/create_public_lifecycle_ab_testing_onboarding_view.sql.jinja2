@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_ab_testing_onboarding CASCADE;
+CREATE OR REPLACE VIEW public_depr.mktg_lifecycle_ab_testing_onboarding AS
+WITH a AS (
+    SELECT
+        user_created,
+        user_id,
+        sent_ts,
+        name,
+        type,
+        language,
+        premium_journey_flg,
+        channel,
+        global_group,
+        "group",
+        account_snapshot,
+        ROW_NUMBER() OVER (
+            PARTITION BY user_created, name
+            ORDER BY sent_ts ASC
+        ) AS rn,
+        batch_id,
+        etl_source_file,
+        etl_updated
+    FROM etl_reporting_depr.mktg_lifecycle_ab_testing_onboarding
+)
+SELECT
+    user_created,
+    user_id,
+    sent_ts,
+    name,
+    type,
+    language,
+    premium_journey_flg,
+    channel,
+    global_group,
+    "group",
+    account_snapshot,
+    etl_source_file,
+    etl_updated
+FROM a
+WHERE rn = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_ab_testing_onboarding OWNER TO {{ default_owner }};

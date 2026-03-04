@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ historical_view_name }};
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} AS
+SELECT
+    compensation_grade,
+    job_code,
+    job_exempt,
+    job_family,
+    job_family_group,
+    job_profile,
+    management_level,
+    pay_rate_type,
+    pay_rate_type_country,
+
+    batch_id,
+    etl_updated
+
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

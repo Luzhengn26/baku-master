@@ -1,0 +1,95 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    OwnerId                                            VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(1020),
+    CurrencyIsoCode                                    VARCHAR(12),
+    RecordTypeId                                       VARCHAR(72),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(72),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    LastViewedDate                                     TIMESTAMP WITH TIME ZONE,
+    LastReferencedDate                                 TIMESTAMP WITH TIME ZONE,
+    LiveChatVisitorId                                  VARCHAR(72),
+    Body                                               VARCHAR(65535),
+    ContactId                                          VARCHAR(72),
+    LeadId                                             VARCHAR(72),
+    CaseId                                             VARCHAR(72),
+    AccountId                                          VARCHAR(72),
+    LiveChatDeploymentId                               VARCHAR(72),
+    LiveChatButtonId                                   VARCHAR(72),
+    SkillId                                            VARCHAR(72),
+    IpAddress                                          VARCHAR(156),
+    Location                                           VARCHAR(800),
+    UserAgent                                          VARCHAR(800),
+    Browser                                            VARCHAR(800),
+    Platform                                           VARCHAR(800),
+    BrowserLanguage                                    VARCHAR(800),
+    ScreenResolution                                   VARCHAR(800),
+    ReferrerUri                                        VARCHAR(800),
+    Status                                             VARCHAR(1020),
+    RequestTime                                        TIMESTAMP WITH TIME ZONE,
+    StartTime                                          TIMESTAMP WITH TIME ZONE,
+    EndTime                                            TIMESTAMP WITH TIME ZONE,
+    EndedBy                                            VARCHAR(1020),
+    AverageResponseTimeVisitor                         INT,
+    AverageResponseTimeOperator                        INT,
+    OperatorMessageCount                               INT,
+    VisitorMessageCount                                INT,
+    MaxResponseTimeOperator                            INT,
+    ChatKey                                            VARCHAR(800),
+    SupervisorTranscriptBody                           VARCHAR(16384),
+    MaxResponseTimeVisitor                             INT,
+    VisitorNetwork                                     VARCHAR(800),
+    ChatDuration                                       INT,
+    WaitTime                                           INT,
+    Abandoned                                          INT,
+    IsChatbotSession                                   BOOLEAN,
+    PlaceOfBirth__c                                    VARCHAR(1020),
+    TokenEntered__c                                    VARCHAR(40),
+    userId__c                                          VARCHAR(1020),
+    Was_Abandoned__c                                   BOOLEAN,
+    User_ID__c                                         VARCHAR(400),
+    Chat_Origin__c                                     VARCHAR(1020),
+    SC_Article_Id__c                                   VARCHAR(72),
+    SC_Article_Name__c                                 VARCHAR(1020),
+    Is_Chatbot__c                                      BOOLEAN,
+    Chatbot_Transcript__c                              VARCHAR(72),
+    Tag__c                                             VARCHAR(1020),
+    Caesium_UUID__c                                    VARCHAR(1020),
+    is_Escalated__c                                    BOOLEAN,
+    EscalatedBy__c                                     VARCHAR(72),
+    Legal_Entity__c                                    VARCHAR(1020),
+    authorization_token__c                             VARCHAR(2048),
+    Intent__c                                          VARCHAR(1020),
+    Language__c                                        VARCHAR(1020),
+    Market__c                                          VARCHAR(1020),
+    Skill__c                                           VARCHAR(1020),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

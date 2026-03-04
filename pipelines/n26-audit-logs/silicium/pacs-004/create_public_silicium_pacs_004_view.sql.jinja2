@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.silicium_pacs_004 CASCADE;
+
+CREATE VIEW public.silicium_pacs_004 AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    creditor_bic,
+    debtor_bic,
+    amount,
+    scheme_transaction_id,
+    payment_scheme_transaction_id,
+    payment_id,
+    external_payment_id,
+    pacs002_id,
+    etl_updated
+FROM etl_reporting.silicium_pacs_004
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_pacs_004 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.silicium_pacs_004 TO {{ reader }};
+{%- endfor %}

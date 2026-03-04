@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.silicon_next_step_condition CASCADE;
+
+CREATE VIEW public.silicon_next_step_condition AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    step_id,
+    next_step_id,
+    answer_step_id,
+    condition_type,
+    values,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.silicon_next_step_condition
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicon_next_step_condition OWNER TO {{ default_owner }};

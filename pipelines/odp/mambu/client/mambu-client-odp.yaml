@@ -1,0 +1,112 @@
+name: ODP_Mambu_Client
+schedule: 1-59/15 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Mambu
+  - ODP
+description: Extract the Mambu client table from S3 and copy it to ODP.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 480m
+  memory: 227Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_mambu_client_table.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: client
+        source_pkeys:
+          - encoded_key
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_client_private_view.sql.jinja2
+        - templates/create_client_public_view.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: client
+        private_schema: mambu_private
+        public_schema: mambu_public
+        view_name: client
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_mambu
+    params:
+      schema_name: mambu
+      table_name: client
+      source_pipeline_name: Mambu_Client_Import
+      source_job_name: extract-client
+      max_files_per_batch: 50
+      max_records_per_batch: 20000000
+      write_mode: merge
+      sort_column: updated_etl
+      copy_columns:
+        - encoded_key
+        - assigned_branch_key
+        - assigned_user_key
+        - birth_date
+        - creation_date
+        - email_address
+        - first_name
+        - middle_name
+        - gender
+        - grouploancycle
+        - home_phone
+        - id
+        - last_modified_date
+        - last_name
+        - profile_picture_key
+        - profile_signature_key
+        - loan_cycle
+        - mobile_phone1
+        - mobile_phone2
+        - notes
+        - migration_event_key
+        - assigned_centre_key
+        - state
+        - approved_date
+        - activation_date
+        - closed_date
+        - portal_preferences_key
+        - client_role_key
+        - preferred_language
+        - created_etl
+        - updated_etl
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ''
+        header: false
+        encoding: UTF8

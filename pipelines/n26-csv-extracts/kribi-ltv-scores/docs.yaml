@@ -1,0 +1,23 @@
+name: kribi_ltv_scores
+description: Table stores all user value scores (How profitable a user is expected
+  to be?).
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account.
+- name: ltv
+  description: Score that represents the profitability of the user in the next 2 years/
+    6 months depending on the model_id (28d or 07d).
+- name: created
+  description: The date when the models made inference.
+- name: model_id
+  description: Identifier for the model that made the inference.
+- name: metadata
+  description: Contains the SHAP values for each feature used in the model. The SHAP
+    values are sorted in descending order, so the first key in the object represents
+    the most important feature for the score.
+- name: batch_id
+  description: Unique identifier for each batch of data that was loaded into the table.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

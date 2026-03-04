@@ -1,0 +1,36 @@
+name: formosa_status_request
+description: Table contains information about Sepa Instant Status Request data. A
+  status request can be performed only for outgoing transactions (payments or recalls)
+  in order to inquire the status of the transaction.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Generated unique UUID.
+- name: entity_id
+  description: UUID corresponding to the payment or recall resource created in technical
+    facilitator side.
+- name: entity_type
+  description: Status request type enum. Can be an outgoing payment or an outgoing
+    recall.
+- name: status
+  description: Current status of the status request.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: entity_submission_id
+  description: UUID corresponding to the payment or recall submission resource created
+    in technical facilitator side.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,5 @@
+[sqlfluff]
+sql_file_exts = .sql,.sql.jinja2
+ignore = templating
+dialect = postgres
+max_line_length = 120

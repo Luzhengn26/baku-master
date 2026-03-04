@@ -1,0 +1,32 @@
+name: silicon_content_checkbox_list_selection
+description: This table stores content for steps that have multiple options that can
+  be selected.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of a content checkbox list selection
+- name: step_id
+  description: Unique step id
+- name: title_translation_key
+  description: Houston translation key for the step title
+- name: subtitle_translation_key
+  description: Houston translation key for the step subtitle
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: order_type
+  description: Order of step options - ORDERED, RANDOM or RANDOM_LAST_FIXED
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

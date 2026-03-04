@@ -1,0 +1,19 @@
+name: Baku_Locks_Test_Pipeline
+tags:
+  - Test
+description: Test if we can break the pipeline locks with a race condition.
+default_active_state: true
+allow_parallel_pipelines: false
+pipeline_lock_time_minutes: 0.05
+regions:
+  - local
+
+jobs:
+  run-query:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      sql_template_paths:
+        - sleep_query.sql.jinja2

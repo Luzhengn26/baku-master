@@ -1,0 +1,60 @@
+DROP VIEW IF EXISTS etl_reporting.{{ view_name }};
+CREATE VIEW etl_reporting.{{ view_name }} AS
+WITH latest_file AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY etl_source_file
+),
+latest_state AS (
+    SELECT
+        t.report_date,
+        MAX(t.etl_updated) AS etl_updated
+    FROM etl_reporting.{{ table_name }} AS t
+    INNER JOIN latest_file
+        USING (etl_source_file, etl_updated)
+    GROUP BY t.report_date
+)
+SELECT
+    t.report_date,
+    t.calc_date,
+    t.instrument_id,
+    t.user_id,
+    t.legal_entity,
+    t.country,
+    t.on_balance_ead,
+    t.off_balance_eod,
+    t.maturity_date,
+    t.initial_pd,
+    t.current_rating,
+    t.pd,
+    t.lgd,
+    t.current_limit,
+    t.stage,
+    t.ecl_on,
+    t.ecl_off,
+    t.dpd,
+    t.ccf,
+    t.is_ifrs,
+    t.instrument_type,
+    t.instrument,
+    t.product_flag,
+    t.isoffbalance,
+    t.fbsfi,
+    t.imsfi,
+    t.pfsfi,
+    t.tpdfi,
+    t.risgr,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN latest_state USING (report_date, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ view_name }} OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.{{ view_name }} TO {{ reader }};
+{% endfor %}

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.insulin_periodical_review CASCADE;
+
+CREATE VIEW public.insulin_periodical_review AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    process_id,
+    process_type,
+    process_completed_at,
+    crr_level,
+    crr_calculated_at,
+    salesforce_case_id,
+    created,
+    updated,
+    status,
+    completed_at,
+    salesforce_reasons_not_auto_closing_case,
+    etl_updated
+FROM etl_reporting.insulin_periodical_review
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.insulin_periodical_review OWNER TO {{ default_owner }};

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.lr_transaction_blocking_rule_snapshot CASCADE;
+
+CREATE VIEW etl_reporting.lr_transaction_blocking_rule_snapshot  AS
+SELECT
+    etl_updated,
+    id,
+    snapshot_date,
+    accountid AS account_id,
+    transactiontype AS transaction_type,
+    REPLACE(matcher, CHR(10), '') AS matcher
+FROM etl_reporting.monolith_transaction_blocking_rule_snapshot
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.lr_transaction_blocking_rule_snapshot OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lr_transaction_blocking_rule_snapshot TO {{ reader }};
+{%- endfor %}

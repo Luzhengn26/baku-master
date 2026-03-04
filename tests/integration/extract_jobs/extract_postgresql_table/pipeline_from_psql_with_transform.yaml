@@ -1,0 +1,106 @@
+name: Test_PostgreSQL_Large_JSONB_Column
+description:
+  Test if we can run a pipeline locally extracting data from PostgreSQL to CSV on S3 and then transforming it.
+  This is used in the test_large_jsonb_column test
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: postgresql_source_db
+    destination:
+      type: service
+      service_name: baku_s3
+    database:
+      service_name: baku_db
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: auditing
+        source_table_name: audit_log_dml
+        source_columns:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+        batch_size: 10000
+        fetch_column: rev_timestamp
+        fetch_column_type: timestamptz
+        source_latency_interval_seconds: 600 # seconds
+        default_fetch_start: "'2010-01-01 00:00:00+00'"
+        terminate_long_running_transactions: true
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        escapechar: "\\"
+        header: true
+        encoding: utf8
+        compression: gzip
+        partition_keys:
+          - tbl_name
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-postgresql-table]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    database:
+      service_name: baku_db
+    params:
+      source_pipeline_name: Test_PostgreSQL_Large_JSONB_Column
+      source_job_name:
+        - extract-postgresql-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        max_csv_column_size: 1100000
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data.id
+          - row_data.pin_hash
+          - row_data.updated
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"

@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.cbs_transaction_value_date CASCADE;
+
+CREATE VIEW public.cbs_transaction_value_date AS
+SELECT
+    etl_updated,
+    transaction_id,
+    value_date,
+    created,
+    updated
+FROM etl_reporting.cbs_transaction_value_date
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_transaction_value_date OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_transaction_value_date TO {{ reader }};
+{%- endfor %}

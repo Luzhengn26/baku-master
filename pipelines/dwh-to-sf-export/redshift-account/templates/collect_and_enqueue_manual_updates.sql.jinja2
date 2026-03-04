@@ -1,0 +1,45 @@
+-- Create table to register manual updates to SF.
+-- The table can be truncated since we already keep the export log in another table and
+-- could audit manual updates from there.
+CREATE TABLE IF NOT EXISTS salesforce_exports.{{ table_name }} (
+    etl_updated         TIMESTAMP WITH TIME ZONE,
+    user_id             TEXT
+)
+DISTKEY(user_id)
+SORTKEY(user_id, etl_updated);
+
+ALTER TABLE salesforce_exports.{{ table_name }} OWNER TO {{ default_owner }};
+
+COMMENT ON TABLE salesforce_exports.{{ table_name }} IS 'Table used to manually push users updates to Salesforce';
+
+
+-- Send manual updates to the export queue.
+-- It only fetch rows that are present in cmd_users and cmd_address because the next steps
+-- will apply the same filters.
+INSERT INTO salesforce_exports.{{ queue_name }} (
+    etl_updated,
+    user_id,
+    update_timestamp,
+    table_name
+)
+WITH log AS (
+    SELECT
+        user_id,
+        MAX(source_etl_updated) AS etl_updated
+    FROM salesforce_exports.{{ export_log_table }}
+    GROUP BY user_id
+)
+
+SELECT DISTINCT
+    origin.etl_updated,
+    origin.user_id,
+    CURRENT_TIMESTAMP AS update_timestamp,
+    '{{ table_name }}' AS table_name
+FROM salesforce_exports.{{ table_name }} AS origin
+INNER JOIN etl_reporting.customer_users AS cmd_users ON cmd_users.id = origin.user_id
+INNER JOIN etl_reporting.customer_address AS cmd_address ON cmd_address.user_id = origin.user_id AND cmd_address.type = 'SHIPPING'
+LEFT JOIN log ON log.user_id = origin.user_id
+WHERE (origin.etl_updated > log.etl_updated OR log.user_id IS NULL)
+    AND origin.etl_updated < '2500-01-01'
+    AND origin.user_id IS NOT NULL -- noqa: PRS
+LIMIT {{ batch_limit }};

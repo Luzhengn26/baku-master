@@ -1,0 +1,38 @@
+CREATE TABLE IF NOT EXISTS sys.sys_query_detail (
+    user_id                   INTEGER,
+    query_id                  BIGINT,
+    child_query_sequence      INTEGER,
+    stream_id                 INTEGER,
+    segment_id                INTEGER,
+    step_id                   INTEGER,
+    step_name                 VARCHAR(256),
+    table_id                  INTEGER,
+    table_name                VARCHAR(136),
+    is_rrscan                 VARCHAR(1),
+    start_time                TIMESTAMP WITHOUT TIME ZONE,
+    end_time                  TIMESTAMP WITHOUT TIME ZONE,
+    duration                  BIGINT,
+    alert                     VARCHAR(1024),
+    input_bytes               BIGINT,
+    input_rows                BIGINT,
+    output_bytes              BIGINT,
+    output_rows               BIGINT,
+    blocks_read               BIGINT,
+    blocks_write              BIGINT,
+    local_read_io             BIGINT,
+    remote_read_io            BIGINT,
+    source                    VARCHAR(64),
+    data_skewness             INTEGER,
+    time_skewness             INTEGER,
+    is_active                 VARCHAR(1),
+    spilled_block_local_disk  BIGINT,
+    spilled_block_remote_disk BIGINT,
+    step_attribute            VARCHAR(64),
+    metrics_level             VARCHAR(11),
+    cluster_name              VARCHAR(10) {{ '' if default_cluster_name| default(none) is none else "DEFAULT '" ~ default_cluster_name ~ "'" }}
+)
+DISTKEY (query_id)
+SORTKEY (cluster_name, query_id, start_time)
+ENCODE AUTO;
+
+ALTER TABLE sys.sys_query_detail OWNER TO {{ default_owner }};

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.bismuth_savings_streak CASCADE;
+
+CREATE VIEW public.bismuth_savings_streak AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    month_of_millennium,
+    created,
+    current_streak,
+    etl_updated
+FROM etl_reporting.bismuth_savings_streak
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bismuth_savings_streak OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bismuth_savings_streak TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.bismuth_savings_streak
+ORDER BY 1 LIMIT 0;

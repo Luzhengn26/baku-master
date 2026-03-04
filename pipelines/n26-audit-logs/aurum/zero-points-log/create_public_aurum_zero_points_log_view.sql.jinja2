@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.aurum_zero_points_log CASCADE;
+
+CREATE VIEW public.aurum_zero_points_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    sequence,
+    created,
+    updated,
+    account_id,
+    value_cents,
+    provider_id,
+    external_id,
+    chain_id,
+    --value,
+
+    etl_updated
+FROM etl_reporting.aurum_zero_points_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aurum_zero_points_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.aurum_zero_points_log TO {{ reader }};
+{%- endfor %}

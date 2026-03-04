@@ -1,0 +1,83 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }}_comp CASCADE;
+
+CREATE VIEW {{ public_schema }}.{{ view_name }}_comp AS
+SELECT
+    t.id,
+    CASE
+        WHEN t.type = 'CURRENT' AND t.is_internal = TRUE
+            THEN 'INTERNAL'
+        WHEN t.parent_account_id IS NOT NULL
+            THEN 'PERSONAL'
+        WHEN t.role = 'IGNORED' AND t.type = 'CURRENT' AND cpa.account_id IS NOT NULL
+            THEN 'PERSONAL'
+        ELSE t.type
+    END AS type,
+    t.legal_entity,
+    t.currency,
+    t.status,
+    t.created,
+    GREATEST(t.updated, cpa.updated) AS updated,
+    CASE
+        WHEN t.role = 'IGNORED' AND t.type = 'CURRENT' AND cpa.account_id IS NOT NULL
+            THEN 'PRIMARY'
+        WHEN t.parent_account_id IS NOT NULL
+            THEN 'SECONDARY'
+        ELSE t.role
+    END AS role,
+    t.closed_at,
+    t.opened_at,
+    t.profile_id,
+    t.product_id,
+    t.is_internal,
+    GREATEST(t.etl_updated, cpa.etl_updated) AS etl_updated
+FROM (
+    SELECT
+        ca.id,
+        -- MIGRATION LOGIC: https://backstage.tech26.de/docs/default/component/carbonium/service/apis/api-integration-guide/#account-type
+        CASE
+            -- CURRENT:
+            -- Current Accounts -> productType = STANDARD_CURRENT
+            -- Space with an IBAN -> productType = STANDARD_SUB_ACCOUNT. Then, if looking at the externalIds field, it should have an IBAN.
+            WHEN
+                (ap.product_classification_type = 'STANDARD_SUB_ACCOUNT' AND caeid.account_id IS NOT NULL)
+                OR ap.product_classification_type = 'STANDARD_CURRENT'
+                THEN 'CURRENT'
+            -- SAVINGS
+            -- productType = INSTANT_SAVINGS or productGroup = SAVINGS if you need less granularity.
+            WHEN
+                ap.product_classification_type = 'INSTANT_SAVINGS'
+                OR ap.product_group = 'SAVINGS'
+                THEN 'SAVINGS'
+            -- LOAN
+            -- productCategory = LOAN
+            WHEN ap.product_category = 'LOAN'
+                THEN 'LOAN'
+            -- PERSONAL has been deprecated and new records maps to CURRENT. Keep PERSONAL only for existing records.
+            WHEN ca.type = 'PERSONAL'
+                THEN 'PERSONAL'
+            ELSE COALESCE(ca.type, 'CURRENT')
+        END AS type,
+        ca.role,
+        ca.legal_entity,
+        ca.currency,
+        ca.status,
+        ca.created,
+        ca.closed_at,
+        ca.opened_at,
+        ca.profile_id,
+        ca.product_id,
+        ca.is_internal,
+        ca.updated,
+        ca.parent_account_id,
+        ca.etl_updated
+    FROM {{ public_schema }}.{{ view_name }} AS ca
+    LEFT JOIN aragonite_public.product AS ap
+        ON ap.product_id = ca.product_id
+    LEFT JOIN (
+        SELECT DISTINCT account_id FROM carbonium_private.account_external_id
+    ) AS caeid
+        ON caeid.account_id = ca.id
+
+) AS t
+LEFT JOIN carbonium_private.preferred_account AS cpa
+    ON cpa.account_id = t.id;

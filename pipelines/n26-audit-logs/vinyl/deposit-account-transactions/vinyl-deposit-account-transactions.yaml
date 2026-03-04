@@ -1,0 +1,164 @@
+name: Vinyl_Deposit_Account_Transactions
+schedule: 13-59/30 * * * *
+owner: core-banking-platform@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Vinyl
+description: Extract audit logs from Vinyl and filter data from the "deposit_account_transactions" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Vinyl_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)deposit_account_transactions(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.external_id
+        - row_data.external_accepted_at
+        - row_data.created
+        - row_data.updated
+        - row_data.account_id
+        - row_data.amount
+        - row_data.currency
+        - row_data.booking_code
+        - row_data.value_date
+        - row_data.bank_balance
+        - row_data.account_transaction_order
+        - row_data.partition_key
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        
+        nullchar: \N
+        
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_vinyl_deposit_account_transactions_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: vinyl_deposit_account_transactions_audit_log
+        view_schema: etl_reporting
+        view_name: vinyl_deposit_account_transactions
+        source_primary_keys: ['external_id', 'partition_key']
+        sortkeys: ['external_id', 'audit_rev_timestamp']
+        distkey: external_id
+        
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: vinyl_deposit_account_transactions_audit_log
+      manifest_path: rdbms/Vinyl_Deposit_Account_Transactions/import-to-redshift/manifest
+      source_pipeline_name: Vinyl_Deposit_Account_Transactions
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - external_id
+      - external_accepted_at
+      - created
+      - updated
+      - account_id
+      - amount
+      - currency
+      - booking_code
+      - value_date
+      - bank_balance
+      - account_transaction_order
+      - partition_key
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        
+        nullchar: \\N
+        
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_vinyl_deposit_account_transactions_view.sql.jinja2

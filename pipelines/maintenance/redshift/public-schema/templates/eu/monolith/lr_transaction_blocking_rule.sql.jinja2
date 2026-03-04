@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.lr_transaction_blocking_rule CASCADE;
+
+CREATE VIEW public.lr_transaction_blocking_rule  AS
+SELECT
+    etl_updated,
+    id,
+    accountid AS account_id,
+    transactiontype AS transaction_type,
+    REPLACE(matcher, CHR(10), '') AS matcher
+FROM etl_reporting.monolith_transaction_blocking_rule
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lr_transaction_blocking_rule OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lr_transaction_blocking_rule TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.paccounts_paccount CASCADE;
+
+CREATE VIEW public.paccounts_paccount AS
+SELECT
+    account_id,
+    active,
+    allowance,
+    updated,
+    adjustment,
+    created,
+    activation_ts,
+    calculation_enabled,
+    batch_id,
+    etl_updated
+FROM etl_reporting.paccounts_paccount
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.paccounts_paccount OWNER TO {{ default_owner }};
+
+{% for reader in default_view_readers %}
+GRANT SELECT ON public.paccounts_paccount TO {{ reader }};
+{%- endfor %}

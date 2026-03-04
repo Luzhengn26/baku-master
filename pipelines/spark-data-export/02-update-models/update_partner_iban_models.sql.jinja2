@@ -1,0 +1,20 @@
+-- We only need models for this batch, so always start
+-- with an empty list of allowed words.
+DELETE FROM spark_data.allowed_partner_ibans;
+
+INSERT INTO spark_data.allowed_partner_ibans
+WITH new_models AS (
+    SELECT DISTINCT day AS transaction_date
+    FROM spark_data.batch_days
+)
+SELECT
+    m.transaction_date AS model_date,
+    w.partner_iban,
+    COUNT(DISTINCT w.user_id) AS num_users
+FROM new_models AS m
+INNER JOIN spark_data.raw_transactions AS w USING (transaction_date)
+WHERE w.transaction_date BETWEEN m.transaction_date - 90 AND m.transaction_date
+GROUP BY m.transaction_date, w.partner_iban
+HAVING COUNT(DISTINCT w.user_id) >= 30;
+
+ANALYZE spark_data.allowed_partner_ibans;

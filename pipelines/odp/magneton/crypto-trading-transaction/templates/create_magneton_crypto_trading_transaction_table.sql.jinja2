@@ -1,0 +1,47 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_rev_timestamp TIMESTAMPTZ,
+    audit_operation     VARCHAR(4),
+
+    id                     VARCHAR(64),
+    crypto_user_account_id VARCHAR(64),
+    offer_id               VARCHAR(64),
+    transaction_status     VARCHAR(128),
+    transaction_type       VARCHAR(128),
+    currency               VARCHAR(3),
+    fiat_amount            NUMERIC(16, 2),
+    asset_code             VARCHAR(256),
+    asset_price            NUMERIC(16, 2),
+    asset_amount           NUMERIC(16, 2),
+    user_percentage_fee    NUMERIC(16, 2),
+    fee_amount             NUMERIC(16, 2),
+    fee_settlement_amount  NUMERIC(16, 2),
+    fee_transaction_id     VARCHAR(64),
+    transaction_created    TIMESTAMPTZ,
+    transaction_updated    TIMESTAMPTZ,
+    failure_notes          VARCHAR(1024),
+    changed_by             VARCHAR(256),
+    created                TIMESTAMPTZ,
+    updated                TIMESTAMPTZ,
+    settled                BOOLEAN,
+    origin_type            VARCHAR(128),
+
+    etl_batch_id                   TEXT,
+    etl_updated                    TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }}, {{ source_event_ts_column }})
+) PARTITION BY RANGE ({{ source_event_ts_column }});
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_audit_operation_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(audit_operation);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

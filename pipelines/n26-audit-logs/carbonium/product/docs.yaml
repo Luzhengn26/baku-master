@@ -1,0 +1,34 @@
+name: carbonium_product
+description: Information about the different product types offered and its associated
+  account purpose, type of ownership, and overdraft configuration
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the product
+- name: created
+  description: Timestamp when the product record was created
+- name: updated
+  description: Timestamp when the product record was last updated
+- name: external_configuration_id
+  description: Identifier for the external configuration associated with the product
+- name: account_purpose
+  description: Purpose of the account associated with the product
+- name: product_type
+  description: Type of the product
+- name: ownership_type
+  description: Type of ownership for the product
+- name: overdraft_configuration
+  description: Configuration details for overdraft associated with the product
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

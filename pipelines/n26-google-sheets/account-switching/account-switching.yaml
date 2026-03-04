@@ -1,0 +1,159 @@
+name: Import_Account_Switching_Data
+schedule: "0 5 * * 5"
+owner:
+tags:
+  - Import
+  - S3
+  - Google_Sheets
+  - account_switching
+description: Extract google sheet data from sheet_id -> 1VSvTwVd1trAzkA-Rt7klKGJBFk2ggLI-PBSi-S0I8Qg and tab_name -> account_switching.
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1VSvTwVd1trAzkA-Rt7klKGJBFk2ggLI-PBSi-S0I8Qg # example sheet_id (https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit#gid=0)
+        tab_name: account_switching
+        tab_columns:
+          - customers_iban
+          - customers_no_online_banking
+          - customers_customer_id
+          - customers_reference_id
+          - customers_created_at
+          - customers_current_sign_in_at
+          - customers_old_bank_name
+          - customers_old_bank_bic
+          - customers_standing_orders_count
+          - customers_direct_debits_not_sent
+          - customers_direct_debits_pending
+          - customers_direct_debits_sent
+          - customers_direct_debits_ignore
+          - customers_direct_debits_done
+          - customers_credit_transfers_not_sent
+          - customers_credit_transfers_pending
+          - customers_credit_transfers_sent
+          - customers_credit_transfers_ignore
+          - customers_credit_transfers_done
+          - customers_account_closing_state
+          - customers_account_closing
+          - country
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_account_switching_table.sql.jinja2
+        - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_account_switching_raw
+        view_schema: etl_reporting
+        view_name: gsheets_account_switching
+        sortkeys: ['snapshot_time']
+        diststyle: AUTO
+
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-gsheets-data
+      - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_account_switching_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Account_Switching_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - snapshot_time
+        - customers_iban
+        - customers_no_online_banking
+        - customers_customer_id
+        - customers_reference_id
+        - customers_created_at
+        - customers_current_sign_in_at
+        - customers_old_bank_name
+        - customers_old_bank_bic
+        - customers_standing_orders_count
+        - customers_direct_debits_not_sent
+        - customers_direct_debits_pending
+        - customers_direct_debits_sent
+        - customers_direct_debits_ignore
+        - customers_direct_debits_done
+        - customers_credit_transfers_not_sent
+        - customers_credit_transfers_pending
+        - customers_credit_transfers_sent
+        - customers_credit_transfers_ignore
+        - customers_credit_transfers_done
+        - customers_account_closing_state
+        - customers_account_closing
+        - country
+        - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ","
+        quotechar: '"'
+        nullchar: ""
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_account_switching_raw
+        snapshot_limit: 10

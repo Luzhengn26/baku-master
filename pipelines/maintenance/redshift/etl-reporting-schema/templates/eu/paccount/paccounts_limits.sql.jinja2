@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.paccounts_limits CASCADE;
+
+CREATE VIEW etl_reporting.paccounts_limits AS
+SELECT
+    id,
+    account_id,
+    created,
+    "enable",
+    value,
+    valid_from,
+    next_month_limit_id,
+    synced_to_aurum_at AS sync_to_aurum_ts,
+    updated,
+    next_month_value,
+    batch_id,
+    etl_updated
+FROM etl_reporting.protectedaccounts_limits
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.paccounts_limits OWNER TO {{ default_owner }};

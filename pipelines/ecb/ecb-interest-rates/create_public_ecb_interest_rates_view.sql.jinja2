@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.ecb_interest_rates CASCADE;
+
+CREATE VIEW public.ecb_interest_rates AS
+SELECT
+    key,
+    freq,
+    currency,
+    provider_fm_id,
+    data_type_fm,
+    time_period AS date,
+    obs_value AS rate,
+    title,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.ecb_interest_rates
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ecb_interest_rates OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ecb_interest_rates TO {{ reader }};
+{%- endfor %}

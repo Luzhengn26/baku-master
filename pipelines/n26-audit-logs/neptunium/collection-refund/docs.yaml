@@ -1,0 +1,36 @@
+name: neptunium_collection_refund
+description: This table contains all the requests for SEPA Direct Debit Collection
+  Refunds
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: transaction_id
+  description: Transaction id of the refund
+- name: collection_id
+  description: Transaction id for the collection the refund is for
+- name: status
+  description: status of the refund
+- name: type
+  description: Type of the refund (With or Without investigation etc.)
+- name: member_ids
+  description: User ids of account
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

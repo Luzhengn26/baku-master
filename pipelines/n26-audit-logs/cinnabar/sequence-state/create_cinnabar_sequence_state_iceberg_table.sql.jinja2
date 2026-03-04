@@ -1,0 +1,33 @@
+-- sqlfluff:dialect:athena
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP,
+    audit_tbl_schema    STRING,
+    audit_tbl_name      STRING,
+    audit_operation     STRING,
+
+    id                  BIGINT,
+    name                STRING,
+    state               STRING,
+    outcome             STRING,
+    message             STRING,
+    version             INT,
+    created             TIMESTAMP,
+    migration_state_id  BIGINT,
+    updated             TIMESTAMP,
+
+    batch_id            STRING,
+    etl_updated         TIMESTAMP
+)
+-- noqa: disable=all
+{% if partition_column %}
+PARTITIONED BY ( {{ partition_column }} )
+{% endif %}
+-- noqa: enable=all
+LOCATION 's3://{{ bucket_name }}/{{ path_name }}/{{ table_name }}'
+TBLPROPERTIES (
+    'table_type'='ICEBERG',
+    'format'='parquet',
+    'write_compression'='snappy',
+    'optimize_rewrite_delete_file_threshold'='10'
+)

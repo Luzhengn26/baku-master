@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.neon_notification_preferences CASCADE;
+
+CREATE VIEW public.neon_notification_preferences AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    card_id,
+    preference_type,
+    is_enabled,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.neon_notification_preferences
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neon_notification_preferences OWNER TO {{ default_owner }};

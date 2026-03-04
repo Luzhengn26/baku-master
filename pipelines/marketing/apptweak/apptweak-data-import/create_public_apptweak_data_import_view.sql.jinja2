@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public_depr.mktg_apptweak_downloads CASCADE;
+
+CREATE OR REPLACE VIEW public_depr.mktg_apptweak_downloads AS
+WITH rn AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY country, app_id, date, os, device
+            ORDER BY updated_at DESC
+        ) AS row_num
+    FROM etl_reporting_depr.mktg_apptweak_downloads
+)
+SELECT
+    country,
+    os,
+    app_id,
+    company,
+    date,
+    device,
+    precision,
+    avg_ratings,
+    total_cnt AS total_cnt_ratings,
+    sum_rating_x_cnt,
+    updated_at,
+    etl_updated,
+    FLOOR(downloads::DECIMAL(20, 10)) AS downloads
+FROM rn
+WHERE row_num = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_apptweak_downloads OWNER TO {{ default_owner }};

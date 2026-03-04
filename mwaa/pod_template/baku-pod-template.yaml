@@ -1,0 +1,58 @@
+kind: Pod
+apiVersion: v1
+metadata:
+  annotations:
+    vault.security.banzaicloud.io/vault-role: "k8s-baku-airflow"
+    vault.security.banzaicloud.io/vault-skip-verify: "false"
+    vault.security.banzaicloud.io/vault-tls-secret: "n26-ca-bundle"
+    vault.security.banzaicloud.io/vault-env-passthrough: "VAULT_PATH,VAULT_ADDR,VAULT_ROLE"
+  name: baku-template # should be overwritten by the actual pod name when creating the pod
+  namespace: baku
+spec:
+  containers:
+    - name: baku
+      image: artifactory.cd-tech26.de/docker-n26/n26/baku-v2:latest
+      imagePullPolicy: IfNotPresent
+      resources:
+        limits:
+          cpu: 200m
+          memory: 256Mi
+        requests:
+          cpu: 200m
+          memory: 256Mi
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - all
+  restartPolicy: Never
+  serviceAccountName: baku-shared-serviceaccount
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: n26.com/workload-type
+                operator: In
+                values:
+                  - job
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/instance
+                operator: In
+                values:
+                  - job
+          topologyKey: kubernetes.io/hostname
+  tolerations:
+    - key: n26.com/dedicated
+      operator: Equal
+      value: job
+      effect: NoSchedule
+  priority: 0
+  dnsConfig:
+    options:
+      - name: ndots
+        value: '1'
+  preemptionPolicy: PreemptLowerPriority

@@ -1,0 +1,272 @@
+name: Import_Oecd_Gdp_And_Components
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - OECD
+description: "Import the following two OECD datasets:
+  - Quarterly GDP and components - expenditure approach, real growth rates and contributions to real growth
+  - Quarterly GDP and components - expenditure approach, US Dollars
+  We're importing them in a single pipeline since they've got identical data structure and metrics from the same domain"
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 110m
+  memory: 363Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_oecd_gdp_and_components_table.sql.jinja2
+        - ../create_oecd_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: oecd_gdp_and_components
+        view_schema: etl_reporting
+        view_name: oecd_gdp_and_components
+        sortkeys: ['freq']
+        diststyle: AUTO
+
+  extract-source-files-quaterly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_CONTRIB,1.0/Q...S1..B1GQ....PC..G1.?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-annually:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_USD,1.1/Q...S1..B1GQ.....LR..?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-usd-quaterly:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_USD,1.1/A...S1..B1GQ.....LR..?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  extract-source-files-usd-annually:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_CONTRIB,1.0/A...S1..B1GQ....PC..G1.?dimensionAtObservation=AllDimensions&format=csv"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files-quaterly
+      - extract-source-files-annually
+      - extract-source-files-usd-quaterly
+      - extract-source-files-usd-annually
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Oecd_Gdp_And_Components
+      source_job_name:
+        - extract-source-files-quaterly
+        - extract-source-files-annually
+        - extract-source-files-usd-quaterly
+        - extract-source-files-usd-annually
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - dataflow
+          - freq
+          - adjustment
+          - ref_area
+          - sector
+          - counterpart_sector
+          - transaction
+          - instr_asset
+          - activity
+          - expenditure
+          - unit_measure
+          - price_base
+          - transformation
+          - table_identifier
+          - time_period
+          - obs_value
+          - ref_year_price
+          - base_per
+          - conf_status
+          - decimals
+          - obs_status
+          - unit_mult
+          - currency
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - dataflow
+          - freq
+          - adjustment
+          - ref_area
+          - sector
+          - counterpart_sector
+          - transaction
+          - instr_asset
+          - activity
+          - expenditure
+          - unit_measure
+          - price_base
+          - transformation
+          - table_identifier
+          - time_period
+          - obs_value
+          - ref_year_price
+          - base_per
+          - conf_status
+          - decimals
+          - obs_status
+          - unit_mult
+          - currency
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: oecd_gdp_and_components
+      manifest_path: import_oecd_gdp_and_components/import_oecd_gdp_and_components/import-to-redshift/manifest
+      source_pipeline_name: Import_Oecd_Gdp_And_Components
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - dataflow
+        - freq
+        - adjustment
+        - ref_area
+        - sector
+        - counterpart_sector
+        - transaction
+        - instr_asset
+        - activity
+        - expenditure
+        - unit_measure
+        - price_base
+        - transformation
+        - table_identifier
+        - time_period
+        - obs_value
+        - ref_year_price
+        - base_per
+        - conf_status
+        - decimals
+        - obs_status
+        - unit_mult
+        - currency
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_oecd_gdp_and_components_view.sql.jinja2

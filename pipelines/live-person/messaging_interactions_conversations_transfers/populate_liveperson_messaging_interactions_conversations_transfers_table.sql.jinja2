@@ -1,0 +1,86 @@
+-- analyze landing table because it was truncated and populated in the previous steps
+ANALYZE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+-- insert into staging table exploded transfers
+INSERT INTO {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} (
+    conversation_id,
+    brand_id,
+
+    time_l,
+    "time",  -- noqa: RF06
+    assigned_agent_id,
+    target_skill_id,
+    target_skill_name,
+    reason,
+    "by",   -- noqa: RF06
+    source_skill_id,
+    source_skill_name,
+    source_agent_id,
+    source_agent_full_name,
+    source_agent_login_name,
+    source_agent_nickname,
+    dialog_id,
+
+    etl_source_file,
+    batch_id
+)
+SELECT
+    t.conversation_id,
+    t.brand_id,
+
+    tr.timeL::BIGINT                          AS time_l,
+    tr."time"::TIMESTAMP WITH TIME ZONE       AS "time",  -- noqa: RF06
+    TRIM(tr.assignedAgentId::VARCHAR)         AS assigned_agent_id,
+    tr.targetSkillId::BIGINT                  AS target_skill_id,
+    TRIM(tr.targetSkillName::VARCHAR)         AS target_skill_name,
+    TRIM(tr.reason::VARCHAR)                  AS reason,
+    TRIM(tr."by"::VARCHAR)                    AS "by",   -- noqa: RF06
+    tr.sourceSkillId::BIGINT                  AS source_skill_id,
+    TRIM(tr.sourceSkillName::VARCHAR)         AS source_skill_name,
+    TRIM(tr.sourceAgentId::VARCHAR)           AS source_agent_id,
+    TRIM(tr.sourceAgentFullName::VARCHAR)     AS source_agent_full_name,
+    TRIM(tr.sourceAgentLoginName::VARCHAR)    AS source_agent_login_name,
+    TRIM(tr.sourceAgentNickname::VARCHAR)     AS source_agent_nickname,
+    TRIM(tr.dialogId::VARCHAR)                AS dialog_id,
+
+    t.etl_source_file,
+    t.batch_id
+FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS t, t.transfers AS tr;
+
+ANALYZE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};
+
+-- delete records from the target table which's more recent counterpart is present in the stg table
+DELETE
+FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+USING {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    TRUE
+    AND stg."by" = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}."by"       -- noqa: RF06
+    AND stg.conversation_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.conversation_id
+    AND stg.source_agent_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.source_agent_id
+    AND stg.source_skill_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.source_skill_id
+    AND stg.target_skill_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.target_skill_id
+    AND stg.assigned_agent_id = {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}.assigned_agent_id
+    AND stg."time" > {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}."time";  -- noqa: RF06
+
+-- insert into target table
+INSERT INTO {{ target_table_schema|default('ods', true) }}.{{ target_table_name }}
+SELECT *
+FROM {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }} AS stg
+WHERE
+    NOT EXISTS (
+        SELECT 1
+        FROM {{ target_table_schema|default('ods', true) }}.{{ target_table_name }} AS target
+        WHERE
+            TRUE
+            AND stg."by" = target."by"                              -- noqa: RF06
+            AND stg.conversation_id = target.conversation_id
+            AND stg.source_agent_id = target.source_agent_id
+            AND stg.source_skill_id = target.source_skill_id
+            AND stg.target_skill_id = target.target_skill_id
+            AND stg.assigned_agent_id = target.assigned_agent_id
+    )
+QUALIFY ROW_NUMBER() OVER (PARTITION BY conversation_id, source_agent_id, "by", source_skill_id, target_skill_id, assigned_agent_id  ORDER BY "time" DESC) = 1;  -- noqa: RF06, LT14
+
+-- Truncate landing / staging table
+TRUNCATE {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }};
+TRUNCATE {{ stg_table_schema|default('ods', true) }}.{{ stg_table_name }};

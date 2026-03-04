@@ -1,0 +1,55 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    OwnerId                                            VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(320),
+    CurrencyIsoCode                                    VARCHAR(12),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(72),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    nbavs__AVS_User__c                                 VARCHAR(72),
+    nbavs__AvailabilityProfile__c                      VARCHAR(72),
+    nbavs__AvailabilityState__c                        VARCHAR(72),
+    nbavs__Day_Of_Week_Numeric__c                      FLOAT,
+    nbavs__Day_Of_Week_Short__c                        VARCHAR(5200),
+    nbavs__Day_Of_Week__c                              VARCHAR(5200),
+    nbavs__Day__c                                      FLOAT,
+    nbavs__ExternalUserId__c                           FLOAT,
+    nbavs__Group__c                                    VARCHAR(72),
+    nbavs__Hour__c                                     FLOAT,
+    nbavs__Month_Name_Short__c                         VARCHAR(5200),
+    nbavs__Month_Name__c                               VARCHAR(5200),
+    nbavs__Month_Numeric__c                            FLOAT,
+    nbavs__SF_User__c                                  VARCHAR(72),
+    nbavs__SecondsInState__c                           FLOAT,
+    nbavs__Time__c                                     TIMESTAMP WITH TIME ZONE,
+    nbavs__Year__c                                     FLOAT,
+    nbavs__Processed__c                                BOOLEAN,
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

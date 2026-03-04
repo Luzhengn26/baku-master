@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.einstein_jira_issue_cycle_time CASCADE;
+
+CREATE VIEW public.einstein_jira_issue_cycle_time AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    issue_key,
+    project_key,
+    issue_type,
+    cycle_time_seconds,
+    completion_date,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.einstein_jira_issue_cycle_time
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.einstein_jira_issue_cycle_time OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.einstein_jira_issue_cycle_time TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.einstein_jira_issue_cycle_time
+ORDER BY 1 LIMIT 0;

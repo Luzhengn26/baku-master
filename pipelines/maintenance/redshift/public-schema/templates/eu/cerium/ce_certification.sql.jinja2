@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.ce_certification CASCADE;
+
+CREATE VIEW public.ce_certification AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    public_id,
+    user_id,
+    user_created,
+    category,
+    type,
+    callback,
+    ttl_in_seconds,
+    process
+FROM etl_reporting.ce_certification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_certification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.ce_certification TO {{ reader }};
+{%- endfor %}

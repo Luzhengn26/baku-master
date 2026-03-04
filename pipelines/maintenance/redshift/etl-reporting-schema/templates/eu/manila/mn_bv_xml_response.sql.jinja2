@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.mn_bv_xml_response CASCADE;
+
+CREATE VIEW etl_reporting.mn_bv_xml_response  AS
+SELECT
+    mn.audit_rev_timestamp,
+    mn.audit_operation,
+
+    mn.id,
+    mn.file_number::INTEGER,
+    mn.anfangssatz_erstellungs_datum::DATE,
+    mn.anfangssatz_erstellungs_uhrzeit,
+    mn.anfangssatz_laufende_datei_nummer,
+    mn.anfangssatz_datei_name,
+    mn.anzahl_fehler::INTEGER,
+    CASE
+        WHEN mn.kritisch = 'true' THEN TRUE
+        WHEN mn.kritisch = 'false' THEN FALSE
+    END AS kritisch,
+    mn.updated,
+
+    mn.etl_updated
+FROM etl_reporting.manila_bv_xml_response AS mn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mn_bv_xml_response OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mn_bv_xml_response TO {{ reader }};
+{%- endfor %}

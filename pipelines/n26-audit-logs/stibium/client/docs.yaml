@@ -1,0 +1,42 @@
+name: stibium_client
+description: User information related to Fourthline KYC initiations
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID for each user. The same as client_id in stibium_verification
+    but not the same as id or verification_id in other Stibium tables
+- name: user_id
+  description: ''
+- name: status
+  description: Whether the KYC attempt has been registered with Fourthline or simply
+    created on our end
+- name: partner_id
+  description: Fourthline's unique user identifier. Same as stibium_verification.partner_verification_id
+    and stibium_safened_message.verification_id.
+- name: source
+  description: This field is not used
+- name: referring_client_id
+  description: This field is not used
+- name: risk_profile
+  description: A static and deprecated risk assessment based on nationality and document
+    type. Please use stibium_safened_message for current risk assessments.
+- name: version
+  description: Stibium version number
+- name: created
+  description: Timestamp for first KYC initiation attempt
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

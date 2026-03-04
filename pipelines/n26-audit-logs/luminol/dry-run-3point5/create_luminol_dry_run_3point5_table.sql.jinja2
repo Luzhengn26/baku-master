@@ -1,0 +1,68 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    user_id                   VARCHAR(64),
+    request_id                VARCHAR(64),
+    legal_entity              VARCHAR(256),
+    income_range_value        VARCHAR(256),
+    income_range_risk         VARCHAR(256),
+    income_range_impact       VARCHAR(256),
+    industry_value            VARCHAR(256),
+    industry_risk             VARCHAR(256),
+    industry_impact           VARCHAR(256),
+    nationality_value         VARCHAR(256),
+    nationality_risk          VARCHAR(256),
+    nationality_impact        VARCHAR(256),
+    product_type_value        VARCHAR(256),
+    product_type_risk         VARCHAR(256),
+    product_type_impact       VARCHAR(256),
+    purpose_of_account_value  VARCHAR(256),
+    purpose_of_account_risk   VARCHAR(256),
+    purpose_of_account_impact VARCHAR(256),
+    txn_types_value           VARCHAR(256),
+    txn_types_risk            VARCHAR(256),
+    txn_types_impact          VARCHAR(256),
+    zip_code_value            VARCHAR(256),
+    zip_code_risk             VARCHAR(256),
+    zip_code_impact           VARCHAR(256),
+    static_score              VARCHAR(256),
+    static_rating             VARCHAR(256),
+    dynamic_score             VARCHAR(256),
+    dynamic_rating            VARCHAR(256),
+    dynamic_features          VARCHAR(MAX),
+    rating_before_transition  VARCHAR(256),
+    rating_after_transition   VARCHAR(256),
+    rating_updated_at         TIMESTAMPTZ,
+    model_version             VARCHAR(256),
+    created                   TIMESTAMPTZ,
+    updated                   TIMESTAMPTZ,
+    static_rating_created_at  TIMESTAMPTZ,
+    dynamic_rating_created_at TIMESTAMPTZ,
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+{% endfor %}

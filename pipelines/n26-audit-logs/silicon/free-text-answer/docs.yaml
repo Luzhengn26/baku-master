@@ -1,0 +1,53 @@
+name: silicon_free_text_answer
+description: This table stores users' open text answers for each step of the survey.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of an answer
+- name: survey_id
+  description: Unique survey id
+- name: step_id
+  description: Unique step id
+- name: platform
+  description: Depending on the client, it can be ANDROID, IOS and WEB
+- name: locale
+  description: Selected language locale
+- name: text
+  description: Text of the selected option or free answer
+- name: step_type
+  description: Depending on the step, it can be LIST_SELECTION, CHECKBOX_LIST_SELECTION,
+    FLOWKIT_ASSET, TEXT_INPUT or MULTI_LINE_TEXT_INPUT
+- name: app_version
+  description: App version of the Mobile client, otherwise NULL
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: tnc_country
+  description: Terms and conditions country of the user
+- name: tier
+  description: Membership tier of the user
+- name: kycc_date
+  description: User's KYC (Know Your Customer) confirmation date
+- name: extra_metadata
+  description: Additional metadata specific to this survey
+- name: submission_id
+  description: Unique identifier of the survey submission this answer is part of
+- name: kycc_age
+  description: User's KYC (Know Your Customer) Completed age category (0-3 months
+    ago, 4-6 and so on)
+- name: user_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

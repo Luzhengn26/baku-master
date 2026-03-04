@@ -1,0 +1,97 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    encoded_key                         VARCHAR(32) NOT NULL,
+    assigned_branch_key                 VARCHAR(32) ENCODE ZSTD,
+    assigned_user_key                   VARCHAR(32) ENCODE ZSTD,
+    due_date                            TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    interest_due                        DECIMAL(38, 10) ENCODE ZSTD,
+    interest_paid                       DECIMAL(38, 10) ENCODE ZSTD,
+    last_paid_date                      TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    last_penalty_applied_date           TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    notes                               VARCHAR(256) ENCODE ZSTD,
+    parent_account_key                  VARCHAR(32) ENCODE ZSTD,
+    principal_due                       DECIMAL(38, 10) ENCODE ZSTD,
+    principal_paid                      DECIMAL(38, 10) ENCODE ZSTD,
+    repaid_date                         TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    state                               VARCHAR(256) ENCODE ZSTD,
+    assigned_centre_key                 VARCHAR(32) ENCODE ZSTD,
+    fees_due                            DECIMAL(38, 10) ENCODE ZSTD,
+    fees_paid                           DECIMAL(38, 10) ENCODE ZSTD,
+    penalty_due                         DECIMAL(38, 10) ENCODE ZSTD,
+    penalty_paid                        DECIMAL(38, 10) ENCODE ZSTD,
+    tax_interest_due                    DECIMAL(38, 10) ENCODE ZSTD,
+    tax_interest_paid                   DECIMAL(38, 10) ENCODE ZSTD,
+    tax_fees_due                        DECIMAL(38, 10) ENCODE ZSTD,
+    tax_fees_paid                       DECIMAL(38, 10) ENCODE ZSTD,
+    tax_penalty_due                     DECIMAL(38, 10) ENCODE ZSTD,
+    tax_penalty_paid                    DECIMAL(38, 10) ENCODE ZSTD,
+    organization_commission_due         DECIMAL(38, 10) ENCODE ZSTD,
+    funders_interest_due                DECIMAL(38, 10) ENCODE ZSTD,
+    created_etl                         TIMESTAMP WITHOUT TIME ZONE ENCODE ZSTD,
+    updated_etl                         TIMESTAMP WITHOUT TIME ZONE NOT NULL ENCODE ZSTD,
+    batch_id                            VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                         TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS etl_reporting.{{ etl_reporting_view_name }} CASCADE;
+CREATE OR REPLACE VIEW etl_reporting.{{ etl_reporting_view_name }} AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.{{ table_name }}
+    GROUP BY encoded_key
+)
+SELECT
+    t.etl_updated,
+    t.encoded_key,
+    t.assigned_branch_key,
+    t.assigned_user_key,
+    t.due_date,
+    t.interest_due,
+    t.interest_paid,
+    t.last_paid_date,
+    t.last_penalty_applied_date,
+    t.notes,
+    t.parent_account_key,
+    t.principal_due,
+    t.principal_paid,
+    t.repaid_date,
+    t.state,
+    t.assigned_centre_key,
+    t.fees_due,
+    t.fees_paid,
+    t.penalty_due,
+    t.penalty_paid,
+    t.tax_interest_due,
+    t.tax_interest_paid,
+    t.tax_fees_due,
+    t.tax_fees_paid,
+    t.tax_penalty_due,
+    t.tax_penalty_paid,
+    t.organization_commission_due,
+    t.funders_interest_due,
+    t.created_etl,
+    t.updated_etl,
+    t.batch_id
+FROM etl_reporting.{{ table_name }} AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.{{ etl_reporting_view_name }} OWNER TO {{ default_owner }};

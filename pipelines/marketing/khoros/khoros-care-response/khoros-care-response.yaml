@@ -1,0 +1,268 @@
+name: Khoros_Care_Response
+schedule: 30 */2 * * *
+tags:
+  - Import
+  - API
+  - Khoros
+  - Analytics
+  - CSV
+description: "Import 'Raw Response Export' from Khoros Care"
+active_deadline_seconds: 18000  # 300 minutes
+pipeline_lock_time_minutes: 59
+regions:
+  - fra
+resources:
+  cpu: 470m
+  memory: 246Mi
+jobs:
+  extract-khoros-care-response:
+    job_type: ExtractKhorosCareReportJob
+    skip_job: False
+    depends_on: []
+    source:
+      type: service
+      service_name: khoros_care
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_name: response
+        default_fetch_start: 1687910400000  # 28 June 2023 00:00:00 KhorosCare launch date
+        max_batch_hours: 240                # 10 days
+        latency_minutes: 5                  # 5 minutes lag
+        report_parameters:
+          reportMetrics:
+            - CONVERSATION_ID
+            - CONVERSATION_WORK_QUEUE
+            - WORK_QUEUE_AT_TIME_OF_EVENT
+            - CONVERSATION_PRIORITY
+            - RESPONSE_PROVIDER
+            - EXTERNAL_RESPONSE_ID
+            - RESPONSE_PUBLISHED_DATE
+            - RESPONSE_TAR
+            - RESPONSE_HANDLE
+            - RESPONDING_AGENT_NAME
+            - RESPONDING_AGENT_DISPLAY_ID
+            - RESPONDING_AGENT_EMAIL
+            - RESPONSE_TYPE
+            - RESPONSE_CONTENT
+            - RESPONSE_ORDER
+            - RESPONSE_LANGUAGE
+            - RESPONSE_LOCATION
+            - RESPONSE_SENTIMENT
+            - RESPONSE_TAGS
+            - LSW_CONVERSATION_LINK
+            - LSW_RESPONDED_TO_EXTERNAL_POST_ID
+            - LSW_RESPONDED_TO_POST_CONTENT
+            - LSW_RESPONDED_TO_POST_PUBLISHED_TIME
+            - LSW_RESPONDED_TO_POST_RECEIVED_TIME
+            - LSW_RESPONDED_POST_IN_BUSINESS_HOURS
+            - LSW_RESPONDED_TO_POST_AUTHOR_UUID
+            - SENTIMENT_CONVERSION
+            - HANDLE_TIME_RESPONDING_AGENT
+            - HANDLE_TIME_APPROVING_AGENT
+            - HANDLE_TIME_OTHER_AGENT
+            - HANDLE_TIME_TOTAL_RESPONSE
+            - AUTO_TAG_NUM_TAGS
+            - AUTO_TAG_TAGS
+            - MANUAL_TAG_NUM_TAGS
+            - MANUAL_TAG_TAGS
+            - SOURCE_TAGS
+            - DATE_CLAIMED
+            - AGENT_ACTIVITIES_ASSISTANT_RHT
+            - AGENT_ACTIVITIES_EXPERT_RHT
+            - UNIQUE_ID
+            - BOT_RESPONSE_ORDER
+            - AGENT_RESPONSE_ORDER
+      output:
+        data_level: level_3
+
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_khoros_care_response_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_khoros_care_response_raw
+        view_schema: etl_reporting
+        view_name: mktg_khoros_care_response
+        sortkeys: none
+        diststyle: ALL
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_khoros_care_response_view.sql.jinja2
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-khoros-care-response
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Khoros_Care_Response
+      source_job_name:
+        - extract-khoros-care-response
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - "Conversation ID"
+          - "Conversation Work Queue"
+          - "Work Queue at Time of Event"
+          - "Conversation Priority"
+          - "Response Provider"
+          - "External Response ID"
+          - "Response Published Date"
+          - "Response TAR (min)"
+          - "Response Handle"
+          - "Responding Agent Name"
+          - "Responding Agent ID"
+          - "Responding Agent Email"
+          - "Response Type"
+          - "Response Content"
+          - "Response Order"
+          - "Response Language"
+          - "Response Location"
+          - "Response Sentiment"
+          - "Response Tags"
+          - "LSW Conversation Link"
+          - "Post Responded to External ID"
+          - "Post Responded to Content"
+          - "Post Responded to Published Time"
+          - "Post Responded to Received Time"
+          - "Post Responded to in Business Hours"
+          - "Post Responded to Author UUID"
+          - "Sentiment Conversion"
+          - "Handle Time - Responding Agent (min)"
+          - "Handle Time - Approving Agent(s) (min)"
+          - "Handle Time - Other Handlers (min)"
+          - "Total Response Handle Time (min)"
+          - "# of Auto Tags"
+          - "Auto Tags"
+          - "# of Manual Tags"
+          - "Manual Tags"
+          - "Source Tags"
+          - "Date Claimed or Assigned"
+          - "Handle Time - Assisting Agent(s) (min)"
+          - "Handle Time - Expert(s) (min)"
+          - "Unique ID"
+          - "Bot Response Order"
+          - "Agent Response Order"
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_khoros_care_response_raw
+      manifest_path: import/Khoros_Care_Response/import-files-to-redshift/manifest
+      source_pipeline_name: Khoros_Care_Response
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - conversation_id
+        - conversation_work_queue
+        - work_queue_at_time_of_event
+        - conversation_priority
+        - response_provider
+        - external_response_id
+        - response_published_date
+        - response_tar
+        - response_handle
+        - responding_agent_name
+        - responding_agent_display_id
+        - responding_agent_email
+        - response_type
+        - response_content
+        - response_order
+        - response_language
+        - response_location
+        - response_sentiment
+        - response_tags
+        - lsw_conversation_link
+        - lsw_responded_to_external_post_id
+        - lsw_responded_to_post_content
+        - lsw_responded_to_post_published_time
+        - lsw_responded_to_post_received_time
+        - lsw_responded_post_in_business_hours
+        - lsw_responded_to_post_author_uuid
+        - sentiment_conversion
+        - handle_time_responding_agent
+        - handle_time_approving_agent
+        - handle_time_other_agent
+        - handle_time_total_response
+        - auto_tag_num_tags
+        - auto_tag_tags
+        - manual_tag_num_tags
+        - manual_tag_tags
+        - source_tags
+        - date_claimed
+        - agent_activities_assistant_rht
+        - agent_activities_expert_rht
+        - unique_id
+        - bot_response_order
+        - agent_response_order
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

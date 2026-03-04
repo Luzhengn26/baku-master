@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.nd_action_aud CASCADE;
+
+CREATE VIEW etl_reporting.nd_action_aud AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp AS rev_timestamp,
+    id,
+    created,
+    updated,
+    type,
+    source,
+    status,
+    metadata,
+    assignee,
+    available_from,
+    affected_entity,
+    audience
+FROM ods.neodymium_action_audit_log
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_action_aud OWNER TO {{ default_owner }};

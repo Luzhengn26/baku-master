@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.oganesson_vop_match_result CASCADE;
+
+CREATE VIEW public.oganesson_vop_match_result AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    match_result_name,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oganesson_vop_match_result
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oganesson_vop_match_result OWNER TO {{ default_owner }};

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.lz_role CASCADE;
+
+CREATE VIEW etl_reporting.lz_role  AS
+SELECT
+    lz.audit_rev_timestamp,
+    lz.audit_operation,
+
+    lz.id,
+    lz.created,
+    lz.updated,
+    lz.role_name,
+    lz.realm_id,
+
+    lz.etl_updated
+FROM etl_reporting.leibniz_role AS lz
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.lz_role OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.lz_role TO {{ reader }};
+{%- endfor %}

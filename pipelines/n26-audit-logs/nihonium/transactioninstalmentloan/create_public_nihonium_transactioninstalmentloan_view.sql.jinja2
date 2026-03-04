@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.nihonium_transactioninstalmentloan CASCADE;
+
+CREATE VIEW public.nihonium_transactioninstalmentloan AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    transaction_id,
+    amount,
+    merchant_name,
+    transaction_date,
+    created,
+    updated,
+    loan_id,
+    currency,
+    merchant_category,
+    loan_status,
+    completed_date,
+    approved_date,
+    disbursement_date,
+    pending_amount,
+    written_off_date,
+    account_id,
+    operation_type,
+    etl_updated
+FROM etl_reporting.nihonium_transactioninstalmentloan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.nihonium_transactioninstalmentloan OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.nihonium_transactioninstalmentloan TO {{ reader }};
+{%- endfor %}

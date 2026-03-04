@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.cmd_user_occupation CASCADE;
+
+CREATE VIEW public.cmd_user_occupation AS
+SELECT
+    cmd_user_occupation.id,
+    cmd_user_occupation.user_id,
+    cmd_user.user_created,
+    cmd_user_occupation.occupation,
+    cmd_user_occupation.industry,
+    cmd_user_occupation.created,
+    cmd_user_occupation.updated
+FROM etl_reporting.customer_useroccupation AS cmd_user_occupation
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON cmd_user_occupation.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_user_occupation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_user_occupation TO {{ reader }};
+{%- endfor %}

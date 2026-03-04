@@ -1,0 +1,234 @@
+name: Tonbeller_CL_GWAIKONT_Import
+schedule: "25 13 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWAIKONT table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 237Mi
+jobs:
+  create-cl-gwaikont-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwaikont.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwaikont_raw
+        view_name: tonbeller_cl_gwaikont
+
+  extract-cl-gwaikont:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwaikont-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWAIKONT
+        source_columns:
+        - ZEITID
+        - KD_INSTITUTSNR
+        - KD_KUNDNR
+        - GESCHART
+        - KTONR
+        - GESCHNR
+        - KT_WAEISO
+        - KTOSALDO
+        - AKKHA
+        - AKKSO
+        - KT_SP_01
+        - KT_SP_02
+        - KT_SP_03
+        - KT_SP_04
+        - KT_SP_05
+        - KT_SP_06
+        - KT_SP_07
+        - KT_SP_08
+        - KT_SP_09
+        - KT_SP_10
+        - KT_SP_11
+        - KT_SP_12
+        - KT_SP_13
+        - KT_SP_14
+        - KT_SP_15
+        - KT_SP_16
+        - KT_SP_17
+        - KT_SP_18
+        - KT_SP_19
+        - KT_SP_20
+        - KT_SP_21
+        - KT_SP_22
+        - KT_SP_23
+        - KT_SP_24
+        - KT_SP_25
+        - KT_SP_26
+        - KT_SP_27
+        - KT_SP_28
+        - KT_SP_29
+        - KT_SP_30
+        - KT_SP_31
+        - KT_SP_32
+        - KT_SP_33
+        - KT_SP_34
+        - KT_SP_35
+        - KT_SP_36
+        - KT_SP_37
+        - KT_SP_38
+        - KT_SP_39
+        - KT_SP_40
+        - KT_SP_41
+        - KT_SP_42
+        - KT_SP_43
+        - KT_SP_44
+        - KT_SP_45
+        - KT_SP_46
+        - KT_SP_47
+        - KT_SP_48
+        - KT_NP_01
+        - KT_NP_02
+        - KT_NP_03
+        - KT_NP_04
+        - KT_NP_05
+        - KT_NP_06
+        - KT_NP_07
+        - KT_NP_08
+        - KT_NP_09
+        - KT_NP_10
+        - KONTO_STATUS
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwaikont-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwaikont
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwaikont_raw
+      manifest_path: rdbms/Tonbeller_CL_GWAIKONT_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWAIKONT_Import
+      source_job_name: extract-cl-gwaikont
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - zeitid
+        - kd_institutsnr
+        - kd_kundnr
+        - geschart
+        - ktonr
+        - geschnr
+        - kt_waeiso
+        - ktosaldo
+        - akkha
+        - akkso
+        - kt_sp_01
+        - kt_sp_02
+        - kt_sp_03
+        - kt_sp_04
+        - kt_sp_05
+        - kt_sp_06
+        - kt_sp_07
+        - kt_sp_08
+        - kt_sp_09
+        - kt_sp_10
+        - kt_sp_11
+        - kt_sp_12
+        - kt_sp_13
+        - kt_sp_14
+        - kt_sp_15
+        - kt_sp_16
+        - kt_sp_17
+        - kt_sp_18
+        - kt_sp_19
+        - kt_sp_20
+        - kt_sp_21
+        - kt_sp_22
+        - kt_sp_23
+        - kt_sp_24
+        - kt_sp_25
+        - kt_sp_26
+        - kt_sp_27
+        - kt_sp_28
+        - kt_sp_29
+        - kt_sp_30
+        - kt_sp_31
+        - kt_sp_32
+        - kt_sp_33
+        - kt_sp_34
+        - kt_sp_35
+        - kt_sp_36
+        - kt_sp_37
+        - kt_sp_38
+        - kt_sp_39
+        - kt_sp_40
+        - kt_sp_41
+        - kt_sp_42
+        - kt_sp_43
+        - kt_sp_44
+        - kt_sp_45
+        - kt_sp_46
+        - kt_sp_47
+        - kt_sp_48
+        - kt_np_01
+        - kt_np_02
+        - kt_np_03
+        - kt_np_04
+        - kt_np_05
+        - kt_np_06
+        - kt_np_07
+        - kt_np_08
+        - kt_np_09
+        - kt_np_10
+        - konto_status
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

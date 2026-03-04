@@ -1,0 +1,47 @@
+name: aurum_time_boxed_limits_log
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: sequence
+  description: Sequence is an integer id that is automatically created by the database
+    and follows an ascending pattern (not guaranteed to do steps of 1 all the time).
+    For Aurum table, this is the order in which rows happened in the table.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp the row was updated in the database
+- name: chain_id
+  description: This column still needs a description
+- name: action
+  description: This column still needs a description
+- name: provider_id
+  description: This column still needs a description
+- name: external_id
+  description: This column still needs a description
+- name: creator_id
+  description: This column still needs a description
+- name: account_id
+  description: Unique identifier of account. Used to join with cr_account.
+- name: value_cents
+  description: This column still needs a description
+- name: valid_from
+  description: This column still needs a description
+- name: valid_to
+  description: This column still needs a description
+- name: value
+  description: This column still needs a description
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.manila_it_cab_code_audit_log CASCADE;
+
+CREATE VIEW public.manila_it_cab_code_audit_log AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    created,
+    updated,
+    cab_code_file_id,
+    activation_date,
+    cancellation_date,
+    municipality_name,
+    branch_cab_code,
+    municipality_cab_code,
+    zip_code,
+    province_initials,
+    province_name,
+    bic,
+    abi_code,
+    batch_id,
+    etl_updated
+FROM etl_reporting.manila_it_cab_code_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.manila_it_cab_code_audit_log OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.manila_it_cab_code_audit_log TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.manila_it_cab_code_audit_log
+ORDER BY 1 LIMIT 0;

@@ -1,0 +1,58 @@
+CREATE TABLE IF NOT EXISTS maintenance.{{ table_name }}
+(
+    transaction_id BIGINT NOT NULL,
+    event_time TIMESTAMP,
+    table_id INTEGER,
+    table_name VARCHAR(128),
+    start_rows BIGINT,
+    end_rows BIGINT,
+    rows_removed BIGINT,
+    start_sorted_rows BIGINT,
+    end_sorted_rows BIGINT,
+    rows_sorted BIGINT,
+    start_blocks INTEGER,
+    end_blocks INTEGER,
+    blocks_removed INTEGER ,
+    duration_seconds BIGINT,
+    PRIMARY KEY (transaction_id, event_time, table_id)
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (transaction_id, event_time, table_name);
+ALTER TABLE maintenance.{{ table_name }} OWNER TO {{ default_owner }};
+
+DROP VIEW IF EXISTS maintenance.{{ view_name }};
+CREATE OR REPLACE VIEW maintenance.{{ view_name }} AS
+SELECT
+    f.xid AS transaction_id,
+    s.eventtime AS event_time,
+    f.table_id,
+    info.schema || '.' || info."table" AS table_name,
+    s.rows AS start_rows,
+    f.rows AS end_rows,
+    s.rows - f.rows AS rows_removed,
+    s.sortedrows AS start_sorted_rows,
+    f.sortedrows AS end_sorted_rows,
+    f.sortedrows -  s.sortedrows AS rows_sorted,
+    s.blocks AS start_blocks,
+    f.blocks AS end_blocks,
+    s.blocks - f.blocks AS blocks_removed ,
+    EXTRACT('seconds' FROM (f.eventtime - s.eventtime)) AS duration_seconds
+FROM stl_vacuum AS f
+INNER JOIN svv_table_info AS info
+    ON f.table_id = info.table_id
+INNER JOIN stl_vacuum AS s
+    ON
+        f.xid = s.xid
+        AND f.table_id = s.table_id
+        AND s.status ILIKE '%Started%'
+WHERE f.status ILIKE '%Finished%';
+ALTER TABLE maintenance.{{ view_name }} OWNER TO {{ default_owner }};
+
+-- Only write newly seen vacuums to the table.
+-- Don't need to update since the view contains only finished vacuums
+INSERT INTO maintenance.{{ table_name }}
+SELECT {{ view_name }} .*
+FROM maintenance.{{ view_name }}
+LEFT JOIN maintenance.{{ table_name }}
+    USING (transaction_id, event_time, table_id)
+WHERE {{ table_name }}.transaction_id IS NULL;

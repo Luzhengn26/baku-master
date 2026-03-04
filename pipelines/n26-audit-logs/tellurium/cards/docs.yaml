@@ -1,0 +1,78 @@
+name: tellurium_cards
+description: Baku 2 te_cards
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: N26 unique identifier for the card, single ids for each card, there
+    can be multiple cards per account
+- name: created
+  description: when the row is created
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account
+- name: account_id
+  description: Unique identifier of account. Used to join with cr_account.
+- name: masked_pan
+  description: ''
+- name: card_type
+  description: This column still needs a description
+- name: card_design
+  description: This column still needs a description
+- name: card_country
+  description: This column still needs a description
+- name: bin_range
+  description: This column still needs a description
+- name: replaced_card_id
+  description: This column still needs a description
+- name: replacement_reason
+  description: This column still needs a description
+- name: order_id
+  description: This column still needs a description
+- name: expiration_date
+  description: ''
+- name: pan_id
+  description: ''
+- name: delivery_method
+  description: This column still needs a description
+- name: public_token
+  description: ''
+- name: embossed_name
+  description: This column still needs a description
+- name: updated
+  description: row updated timestamp
+- name: pin_set
+  description: This column still needs a description
+- name: status
+  description: BROKEN/STOLEN/LOST/UPGRADE
+- name: card_activated
+  description: ''
+- name: is_digital
+  description: ''
+- name: termination_reason
+  description: ''
+- name: mpts_product_code
+  description: ''
+- name: processor
+  description: ''
+- name: active_since
+  description: Timestamp when the card became active
+- name: issued_on
+  description: Timestamp when the card was issued
+- name: terminated_on
+  description: Timestamp when the card was terminated
+- name: locked_reason
+  description: Reason for card lock (SEIZED or USER)
+- name: custom_name
+  description: Custom name for the card
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

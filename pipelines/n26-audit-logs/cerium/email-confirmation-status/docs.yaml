@@ -1,0 +1,32 @@
+name: cerium_email_confirmation_status
+description: Table that stores detailed information about the status of an email_confirmation.
+  Needs to be joined with ce_email_confirmation
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: When the audit record was made
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: One of I, U or D to designate the type of operation
+- name: id
+  description: Unqiue identifier of the email_confrimation_status
+- name: resend_count
+  description: A count of how many times the user requested a resent.
+- name: status
+  description: Status of the email_confirmation link
+- name: token_created
+  description: Timestamp when the token was created
+- name: created
+  description: record created timestamp
+- name: updated
+  description: record updated timestamp
+- name: try_count
+  description: A count of attempts performed by the user.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

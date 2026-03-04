@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.lanthanum_arrears_exception CASCADE;
+
+CREATE VIEW public.lanthanum_arrears_exception AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    arrears_exception_id,
+    created,
+    updated,
+    user_id,
+    reason,
+    active,
+    etl_updated
+FROM etl_reporting.lanthanum_arrears_exception
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lanthanum_arrears_exception OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lanthanum_arrears_exception TO {{ reader }};
+{%- endfor %}

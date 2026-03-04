@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting_depr.mem_message_nlu_info CASCADE;
+
+CREATE VIEW etl_reporting_depr.mem_message_nlu_info  AS
+SELECT
+    me.audit_rev_timestamp,
+    me.audit_operation,
+
+    me.id,
+    me.created,
+    me.intent_name::VARCHAR(2048),
+    me.intent_confidence,
+    me.message_text,
+    me.entities::VARCHAR(65535),
+    me.intent_ranking::VARCHAR(65535),
+    me.message_timestamp,
+    me.market,
+    me.authentication_status,
+    me.version,
+    me.locale,
+    me.model_id,
+    me.updated,
+
+    me.etl_updated
+FROM etl_reporting_depr.memphis_message_nlu_info AS me
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting_depr.mem_message_nlu_info OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting_depr.mem_message_nlu_info TO {{ reader }};
+{%- endfor %}

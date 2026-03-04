@@ -1,0 +1,51 @@
+DROP VIEW IF EXISTS etl_reporting.co_financial_relationships CASCADE;
+
+CREATE VIEW etl_reporting.co_financial_relationships AS
+
+WITH updated AS (
+    SELECT
+        user_id,
+        relationship_id,
+        max(updated) AS latest_update
+    FROM etl_reporting.cobalt_financial_relationships_audit_log
+    GROUP BY user_id, relationship_id
+), updated_cobalt AS (
+    SELECT
+        cobalt_audit.relationship_id,
+        cobalt_audit.user_id,
+        cobalt_audit.friend_user_id,
+        cobalt_audit.friend_nickname,
+        cobalt_audit.created::timestamp without time zone,
+        cobalt_audit.updated::timestamp without time zone,
+        cobalt_audit.status,
+        cobalt_audit.lookup_attribute,
+        cobalt_audit.etl_updated
+    FROM etl_reporting.cobalt_financial_relationships_audit_log AS cobalt_audit
+    INNER JOIN updated
+        ON
+            cobalt_audit.user_id = updated.user_id
+            AND cobalt_audit.updated = updated.latest_update
+            AND cobalt_audit.relationship_id = updated.relationship_id
+)
+
+SELECT
+    updated_cobalt.relationship_id,
+    updated_cobalt.user_id,
+    updated_cobalt.friend_user_id,
+    updated_cobalt.friend_nickname,
+    updated_cobalt.created,
+    updated_cobalt.updated,
+    updated_cobalt.status,
+    updated_cobalt.lookup_attribute,
+    u.user_created,
+    updated_cobalt.etl_updated
+FROM updated_cobalt
+LEFT JOIN etl_reporting.cmd_users AS u
+    ON updated_cobalt.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.co_financial_relationships OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.co_financial_relationships TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,113 @@
+name: Tonbeller_CL_GWGVSEG_Import
+schedule: "50 2 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWGVSEG table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 340m
+  memory: 237Mi
+jobs:
+  create-cl-gwgvseg-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwgvseg.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwgvseg_raw
+        view_name: tonbeller_cl_gwgvseg
+
+  extract-cl-gwgvseg:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwgvseg-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWGVSEG
+        source_columns:
+        - ZEITID
+        - INSTITUTSNR
+        - ORGEINHEIT
+        - SEG_KZE
+        - GEPRUEFT_JN
+        - ANWEND_KZ
+        - ANZ_GESAMT
+        - ANZ_RELEVANT
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwgvseg-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwgvseg
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwgvseg_raw
+      manifest_path: rdbms/Tonbeller_CL_GWGVSEG_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWGVSEG_Import
+      source_job_name: extract-cl-gwgvseg
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - zeitid
+        - institutsnr
+        - orgeinheit
+        - seg_kze
+        - geprueft_jn
+        - anwend_kz
+        - anz_gesamt
+        - anz_relevant
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

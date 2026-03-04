@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.taurine_incoming_payment CASCADE;
+
+CREATE VIEW public.taurine_incoming_payment AS
+SELECT
+    created,
+    updated,
+    id,
+    transaction_id,
+    status,
+    channel,
+    amount,
+    currency,
+    failure_reason,
+    originator_bic,
+    beneficiary_bic,
+    ach,
+    product,
+    ach_reference_id
+FROM etl_reporting.taurine_incoming_payment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.taurine_incoming_payment OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.taurine_incoming_payment TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.acetate_price_alert_notification CASCADE;
+
+CREATE VIEW public.acetate_price_alert_notification AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    -- year_month,
+    created,
+    updated,
+    notified_at,
+    user_id,
+    asset_id,
+    percentage_variation,
+    reference_price,
+    current_price,
+    direction,
+    etl_updated
+FROM etl_reporting.acetate_price_alert_notification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.acetate_price_alert_notification OWNER TO {{ default_owner }};

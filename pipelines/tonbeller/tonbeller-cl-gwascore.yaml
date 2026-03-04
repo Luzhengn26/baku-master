@@ -1,0 +1,150 @@
+name: Tonbeller_CL_GWASCORE_Import
+schedule: "30 */12 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWASCORE table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 237Mi
+jobs:
+  create-cl-gwascore-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwascore.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwascore_raw
+        view_name: tonbeller_cl_gwascore
+
+  extract-cl-gwascore:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwascore-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWASCORE
+        source_columns:
+        - ZEITID
+        - KD_INSTITUTSNR
+        - KD_KUNDNR
+        - INDIZID
+        - SCORE
+        - VERDACHTJN
+        - KT_GESCHART
+        - KT_KTONR
+        - KT_GESCHNR
+        - KT_WAE
+        - KT_MONAT
+        - KT_JAHR
+        - BUCHDAT
+        - GESCHNR_TRANSAKT
+        - BASIS
+        - MATCH_NAME
+        - FUNDSTELLE
+        - INDIZKOMBINATIONJN
+        - MATCHSCORE
+        - ORGEINHEIT
+        - AUFF_KUNDNR
+        - AUFF_TYP
+        - GEPRUEFT_JN
+        - KZ_HIT_TC
+        - ANWEND_KZ
+        - SL_LISTNAME
+        - SL_ID
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwascore-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwascore
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwascore_raw
+      manifest_path: rdbms/Tonbeller_CL_GWASCORE_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWASCORE_Import
+      source_job_name: extract-cl-gwascore
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - zeitid
+        - kd_institutsnr
+        - kd_kundnr
+        - indizid
+        - score
+        - verdachtjn
+        - kt_geschart
+        - kt_ktonr
+        - kt_geschnr
+        - kt_wae
+        - kt_monat
+        - kt_jahr
+        - buchdat
+        - geschnr_transakt
+        - basis
+        - match_name
+        - fundstelle
+        - indizkombinationjn
+        - matchscore
+        - orgeinheit
+        - auff_kundnr
+        - auff_typ
+        - geprueft_jn
+        - kz_hit_tc
+        - anwend_kz
+        - sl_listname
+        - sl_id
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,116 @@
+name: Mambu_N26_Deletion_Log_Import
+schedule: 29 * * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu n26_deletion_log table from Mambu DMS Replica and copy
+  it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 780m
+  memory: 240Mi
+jobs:
+  create-n26-deletion-log-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - n26_deletion_log.sql.jinja2
+      template_variables:
+        table_name: mmbr_n26_deletion_log
+        sortkeys: ['deleted_etl']
+        distkey: id
+  extract-n26-deletion-log-1722422530:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-n26-deletion-log-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: n26_deletion_log
+        source_columns:
+        - DELETION_ID
+        - TABLE_NAME
+        - ID
+        - CREATED_ETL_ORIGINAL
+        - DELETED_ETL
+        batch_size: 200000
+        fetch_column: DELETED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: DELETED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  ### [IMPORTANT]
+  ### In case of backfilling you'd need to add one more CopyFileToRedshiftJob step
+  ### with a reference to a previous extract job: extract-n26-deletion-log
+  ### Example:
+  ###
+  ###  import-n26-deletion-log-to-redshift-old:
+  ###    job_type: CopyFileToRedshiftJob
+  ###    ...
+  ###    params:
+  ###      ...
+  ###      source_job_name: extract-n26-deletion-log
+  ###      ...
+
+  ### Due to the transition to the new fetch column,
+  ### we had to introduce a new job to make it work with queries to the rdbms_catalog
+  import-n26-deletion-log-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-n26-deletion-log-1722422530
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_n26_deletion_log
+      manifest_path: rdbms/Mambu_N26_Deletion_Log_Import/manifest
+      source_pipeline_name: Mambu_N26_Deletion_Log_Import
+      source_job_name: extract-n26-deletion-log-1722422530
+      max_files_per_batch: 1000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - deletion_id
+      - table_name
+      - id
+      - created_etl
+      - deleted_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

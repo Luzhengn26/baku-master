@@ -1,0 +1,902 @@
+name: Salesforce_Task
+schedule: 1-59/15 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "task" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 258Mi
+jobs:
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: task
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20251209173713:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Task
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+        ignore_null_byte: true
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.RecordTypeId
+        - row_data.WhoId
+        - row_data.WhatId
+        - row_data.WhoCount
+        - row_data.WhatCount
+        - row_data.Subject
+        - row_data.ActivityDate
+        - row_data.Status
+        - row_data.Priority
+        - row_data.IsHighPriority
+        - row_data.OwnerId
+        - row_data.Description
+        - row_data.CurrencyIsoCode
+        - row_data.Type
+        - row_data.IsDeleted
+        - row_data.AccountId
+        - row_data.IsClosed
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.IsArchived
+        - row_data.CallDurationInSeconds
+        - row_data.CallType
+        - row_data.CallDisposition
+        - row_data.CallObject
+        - row_data.ReminderDateTime
+        - row_data.IsReminderSet
+        - row_data.RecurrenceActivityId
+        - row_data.IsRecurrence
+        - row_data.RecurrenceStartDateOnly
+        - row_data.RecurrenceEndDateOnly
+        - row_data.RecurrenceTimeZoneSidKey
+        - row_data.RecurrenceType
+        - row_data.RecurrenceInterval
+        - row_data.RecurrenceDayOfWeekMask
+        - row_data.RecurrenceDayOfMonth
+        - row_data.RecurrenceInstance
+        - row_data.RecurrenceMonthOfYear
+        - row_data.RecurrenceRegeneratedType
+        - row_data.TaskSubtype
+        - row_data.CompletedDateTime
+        - row_data.TransactionTime__c
+        - row_data.Sub_Category__c
+        - row_data.Transaktionsbeschreibung__c
+        - row_data.Task_duration__c
+        - row_data.ID__c
+        - row_data.Amount__c
+        - row_data.linkID__c
+        - row_data.mccGroup__c
+        - row_data.terminalType__c
+        - row_data.type__c
+        - row_data.userID__c
+        - row_data.visibleTS__c
+        - row_data.visibleDateTime__c
+        - row_data.TransactionID__c
+        - row_data.Recording__c
+        - row_data.UUID__c
+        - row_data.Wrapup0__c
+        - row_data.Wrapup1__c
+        - row_data.Activity_NCRO_Id__c
+        - row_data.Random__c
+        - row_data.Wrapup_Time__c
+        - row_data.Call_Origin__c
+        - row_data.NVMContactWorld__ACD__c
+        - row_data.NVMContactWorld__CW_Call_End_Time__c
+        - row_data.NVMContactWorld__CW_Call_Start_Time__c
+        - row_data.NVMContactWorld__CallRingTimeInSeconds__c
+        - row_data.NVMContactWorld__CallTalkTimeInSeconds__c
+        - row_data.NVMContactWorld__ContactWorld_Number__c
+        - row_data.NVMContactWorld__Customer_Number__c
+        - row_data.NVMContactWorld__InteractionQuality__c
+        - row_data.NVMContactWorld__Service_Name__c
+        - row_data.NVMContactWorld__Was_Call_Recorded__c
+        - row_data.NVMStatsSF__NVM_Agent__c
+        - row_data.nbavs__Call_Reporting__c
+        - row_data.nbavs__Call_UUID__c
+        - row_data.nbavs__RecordingUUID1__c
+        - row_data.Natterbox_Call_Recording__c
+        - row_data.nbavs__Insights_Player_Link__c
+        - row_data.nbavs__Player_Link_Temp__c
+        - row_data.Change_Correction_Details__c
+        - row_data.Data_Correction_Reason__c
+        - row_data.Manager_Team_Lead_Comments__c
+        - row_data.RecordType_DeveloperName__c
+        - row_data.CaseOwnerUsername__c
+        - row_data.Case_Current_Outcome__c
+        - row_data.Case_Owner_Company__c
+        - row_data.Legal_Entity__c
+        - row_data.TC_Country__c
+        - row_data.ValidationByPassDateTime__c
+        - row_data.Task_Number__c
+        - row_data.First_Reviewer_Outcome__c
+        - row_data.Outcome__c
+        - row_data.Parent_Case__c
+        - row_data.Peer_Review_Result__c
+        - row_data.Previous_Peer_Review_ID__c
+        - row_data.Reviewed_date__c
+        - row_data.Reviewer_Outcome__c
+        - row_data.Second_Reviewer_Outcome__c
+        - row_data.Task_Level__c
+        - row_data.WhatId_CaseNumber__c
+        - row_data.Summary__c
+        - row_data.Case_Date_of_Event__c
+        - row_data.Case_Primary_Event__c
+        - row_data.Agent_Comment__c
+        - row_data.RFI_Reminder_Date_Time__c
+        - row_data.RFI_Reminder_Sent__c
+        - row_data.RFI_Required_Document__c
+        - row_data.RFI_Sent_Date__c
+        - row_data.RFI_Subject__c
+        - row_data.DueDate_ReminderDate__c
+        - row_data.Language__c
+        - row_data.Other_Documents__c
+        - row_data.RFI_Due_Date_Time__c
+        - row_data.Assigned_Date_Time__c
+        - row_data.Reviewed_Date_Time__c
+        - row_data.Second_Level_Escalation_Reason__c
+        - row_data.Send_RFIs_secure_inbox_message__c
+        - row_data.RFI_Document_Keys__c
+        - row_data.Attempted_operations__c
+        - row_data.Customer_s_economical_activity_N26__c
+        - row_data.Customer_s_economical_activity__c
+        - row_data.Geolocation_in_Spain_Province__c
+        - row_data.Main_incoming_funds_type__c
+        - row_data.Main_outcoming_fund_type__c
+        - row_data.Notice_of_receipt_date__c
+        - row_data.Notice_of_receipt_reference__c
+        - row_data.Offence__c
+        - row_data.Restrictive_measures__c
+        - row_data.Review_Status__c
+        - row_data.Reviewer__c
+        - row_data.Risk_factors__c
+        - row_data.SAR__c
+        - row_data.Special_Analysis_Summary__c
+        - row_data.Total_Suspicious_Amount__c
+        - row_data.Underlying_Crime_N26__c
+        - row_data.Underlying_Crime__c
+        - row_data.is_User_Owned__c
+        - row_data.Special_Analysis_Number__c
+        - row_data.Internal_Reference__c
+        - row_data.Case_Event_ID__c
+        - row_data.Transaction_Direction__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  create-table-20251209173713:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      - create_salesforce_task_20251209173713_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_task_20251209173713
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_name: salesforce_task
+        view_schema: etl_reporting
+        view_aliases:
+        - name: Id
+          alias: id
+          description: Activity ID
+        - name: RecordTypeId
+          alias: record_type_id
+          description: Task Record Type ID
+        - name: WhoId
+          alias: who_id
+          description: Name ID
+        - name: WhatId
+          alias: what_id
+          description: Related To ID
+        - name: WhoCount
+          alias: who_count
+          description: Relation Count
+        - name: WhatCount
+          alias: what_count
+          description: Related To Count
+        - name: Subject
+          alias: subject
+          description: Subject
+        - name: ActivityDate
+          alias: activity_date
+          description: Date
+        - name: Status
+          alias: status
+          description: Status
+        - name: Priority
+          alias: priority
+          description: Priority
+        - name: IsHighPriority
+          alias: is_high_priority
+          description: High Priority
+        - name: OwnerId
+          alias: owner_id
+          description: Assigned To ID
+        - name: Description
+          alias: description
+          description: Description
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+          description: Currency ISO Code
+        - name: Type
+          alias: type
+          description: Type
+        - name: IsDeleted
+          alias: is_deleted
+          description: Deleted
+        - name: AccountId
+          alias: account_id
+          description: Account ID
+        - name: IsClosed
+          alias: is_closed
+          description: Closed
+        - name: CreatedDate
+          alias: created_date
+          description: Created Date
+        - name: CreatedById
+          alias: created_by_id
+          description: Created By ID
+        - name: LastModifiedDate
+          alias: last_modified_date
+          description: Last Modified Date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+          description: Last Modified By ID
+        - name: SystemModstamp
+          alias: system_modstamp
+          description: System Modstamp
+        - name: IsArchived
+          alias: is_archived
+          description: Archived
+        - name: CallDurationInSeconds
+          alias: call_duration_in_seconds
+          description: Call Duration
+        - name: CallType
+          alias: call_type
+          description: Call Type
+        - name: CallDisposition
+          alias: call_disposition
+          description: Call Result
+        - name: CallObject
+          alias: call_object
+          description: Call Object Identifier
+        - name: ReminderDateTime
+          alias: reminder_date_time
+          description: Reminder Date/Time
+        - name: IsReminderSet
+          alias: is_reminder_set
+          description: Reminder Set
+        - name: RecurrenceActivityId
+          alias: recurrence_activity_id
+          description: Recurrence Activity ID
+        - name: IsRecurrence
+          alias: is_recurrence
+          description: Create Recurring Series of Tasks
+        - name: RecurrenceStartDateOnly
+          alias: recurrence_start_date_only
+          description: Recurrence Start
+        - name: RecurrenceEndDateOnly
+          alias: recurrence_end_date_only
+          description: Recurrence End
+        - name: RecurrenceTimeZoneSidKey
+          alias: recurrence_time_zone_sid_key
+          description: Recurrence Time Zone
+        - name: RecurrenceType
+          alias: recurrence_type
+          description: Recurrence Type
+        - name: RecurrenceInterval
+          alias: recurrence_interval
+          description: Recurrence Interval
+        - name: RecurrenceDayOfWeekMask
+          alias: recurrence_day_of_week_mask
+          description: Recurrence Day of Week Mask
+        - name: RecurrenceDayOfMonth
+          alias: recurrence_day_of_month
+          description: Recurrence Day of Month
+        - name: RecurrenceInstance
+          alias: recurrence_instance
+          description: Recurrence Instance
+        - name: RecurrenceMonthOfYear
+          alias: recurrence_month_of_year
+          description: Recurrence Month of Year
+        - name: RecurrenceRegeneratedType
+          alias: recurrence_regenerated_type
+          description: Repeat This Task
+        - name: TaskSubtype
+          alias: task_subtype
+          description: Task Subtype
+        - name: CompletedDateTime
+          alias: completed_date_time
+          description: Completed Date/Time
+        - name: TransactionTime__c
+          alias: transaction_time_c
+          description: Transaction Time
+        - name: Sub_Category__c
+          alias: sub_category_c
+          description: Sub-Category
+        - name: Transaktionsbeschreibung__c
+          alias: transaktionsbeschreibung_c
+          description: Transaction Description
+        - name: Task_duration__c
+          alias: task_duration_c
+          description: Task duration
+        - name: ID__c
+          alias: id_c
+          description: ID
+        - name: Amount__c
+          alias: amount_c
+          description: Amount
+        - name: linkID__c
+          alias: link_id_c
+          description: Link ID
+        - name: mccGroup__c
+          alias: mcc_group_c
+          description: MCC Group
+        - name: terminalType__c
+          alias: terminal_type_c
+          description: Terminal Type
+        - name: type__c
+          alias: type_c
+          description: Transaction Type
+        - name: userID__c
+          alias: user_id_c
+          description: userID
+        - name: visibleTS__c
+          alias: visible_ts_c
+          description: Visible TS
+        - name: visibleDateTime__c
+          alias: visible_date_time_c
+          description: visibleDateTime
+        - name: TransactionID__c
+          alias: transaction_id_c
+          description: TransactionID
+        - name: Recording__c
+          alias: recording_c
+          description: Recording
+        - name: UUID__c
+          alias: uuid_c
+          description: UUID
+        - name: Wrapup0__c
+          alias: wrapup0_c
+          description: Wrapup String 1
+        - name: Wrapup1__c
+          alias: wrapup1_c
+          description: Wrapup String 2
+        - name: Activity_NCRO_Id__c
+          alias: activity_ncro_id_c
+          description: Activity NCRO Id
+        - name: Random__c
+          alias: random_c
+          description: Random
+        - name: Wrapup_Time__c
+          alias: wrapup_time_c
+          description: Wrapup Time
+        - name: Call_Origin__c
+          alias: call_origin_c
+          description: Call Origin
+        - name: NVMContactWorld__ACD__c
+          alias: nvm_contact_world_acd_c
+          description: ACD
+        - name: NVMContactWorld__CW_Call_End_Time__c
+          alias: nvm_contact_world_cw_call_end_time_c
+          description: CW Call End Time
+        - name: NVMContactWorld__CW_Call_Start_Time__c
+          alias: nvm_contact_world_cw_call_start_time_c
+          description: CW Call Start Time
+        - name: NVMContactWorld__CallRingTimeInSeconds__c
+          alias: nvm_contact_world_call_ring_time_in_seconds_c
+          description: Call Ring Time (s)
+        - name: NVMContactWorld__CallTalkTimeInSeconds__c
+          alias: nvm_contact_world_call_talk_time_in_seconds_c
+          description: Call Talk Time (s)
+        - name: NVMContactWorld__ContactWorld_Number__c
+          alias: nvm_contact_world_contact_world_number_c
+          description: ContactWorld Number
+        - name: NVMContactWorld__Customer_Number__c
+          alias: nvm_contact_world_customer_number_c
+          description: Customer Number
+        - name: NVMContactWorld__InteractionQuality__c
+          alias: nvm_contact_world_interaction_quality_c
+          description: Interaction Quality
+        - name: NVMContactWorld__Service_Name__c
+          alias: nvm_contact_world_service_name_c
+          description: Service Name
+        - name: NVMContactWorld__Was_Call_Recorded__c
+          alias: nvm_contact_world_was_call_recorded_c
+          description: Call Was Recorded
+        - name: NVMStatsSF__NVM_Agent__c
+          alias: nvm_stats_sf_nvm_agent_c
+          description: NVM Agent ID
+        - name: nbavs__Call_Reporting__c
+          alias: nbavs_call_reporting_c
+          description: Call Reporting
+        - name: nbavs__Call_UUID__c
+          alias: nbavs_call_uuid_c
+          description: Call UUID
+        - name: nbavs__RecordingUUID1__c
+          alias: nbavs_recording_uuid1_c
+          description: Recording UUIDs
+        - name: Natterbox_Call_Recording__c
+          alias: natterbox_call_recording_c
+          description: Natterbox Call Recording
+        - name: nbavs__Insights_Player_Link__c
+          alias: nbavs_insights_player_link_c
+          description: Insight Player Link
+        - name: nbavs__Player_Link_Temp__c
+          alias: nbavs_player_link_temp_c
+          description: Player Link Temp
+        - name: Change_Correction_Details__c
+          alias: change_correction_details_c
+          description: Change/Correction Details
+        - name: Data_Correction_Reason__c
+          alias: data_correction_reason_c
+          description: Data Correction Reason
+        - name: Manager_Team_Lead_Comments__c
+          alias: manager_team_lead_comments_c
+          description: Manager/Team Lead Comments
+        - name: RecordType_DeveloperName__c
+          alias: record_type_developer_name_c
+          description: RecordType DeveloperName
+        - name: CaseOwnerUsername__c
+          alias: case_owner_username_c
+          description: Case Owner Username
+        - name: Case_Current_Outcome__c
+          alias: case_current_outcome_c
+          description: Case Current Outcome
+        - name: Case_Owner_Company__c
+          alias: case_owner_company_c
+          description: Case Owner Company
+        - name: Legal_Entity__c
+          alias: legal_entity_c
+          description: Legal Entity
+        - name: TC_Country__c
+          alias: tc_country_c
+          description: TC Country
+        - name: ValidationByPassDateTime__c
+          alias: validation_by_pass_date_time_c
+          description: ValidationByPassDateTime
+        - name: Task_Number__c
+          alias: task_number_c
+          description: Task Number
+        - name: First_Reviewer_Outcome__c
+          alias: first_reviewer_outcome_c
+          description: First Reviewer Outcome
+        - name: Outcome__c
+          alias: outcome_c
+          description: Outcome
+        - name: Parent_Case__c
+          alias: parent_case_c
+          description: Parent Case
+        - name: Peer_Review_Result__c
+          alias: peer_review_result_c
+          description: Peer Review Result
+        - name: Previous_Peer_Review_ID__c
+          alias: previous_peer_review_id_c
+          description: Previous Task
+        - name: Reviewed_date__c
+          alias: reviewed_date_c
+          description: Reviewed date
+        - name: Reviewer_Outcome__c
+          alias: reviewer_outcome_c
+          description: Reviewer Outcome
+        - name: Second_Reviewer_Outcome__c
+          alias: second_reviewer_outcome_c
+          description: Second Reviewer Outcome
+        - name: Task_Level__c
+          alias: task_level_c
+          description: Task Level
+        - name: WhatId_CaseNumber__c
+          alias: what_id_case_number_c
+          description: WhatId_CaseNumber
+        - name: Summary__c
+          alias: summary_c
+          description: Summary
+        - name: Case_Date_of_Event__c
+          alias: case_date_of_event_c
+          description: Case Date of Event
+        - name: Case_Primary_Event__c
+          alias: case_primary_event_c
+          description: Case Primary Event
+        - name: Agent_Comment__c
+          alias: agent_comment_c
+          description: Agent Comment
+        - name: RFI_Reminder_Date_Time__c
+          alias: rfi_reminder_date_time_c
+          description: RFI Reminder Date/Time
+        - name: RFI_Reminder_Sent__c
+          alias: rfi_reminder_sent_c
+          description: RFI Reminder Sent
+        - name: RFI_Required_Document__c
+          alias: rfi_required_document_c
+          description: RFI Required Document
+        - name: RFI_Sent_Date__c
+          alias: rfi_sent_date_c
+          description: RFI Sent Date
+        - name: RFI_Subject__c
+          alias: rfi_subject_c
+          description: RFI Subject
+        - name: DueDate_ReminderDate__c
+          alias: due_date_reminder_date_c
+          description: Due Date/Reminder Date
+        - name: Language__c
+          alias: language_c
+          description: Language
+        - name: Other_Documents__c
+          alias: other_documents_c
+          description: Other Documents
+        - name: RFI_Due_Date_Time__c
+          alias: rfi_due_date_time_c
+          description: RFI Due Date Time
+        - name: Assigned_Date_Time__c
+          alias: assigned_date_time_c
+          description: Assigned Date/Time
+        - name: Reviewed_Date_Time__c
+          alias: reviewed_date_time_c
+          description: Reviewed Date/Time
+        - name: Second_Level_Escalation_Reason__c
+          alias: second_level_escalation_reason_c
+          description: Second Level Escalation Reason
+        - name: Send_RFIs_secure_inbox_message__c
+          alias: send_rf_is_secure_inbox_message_c
+          description: Send RFI via in-app flow
+        - name: RFI_Document_Keys__c
+          alias: rfi_document_keys_c
+          description: RFI Document Keys
+        - name: Attempted_operations__c
+          alias: attempted_operations_c
+          description: Attempted operations
+        - name: Customer_s_economical_activity_N26__c
+          alias: customer_s_economical_activity_n26_c
+          description: Customer\'s economical activity (N26)
+        - name: Customer_s_economical_activity__c
+          alias: customer_s_economical_activity_c
+          description: Customer\'s economical activity
+        - name: Geolocation_in_Spain_Province__c
+          alias: geolocation_in_spain_province_c
+          description: Geolocation in Spain - Province
+        - name: Main_incoming_funds_type__c
+          alias: main_incoming_funds_type_c
+          description: Main incoming funds type
+        - name: Main_outcoming_fund_type__c
+          alias: main_outcoming_fund_type_c
+          description: Main outgoing funds type
+        - name: Notice_of_receipt_date__c
+          alias: notice_of_receipt_date_c
+          description: Notice of receipt date
+        - name: Notice_of_receipt_reference__c
+          alias: notice_of_receipt_reference_c
+          description: Notice of receipt reference
+        - name: Offence__c
+          alias: offence_c
+          description: Offence
+        - name: Restrictive_measures__c
+          alias: restrictive_measures_c
+          description: Restrictive measures
+        - name: Review_Status__c
+          alias: review_status_c
+          description: Review Status
+        - name: Reviewer__c
+          alias: reviewer_c
+          description: Reviewer
+        - name: Risk_factors__c
+          alias: risk_factors_c
+          description: Risk factors
+        - name: SAR__c
+          alias: sar_c
+          description: SAR
+        - name: Special_Analysis_Summary__c
+          alias: special_analysis_summary_c
+          description: Special Analysis Summary
+        - name: Total_Suspicious_Amount__c
+          alias: total_suspicious_amount_c
+          description: Total Suspicious Amount
+        - name: Underlying_Crime_N26__c
+          alias: underlying_crime_n26_c
+          description: Underlying Crime (N26)
+        - name: Underlying_Crime__c
+          alias: underlying_crime_c
+          description: Underlying Crime
+        - name: is_User_Owned__c
+          alias: is_user_owned_c
+          description: is User Owned?
+        - name: Special_Analysis_Number__c
+          alias: special_analysis_number_c
+          description: Special Analysis Number
+        - name: Internal_Reference__c
+          alias: internal_reference_c
+          description: Internal Reference
+        - name: Case_Event_ID__c
+          alias: case_event_id_c
+          description: Case Event ID
+        - name: Transaction_Direction__c
+          alias: transaction_direction_c
+          description: Transaction Direction
+        - name: batch_id
+          alias: batch_id
+          description: Baku Batch ID
+        - name: etl_updated
+          alias: etl_updated
+          description: Baku Updated Timestamp
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  import-to-redshift-20251209173713:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251209173713
+    - transform-raw-to-csv-20251209173713
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_task_20251209173713_landing
+      manifest_path: salesforce/Salesforce_Task/import-to-redshift-20251209173713/manifest
+      source_pipeline_name: Salesforce_Task
+      source_job_name: transform-raw-to-csv-20251209173713
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - RecordTypeId
+      - WhoId
+      - WhatId
+      - WhoCount
+      - WhatCount
+      - Subject
+      - ActivityDate
+      - Status
+      - Priority
+      - IsHighPriority
+      - OwnerId
+      - Description
+      - CurrencyIsoCode
+      - Type
+      - IsDeleted
+      - AccountId
+      - IsClosed
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - IsArchived
+      - CallDurationInSeconds
+      - CallType
+      - CallDisposition
+      - CallObject
+      - ReminderDateTime
+      - IsReminderSet
+      - RecurrenceActivityId
+      - IsRecurrence
+      - RecurrenceStartDateOnly
+      - RecurrenceEndDateOnly
+      - RecurrenceTimeZoneSidKey
+      - RecurrenceType
+      - RecurrenceInterval
+      - RecurrenceDayOfWeekMask
+      - RecurrenceDayOfMonth
+      - RecurrenceInstance
+      - RecurrenceMonthOfYear
+      - RecurrenceRegeneratedType
+      - TaskSubtype
+      - CompletedDateTime
+      - TransactionTime__c
+      - Sub_Category__c
+      - Transaktionsbeschreibung__c
+      - Task_duration__c
+      - ID__c
+      - Amount__c
+      - linkID__c
+      - mccGroup__c
+      - terminalType__c
+      - type__c
+      - userID__c
+      - visibleTS__c
+      - visibleDateTime__c
+      - TransactionID__c
+      - Recording__c
+      - UUID__c
+      - Wrapup0__c
+      - Wrapup1__c
+      - Activity_NCRO_Id__c
+      - Random__c
+      - Wrapup_Time__c
+      - Call_Origin__c
+      - NVMContactWorld__ACD__c
+      - NVMContactWorld__CW_Call_End_Time__c
+      - NVMContactWorld__CW_Call_Start_Time__c
+      - NVMContactWorld__CallRingTimeInSeconds__c
+      - NVMContactWorld__CallTalkTimeInSeconds__c
+      - NVMContactWorld__ContactWorld_Number__c
+      - NVMContactWorld__Customer_Number__c
+      - NVMContactWorld__InteractionQuality__c
+      - NVMContactWorld__Service_Name__c
+      - NVMContactWorld__Was_Call_Recorded__c
+      - NVMStatsSF__NVM_Agent__c
+      - nbavs__Call_Reporting__c
+      - nbavs__Call_UUID__c
+      - nbavs__RecordingUUID1__c
+      - Natterbox_Call_Recording__c
+      - nbavs__Insights_Player_Link__c
+      - nbavs__Player_Link_Temp__c
+      - Change_Correction_Details__c
+      - Data_Correction_Reason__c
+      - Manager_Team_Lead_Comments__c
+      - RecordType_DeveloperName__c
+      - CaseOwnerUsername__c
+      - Case_Current_Outcome__c
+      - Case_Owner_Company__c
+      - Legal_Entity__c
+      - TC_Country__c
+      - ValidationByPassDateTime__c
+      - Task_Number__c
+      - First_Reviewer_Outcome__c
+      - Outcome__c
+      - Parent_Case__c
+      - Peer_Review_Result__c
+      - Previous_Peer_Review_ID__c
+      - Reviewed_date__c
+      - Reviewer_Outcome__c
+      - Second_Reviewer_Outcome__c
+      - Task_Level__c
+      - WhatId_CaseNumber__c
+      - Summary__c
+      - Case_Date_of_Event__c
+      - Case_Primary_Event__c
+      - Agent_Comment__c
+      - RFI_Reminder_Date_Time__c
+      - RFI_Reminder_Sent__c
+      - RFI_Required_Document__c
+      - RFI_Sent_Date__c
+      - RFI_Subject__c
+      - DueDate_ReminderDate__c
+      - Language__c
+      - Other_Documents__c
+      - RFI_Due_Date_Time__c
+      - Assigned_Date_Time__c
+      - Reviewed_Date_Time__c
+      - Second_Level_Escalation_Reason__c
+      - Send_RFIs_secure_inbox_message__c
+      - RFI_Document_Keys__c
+      - Attempted_operations__c
+      - Customer_s_economical_activity_N26__c
+      - Customer_s_economical_activity__c
+      - Geolocation_in_Spain_Province__c
+      - Main_incoming_funds_type__c
+      - Main_outcoming_fund_type__c
+      - Notice_of_receipt_date__c
+      - Notice_of_receipt_reference__c
+      - Offence__c
+      - Restrictive_measures__c
+      - Review_Status__c
+      - Reviewer__c
+      - Risk_factors__c
+      - SAR__c
+      - Special_Analysis_Summary__c
+      - Total_Suspicious_Amount__c
+      - Underlying_Crime_N26__c
+      - Underlying_Crime__c
+      - is_User_Owned__c
+      - Special_Analysis_Number__c
+      - Internal_Reference__c
+      - Case_Event_ID__c
+      - Transaction_Direction__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20251209173713:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20251209173713
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_task_20251209173713
+        primary_keys:
+        - Id
+        fetch_column: systemmodstamp
+  create-public-view-20251209173713:
+    depends_on:
+    - create-table-20251209173713
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_task_view.sql.jinja2
+      run_mode: on-change

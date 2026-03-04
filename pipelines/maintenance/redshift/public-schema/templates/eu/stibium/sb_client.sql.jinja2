@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.sb_client CASCADE;
+
+CREATE VIEW public.sb_client AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.stibium_client.' AS _WARNING,
+    t.id,
+    t.user_id,
+    cmd_user.user_created,
+    t.status,
+    t.partner_id,
+    t.source,
+    t.referring_client_id,
+    t.risk_profile,
+    t.created,
+    (EXTRACT(EPOCH FROM t.updated) * 1000)::BIGINT AS updated
+FROM etl_reporting.stibium_client AS t
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON t.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sb_client OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sb_client TO {{ reader }};
+{%- endfor %}

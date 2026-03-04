@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.bo_construction_deposits_deposit_payment CASCADE;
+
+CREATE VIEW public.bo_construction_deposits_deposit_payment AS
+SELECT
+    vlgnr_uitbet_dept,
+    nr_lnng,
+    kd_dept,
+    kd_bkng_kmbntie,
+    kd_bkng_kmbntie_oms,
+    kd_srt_bet,
+    dtm_ontv_klnt_lmt,
+    dtm_uitbet_lmt,
+    dtm_uitbet,
+    bedr_uitbet_dept,
+    etl_updated
+FROM etl_reporting.bo_construction_deposits_deposit_payment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_construction_deposits_deposit_payment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_construction_deposits_deposit_payment TO {{ reader }};
+{%- endfor %}

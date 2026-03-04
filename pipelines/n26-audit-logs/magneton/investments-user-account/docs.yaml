@@ -1,0 +1,34 @@
+name: magneton_investments_user_account
+description: The table containing the umbrella of investments accounts of a N26 customer
+  It relates a user to their products and what partner the account belongs to.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The unique identifier of an investments user account
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: user_id
+  description: The unique identifier of a user in N26
+- name: partner
+  description: The name of the partner related to the investments user account (e.g.
+    BITPANDA or UPVEST)
+- name: product_type
+  description: The type of product related to the investments user account (e.g EQUITIES
+    or CRYPTO)
+- name: deleted_at
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

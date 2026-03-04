@@ -1,0 +1,204 @@
+name: Import_Treasury_Data
+schedule: 0 */1 * * *
+owner: backoffice@n26.com
+tags:
+- Reschedule
+- Import
+- S3
+- Google_Sheets
+- Treasury
+- Bank
+description: Import Treasury Data from Google Sheets
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 230Mi
+jobs:
+  extract-treasury-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 1RmO0uhhQ_gSY_ky6weT3jTwwjMdCqL3h-V8eGHxHWO4
+        tab_name: TSY
+        tab_columns:
+        - position_id
+        - secondary_id
+        - counterparty_id
+        - instrument_type
+        - currency
+        - coupon_type
+        - maturity
+        - notional_amount
+        - settlement_date
+        - purchase_price
+        - book_quote
+        - market_value
+        - market_price
+        - accrued_interest
+        - market_value_eur
+        - accrued_interest_eur
+        - book_value_eur
+        - notional_amount_eur
+        - lcr_class
+        - instrument
+        - coupon_frequency
+        - collateral
+        - coupon_rate
+        - risk_weight_overwrite
+        - seniority
+        - coupon_benchmark
+        - powb_eur
+        - coupon_margin_bps
+        - next_coupon_date
+        - coupon_floor
+        - trade_date
+        - coupon_reset_frequency
+        - principal_paydown
+        - issued_currency
+        - issued_notional
+        - nco_thirty
+        - entity
+        - workday_principal_account
+        - rating_note_moodys
+        - date_ratings_moodys
+        - rating_note_s_and_p
+        - date_ratings_ratings_s_and_p
+        - rating_note_fitch
+        - date_ratings_ratings_fitch
+        - rating_type
+        - scra_cluster
+        - senior_non_preferred_flag
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-treasury-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_tsy_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_treasury_raw
+        view_schema: etl_reporting
+        view_name: gs_tsy
+        sortkeys: none
+        diststyle: ALL
+  import-treasury-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-treasury-data
+    - create-treasury-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_treasury_raw
+      manifest_path: extract-treasury-data/level_3/manifest
+      source_pipeline_name: Import_Treasury_Data
+      source_job_name: extract-treasury-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - snapshot_time
+      - position_id
+      - secondary_id
+      - counterparty_id
+      - instrument_type
+      - currency
+      - coupon_type
+      - maturity
+      - notional_amount
+      - settlement_date
+      - purchase_price
+      - book_quote
+      - market_value
+      - market_price
+      - accrued_interest
+      - market_value_eur
+      - accrued_interest_eur
+      - book_value_eur
+      - notional_amount_eur
+      - lcr_class
+      - instrument
+      - coupon_frequency
+      - collateral
+      - coupon_rate
+      - risk_weight_overwrite
+      - seniority
+      - coupon_benchmark
+      - powb_eur
+      - coupon_margin_bps
+      - next_coupon_date
+      - coupon_floor
+      - trade_date
+      - coupon_reset_frequency
+      - principal_paydown
+      - issued_currency
+      - issued_notional
+      - nco_thirty
+      - entity
+      - workday_principal_account
+      - rating_note_moodys
+      - date_ratings_moodys
+      - rating_note_s_and_p
+      - date_ratings_ratings_s_and_p
+      - rating_note_fitch
+      - date_ratings_ratings_fitch
+      - rating_type
+      - scra_cluster
+      - senior_non_preferred_flag
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  delete-old-snapshots:
+    depends_on:
+    - import-treasury-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_treasury_raw
+        snapshot_limit: 10

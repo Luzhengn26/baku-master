@@ -1,0 +1,174 @@
+name: Aurum_Deleted_Holds
+schedule: '*/30 * * * *'
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Aurum
+description: Extract audit logs from Aurum and filter data from the "deleted_holds"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 870m
+  memory: 322Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Aurum_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-restored-2018
+      - extract-postgresql-table-restored-2021-08-10
+      - extract-postgresql-table-restored-2022-10-12
+      - extract-postgresql-table-restored-2022-10-12-continuous
+      - extract-postgresql-table-restored-2023-04-03-continuous
+      source_file_filter: (\_\_|public/)deleted_holds(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.provider_id
+        - row_data.external_id
+        - row_data.account_id
+        - row_data.amount
+        - row_data.creator_id
+        - row_data.original_creator_id
+        - row_data.originally_created
+        - row_data.originally_updated
+        - row_data.created
+        - row_data.updated
+        - row_data.original_sequence
+        - row_data.sequence
+        - row_data.chain_id
+        - row_data.original_chain_id
+        - row_data.new_hold_external_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_aurum_deleted_holds_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: aurum_deleted_holds_audit_log
+        view_schema: etl_reporting
+        view_name: aurum_deleted_holds
+        source_primary_keys:
+        - sequence
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: sequence
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_aurum_deleted_holds_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: aurum_deleted_holds_audit_log
+      manifest_path: rdbms/Aurum_Deleted_Holds/import-to-redshift/manifest
+      source_pipeline_name: Aurum_Deleted_Holds
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - provider_id
+      - external_id
+      - account_id
+      - amount
+      - creator_id
+      - original_creator_id
+      - originally_created
+      - originally_updated
+      - created
+      - updated
+      - original_sequence
+      - sequence
+      - chain_id
+      - original_chain_id
+      - new_hold_external_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

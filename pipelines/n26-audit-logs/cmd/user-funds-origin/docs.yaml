@@ -1,0 +1,27 @@
+name: customer_user_funds_origin
+description: Contains the self-reported origin of users funds
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: When the KYC document record was generated
+- name: updated
+  description: When the row was updated in unixtime in milliseconds.
+- name: user_id
+  description: Customer's user_id
+- name: funds_origin
+  description: User's response to the funds origin question at onboarding/AML questionnaire
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

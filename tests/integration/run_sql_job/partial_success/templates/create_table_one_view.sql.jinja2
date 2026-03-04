@@ -1,0 +1,9 @@
+DROP VIEW IF EXISTS public.table_one_view;
+
+CREATE VIEW public.table_one_view AS
+SELECT
+    doc_id,
+    message_code,
+    etl_source_file,
+    etl_updated
+FROM public.table_one;

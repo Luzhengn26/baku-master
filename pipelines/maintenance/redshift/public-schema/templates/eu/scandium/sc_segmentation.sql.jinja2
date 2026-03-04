@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.sc_segmentation CASCADE;
+
+CREATE VIEW public.sc_segmentation  AS
+SELECT
+    sc.audit_rev_timestamp,
+    sc.audit_operation,
+
+    sc.id,
+    sc.user_id::VARCHAR(256),
+    sc.experiment,
+    sc.segment,
+    sc.created,
+    sc.updated,
+
+    sc.etl_updated
+FROM etl_reporting.scandium_segmentation AS sc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sc_segmentation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sc_segmentation TO {{ reader }};
+{%- endfor %}

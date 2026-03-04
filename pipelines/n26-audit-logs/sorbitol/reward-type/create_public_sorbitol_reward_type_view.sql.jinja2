@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.sorbitol_reward_type CASCADE;
+
+CREATE VIEW public.sorbitol_reward_type AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    name_key,
+    description_key,
+    booking_code,
+    created,
+    updated
+FROM etl_reporting.sorbitol_reward_type
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sorbitol_reward_type OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.sorbitol_reward_type TO {{ reader }};
+{%- endfor %}

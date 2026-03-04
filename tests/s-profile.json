@@ -1,0 +1,18 @@
+{
+  "type": "other",
+  "status": "active",
+  "ownership": {
+    "domain": "Platform Engineering",
+    "segment": "Data Platform",
+    "group": "Data Warehouse Engineering",
+    "team": "Data Warehouse & Data Lake",
+    "engineeringManager": "gert.lohmus@n26.com",
+    "productManager": "osian.jones@n26.com"
+  },
+  "contact": {
+    "communicationChannel": "#data-dwh-public",
+    "onCallHandle": "@data-engineering-dwh",
+    "email": "dataengineering-dwh@n26.com"
+  },
+  "$schema": "https://backstage.tech26.de/api/json-schema/schemas/sprofile"
+}

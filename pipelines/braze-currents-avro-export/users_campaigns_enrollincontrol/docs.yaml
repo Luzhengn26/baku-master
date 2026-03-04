@@ -1,0 +1,35 @@
+name: braze_users_campaigns_enrollincontrol
+description: This event occurs when a user is enrolled in a control variant set on
+  a multi-variant campaign. This event is generated as there will be no channel send
+  event for this user.
+columns:
+- name: id
+  description: (required, string) Globally unique ID for this event
+- name: user_id
+  description: (required, string) Braze user ID of the user who performed this event
+- name: external_user_id
+  description: (optional, string) External ID of the user
+- name: app_id
+  description: (optional, string) API ID of the app on which this event occurred
+- name: time
+  description: (required, int) UNIX timestamp at which the event happened
+- name: timezone
+  description: (optional, string) Time zone of the user
+- name: campaign_id
+  description: (required, string) API ID of the campaign this event belongs to
+- name: campaign_name
+  description: (optional, string) Name of the campaign
+- name: message_variation_id
+  description: (optional, string) API ID of the message variation this user received
+- name: message_variation_name
+  description: (optional, string) Name of the message variation
+- name: send_id
+  description: (optional, string) Message send ID this message belongs to
+- name: app_group_id
+  description: (optional, string) API ID of the app group this user belongs to
+- name: dispatch_id
+  description: (optional, string) ID of the dispatch this message belongs to
+- name: batch_id
+  description: Unique ID of the batch processed by Baku to update the table
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

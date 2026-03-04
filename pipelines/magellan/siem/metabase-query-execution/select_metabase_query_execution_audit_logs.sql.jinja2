@@ -1,0 +1,20 @@
+SELECT
+  trim(actor) AS actor,
+  trim(event_name) AS event_name,
+  trim(event_type) AS event_type,
+  tstamp::text AS tstamp,
+  trim(source) AS source,
+  replace(description, '"', '''') AS description,
+  running_time,
+  result_rows,
+  executor_id,
+  native,
+  trim(context) AS context,
+  trim(error) AS error,
+  card_id,
+  dashboard_id,
+  pulse_id,
+  database_id,
+  trim(hash) AS hash
+FROM siem.{{ table_name }}
+WHERE to_export = 't';

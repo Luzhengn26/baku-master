@@ -1,0 +1,43 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.party_bic,
+    t.national_sorting_code,
+    t.currency_code,
+    t.account_type,
+    t.party_address,
+    t.city,
+    t.date,
+    t.cash_account_number,
+    t.business_date,
+    t.cash_posting_type,
+    t.settlement_timestamp,
+    t.cash_transfer_id,
+    t.tx_count,
+    t.reference,
+    t.end_to_end_identification,
+    t.counterparty_country_code,
+    t.counterparty_party_bic,
+    t.counterparty_account_bic,
+    t.counterparty_account_service,
+    t.debit,
+    t.credit,
+    t.previous_balance_amount,
+    t.new_balance_amount,
+    t.eod_bal,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

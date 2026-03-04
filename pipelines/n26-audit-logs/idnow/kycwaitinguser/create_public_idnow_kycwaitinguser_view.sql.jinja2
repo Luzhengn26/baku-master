@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.idnow_kycwaitinguser CASCADE;
+
+CREATE VIEW public.idnow_kycwaitinguser AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    language,
+    notification_counter,
+    utc_difference,
+    last_notified,
+    --user_id,
+    created,
+    updated,
+    remind_from,
+    remind_to,
+    reminder_time,
+    sorry_notification_counter,
+    --company_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.idnow_kycwaitinguser
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.idnow_kycwaitinguser OWNER TO {{ default_owner }};

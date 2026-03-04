@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cytosine_verification_processes CASCADE;
+
+CREATE VIEW public.cytosine_verification_processes AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    external_process_id,
+    individual_id,
+    process_type,
+    provider,
+    status,
+    outcome,
+    initiated_at,
+    completed_at,
+    etl_updated
+FROM etl_reporting.cytosine_verification_processes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cytosine_verification_processes OWNER TO {{ default_owner }};

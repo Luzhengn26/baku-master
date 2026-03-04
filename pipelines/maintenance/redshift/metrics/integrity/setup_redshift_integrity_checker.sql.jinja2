@@ -1,0 +1,133 @@
+/*
+Stored procedure and table to collect metrics on:
+    * row count
+    * what the primary key is
+    * PK duplicate counts
+    * NULL counts in PK
+    * NULL counts in other columns such as etl_updated
+
+The reason for this procedure is due to Redshift not enforcing constraints
+See more here: https://docs.aws.amazon.com/redshift/latest/dg/t_Defining_constraints.html
+
+WARNING: don't run this frequently on very large tables with PK not in the sort/dist key
+*/
+
+-- DROP TABLE maintenance.table_integrity_metrics;
+CREATE TABLE IF NOT EXISTS maintenance.table_integrity_metrics
+(
+    check_time TIMESTAMP WITH TIME ZONE NOT NULL,
+    table_name TEXT NOT NULL,
+    primary_key TEXT,   -- comma separated primary key
+    total_row_count BIGINT,
+    pk_duplicated_count BIGINT,
+    pk_null_count TEXT, -- JSON with each PK columns NULL count
+    non_pk_null_count TEXT, -- JSON with each NON-pk null count, e.g. {'etl_updated': 100}
+    PRIMARY KEY (check_time, table_name)
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (check_time, table_name);
+ALTER TABLE maintenance.table_integrity_metrics OWNER TO {{ default_owner }};
+
+-- procedure to be called by maintenance.check_table_integrity that collects NULL counts from a list of columns
+-- DROP PROCEDURE maintenance.get_column_null_counts(IN VARCHAR(256), IN VARCHAR(256), INOUT VARCHAR(512));
+CREATE OR REPLACE PROCEDURE maintenance.get_column_null_counts(
+    check_table IN VARCHAR(256),
+    columns_to_check IN VARCHAR(256),
+    null_counts_result INOUT VARCHAR(512)
+)
+AS $$
+DECLARE
+    sql VARCHAR(MAX) := '';
+    num_columns_to_check INTEGER;
+    current_column VARCHAR(256) := '';
+    column_temp_count VARCHAR(512) := '';
+BEGIN
+    SELECT INTO num_columns_to_check regexp_count(columns_to_check, ',') + 1;
+    FOR i IN 1..num_columns_to_check LOOP
+        current_column := TRIM(split_part(columns_to_check, ',', i));
+        sql := 'SELECT COUNT(1) FROM '||check_table||' WHERE '||current_column||' IS NULL;';
+        RAISE INFO 'Running SQL: %', sql;
+        IF i > 1
+            THEN null_counts_result := null_counts_result||', ';
+        END IF;
+        EXECUTE sql INTO column_temp_count;
+        null_counts_result := null_counts_result||'"'||current_column||'": '||column_temp_count;
+    END LOOP;
+    null_counts_result := '{'||null_counts_result||'}';
+    RAISE INFO 'Number of NULLs found on PRIMARY KEY columns: %', null_counts_result;
+END
+$$
+LANGUAGE plpgsql;
+ALTER PROCEDURE maintenance.get_column_null_counts(IN VARCHAR(256), IN VARCHAR(256), INOUT VARCHAR(512)) OWNER TO {{ default_owner }};
+
+-- procedure to collect metrics for a single table and write the results to maintenance.table_integrity_metrics
+DROP PROCEDURE maintenance.check_table_integrity(VARCHAR(256), VARCHAR(256));
+CREATE OR REPLACE PROCEDURE maintenance.check_table_integrity(
+    table_name VARCHAR(256),
+    non_pk_columns_to_check VARCHAR(256)
+)
+AS $$
+DECLARE
+    sql        VARCHAR(MAX) := '';
+    pk_columns VARCHAR(512) := '';
+    total_row_count BIGINT;
+    pk_dupe_count INTEGER := 0;
+    pk_null_counts VARCHAR(512) := '';
+    non_pk_null_counts VARCHAR(512) := '';
+    rows_inserted INTEGER;
+BEGIN
+    IF table_name='' THEN
+        RAISE EXCEPTION 'Parameters `table_name`  cannot be empty.';
+    END IF;
+    RAISE INFO 'Beginning check on table  "%"', table_name;
+    --Retrieve the primary key column(s) for the table
+    sql := 'SELECT REPLACE(REPLACE(pg_get_constraintdef(con.oid),''PRIMARY KEY ('',''''),'')'','''')'||
+           ' FROM pg_constraint AS con '||
+           ' JOIN pg_class      AS tbl ON tbl.relnamespace = con.connamespace AND tbl.oid = con.conrelid'||
+           ' JOIN pg_namespace  AS sch ON sch.oid =tbl.relnamespace'||
+           ' WHERE tbl.relkind = ''r'' AND con.contype = ''p''';
+    IF CHARINDEX('.',table_name) > 0 THEN
+        sql := sql||' AND sch.nspname = '''||quote_ident(SPLIT_PART(table_name,'.',1))||''''||
+                    ' AND tbl.relname = '''||quote_ident(SPLIT_PART(table_name,'.',2))||''';';
+    ELSE
+        sql := sql||' AND tbl.relname = '''||table_name||''';';
+    END IF;
+    EXECUTE sql||' ;' INTO pk_columns;
+
+    EXECUTE 'SELECT COUNT(*) FROM '||table_name||';' INTO total_row_count;
+    IF pk_columns = '' THEN
+        RAISE INFO 'No PRIMARY KEY found for table: "%"',table_name;
+    ELSE
+        RAISE INFO 'Beginning check on PRIMARY KEY: "%"', pk_columns;
+        --Count the number of duplicates in the PRIMARY KEY
+        sql := 'SELECT COALESCE( SUM(dupes), 0) FROM (SELECT '||pk_columns||', COUNT(*) dupes'||
+                ' FROM '||table_name||' GROUP BY '||pk_columns||' HAVING COUNT(*) > 1);';
+        EXECUTE sql INTO pk_dupe_count;
+        RAISE INFO 'Number of duplicates PK found: %', pk_dupe_count;
+
+        CALL maintenance.get_column_null_counts(table_name, pk_columns, pk_null_counts);
+        RAISE INFO 'Number of NULLs found on PRIMARY KEY columns: %', pk_null_counts;
+    END IF;
+
+    IF non_pk_columns_to_check IS NULL THEN
+        RAISE INFO 'No extra columns to check: "%"',table_name;
+    ELSE
+        CALL maintenance.get_column_null_counts(table_name, non_pk_columns_to_check, non_pk_null_counts);
+        RAISE INFO 'Number of NULLs found on NON PRIMARY KEY columns: %', non_pk_null_counts;
+    END IF;
+
+    -- insert the results to the metrics/logs table
+    sql := 'INSERT INTO maintenance.table_integrity_metrics '||
+           ' (check_time,table_name,primary_key, total_row_count, pk_duplicated_count, pk_null_count, non_pk_null_count) '||
+           'VALUES ('''||CURRENT_TIMESTAMP||''', '''||table_name||''', '''||pk_columns||''', '||total_row_count||
+           ','||pk_dupe_count||', '''||pk_null_counts||''', '''||non_pk_null_counts||''');';
+    RAISE INFO 'Running SQL: %', sql;
+    EXECUTE sql;
+    GET DIAGNOSTICS rows_inserted := ROW_COUNT;
+    RAISE INFO 'Rows inserted = %', rows_inserted;
+    COMMIT;
+END
+$$
+LANGUAGE plpgsql;
+
+ALTER PROCEDURE maintenance.check_table_integrity(VARCHAR(256), VARCHAR(256)) OWNER TO {{ default_owner }};

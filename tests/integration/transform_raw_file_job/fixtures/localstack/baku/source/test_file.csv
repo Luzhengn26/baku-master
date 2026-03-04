@@ -1,0 +1,9 @@
+_c1	_c2	_c3	_c4
+	2	Event.end	{"foo": "REMOVED"}
+1	2	Event.remove	{"foo": "bar"}
+1	2	Event.remove	{"foo": "bar"}
+1	2		{"foo": "bar"}
+1		Event.update	{"foo": "bar"}
+	2	Event.insert	{"foo": "bar"}
+	2	Event.start	{"foo": "bar"}
+	2	Event.end	{"foo": "REMOVED"}

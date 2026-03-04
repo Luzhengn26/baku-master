@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.oxygenium_authentication_challenge_step_errors CASCADE;
+
+CREATE VIEW public.oxygenium_authentication_challenge_step_errors AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    challenge_step_validation_id,
+    year_month,
+    key,
+    details,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.oxygenium_authentication_challenge_step_errors
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oxygenium_authentication_challenge_step_errors OWNER TO {{ default_owner }};

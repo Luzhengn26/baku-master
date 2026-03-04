@@ -1,0 +1,31 @@
+name: adamantium_card_account_limits
+description: Table that keeps the limits for each account and card.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: account_id
+  description: N26 unique identifier for the card account limits, single id for each
+    row
+- name: created
+  description: timestamp where the record was created in the database
+- name: updated
+  description: timestamp where the record was last updated in the database
+- name: account_status
+  description: the current status of the account that can be OPEN, CLOSED, SEIZED,
+    CREATED or UNKNOWN
+- name: account_role
+  description: the account role that can be PRIMARY or SECONDARY
+- name: account_currency
+  description: the default currency for the account
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.msc_secure_transaction CASCADE;
+CREATE OR REPLACE VIEW public.msc_secure_transaction AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to dubnium_secure_transaction.' AS _WARNING,
+    id,
+    user_id,
+    user_created,
+    card_id,
+    NULL AS token,
+    status,
+    risk_model_decision,
+    risk_model_version,
+    decision_reason,
+    notified,
+    NULL AS action_ts,
+    created,
+    updated,
+    authentication_id,
+    external_transaction_id,
+    acs_transaction_id
+FROM etl_reporting.msc_secure_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.msc_secure_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.msc_secure_transaction TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH rn AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY date, campaign_id, ad_group_id, keyword_id ORDER BY etl_updated DESC) AS row_num
+    FROM
+        {{ table_schema|default('ods', true) }}.{{ table_name }}
+)
+
+SELECT
+    date,
+    country,
+    campaign_name,
+    campaign_id,
+    ad_group_name,
+    ad_group_id,
+    keyword,
+    keyword_id,
+    match_type,
+    campaign_status,
+    ad_group_status,
+    keyword_status,
+    cost,
+    taps,
+    installs,
+    impressions,
+    new_downloads,
+    redownloads,
+    lat_on_installs,
+    lat_off_installs,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM
+    rn
+WHERE
+    row_num = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

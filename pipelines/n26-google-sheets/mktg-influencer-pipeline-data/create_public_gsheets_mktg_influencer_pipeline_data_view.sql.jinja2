@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_influencer_pipeline_data CASCADE;
+
+CREATE VIEW public.gsheets_mktg_influencer_pipeline_data AS
+SELECT
+    partner_name,
+    partner_id,
+    country,
+    category,
+    size,
+    partner_platform_id,
+    platform_shared_id,
+    partner_reference,
+    agency_name,
+    agency_id,
+    agency_country,
+    agency_platform_id,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_influencer_pipeline_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_influencer_pipeline_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_influencer_pipeline_data TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_mktg_influencer_pipeline_data
+ORDER BY 1 LIMIT 0;

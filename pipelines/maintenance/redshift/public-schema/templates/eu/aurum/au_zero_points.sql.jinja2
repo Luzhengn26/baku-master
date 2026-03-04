@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.au_zero_points CASCADE;
+
+CREATE VIEW public.au_zero_points  AS
+SELECT
+    au.audit_rev_timestamp,
+    au.audit_operation,
+
+    au.account_id,
+    au.created::TIMESTAMP WITHOUT TIME ZONE,
+    au.updated::TIMESTAMP WITHOUT TIME ZONE,
+    au.value::BIGINT * 100 AS value_cents,
+
+    au.etl_updated
+FROM etl_reporting.aurum_zero_points AS au
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.au_zero_points OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.au_zero_points TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS {{ historical_view_schema|default('etl_reporting_depr', true) }}.{{ historical_view_name }} CASCADE;
+
+CREATE VIEW {{ historical_view_schema|default('etl_reporting_depr', true) }}.{{ historical_view_name }} AS
+SELECT
+    batch_id,
+    etl_updated,
+    id,
+    type,
+    legal_entity,
+    currency,
+    status,
+    created,
+    updated,
+    role,
+    closed_at,
+    profile_id,
+    opened_at
+FROM {{ table_schema|default('ods_depr', true) }}.{{ table_name_v1 }}
+UNION ALL
+SELECT
+    batch_id,
+    etl_updated,
+    id,
+    type,
+    legal_entity,
+    currency,
+    status,
+    created,
+    updated,
+    role,
+    closed_at,
+    profile_id,
+    opened_at
+FROM {{ table_schema|default('ods_depr', true) }}.{{ table_name_v2 }} AS t2
+WHERE
+    t2.updated > (
+        SELECT MAX(t1.updated) AS max_updated
+        FROM {{ table_schema|default('ods_depr', true) }}.{{ table_name_v1 }} AS t1
+    )
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ historical_view_schema|default('etl_reporting_depr', true) }}.{{ historical_view_name }} OWNER TO {{ default_owner }};

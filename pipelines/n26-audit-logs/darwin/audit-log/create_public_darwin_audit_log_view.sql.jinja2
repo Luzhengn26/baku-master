@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.darwin_audit_log CASCADE;
+
+CREATE VIEW public.darwin_audit_log AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    recorded_at,
+    type,
+    --subject,
+    --object,
+    --reason,
+    --source,
+    action
+FROM etl_reporting.darwin_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.darwin_audit_log OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.darwin_audit_log TO {{ reader }};
+{%- endfor %}

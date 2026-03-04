@@ -1,0 +1,33 @@
+name: wolframium_failed_event
+description: This table stores events from Kinesis that Wolframium could not process.
+  Once there is a failed event for a certain user all subsequent events for that user
+  get queued up in this table.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: when the entry was created.
+- name: updated
+  description: when the entry was last updated.
+- name: base_event_id
+  description: ID of the failed event.
+- name: user_id
+  description: ID of the space user concerned about the event.
+- name: type
+  description: The type of the event.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: event_bytes
+  description: Raw content of the event in bytes in the Protobuf format.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

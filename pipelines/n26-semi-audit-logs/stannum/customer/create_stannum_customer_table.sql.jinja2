@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                VARCHAR(64),
+    user_id                           VARCHAR(64),
+    partner_customer_id               VARCHAR(64),
+    partner_registration_id           VARCHAR(64),
+    partner_registration_reference_id VARCHAR(64),
+    partner_iban                      VARCHAR(64),
+    status                            VARCHAR(512),
+    answers                           VARCHAR(4096),
+    version                           INTEGER,
+    created                           TIMESTAMPTZ,
+    updated                           TIMESTAMPTZ,
+    batch_id                      TEXT,
+    etl_updated                   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

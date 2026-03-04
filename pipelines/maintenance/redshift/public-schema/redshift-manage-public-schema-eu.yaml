@@ -1,0 +1,901 @@
+name: Manage_Public_Schema_EU
+schedule: 0 6 * * 2
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Ensures that public views are created with the correct owners and permissions.
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-cerium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/cerium/*.sql.jinja2
+
+  create-silicium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/silicium/*.sql.jinja2
+
+  create-tellurium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/tellurium/*.sql.jinja2
+
+  create-uranium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/uranium/*.sql.jinja2
+
+  create-product-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/product/*.sql.jinja2
+
+  create-plutonium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/plutonium/*.sql.jinja2
+
+  create-ferrum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/ferrum/*.sql.jinja2
+
+  create-neodymium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/neodymium/*.sql.jinja2
+
+  create-platinum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/platinum/*.sql.jinja2
+
+  create-cobalt-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/cobalt/*.sql.jinja2
+
+  create-ksp-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/ksp/ksp_web_crab.sql.jinja2
+
+  create-nihonium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/nihonium/*.sql.jinja2
+
+  create-gravitonium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/gravitonium/*.sql.jinja2
+
+  create-stibium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/stibium/*.sql.jinja2
+
+  create-copernicium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/copernicium/*.sql.jinja2
+
+  create-scandium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/scandium/*.sql.jinja2
+
+  create-baku-metadata-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/baku-catalog/*.sql.jinja2
+
+  create-carbonium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/carbonium/*.sql.jinja2
+
+  create-curium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/curium/*.sql.jinja2
+
+  create-arrears-presentments-v4-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/arrears_presentments_v4/arrears_presentments_v4.sql.jinja2
+
+  create-zirconium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/zirconium/*.sql.jinja2
+
+  create-adamantium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/adamantium/*.sql.jinja2
+
+  create-molybdenum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/molybdenum/*.sql.jinja2
+
+  create-thulium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/thulium/*.sql.jinja2
+
+  create-cmd-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/cmd/*.sql.jinja2
+
+  create-salesforce-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/salesforce/salesforce_*.sql.jinja2
+        - templates/eu/salesforce/sf_*.sql.jinja2
+
+  create-kalium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/kalium/*.sql.jinja2
+
+  create-caesium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/caesium/*.sql.jinja2
+
+  create-praseodymium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/praseodymium/*.sql.jinja2
+
+  create-mastercard-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/mastercard/*.sql.jinja2
+
+  create-strontium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/strontium/*.sql.jinja2
+
+  create-cbs-booking-legacy-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/cbs/cbs_booking_legacy.sql.jinja2
+
+  create-moscovium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/moscovium/*.sql.jinja2
+
+  create-lanthanum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/lanthanum/*.sql.jinja2
+
+  create-astatium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/astatium/*.sql.jinja2
+
+  create-gadolinium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/gadolinium/*.sql.jinja2
+
+  create-amherst-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/amherst/*.sql.jinja2
+
+  create-darwin-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/darwin/*.sql.jinja2
+
+  create-paccounts-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/paccounts/*.sql.jinja2
+
+  create-consumercredit-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/consumercredit/*.sql.jinja2
+
+  create-chromium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/chromium/*.sql.jinja2
+
+  create-nickel-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/nickel/*.sql.jinja2
+
+  create-samarium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/samarium/*.sql.jinja2
+
+  create-oganesson-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/oganesson/*.sql.jinja2
+
+  create-sf-account-export-log-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/sf_account_export_log/*.sql.jinja2
+
+  create-streams-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/streams/*.sql.jinja2
+
+  create-aether-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/aether/*.sql.jinja2
+
+  create-aurum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/aurum/*.sql.jinja2
+
+  create-berkelium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/berkelium/*.sql.jinja2
+
+  create-flerovium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/flerovium/*.sql.jinja2
+
+  create-fluorium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/fluorium/*.sql.jinja2
+
+  create-hopper-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/hopper/*.sql.jinja2
+
+  create-linnaeus-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/linnaeus/*.sql.jinja2
+
+  create-macau-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/macau/*.sql.jinja2
+
+  create-mithril-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/mithril/*.sql.jinja2
+
+  create-natrium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/natrium/*.sql.jinja2
+
+  create-neptunium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/neptunium/*.sql.jinja2
+
+  create-palladium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/palladium/*.sql.jinja2
+
+  create-wolframium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/wolframium/*.sql.jinja2
+
+  create-zincum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/zincum/*.sql.jinja2
+
+  create-zurich-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/zurich/*.sql.jinja2
+
+  create-pb-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/pb/*.sql.jinja2
+
+  create-californium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/californium/*.sql.jinja2
+
+  create-argentum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/argentum/*.sql.jinja2
+
+  create-radon-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/radon/*.sql.jinja2
+
+  create-monolith-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/monolith/*.sql.jinja2
+
+  create-facebook-audiences-view:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/fb_custom_audiences/*.sql.jinja2
+
+  create-dynamodb-current-state-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/dynamodb/*_view.sql.jinja2
+
+  create-clearinghouse-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/clearinghouse/*.sql.jinja2
+
+  create-id-now-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/id_now_kyc/*.sql.jinja2
+
+  create-teleopti-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/teleopti/*.sql.jinja2
+
+  create-stannum-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/stannum/*.sql.jinja2
+
+  create-dubnium-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/dubnium/*.sql.jinja2
+
+  create-statsig-views:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      transaction_scope: sql_template
+      sql_template_paths:
+        - templates/eu/statsig/*.sql.jinja2

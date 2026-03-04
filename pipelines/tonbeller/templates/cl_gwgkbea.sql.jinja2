@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    monitorendejn                   VARCHAR(256),
+    vorlagedat                      VARCHAR(256),
+    freitext                        VARCHAR(1024),
+    orgeinheit                      NUMERIC(32, 16),
+    kd_erfasser                     VARCHAR(256),
+    kd_erfdattime                   VARCHAR(256),
+    histvon                         VARCHAR(256),
+    histbis                         VARCHAR(256),
+    kd_institutsnr                  VARCHAR(256),
+    kd_kundnr                       VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    komponente                      VARCHAR(8),
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (HISTBIS);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

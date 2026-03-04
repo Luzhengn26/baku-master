@@ -1,0 +1,36 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    app_id                   VARCHAR(4000),
+    date                     TIMESTAMP,
+    ios_organic_abs          DECIMAL(12,6),
+    ios_browser_abs          DECIMAL(12,6),
+    ios_paid_abs             DECIMAL(12,6),
+    ios_paid_search_abs      DECIMAL(12,6),
+    ios_organic_frac         DECIMAL(12,6),
+    ios_browser_frac         DECIMAL(12,6),
+    ios_paid_frac            DECIMAL(12,6),
+    ios_paid_search_frac     DECIMAL(12,6),
+    android_organic_abs      DECIMAL(12,6),
+    android_browser_abs      DECIMAL(12,6),
+    android_paid_abs         DECIMAL(12,6),
+    android_paid_search_abs  DECIMAL(12,6),
+    android_organic_frac     DECIMAL(12,6),
+    android_browser_frac     DECIMAL(12,6),
+    android_paid_frac        DECIMAL(12,6),
+    android_paid_search_frac DECIMAL(12,6),
+    unified_organic_abs      DECIMAL(12,6),
+    unified_browser_abs      DECIMAL(12,6),
+    unified_paid_abs         DECIMAL(12,6),
+    unified_paid_search_abs  DECIMAL(12,6),
+    unified_organic_frac     DECIMAL(12,6),
+    unified_browser_frac     DECIMAL(12,6),
+    unified_paid_frac        DECIMAL(12,6),
+    unified_paid_search_frac DECIMAL(12,6),
+    country                  VARCHAR(4000),
+    batch_id                 VARCHAR(36) NOT NULL,
+    etl_updated              TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file          VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

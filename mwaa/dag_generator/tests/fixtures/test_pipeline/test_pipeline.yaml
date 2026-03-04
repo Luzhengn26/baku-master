@@ -1,0 +1,25 @@
+name: Test_Pipeline
+schedule: "0 12 * * *"
+tags:
+- Test
+- Import
+- airflow
+description: Test pipeline for DAG generation
+owner: test_team
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+- iad
+environments:
+- live
+- test
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  test-job:
+    job_type: TestJob
+    depends_on: []
+    params:
+      test_param: test_value

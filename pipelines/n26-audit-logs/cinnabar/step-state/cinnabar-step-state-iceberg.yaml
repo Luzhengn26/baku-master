@@ -1,0 +1,134 @@
+name: Cinnabar_Step_State_Iceberg
+schedule: 0-59/15 * * * *
+owner: core-systems-banking-api@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Cinnabar
+- Iceberg
+description: Extract audit logs from Cinnabar and filter data from the "step_state"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 620m
+  memory: 227Mi
+jobs:
+  create-athena-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_cinnabar_step_state_iceberg_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cinnabar_step_state_audit_log
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_column: created
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [ ]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Cinnabar_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)step_state(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data.id
+          - row_data.created
+          - row_data.updated
+          - row_data.sequence_state_id
+          - row_data.name
+          - row_data.state
+          - row_data.outcome
+          - row_data.message
+          - row_data.version
+          - row_data.context
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  import-to-iceberg-table:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+    - create-athena-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: cinnabar_step_state_audit_log
+      source_pipeline_name: Cinnabar_Step_State_Iceberg
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 200
+      max_records_per_batch: 10000000
+      input:
+        format: csv
+        delimiter: "\t"
+      output:
+        rename_columns: True
+        fields:
+          - audit_event_id
+          - audit_rev_timestamp
+          - audit_tbl_schema
+          - audit_tbl_name
+          - audit_operation
+          - id
+          - created
+          - updated
+          - sequence_state_id
+          - name
+          - state
+          - outcome
+          - message
+          - version
+          - context
+          - batch_id

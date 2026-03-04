@@ -1,0 +1,20 @@
+{% extends "base.jinja2" %}
+
+{% block title %}
+Login
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="column column-100">
+        <div align="center"><h4>Please login with your Google account</h4></div>
+    </div>
+</div>
+<div class="row">
+    <div class="column column-100">
+        <div align="center"><div class="g-signin2" data-onsuccess="on_google_sign_in"></div></div>
+    </div>
+</div>
+
+{% endblock %}

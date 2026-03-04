@@ -1,0 +1,31 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1331-B';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users as (
+    SELECT DISTINCT
+      cn_automated_rule.user_id
+    FROM cn_automated_rule
+        INNER JOIN cn_automated_rule_execution
+            ON cn_automated_rule.id = cn_automated_rule_execution.rule_id
+        INNER JOIN etl_reporting.cn_sepa_money_transfer_action
+            ON cn_automated_rule.id = cn_sepa_money_transfer_action.rule_id
+    WHERE cn_automated_rule.status = 'ENABLED'
+      AND cn_automated_rule_execution.executed_at > '2021-01-20 00:00:00+00'
+      AND cn_sepa_money_transfer_action.recipient_name !~ '^[a-zA-Z0-9():,.+? ''-\\]{1,70}$'
+  )
+  SELECT
+    '2021-01-20' :: DATE AS incident_start,
+    '2021-01-22' :: DATE AS incident_end,
+    '1331-B' AS incident_id,
+    2 AS incident_type,
+    u.user_id,
+    'query' AS source,
+    CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+      LEFT JOIN etl_reporting.{{ table_name }} i
+          ON i.user_id = u.user_id
+          AND i.incident_id = '1331-B'
+  WHERE i.user_id IS NULL;

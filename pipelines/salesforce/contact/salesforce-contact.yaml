@@ -1,0 +1,1384 @@
+name: Salesforce_Contact
+schedule: 7-59/15 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "contact" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 3600
+regions:
+- fra
+resources:
+  cpu: 1610m
+  memory: 983Mi
+jobs:
+  create-table-20230418190000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_contact_20230418190000_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_contact_20230418190000
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_schema: etl_reporting
+        view_name: salesforce_contact
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: MasterRecordId
+          alias: master_record_id
+        - name: AccountId
+          alias: account_id
+        - name: IsPersonAccount
+          alias: is_person_account
+        - name: LastName
+          alias: last_name
+        - name: FirstName
+          alias: first_name
+        - name: Salutation
+          alias: salutation
+        - name: MiddleName
+          alias: middle_name
+        - name: Suffix
+          alias: suffix
+        - name: Name
+          alias: name
+        - name: RecordTypeId
+          alias: record_type_id
+        - name: OtherStreet
+          alias: other_street
+        - name: OtherCity
+          alias: other_city
+        - name: OtherState
+          alias: other_state
+        - name: OtherPostalCode
+          alias: other_postal_code
+        - name: OtherCountry
+          alias: other_country
+        - name: OtherLatitude
+          alias: other_latitude
+        - name: OtherLongitude
+          alias: other_longitude
+        - name: OtherGeocodeAccuracy
+          alias: other_geocode_accuracy
+        - name: MailingStreet
+          alias: mailing_street
+        - name: MailingCity
+          alias: mailing_city
+        - name: MailingState
+          alias: mailing_state
+        - name: MailingPostalCode
+          alias: mailing_postal_code
+        - name: MailingCountry
+          alias: mailing_country
+        - name: MailingLatitude
+          alias: mailing_latitude
+        - name: MailingLongitude
+          alias: mailing_longitude
+        - name: MailingGeocodeAccuracy
+          alias: mailing_geocode_accuracy
+        - name: Phone
+          alias: phone
+        - name: Fax
+          alias: fax
+        - name: MobilePhone
+          alias: mobile_phone
+        - name: HomePhone
+          alias: home_phone
+        - name: OtherPhone
+          alias: other_phone
+        - name: AssistantPhone
+          alias: assistant_phone
+        - name: ReportsToId
+          alias: reports_to_id
+        - name: Email
+          alias: email
+        - name: Title
+          alias: title
+        - name: Department
+          alias: department
+        - name: AssistantName
+          alias: assistant_name
+        - name: LeadSource
+          alias: lead_source
+        - name: Birthdate
+          alias: birthdate
+        - name: Description
+          alias: description
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: OwnerId
+          alias: owner_id
+        - name: HasOptedOutOfEmail
+          alias: has_opted_out_of_email
+        - name: HasOptedOutOfFax
+          alias: has_opted_out_of_fax
+        - name: DoNotCall
+          alias: do_not_call
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: LastActivityDate
+          alias: last_activity_date
+        - name: LastCURequestDate
+          alias: last_cu_request_date
+        - name: LastCUUpdateDate
+          alias: last_cu_update_date
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: EmailBouncedReason
+          alias: email_bounced_reason
+        - name: EmailBouncedDate
+          alias: email_bounced_date
+        - name: IsEmailBounced
+          alias: is_email_bounced
+        - name: PhotoUrl
+          alias: photo_url
+        - name: Jigsaw
+          alias: jigsaw
+        - name: JigsawContactId
+          alias: jigsaw_contact_id
+        - name: IndividualId
+          alias: individual_id
+        - name: sf4twitter__Contact_Source__c
+          alias: sf4twitter_contact_source_c
+        - name: Shadow_Id__c
+          alias: shadow_id_c
+        - name: Gender__c
+          alias: gender_c
+        - name: birthPlace__c
+          alias: birth_place_c
+        - name: nationality__c
+          alias: nationality_c
+        - name: Status__c
+          alias: status_c
+        - name: First_PT__c
+          alias: first_pt_c
+        - name: sf4twitter__Fcbk_Image_Url__c
+          alias: sf4twitter_fcbk_image_url_c
+        - name: kycType__c
+          alias: kyc_type_c
+        - name: mobilePaired__c
+          alias: mobile_paired_c
+        - name: pinDefined__c
+          alias: pin_defined_c
+        - name: cardActivated__c
+          alias: card_activated_c
+        - name: LastTransaction__c
+          alias: last_transaction_c
+        - name: street__c
+          alias: street_c
+        - name: streetNumber__c
+          alias: street_number_c
+        - name: zip__c
+          alias: zip_c
+        - name: city__c
+          alias: city_c
+        - name: country__c
+          alias: country_c
+        - name: Kontostand__c
+          alias: kontostand_c
+        - name: contactFormSubmittedDatetime__c
+          alias: contact_form_submitted_datetime_c
+        - name: contactFormSubmitted__c
+          alias: contact_form_submitted_c
+        - name: p2pCollectedDatetime__c
+          alias: p2p_collected_datetime_c
+        - name: UserID__c
+          alias: user_id_c
+        - name: Gesamtvolumen_der_Transaktionen__c
+          alias: gesamtvolumen_der_transaktionen_c
+        - name: durchschnittliches_Transaktionsvolumen__c
+          alias: durchschnittliches_transaktionsvolumen_c
+        - name: H_ufigkeit_der_Transaktionen__c
+          alias: h_ufigkeit_der_transaktionen_c
+        - name: p2pCollected__c
+          alias: p2p_collected_c
+        - name: p2pReceivedDatetime__c
+          alias: p2p_received_datetime_c
+        - name: p2pReceived__c
+          alias: p2p_received_c
+        - name: preSignUpEmailEnteredDatetime__c
+          alias: pre_sign_up_email_entered_datetime_c
+        - name: preSignUpEmailEntered__c
+          alias: pre_sign_up_email_entered_c
+        - name: referralEmailReceivedDatetime__c
+          alias: referral_email_received_datetime_c
+        - name: referralEmailReceived__c
+          alias: referral_email_received_c
+        - name: signUpEmailEnteredDatetime__c
+          alias: sign_up_email_entered_datetime_c
+        - name: signUpEmailEntered__c
+          alias: sign_up_email_entered_c
+        - name: signUpTncsAcceptedDatetime__c
+          alias: sign_up_tncs_accepted_datetime_c
+        - name: signUpTncsAccepted__c
+          alias: sign_up_tncs_accepted_c
+        - name: accountCreatedDateTime__c
+          alias: account_created_date_time_c
+        - name: accountCreated__c
+          alias: account_created_c
+        - name: cardActivatedDateTime__c
+          alias: card_activated_date_time_c
+        - name: cardSendedDateTime__c
+          alias: card_sended_date_time_c
+        - name: cardSended__c
+          alias: card_sended_c
+        - name: emailVerifiedDateTime__c
+          alias: email_verified_date_time_c
+        - name: emailVerified__c
+          alias: email_verified_c
+        - name: kycCompletedDateTime__c
+          alias: kyc_completed_date_time_c
+        - name: kycCompleted__c
+          alias: kyc_completed_c
+        - name: mobilePairedDateTime__c
+          alias: mobile_paired_date_time_c
+        - name: pinDefinedDateTime__c
+          alias: pin_defined_date_time_c
+        - name: Number_of_Transactions__c
+          alias: number_of_transactions_c#Number_of_Transactions__c
+        - name: accounCreatedAfter12__c
+          alias: accoun_created_after12_c
+        - name: sf4twitter__Fcbk_Picture__c
+          alias: sf4twitter_fcbk_picture_c
+        - name: SignUpTncsAcceptedafter12__c
+          alias: sign_up_tncs_acceptedafter12_c
+        - name: sf4twitter__Fcbk_Profile_Url__c
+          alias: sf4twitter_fcbk_profile_url_c
+        - name: sf4twitter__Fcbk_User_Id__c
+          alias: sf4twitter_fcbk_user_id_c
+        - name: sf4twitter__Fcbk_Username__c
+          alias: sf4twitter_fcbk_username_c
+        - name: sf4twitter__Follow_Status__c
+          alias: sf4twitter_follow_status_c
+        - name: sf4twitter__Influencer_Type__c
+          alias: sf4twitter_influencer_type_c
+        - name: sf4twitter__Influencer__c
+          alias: sf4twitter_influencer_c
+        - name: sf4twitter__Klout_Number__c
+          alias: sf4twitter_klout_number_c
+        - name: sf4twitter__Klout_Score__c
+          alias: sf4twitter_klout_score_c
+        - name: sf4twitter__Languages__c
+          alias: sf4twitter_languages_c
+        - name: sf4twitter__Level__c
+          alias: sf4twitter_level_c
+        - name: sf4twitter__Origin__c
+          alias: sf4twitter_origin_c
+        - name: sf4twitter__Research_this_Contact__c
+          alias: sf4twitter_research_this_contact_c
+        - name: sf4twitter__Twitter_Bio__c
+          alias: sf4twitter_twitter_bio_c
+        - name: sf4twitter__Twitter_Creation_Date__c
+          alias: sf4twitter_twitter_creation_date_c
+        - name: KYC_completed_After_12__c
+          alias: kyc_completed_after_12_c
+        - name: Full_Name__c
+          alias: full_name_c
+        - name: accountCreatedDateTime_11__c
+          alias: account_created_date_time_11_c
+        - name: cardActivatedDateTime_11__c
+          alias: card_activated_date_time_11_c
+        - name: cardSendedDateTime_11__c
+          alias: card_sended_date_time_11_c
+        - name: contactFormSubmittedDatetime_11__c
+          alias: contact_form_submitted_datetime_11_c
+        - name: emailVerifiedDateTime_11__c
+          alias: email_verified_date_time_11_c
+        - name: kycCompletedDateTime_11__c
+          alias: kyc_completed_date_time_11_c
+        - name: mobilePairedDateTime_11__c
+          alias: mobile_paired_date_time_11_c
+        - name: p2pCollectedDatetime_11__c
+          alias: p2p_collected_datetime_11_c
+        - name: p2pReceivedDatetime_11__c
+          alias: p2p_received_datetime_11_c
+        - name: pinDefinedDateTime_11__c
+          alias: pin_defined_date_time_11_c
+        - name: preSignUpEmailEnteredDatetime_11__c
+          alias: pre_sign_up_email_entered_datetime_11_c
+        - name: referralEmailReceivedDatetime_11__c
+          alias: referral_email_received_datetime_11_c
+        - name: signUpEmailEnteredDatetime_11__c
+          alias: sign_up_email_entered_datetime_11_c
+        - name: signUpTncsAcceptedDatetime_11__c
+          alias: sign_up_tncs_accepted_datetime_11_c
+        - name: sf4twitter__Twitter_Follower_Count__c
+          alias: sf4twitter_twitter_follower_count_c
+        - name: sf4twitter__Twitter_Following_count__c
+          alias: sf4twitter_twitter_following_count_c
+        - name: sf4twitter__Twitter_Image_Url__c
+          alias: sf4twitter_twitter_image_url_c
+        - name: sf4twitter__Twitter_Last_Tweet__c
+          alias: sf4twitter_twitter_last_tweet_c
+        - name: sf4twitter__Twitter_Location__c
+          alias: sf4twitter_twitter_location_c
+        - name: sf4twitter__Twitter_Picture__c
+          alias: sf4twitter_twitter_picture_c
+        - name: sf4twitter__Twitter_Status_count__c
+          alias: sf4twitter_twitter_status_count_c
+        - name: sf4twitter__Twitter_User_Id__c
+          alias: sf4twitter_twitter_user_id_c
+        - name: sf4twitter__Twitter_Username__c
+          alias: sf4twitter_twitter_username_c
+        - name: sf4twitter__followed__c
+          alias: sf4twitter_followed_c
+        - name: Don_t_send_Reminder_Emails__c
+          alias: don_t_send_reminder_emails_c
+        - name: Ueberweise_Geld_Reminder_gesendet__c
+          alias: ueberweise_geld_reminder_gesendet_c
+        - name: Account_Number__c
+          alias: account_number_c
+        - name: Blocked_for_Surveys__c
+          alias: blocked_for_surveys_c
+        - name: AverageOutgoingTransactionVolume30__c
+          alias: average_outgoing_transaction_volume30_c
+        - name: TotalVolumeOutgoingTransactions30days__c
+          alias: total_volume_outgoing_transactions30days_c
+        - name: DD30Days__c
+          alias: dd30_days_c
+        - name: DR30days__c
+          alias: dr30days_c
+        - name: DT30days__c
+          alias: dt30days_c
+        - name: FT30days__c
+          alias: ft30days_c
+        - name: NumberOfOutgoingTransactions30Days__c
+          alias: number_of_outgoing_transactions30_days_c
+        - name: NumberOfTransactions__c
+          alias: number_of_transactions_c#NumberOfTransactions__c
+        - name: PR30days__c
+          alias: pr30days_c
+        - name: PT30days__c
+          alias: pt30days_c
+        - name: Blocking_Issue__c
+          alias: blocking_issue_c
+        - name: et4ae5__Mobile_Country_Code__c
+          alias: et4ae5_mobile_country_code_c
+        - name: FB_UserName__c
+          alias: fb_user_name_c
+        - name: monetary_incentive_activated__c
+          alias: monetary_incentive_activated_c
+        - name: extended_kyc_necessary__c
+          alias: extended_kyc_necessary_c
+        - name: extended_kyc_done__c
+          alias: extended_kyc_done_c
+        - name: kyc_initiated__c
+          alias: kyc_initiated_c
+        - name: CRM_number__c
+          alias: crm_number_c
+        - name: Cancel_reason__c
+          alias: cancel_reason_c
+        - name: CRM_group__c
+          alias: crm_group_c
+        - name: Total_Calls__c
+          alias: total_calls_c
+        - name: Total_Cases__c
+          alias: total_cases_c
+        - name: Total_Chats__c
+          alias: total_chats_c
+        - name: Migration_MC_Token__c
+          alias: migration_mc_token_c
+        - name: ATM_withdrawals_last_90_days__c
+          alias: atm_withdrawals_last_90_days_c
+        - name: Cancel_redact_possible__c
+          alias: cancel_redact_possible_c
+        - name: Cancellation_redacted__c
+          alias: cancellation_redacted_c
+        - name: Inactive_TOD_Dunning_IBAN__c
+          alias: inactive_tod_dunning_iban_c
+        - name: Inactive_TOD_Dunning_amount__c
+          alias: inactive_tod_dunning_amount_c
+        - name: Campaign__c
+          alias: campaign_c
+        - name: Overdraft__c
+          alias: overdraft_c
+        - name: CRM_date__c
+          alias: crm_date_c
+        - name: Salary_Account__c
+          alias: salary_account_c
+        - name: Language__c
+          alias: language_c
+        - name: Last_Survey_Date__c
+          alias: last_survey_date_c
+        - name: Survey_Opt_Out__c
+          alias: survey_opt_out_c
+        - name: CustomerCASESAFEIDAuto__c
+          alias: customer_casesafeid_auto_c
+        - name: MCKYCJourneyEmailsTrig__c
+          alias: mckyc_journey_emails_trig_c
+        - name: Device__c
+          alias: device_c
+        - name: First_Load__c
+          alias: first_load_c
+        - name: Account_Type__c
+          alias: account_type_c
+        - name: User_Type__c
+          alias: user_type_c
+        - name: Activity_Status__c
+          alias: activity_status_c
+        - name: MCKYCJourneyEnteredTrig__c
+          alias: mckyc_journey_entered_trig_c
+        - name: Last_Senior_Interaction_Date__c
+          alias: last_senior_interaction_date_c
+        - name: MC_Token__c
+          alias: mc_token_c
+        - name: IBAN__c
+          alias: iban_c
+        - name: MAE_Token__c
+          alias: mae_token_c
+        - name: Migration_Status__c
+          alias: migration_status_c
+        - name: no_transactions_30days__c
+          alias: no_transactions_30days_c
+        - name: amount_transactions_30days__c
+          alias: amount_transactions_30days_c
+        - name: avg_balance_30days__c
+          alias: avg_balance_30days_c
+        - name: Priority__c
+          alias: priority_c
+        - name: Account_Created_Date__c
+          alias: account_created_date_c
+        - name: Influencer__c
+          alias: influencer_c
+        - name: CRM_text__c
+          alias: crm_text_c
+        - name: Newsletter_OptIn__c
+          alias: newsletter_opt_in_c
+        - name: Account_Closed__c
+          alias: account_closed_c
+        - name: CRM_amount__c
+          alias: crm_amount_c
+        - name: CRM_fee__c
+          alias: crm_fee_c
+        - name: CRM_booking_date__c
+          alias: crm_booking_date_c
+        - name: MC_Card_Activation_Journey__c
+          alias: mc_card_activation_journey_c
+        - name: MC_Card_Activation_Journey_Emails__c
+          alias: mc_card_activation_journey_emails_c
+        - name: Owner__c
+          alias: owner_c
+        - name: TC_country__c
+          alias: tc_country_c
+        - name: Dash_Link__c
+          alias: dash_link_c
+        - name: kyc_status__c
+          alias: kyc_status_c
+        - name: N26_Reporting_History__c
+          alias: n26_reporting_history_c
+        - name: Comment_Section_2__c
+          alias: comment_section_2_c
+        - name: PW_Reset__c
+          alias: pw_reset_c
+        - name: MC_Card_Activation_Journey_Emails_NEW__c
+          alias: mc_card_activation_journey_emails_new_c
+        - name: KYC_ID_Type__c
+          alias: kyc_id_type_c
+        - name: KYC_Fail_Reason__c
+          alias: kyc_fail_reason_c
+        - name: PR_Type__c
+          alias: pr_type_c
+        - name: Beat__c
+          alias: beat_c
+        - name: Focus__c
+          alias: focus_c
+        - name: MC_KYC_Journey_Emails_2__c
+          alias: mc_kyc_journey_emails_2_c
+        - name: Event_Release__c
+          alias: event_release_c
+        - name: PR_Mailing_List__c
+          alias: pr_mailing_list_c
+        - name: Country_of_Residence__c
+          alias: country_of_residence_c
+        - name: isPAccount__c
+          alias: is_p_account_c
+        - name: MC_Onboarding_Journey_Emails__c
+          alias: mc_onboarding_journey_emails_c
+        - name: MC_Onboarding_Journey__c
+          alias: mc_onboarding_journey_c
+        - name: optinproduct__c
+          alias: optinproduct_c
+        - name: optincontent__c
+          alias: optincontent_c
+        - name: MC_Onboarding_Testgroup__c
+          alias: mc_onboarding_testgroup_c
+        - name: Important_Details__c
+          alias: important_details_c
+        - name: Dunning_Deadline__c
+          alias: dunning_deadline_c
+        - name: Dunning_Amount__c
+          alias: dunning_amount_c
+        - name: CRM_journeygroup__c
+          alias: crm_journeygroup_c
+        - name: CRM_odcancellationdate__c
+          alias: crm_odcancellationdate_c
+        - name: CRM_odcancellationdate2__c
+          alias: crm_odcancellationdate2_c
+        - name: Terms_Refusal__c
+          alias: terms_refusal_c
+        - name: overdraft_activated__c
+          alias: overdraft_activated_c
+        - name: overdraft_using__c
+          alias: overdraft_using_c
+        - name: no_invites_sent_ref__c
+          alias: no_invites_sent_ref_c
+        - name: no_accounts_created_ref__c
+          alias: no_accounts_created_ref_c
+        - name: no_successful_referrals_ref__c
+          alias: no_successful_referrals_ref_c
+        - name: amount_granted_reward_ref__c
+          alias: amount_granted_reward_ref_c
+        - name: noGarnishment__c
+          alias: no_garnishment_c
+        - name: last_referral_sent_ref__c
+          alias: last_referral_sent_ref_c
+        - name: hashed_email__c
+          alias: hashed_email_c
+        - name: last_account_created_ref__c
+          alias: last_account_created_ref_c
+        - name: last_reward_granted_ref__c
+          alias: last_reward_granted_ref_c
+        - name: OS__c
+          alias: os_c
+        - name: App_Version__c
+          alias: app_version_c
+        - name: price_subscription__c
+          alias: price_subscription_c
+        - name: Promocode__c
+          alias: promocode_c
+        - name: CRM_additional__c
+          alias: crm_additional_c
+        - name: Special_Template_Footer__c
+          alias: special_template_footer_c
+        - name: Local_Email_Footer__c
+          alias: local_email_footer_c
+        - name: Unique_Count__c
+          alias: unique_count_c
+        - name: AML_Issue__c
+          alias: aml_issue_c
+        - name: Landing_Page__c
+          alias: landing_page_c
+        - name: lapse_probability__c
+          alias: lapse_probability_c
+        - name: Legal_Entity__c
+          alias: legal_entity_c
+        - name: Dunning_Start_timestamp__c
+          alias: dunning_start_timestamp_c
+        - name: Einstein_Link__c
+          alias: einstein_link_c
+        - name: MC_Token_2__c
+          alias: mc_token_2_c
+        - name: Phished__c
+          alias: phished_c
+        - name: membership_status__c
+          alias: membership_status_c
+        - name: subscription_valid_until__c
+          alias: subscription_valid_until_c
+        - name: card_color__c
+          alias: card_color_c
+        - name: ETL_updated__c
+          alias: etl_updated_c
+        - name: SepaAffected__c
+          alias: sepa_affected_c
+        - name: SepaGroup__c
+          alias: sepa_group_c
+        - name: SepaNotifiedDate__c
+          alias: sepa_notified_date_c
+        - name: SepaTransactionList__c
+          alias: sepa_transaction_list_c
+        - name: MC_Journey_Onboarding__c
+          alias: mc_journey_onboarding_c
+        - name: ProductSelected_DateTime__c
+          alias: product_selected_date_time_c
+        - name: friend_referral_code__c
+          alias: friend_referral_code_c
+        - name: first_time_lapse__c
+          alias: first_time_lapse_c
+        - name: MobilePay_activation_DateTime__c
+          alias: mobile_pay_activation_date_time_c
+        - name: amount_granted_reward__c
+          alias: amount_granted_reward_c
+        - name: tempBlockedforSurvey__c
+          alias: temp_blockedfor_survey_c
+        - name: Steerco_Project_Pilot__c
+          alias: steerco_project_pilot_c
+        - name: tempLenField__c
+          alias: temp_len_field_c
+        - name: Employee_Email__c
+          alias: employee_email_c
+        - name: Employee_Phone_Number__c
+          alias: employee_phone_number_c
+        - name: Employee_Entity__c
+          alias: employee_entity_c
+        - name: N26_Customer_Branch_Address_1__c
+          alias: n26_customer_branch_address_1_c
+        - name: N26_Customer_Branch_Address_2__c
+          alias: n26_customer_branch_address_2_c
+        - name: N26_Customer_Branch_Name__c
+          alias: n26_customer_branch_name_c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table-20230418190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: contact
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20230418190000:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230418190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Contact
+      source_job_name:
+      - extract-salesforce-table-20230418190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.IsDeleted
+        - row_data.MasterRecordId
+        - row_data.AccountId
+        - row_data.IsPersonAccount
+        - row_data.LastName
+        - row_data.FirstName
+        - row_data.Salutation
+        - row_data.MiddleName
+        - row_data.Suffix
+        - row_data.Name
+        - row_data.RecordTypeId
+        - row_data.OtherStreet
+        - row_data.OtherCity
+        - row_data.OtherState
+        - row_data.OtherPostalCode
+        - row_data.OtherCountry
+        - row_data.OtherLatitude
+        - row_data.OtherLongitude
+        - row_data.OtherGeocodeAccuracy
+        - row_data.MailingStreet
+        - row_data.MailingCity
+        - row_data.MailingState
+        - row_data.MailingPostalCode
+        - row_data.MailingCountry
+        - row_data.MailingLatitude
+        - row_data.MailingLongitude
+        - row_data.MailingGeocodeAccuracy
+        - row_data.Phone
+        - row_data.Fax
+        - row_data.MobilePhone
+        - row_data.HomePhone
+        - row_data.OtherPhone
+        - row_data.AssistantPhone
+        - row_data.ReportsToId
+        - row_data.Email
+        - row_data.Title
+        - row_data.Department
+        - row_data.AssistantName
+        - row_data.LeadSource
+        - row_data.Birthdate
+        - row_data.Description
+        - row_data.CurrencyIsoCode
+        - row_data.OwnerId
+        - row_data.HasOptedOutOfEmail
+        - row_data.HasOptedOutOfFax
+        - row_data.DoNotCall
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastActivityDate
+        - row_data.LastCURequestDate
+        - row_data.LastCUUpdateDate
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.EmailBouncedReason
+        - row_data.EmailBouncedDate
+        - row_data.IsEmailBounced
+        - row_data.PhotoUrl
+        - row_data.Jigsaw
+        - row_data.JigsawContactId
+        - row_data.IndividualId
+        - row_data.sf4twitter__Contact_Source__c
+        - row_data.Shadow_Id__c
+        - row_data.Gender__c
+        - row_data.birthPlace__c
+        - row_data.nationality__c
+        - row_data.Status__c
+        - row_data.First_PT__c
+        - row_data.sf4twitter__Fcbk_Image_Url__c
+        - row_data.kycType__c
+        - row_data.mobilePaired__c
+        - row_data.pinDefined__c
+        - row_data.cardActivated__c
+        - row_data.LastTransaction__c
+        - row_data.street__c
+        - row_data.streetNumber__c
+        - row_data.zip__c
+        - row_data.city__c
+        - row_data.country__c
+        - row_data.Kontostand__c
+        - row_data.contactFormSubmittedDatetime__c
+        - row_data.contactFormSubmitted__c
+        - row_data.p2pCollectedDatetime__c
+        - row_data.UserID__c
+        - row_data.Gesamtvolumen_der_Transaktionen__c
+        - row_data.durchschnittliches_Transaktionsvolumen__c
+        - row_data.H_ufigkeit_der_Transaktionen__c
+        - row_data.p2pCollected__c
+        - row_data.p2pReceivedDatetime__c
+        - row_data.p2pReceived__c
+        - row_data.preSignUpEmailEnteredDatetime__c
+        - row_data.preSignUpEmailEntered__c
+        - row_data.referralEmailReceivedDatetime__c
+        - row_data.referralEmailReceived__c
+        - row_data.signUpEmailEnteredDatetime__c
+        - row_data.signUpEmailEntered__c
+        - row_data.signUpTncsAcceptedDatetime__c
+        - row_data.signUpTncsAccepted__c
+        - row_data.accountCreatedDateTime__c
+        - row_data.accountCreated__c
+        - row_data.cardActivatedDateTime__c
+        - row_data.cardSendedDateTime__c
+        - row_data.cardSended__c
+        - row_data.emailVerifiedDateTime__c
+        - row_data.emailVerified__c
+        - row_data.kycCompletedDateTime__c
+        - row_data.kycCompleted__c
+        - row_data.mobilePairedDateTime__c
+        - row_data.pinDefinedDateTime__c
+        - row_data.Number_of_Transactions__c
+        - row_data.accounCreatedAfter12__c
+        - row_data.sf4twitter__Fcbk_Picture__c
+        - row_data.SignUpTncsAcceptedafter12__c
+        - row_data.sf4twitter__Fcbk_Profile_Url__c
+        - row_data.sf4twitter__Fcbk_User_Id__c
+        - row_data.sf4twitter__Fcbk_Username__c
+        - row_data.sf4twitter__Follow_Status__c
+        - row_data.sf4twitter__Influencer_Type__c
+        - row_data.sf4twitter__Influencer__c
+        - row_data.sf4twitter__Klout_Number__c
+        - row_data.sf4twitter__Klout_Score__c
+        - row_data.sf4twitter__Languages__c
+        - row_data.sf4twitter__Level__c
+        - row_data.sf4twitter__Origin__c
+        - row_data.sf4twitter__Research_this_Contact__c
+        - row_data.sf4twitter__Twitter_Bio__c
+        - row_data.sf4twitter__Twitter_Creation_Date__c
+        - row_data.KYC_completed_After_12__c
+        - row_data.Full_Name__c
+        - row_data.accountCreatedDateTime_11__c
+        - row_data.cardActivatedDateTime_11__c
+        - row_data.cardSendedDateTime_11__c
+        - row_data.contactFormSubmittedDatetime_11__c
+        - row_data.emailVerifiedDateTime_11__c
+        - row_data.kycCompletedDateTime_11__c
+        - row_data.mobilePairedDateTime_11__c
+        - row_data.p2pCollectedDatetime_11__c
+        - row_data.p2pReceivedDatetime_11__c
+        - row_data.pinDefinedDateTime_11__c
+        - row_data.preSignUpEmailEnteredDatetime_11__c
+        - row_data.referralEmailReceivedDatetime_11__c
+        - row_data.signUpEmailEnteredDatetime_11__c
+        - row_data.signUpTncsAcceptedDatetime_11__c
+        - row_data.sf4twitter__Twitter_Follower_Count__c
+        - row_data.sf4twitter__Twitter_Following_count__c
+        - row_data.sf4twitter__Twitter_Image_Url__c
+        - row_data.sf4twitter__Twitter_Last_Tweet__c
+        - row_data.sf4twitter__Twitter_Location__c
+        - row_data.sf4twitter__Twitter_Picture__c
+        - row_data.sf4twitter__Twitter_Status_count__c
+        - row_data.sf4twitter__Twitter_User_Id__c
+        - row_data.sf4twitter__Twitter_Username__c
+        - row_data.sf4twitter__followed__c
+        - row_data.Don_t_send_Reminder_Emails__c
+        - row_data.Ueberweise_Geld_Reminder_gesendet__c
+        - row_data.Account_Number__c
+        - row_data.Blocked_for_Surveys__c
+        - row_data.AverageOutgoingTransactionVolume30__c
+        - row_data.TotalVolumeOutgoingTransactions30days__c
+        - row_data.DD30Days__c
+        - row_data.DR30days__c
+        - row_data.DT30days__c
+        - row_data.FT30days__c
+        - row_data.NumberOfOutgoingTransactions30Days__c
+        - row_data.NumberOfTransactions__c
+        - row_data.PR30days__c
+        - row_data.PT30days__c
+        - row_data.Blocking_Issue__c
+        - row_data.et4ae5__Mobile_Country_Code__c
+        - row_data.FB_UserName__c
+        - row_data.monetary_incentive_activated__c
+        - row_data.extended_kyc_necessary__c
+        - row_data.extended_kyc_done__c
+        - row_data.kyc_initiated__c
+        - row_data.CRM_number__c
+        - row_data.Cancel_reason__c
+        - row_data.CRM_group__c
+        - row_data.Total_Calls__c
+        - row_data.Total_Cases__c
+        - row_data.Total_Chats__c
+        - row_data.Migration_MC_Token__c
+        - row_data.ATM_withdrawals_last_90_days__c
+        - row_data.Cancel_redact_possible__c
+        - row_data.Cancellation_redacted__c
+        - row_data.Inactive_TOD_Dunning_IBAN__c
+        - row_data.Inactive_TOD_Dunning_amount__c
+        - row_data.Campaign__c
+        - row_data.Overdraft__c
+        - row_data.CRM_date__c
+        - row_data.Salary_Account__c
+        - row_data.Language__c
+        - row_data.Last_Survey_Date__c
+        - row_data.Survey_Opt_Out__c
+        - row_data.CustomerCASESAFEIDAuto__c
+        - row_data.MCKYCJourneyEmailsTrig__c
+        - row_data.Device__c
+        - row_data.First_Load__c
+        - row_data.Account_Type__c
+        - row_data.User_Type__c
+        - row_data.Activity_Status__c
+        - row_data.MCKYCJourneyEnteredTrig__c
+        - row_data.Last_Senior_Interaction_Date__c
+        - row_data.MC_Token__c
+        - row_data.IBAN__c
+        - row_data.MAE_Token__c
+        - row_data.Migration_Status__c
+        - row_data.no_transactions_30days__c
+        - row_data.amount_transactions_30days__c
+        - row_data.avg_balance_30days__c
+        - row_data.Priority__c
+        - row_data.Account_Created_Date__c
+        - row_data.Influencer__c
+        - row_data.CRM_text__c
+        - row_data.Newsletter_OptIn__c
+        - row_data.Account_Closed__c
+        - row_data.CRM_amount__c
+        - row_data.CRM_fee__c
+        - row_data.CRM_booking_date__c
+        - row_data.MC_Card_Activation_Journey__c
+        - row_data.MC_Card_Activation_Journey_Emails__c
+        - row_data.Owner__c
+        - row_data.TC_country__c
+        - row_data.Dash_Link__c
+        - row_data.kyc_status__c
+        - row_data.N26_Reporting_History__c
+        - row_data.Comment_Section_2__c
+        - row_data.PW_Reset__c
+        - row_data.MC_Card_Activation_Journey_Emails_NEW__c
+        - row_data.KYC_ID_Type__c
+        - row_data.KYC_Fail_Reason__c
+        - row_data.PR_Type__c
+        - row_data.Beat__c
+        - row_data.Focus__c
+        - row_data.MC_KYC_Journey_Emails_2__c
+        - row_data.Event_Release__c
+        - row_data.PR_Mailing_List__c
+        - row_data.Country_of_Residence__c
+        - row_data.isPAccount__c
+        - row_data.MC_Onboarding_Journey_Emails__c
+        - row_data.MC_Onboarding_Journey__c
+        - row_data.optinproduct__c
+        - row_data.optincontent__c
+        - row_data.MC_Onboarding_Testgroup__c
+        - row_data.Important_Details__c
+        - row_data.Dunning_Deadline__c
+        - row_data.Dunning_Amount__c
+        - row_data.CRM_journeygroup__c
+        - row_data.CRM_odcancellationdate__c
+        - row_data.CRM_odcancellationdate2__c
+        - row_data.Terms_Refusal__c
+        - row_data.overdraft_activated__c
+        - row_data.overdraft_using__c
+        - row_data.no_invites_sent_ref__c
+        - row_data.no_accounts_created_ref__c
+        - row_data.no_successful_referrals_ref__c
+        - row_data.amount_granted_reward_ref__c
+        - row_data.noGarnishment__c
+        - row_data.last_referral_sent_ref__c
+        - row_data.hashed_email__c
+        - row_data.last_account_created_ref__c
+        - row_data.last_reward_granted_ref__c
+        - row_data.OS__c
+        - row_data.App_Version__c
+        - row_data.price_subscription__c
+        - row_data.Promocode__c
+        - row_data.CRM_additional__c
+        - row_data.Special_Template_Footer__c
+        - row_data.Local_Email_Footer__c
+        - row_data.Unique_Count__c
+        - row_data.AML_Issue__c
+        - row_data.Landing_Page__c
+        - row_data.lapse_probability__c
+        - row_data.Legal_Entity__c
+        - row_data.Dunning_Start_timestamp__c
+        - row_data.Einstein_Link__c
+        - row_data.MC_Token_2__c
+        - row_data.Phished__c
+        - row_data.membership_status__c
+        - row_data.subscription_valid_until__c
+        - row_data.card_color__c
+        - row_data.ETL_updated__c
+        - row_data.SepaAffected__c
+        - row_data.SepaGroup__c
+        - row_data.SepaNotifiedDate__c
+        - row_data.SepaTransactionList__c
+        - row_data.MC_Journey_Onboarding__c
+        - row_data.ProductSelected_DateTime__c
+        - row_data.friend_referral_code__c
+        - row_data.first_time_lapse__c
+        - row_data.MobilePay_activation_DateTime__c
+        - row_data.amount_granted_reward__c
+        - row_data.tempBlockedforSurvey__c
+        - row_data.Steerco_Project_Pilot__c
+        - row_data.tempLenField__c
+        - row_data.Employee_Email__c
+        - row_data.Employee_Phone_Number__c
+        - row_data.Employee_Entity__c
+        - row_data.N26_Customer_Branch_Address_1__c
+        - row_data.N26_Customer_Branch_Address_2__c
+        - row_data.N26_Customer_Branch_Name__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20230418190000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230418190000
+    - transform-raw-to-csv-20230418190000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_contact_20230418190000_landing
+      manifest_path: salesforce/Salesforce_Contact/import-to-redshift-20230418190000/manifest
+      source_pipeline_name: Salesforce_Contact
+      source_job_name: transform-raw-to-csv-20230418190000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - IsDeleted
+      - MasterRecordId
+      - AccountId
+      - IsPersonAccount
+      - LastName
+      - FirstName
+      - Salutation
+      - MiddleName
+      - Suffix
+      - Name
+      - RecordTypeId
+      - OtherStreet
+      - OtherCity
+      - OtherState
+      - OtherPostalCode
+      - OtherCountry
+      - OtherLatitude
+      - OtherLongitude
+      - OtherGeocodeAccuracy
+      - MailingStreet
+      - MailingCity
+      - MailingState
+      - MailingPostalCode
+      - MailingCountry
+      - MailingLatitude
+      - MailingLongitude
+      - MailingGeocodeAccuracy
+      - Phone
+      - Fax
+      - MobilePhone
+      - HomePhone
+      - OtherPhone
+      - AssistantPhone
+      - ReportsToId
+      - Email
+      - Title
+      - Department
+      - AssistantName
+      - LeadSource
+      - Birthdate
+      - Description
+      - CurrencyIsoCode
+      - OwnerId
+      - HasOptedOutOfEmail
+      - HasOptedOutOfFax
+      - DoNotCall
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastActivityDate
+      - LastCURequestDate
+      - LastCUUpdateDate
+      - LastViewedDate
+      - LastReferencedDate
+      - EmailBouncedReason
+      - EmailBouncedDate
+      - IsEmailBounced
+      - PhotoUrl
+      - Jigsaw
+      - JigsawContactId
+      - IndividualId
+      - sf4twitter__Contact_Source__c
+      - Shadow_Id__c
+      - Gender__c
+      - birthPlace__c
+      - nationality__c
+      - Status__c
+      - First_PT__c
+      - sf4twitter__Fcbk_Image_Url__c
+      - kycType__c
+      - mobilePaired__c
+      - pinDefined__c
+      - cardActivated__c
+      - LastTransaction__c
+      - street__c
+      - streetNumber__c
+      - zip__c
+      - city__c
+      - country__c
+      - Kontostand__c
+      - contactFormSubmittedDatetime__c
+      - contactFormSubmitted__c
+      - p2pCollectedDatetime__c
+      - UserID__c
+      - Gesamtvolumen_der_Transaktionen__c
+      - durchschnittliches_Transaktionsvolumen__c
+      - H_ufigkeit_der_Transaktionen__c
+      - p2pCollected__c
+      - p2pReceivedDatetime__c
+      - p2pReceived__c
+      - preSignUpEmailEnteredDatetime__c
+      - preSignUpEmailEntered__c
+      - referralEmailReceivedDatetime__c
+      - referralEmailReceived__c
+      - signUpEmailEnteredDatetime__c
+      - signUpEmailEntered__c
+      - signUpTncsAcceptedDatetime__c
+      - signUpTncsAccepted__c
+      - accountCreatedDateTime__c
+      - accountCreated__c
+      - cardActivatedDateTime__c
+      - cardSendedDateTime__c
+      - cardSended__c
+      - emailVerifiedDateTime__c
+      - emailVerified__c
+      - kycCompletedDateTime__c
+      - kycCompleted__c
+      - mobilePairedDateTime__c
+      - pinDefinedDateTime__c
+      - Number_of_Transactions__c
+      - accounCreatedAfter12__c
+      - sf4twitter__Fcbk_Picture__c
+      - SignUpTncsAcceptedafter12__c
+      - sf4twitter__Fcbk_Profile_Url__c
+      - sf4twitter__Fcbk_User_Id__c
+      - sf4twitter__Fcbk_Username__c
+      - sf4twitter__Follow_Status__c
+      - sf4twitter__Influencer_Type__c
+      - sf4twitter__Influencer__c
+      - sf4twitter__Klout_Number__c
+      - sf4twitter__Klout_Score__c
+      - sf4twitter__Languages__c
+      - sf4twitter__Level__c
+      - sf4twitter__Origin__c
+      - sf4twitter__Research_this_Contact__c
+      - sf4twitter__Twitter_Bio__c
+      - sf4twitter__Twitter_Creation_Date__c
+      - KYC_completed_After_12__c
+      - Full_Name__c
+      - accountCreatedDateTime_11__c
+      - cardActivatedDateTime_11__c
+      - cardSendedDateTime_11__c
+      - contactFormSubmittedDatetime_11__c
+      - emailVerifiedDateTime_11__c
+      - kycCompletedDateTime_11__c
+      - mobilePairedDateTime_11__c
+      - p2pCollectedDatetime_11__c
+      - p2pReceivedDatetime_11__c
+      - pinDefinedDateTime_11__c
+      - preSignUpEmailEnteredDatetime_11__c
+      - referralEmailReceivedDatetime_11__c
+      - signUpEmailEnteredDatetime_11__c
+      - signUpTncsAcceptedDatetime_11__c
+      - sf4twitter__Twitter_Follower_Count__c
+      - sf4twitter__Twitter_Following_count__c
+      - sf4twitter__Twitter_Image_Url__c
+      - sf4twitter__Twitter_Last_Tweet__c
+      - sf4twitter__Twitter_Location__c
+      - sf4twitter__Twitter_Picture__c
+      - sf4twitter__Twitter_Status_count__c
+      - sf4twitter__Twitter_User_Id__c
+      - sf4twitter__Twitter_Username__c
+      - sf4twitter__followed__c
+      - Don_t_send_Reminder_Emails__c
+      - Ueberweise_Geld_Reminder_gesendet__c
+      - Account_Number__c
+      - Blocked_for_Surveys__c
+      - AverageOutgoingTransactionVolume30__c
+      - TotalVolumeOutgoingTransactions30days__c
+      - DD30Days__c
+      - DR30days__c
+      - DT30days__c
+      - FT30days__c
+      - NumberOfOutgoingTransactions30Days__c
+      - NumberOfTransactions__c
+      - PR30days__c
+      - PT30days__c
+      - Blocking_Issue__c
+      - et4ae5__Mobile_Country_Code__c
+      - FB_UserName__c
+      - monetary_incentive_activated__c
+      - extended_kyc_necessary__c
+      - extended_kyc_done__c
+      - kyc_initiated__c
+      - CRM_number__c
+      - Cancel_reason__c
+      - CRM_group__c
+      - Total_Calls__c
+      - Total_Cases__c
+      - Total_Chats__c
+      - Migration_MC_Token__c
+      - ATM_withdrawals_last_90_days__c
+      - Cancel_redact_possible__c
+      - Cancellation_redacted__c
+      - Inactive_TOD_Dunning_IBAN__c
+      - Inactive_TOD_Dunning_amount__c
+      - Campaign__c
+      - Overdraft__c
+      - CRM_date__c
+      - Salary_Account__c
+      - Language__c
+      - Last_Survey_Date__c
+      - Survey_Opt_Out__c
+      - CustomerCASESAFEIDAuto__c
+      - MCKYCJourneyEmailsTrig__c
+      - Device__c
+      - First_Load__c
+      - Account_Type__c
+      - User_Type__c
+      - Activity_Status__c
+      - MCKYCJourneyEnteredTrig__c
+      - Last_Senior_Interaction_Date__c
+      - MC_Token__c
+      - IBAN__c
+      - MAE_Token__c
+      - Migration_Status__c
+      - no_transactions_30days__c
+      - amount_transactions_30days__c
+      - avg_balance_30days__c
+      - Priority__c
+      - Account_Created_Date__c
+      - Influencer__c
+      - CRM_text__c
+      - Newsletter_OptIn__c
+      - Account_Closed__c
+      - CRM_amount__c
+      - CRM_fee__c
+      - CRM_booking_date__c
+      - MC_Card_Activation_Journey__c
+      - MC_Card_Activation_Journey_Emails__c
+      - Owner__c
+      - TC_country__c
+      - Dash_Link__c
+      - kyc_status__c
+      - N26_Reporting_History__c
+      - Comment_Section_2__c
+      - PW_Reset__c
+      - MC_Card_Activation_Journey_Emails_NEW__c
+      - KYC_ID_Type__c
+      - KYC_Fail_Reason__c
+      - PR_Type__c
+      - Beat__c
+      - Focus__c
+      - MC_KYC_Journey_Emails_2__c
+      - Event_Release__c
+      - PR_Mailing_List__c
+      - Country_of_Residence__c
+      - isPAccount__c
+      - MC_Onboarding_Journey_Emails__c
+      - MC_Onboarding_Journey__c
+      - optinproduct__c
+      - optincontent__c
+      - MC_Onboarding_Testgroup__c
+      - Important_Details__c
+      - Dunning_Deadline__c
+      - Dunning_Amount__c
+      - CRM_journeygroup__c
+      - CRM_odcancellationdate__c
+      - CRM_odcancellationdate2__c
+      - Terms_Refusal__c
+      - overdraft_activated__c
+      - overdraft_using__c
+      - no_invites_sent_ref__c
+      - no_accounts_created_ref__c
+      - no_successful_referrals_ref__c
+      - amount_granted_reward_ref__c
+      - noGarnishment__c
+      - last_referral_sent_ref__c
+      - hashed_email__c
+      - last_account_created_ref__c
+      - last_reward_granted_ref__c
+      - OS__c
+      - App_Version__c
+      - price_subscription__c
+      - Promocode__c
+      - CRM_additional__c
+      - Special_Template_Footer__c
+      - Local_Email_Footer__c
+      - Unique_Count__c
+      - AML_Issue__c
+      - Landing_Page__c
+      - lapse_probability__c
+      - Legal_Entity__c
+      - Dunning_Start_timestamp__c
+      - Einstein_Link__c
+      - MC_Token_2__c
+      - Phished__c
+      - membership_status__c
+      - subscription_valid_until__c
+      - card_color__c
+      - ETL_updated__c
+      - SepaAffected__c
+      - SepaGroup__c
+      - SepaNotifiedDate__c
+      - SepaTransactionList__c
+      - MC_Journey_Onboarding__c
+      - ProductSelected_DateTime__c
+      - friend_referral_code__c
+      - first_time_lapse__c
+      - MobilePay_activation_DateTime__c
+      - amount_granted_reward__c
+      - tempBlockedforSurvey__c
+      - Steerco_Project_Pilot__c
+      - tempLenField__c
+      - Employee_Email__c
+      - Employee_Phone_Number__c
+      - Employee_Entity__c
+      - N26_Customer_Branch_Address_1__c
+      - N26_Customer_Branch_Address_2__c
+      - N26_Customer_Branch_Name__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20230418190000:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20230418190000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_contact_20230418190000
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20230418190000:
+    depends_on:
+    - create-table-20230418190000
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_contact_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,37 @@
+name: celestine_failed_reward_intent
+description: Holds the cashback reward transactions that could not be issued due to
+  a failure during the issuance process.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: failed_reward_intent_id
+  description: Identifier of the failed reward intent record (UUID format)
+- name: user_id
+  description: Identifier of the referred user record (UUID format)
+- name: amount_in_cents
+  description: Value in cents of the cash rewarded to the user
+- name: currency
+  description: Currency code of the cash rewarded to the user (e.g. EUR, USD)
+- name: issued_at
+  description: Last date the failed reward was attempted
+- name: reward_type_id
+  description: Reward type being granted
+- name: referral_id
+  description: Identifier of the referral record that indicates a relationship between
+    referrer and referee
+- name: created
+  description: Date the record was created in the table
+- name: updated
+  description: Date the record was last modified
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

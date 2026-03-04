@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.bo_interest_specification_top_surcharge_loanpart CASCADE;
+
+CREATE VIEW public.bo_interest_specification_top_surcharge_loanpart AS
+SELECT
+    nr_lnng,
+    nr_lnngdl,
+    perc_schldrst_exctie,
+    dtm_ing_tpopslg,
+    dtm_eind_tpopslg,
+    perc_rnteafwk_grns,
+    kd_rdn_eind_tpopslg,
+    etl_updated
+FROM etl_reporting.bo_interest_specification_top_surcharge_loanpart
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_interest_specification_top_surcharge_loanpart OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_interest_specification_top_surcharge_loanpart TO {{ reader }};
+{%- endfor %}

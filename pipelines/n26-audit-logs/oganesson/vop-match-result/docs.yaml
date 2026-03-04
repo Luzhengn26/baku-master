@@ -1,0 +1,27 @@
+name: oganesson_vop_match_result
+description: Lookup table containing the possible match results for VoP (Verification
+  of Payee) processes. Defines the outcomes of beneficiary name matching operations.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key identifier for the match result
+- name: match_result_name
+  description: Descriptive name of the match result (CLOSE_MATCH, NO_MATCH, UNKNOWN,
+    FULL_MATCH, LEGACY_STANDING_ORDER)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

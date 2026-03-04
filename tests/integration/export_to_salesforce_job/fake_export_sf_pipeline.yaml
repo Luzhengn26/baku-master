@@ -1,0 +1,44 @@
+name: Fake_Export_SF_Pipeline
+tags:
+  - Export
+  - Salesforce
+  - Test
+description: Test pipeline for ExportToSalesforceJob
+allow_parallel_pipelines: false
+pipeline_lock_time_minutes: 90
+regions:
+  - fra
+jobs:
+  export-to-salesforce:
+    job_type: ExportToSalesforceJob
+    depends_on: []
+    source:
+      type: service
+      service_name: redshift_dwh
+    destination:
+      type: service
+      service_name: salesforce
+    params:
+      salesforce_object: Account
+      external_id_field_name: UserID__c
+      timeout: 3600
+      polling_interval: 3
+      upload_query:
+        template_file: templates/get_export_data.sql.jinja2
+        template_variables:
+          export_table: sf_account_export
+      on_failure:
+        INVALID_FIELD_FOR_INSERT_UPDATE:
+          level: warning
+          template_file: templates/test_handle_invalid_field_for_insert_update.sql.jinja2
+          template_variables:
+            blacklist_table: sf_account_export_blacklist
+            export_table: sf_account_export
+            expires_in: 86400 # 24 hours
+        INVALID_EMAIL_ADDRESS:
+          level: warning
+          template_file: templates/test_handle_invalid_email_address.sql.jinja2
+          template_variables:
+            blacklist_table: sf_account_export_blacklist
+            export_table: sf_account_export
+            expires_in: 86400 # 24 hours

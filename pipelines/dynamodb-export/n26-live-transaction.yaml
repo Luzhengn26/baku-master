@@ -1,0 +1,462 @@
+name: Live_Transaction
+schedule: "*/30 2-22 * * 1-6"
+tags:
+  - Import
+  - DynamoDB
+  - Kinesis
+description:
+  Extract data from n26-live-Transaction DynamoDB table changes pushed to Kinesis Stream
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 700m
+  memory: 972Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_n26_live_transaction_table.sql.jinja2
+        - templates/dynamodb_current_state_materialized_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: n26_live_transaction
+        view_schema: etl_reporting
+        view_name: n26_live_transaction
+        source_primary_keys:
+          - id
+          - user_id
+        ordering_column: eventTimestamp
+        mv_distkey: id
+        mv_sortkeys:
+          - id
+          - createdts
+
+  extract-from-stream:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: n26_live_transaction
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      shard_batch_size: 100000
+      folder_name: n26_live_transaction
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip
+
+  transform-raw-remove-events:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-from-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Live_Transaction
+      source_job_name:
+        - extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      parallel_files: 4
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: json
+        compression: gzip
+        fields:
+          # Baku1 columns
+          - removed
+          - id
+          - created
+          - smart_last_modified
+          - visible_ts
+          - type
+          - user_created
+          - amount_cents
+          - system_smart_category
+          - user_smart_category
+          - transaction_nature
+          - link_id_bigint
+          - linker_bigint
+      output:
+        format: csv
+        fields:
+          - eventName
+          - dynamodb.ApproximateCreationDateTime
+          - dynamodb.Keys.id.S
+          - dynamodb.Keys.user_id.S
+          # Removed row items are present in OldImage part
+          - dynamodb.OldImage.user_id.S
+          - dynamodb.OldImage.id.S
+          - dynamodb.OldImage.createdTS.N
+          - dynamodb.OldImage.updatedTS.N
+          - dynamodb.OldImage.visibleTS.N
+          - dynamodb.OldImage.smartCreatedTS.N
+          - dynamodb.OldImage.userCertified.N
+          - dynamodb.OldImage.account_id.S
+          - dynamodb.OldImage.card_id.S
+          - dynamodb.OldImage.cardProductType.S
+          - dynamodb.OldImage.cardWalletType.S
+          - dynamodb.OldImage.description.S
+          - dynamodb.OldImage.ecbMarkupRate.N
+          - dynamodb.OldImage.exchangeRate.N
+          - dynamodb.OldImage.issuerFee.N
+          - dynamodb.OldImage.amount.N
+          - dynamodb.OldImage.mcc.N
+          - dynamodb.OldImage.mccGroup.N
+          - dynamodb.OldImage.merchantCity.S
+          - dynamodb.OldImage.merchantCountry.N
+          - dynamodb.OldImage.merchantCountryCode.N
+          - dynamodb.OldImage.merchantName.S
+          - dynamodb.OldImage.n26Iban.S
+          - dynamodb.OldImage.negativeAmount.N
+          - dynamodb.OldImage.originalAmount.N
+          - dynamodb.OldImage.originalCurrency.S
+          - dynamodb.OldImage.partnerAccountIsSepa.N
+          - dynamodb.OldImage.partnerBic.S
+          - dynamodb.OldImage.partnerIban.S
+          - dynamodb.OldImage.partnerName.S
+          - dynamodb.OldImage.primaryEventId.S
+          - dynamodb.OldImage.recurring.N
+          - dynamodb.OldImage.referenceText.S
+          - dynamodb.OldImage.rejectionReason.S
+          - dynamodb.OldImage.responseCode.N
+          - dynamodb.OldImage.terminalId.S
+          - dynamodb.OldImage.transferwiseQuoteId.S
+          - dynamodb.OldImage.txnCondition.S
+          - dynamodb.OldImage.currencyCode.S
+          - dynamodb.OldImage.paymentScheme.S
+          - dynamodb.OldImage.smartLastModifiedTS.N
+          - dynamodb.OldImage.systemCategory.S
+          - dynamodb.OldImage.transactionNature.S
+          - dynamodb.OldImage.type.S
+          - dynamodb.OldImage.linker.S
+          - dynamodb.OldImage.linkid.S
+          - dynamodb.OldImage.pending.N
+          - batch_id
+        filters:
+          - # operation == 'REMOVE'
+            field: eventName
+            operator: eq
+            value: REMOVE
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  transform-raw-update-events:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-from-stream
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Live_Transaction
+      source_job_name:
+        - extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      parallel_files: 4
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: json
+        compression: gzip
+        fields:
+          # Baku1 columns
+          - removed
+          - id
+          - created
+          - smart_last_modified
+          - visible_ts
+          - type
+          - user_created
+          - amount_cents
+          - system_smart_category
+          - user_smart_category
+          - transaction_nature
+          - link_id_bigint
+          - linker_bigint
+      output:
+        format: csv
+        fields:
+          - eventName
+          - dynamodb.ApproximateCreationDateTime
+          - dynamodb.Keys.id.S
+          - dynamodb.Keys.user_id.S
+          - dynamodb.NewImage.user_id.S
+          - dynamodb.NewImage.id.S
+          - dynamodb.NewImage.createdTS.N
+          - dynamodb.NewImage.updatedTS.N
+          - dynamodb.NewImage.visibleTS.N
+          - dynamodb.NewImage.smartCreatedTS.N
+          - dynamodb.NewImage.userCertified.N
+          - dynamodb.NewImage.account_id.S
+          - dynamodb.NewImage.card_id.S
+          - dynamodb.NewImage.cardProductType.S
+          - dynamodb.NewImage.cardWalletType.S
+          - dynamodb.NewImage.description.S
+          - dynamodb.NewImage.ecbMarkupRate.N
+          - dynamodb.NewImage.exchangeRate.N
+          - dynamodb.NewImage.issuerFee.N
+          - dynamodb.NewImage.amount.N
+          - dynamodb.NewImage.mcc.N
+          - dynamodb.NewImage.mccGroup.N
+          - dynamodb.NewImage.merchantCity.S
+          - dynamodb.NewImage.merchantCountry.N
+          - dynamodb.NewImage.merchantCountryCode.N
+          - dynamodb.NewImage.merchantName.S
+          - dynamodb.NewImage.n26Iban.S
+          - dynamodb.NewImage.negativeAmount.N
+          - dynamodb.NewImage.originalAmount.N
+          - dynamodb.NewImage.originalCurrency.S
+          - dynamodb.NewImage.partnerAccountIsSepa.N
+          - dynamodb.NewImage.partnerBic.S
+          - dynamodb.NewImage.partnerIban.S
+          - dynamodb.NewImage.partnerName.S
+          - dynamodb.NewImage.primaryEventId.S
+          - dynamodb.NewImage.recurring.N
+          - dynamodb.NewImage.referenceText.S
+          - dynamodb.NewImage.rejectionReason.S
+          - dynamodb.NewImage.responseCode.N
+          - dynamodb.NewImage.terminalId.S
+          - dynamodb.NewImage.transferwiseQuoteId.S
+          - dynamodb.NewImage.txnCondition.S
+          - dynamodb.NewImage.currencyCode.S
+          - dynamodb.NewImage.paymentScheme.S
+          - dynamodb.NewImage.smartLastModifiedTS.N
+          - dynamodb.NewImage.systemCategory.S
+          - dynamodb.NewImage.transactionNature.S
+          - dynamodb.NewImage.type.S
+          - dynamodb.NewImage.linker.S
+          - dynamodb.NewImage.linkid.S
+          - dynamodb.NewImage.pending.N
+          - batch_id
+        filters:
+          - # operation != 'REMOVE'
+            field: eventName
+            operator: ne
+            value: REMOVE
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: ""
+
+  import-to-redshift-part1:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-remove-events
+      - create-table
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: n26_live_transaction
+      manifest_path: n26_live_transaction/level_3/manifest
+      source_pipeline_name: Live_Transaction
+      source_job_name: transform-raw-remove-events
+      max_files_per_batch: 1000
+      max_records_per_batch: 100000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - eventName
+        - eventTimestamp
+        # DynamoDB Partition key and Sort key
+        - id
+        - user_id
+        # row items
+        - event_user_id
+        - event_id
+        - createdTS
+        - updatedTS
+        - visibleTS
+        - smartCreatedTS
+        - userCertified
+        - account_id
+        - card_id
+        - cardProductType
+        - cardWalletType
+        - description
+        - ecbMarkupRate
+        - exchangeRate
+        - issuerFee
+        - amount
+        - mcc
+        - mccGroup
+        - merchantCity
+        - merchantCountry
+        - merchantCountryCode
+        - merchantName
+        - n26Iban
+        - negativeAmount
+        - originalAmount
+        - originalCurrency
+        - partnerAccountIsSepa
+        - partnerBic
+        - partnerIban
+        - partnerName
+        - primaryEventId
+        - recurring
+        - referenceText
+        - rejectionReason
+        - responseCode
+        - terminalId
+        - transferwiseQuoteId
+        - txnCondition
+        - currencyCode
+        - paymentScheme
+        - smartLastModifiedTS
+        - systemCategory
+        - transactionNature
+        - type
+        - linker
+        - linkid
+        - pending
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  import-to-redshift-part2:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-raw-update-events
+      - import-to-redshift-part1
+      - create-table
+    source:
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: n26_live_transaction
+      manifest_path: n26_live_transaction/level_3/manifest
+      source_pipeline_name: Live_Transaction
+      source_job_name: transform-raw-update-events
+      max_files_per_batch: 1000
+      max_records_per_batch: 100000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - eventName
+        - eventTimestamp
+        # DynamoDB Partition key and Sort key
+        - id
+        - user_id
+        # items
+        - event_user_id
+        - event_id
+        - createdTS
+        - updatedTS
+        - visibleTS
+        - smartCreatedTS
+        - userCertified
+        - account_id
+        - card_id
+        - cardProductType
+        - cardWalletType
+        - description
+        - ecbMarkupRate
+        - exchangeRate
+        - issuerFee
+        - amount
+        - mcc
+        - mccGroup
+        - merchantCity
+        - merchantCountry
+        - merchantCountryCode
+        - merchantName
+        - n26Iban
+        - negativeAmount
+        - originalAmount
+        - originalCurrency
+        - partnerAccountIsSepa
+        - partnerBic
+        - partnerIban
+        - partnerName
+        - primaryEventId
+        - recurring
+        - referenceText
+        - rejectionReason
+        - responseCode
+        - terminalId
+        - transferwiseQuoteId
+        - txnCondition
+        - currencyCode
+        - paymentScheme
+        - smartLastModifiedTS
+        - systemCategory
+        - transactionNature
+        - type
+        - linker
+        - linkid
+        - pending
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+      - import-to-redshift-part1
+      - import-to-redshift-part2
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+          - ods.n26_live_transaction_latest_update_mv
+          - etl_reporting.n26_live_transaction_mv

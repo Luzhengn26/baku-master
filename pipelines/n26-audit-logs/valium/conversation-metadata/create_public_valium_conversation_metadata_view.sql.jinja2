@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.valium_conversation_metadata CASCADE;
+
+CREATE VIEW public.valium_conversation_metadata AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    conversation_id,
+    created,
+    updated,
+    user_id,
+    start_time,
+    end_time,
+    post_contact_survey_triggered,
+    etl_updated
+FROM etl_reporting.valium_conversation_metadata
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.valium_conversation_metadata OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.valium_conversation_metadata TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.valium_conversation_metadata
+ORDER BY 1 LIMIT 0;

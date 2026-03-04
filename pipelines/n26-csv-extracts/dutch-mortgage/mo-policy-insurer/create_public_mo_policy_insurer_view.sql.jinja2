@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.mo_policy_insurer CASCADE;
+
+CREATE VIEW public.mo_policy_insurer AS
+SELECT
+    applicationindexnumber,
+    loannumber,
+    endowment_security_identifier,
+    companyid,
+    etl_updated
+FROM etl_reporting.mo_policy_insurer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_policy_insurer OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_policy_insurer TO {{ reader }};
+{%- endfor %}

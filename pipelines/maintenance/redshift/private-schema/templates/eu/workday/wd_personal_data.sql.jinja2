@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS private.wd_personal_data CASCADE;
+
+CREATE VIEW private.wd_personal_data AS
+SELECT
+    employee_id,
+    etl_updated AS fetched_at,
+    etl_updated,
+    worker,
+    first_name,
+    middle_name,
+    last_name,
+    nationality,
+    birth_date,
+    gender,
+    marital_status,
+    home_address_country,
+    home_address_region,
+    home_address_city,
+    home_address_state,
+    home_email,
+    work_email,
+    NULL AS original_response_bigint
+FROM private.workday_personal_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.wd_personal_data OWNER TO {{ default_owner }};

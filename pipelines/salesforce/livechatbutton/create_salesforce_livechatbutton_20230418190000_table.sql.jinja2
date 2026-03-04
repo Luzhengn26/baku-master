@@ -1,0 +1,73 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    DeveloperName                                      VARCHAR(320),
+    Language                                           VARCHAR(160),
+    MasterLabel                                        VARCHAR(320),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(72),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    SkillId                                            VARCHAR(72),
+    SiteId                                             VARCHAR(72),
+    OnlineImageId                                      VARCHAR(72),
+    OfflineImageId                                     VARCHAR(72),
+    ChatPageId                                         VARCHAR(72),
+    PrechatFormPageId                                  VARCHAR(72),
+    PrechatFormUrl                                     VARCHAR(1020),
+    PostchatPageId                                     VARCHAR(72),
+    PostchatUrl                                        VARCHAR(1020),
+    RoutingType                                        VARCHAR(1020),
+    PushTimeout                                        INT,
+    HasQueue                                           BOOLEAN,
+    PerAgentQueueLength                                INT,
+    OverallQueueLength                                 INT,
+    WindowLanguage                                     VARCHAR(1020),
+    Type                                               VARCHAR(1020),
+    IsActive                                           BOOLEAN,
+    OptionsIsInviteAutoRemove                          BOOLEAN,
+    OptionsHasInviteAfterAccept                        BOOLEAN,
+    OptionsHasInviteAfterReject                        BOOLEAN,
+    OptionsHasRerouteDeclinedRequest                   BOOLEAN,
+    OptionsIsAutoAccept                                BOOLEAN,
+    OptionsHasChasitorIdleTimeout                      BOOLEAN,
+    TimeToRemoveInvite                                 INT,
+    Animation                                          VARCHAR(1020),
+    InviteStartPosition                                VARCHAR(1020),
+    InviteEndPosition                                  VARCHAR(1020),
+    InviteImageId                                      VARCHAR(72),
+    AutoGreeting                                       VARCHAR(4000),
+    CustomAgentName                                    VARCHAR(1020),
+    NumberOfReroutingAttempts                          INT,
+    ChasitorIdleTimeout                                INT,
+    ChasitorIdleTimeoutWarning                         INT,
+    QueueId                                            VARCHAR(72),
+    RoutingConfigurationId                             VARCHAR(72),
+    IsRoutingFlowEnabled                               BOOLEAN,
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

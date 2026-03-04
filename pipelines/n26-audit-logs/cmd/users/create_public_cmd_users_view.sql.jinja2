@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.customer_users CASCADE;
+
+CREATE VIEW public.customer_users AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --phone_number,
+    --email,
+    --first_name,
+    --last_name,
+    --birth_date,
+    birth_place,
+    gender,
+    nationality,
+    --first_ip,
+    closed_at,
+    --national_identification_number,
+    --card_name,
+    --spouse_name,
+    --preferred_name,
+    --middle_name,
+    --birth_country,
+    is_us_tax_liable,
+    has_us_citizenship,
+    --previous_name,
+    created,
+    updated,
+    legal_entity_id,
+    --deceased_on,
+    is_authorised_party_only,
+    self_declared_gender,
+    --created_at,
+    etl_updated
+FROM etl_reporting.customer_users
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_users OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.customer_users TO {{ reader }};
+{%- endfor %}

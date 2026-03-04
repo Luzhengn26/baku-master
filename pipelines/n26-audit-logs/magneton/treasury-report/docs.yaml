@@ -1,0 +1,38 @@
+name: magneton_treasury_report
+description: This table will be used to hold all the treasury reports sent by Upvest
+  to N26, so we can support the reconciliation process. The table is populated from
+  Treasury Report webhook events - see [Upvest Documentation](https://docs.upvest.co/api/Treasury-Reports#treasury-reports-events)
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: report_id
+  description: The unique id of the report in Upvest
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: type
+  description: The type of report which can be one of TRADING, FEE, CORPORATE_ACTION,
+    TAX_ADJUSTMENT_PAYABLE, TAX_ADJUSTMENT_RECEIVABLE
+- name: report_date
+  description: The date when the report was issued
+- name: file_name
+  description: The name of the CSV file in Upvest so we can request to download it
+- name: direction
+  description: The direction of the money movement (INCOMING or OUTGOING) depending
+    if it is a day with highest sum amount of sell or buy operation
+- name: settlement_amount
+  description: Net amount of all transactions related to the report, populated from
+    the Upvest Webhook Event
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

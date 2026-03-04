@@ -1,0 +1,56 @@
+name: cinnamon_campaign_step
+description: Each automated campaign is made up of one or more campaign steps. A campaign
+  step holds configuration information such as what kinds of user behaviours to recognise,
+  what conditions need to be met to complete this step, and how to reward a user who
+  successfully meets the conditions of the step.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: Campaign step ID (UUID format)
+- name: recognizer_type
+  description: This is an identifier used by the Rewards engine to know which Recognizer
+    plugin it should execute to recognize incoming events
+- name: recognizer_config
+  description: Configuration in a JSON format used to target incoming events to later
+    issue rewards based on these events. One example of events are Card transactions.
+    It will contain different properties based on the recognizer_type
+- name: condition_checker_type
+  description: This is an identifier used by the Rewards engine to know which Condition
+    Checker plugin it should execute to check if the user has met the conditions of
+    the current step, to either be rewarded or promoted to another step
+- name: condition_checker_config
+  description: Configuration in a JSON format used to check if the user has met the
+    conditions of the current step. It will contain different properties based on
+    the condition_checker_type
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: use_aggregation
+  description: ''
+- name: campaign_id
+  description: ID of the automated campaign this step belongs to
+- name: rewarder_type
+  description: This is an identifier used by the Rewards engine to know which Rewarder
+    plugin it should execute to issue rewards to the users
+- name: rewarder_config
+  description: Configuration in a JSON format used to issue rewards to the user. It
+    will contain different properties based on the rewarder_type
+- name: execution_cadence
+  description: The cadence at which the step is executed. Values can be ("IMMEDIATE",
+    "SCHEDULED", "MONTHLY_AGGREGATED")
+- name: sequence
+  description: The order of the step within the campaign
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

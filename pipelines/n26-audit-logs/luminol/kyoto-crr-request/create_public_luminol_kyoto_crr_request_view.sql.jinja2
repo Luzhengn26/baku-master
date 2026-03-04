@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.luminol_kyoto_crr_request CASCADE;
+
+CREATE VIEW public.luminol_kyoto_crr_request AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    request_id,
+    user_id,
+    crr_trigger,
+    metadata,
+    status,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.luminol_kyoto_crr_request
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.luminol_kyoto_crr_request OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.luminol_kyoto_crr_request TO {{ reader }};
+{%- endfor %}

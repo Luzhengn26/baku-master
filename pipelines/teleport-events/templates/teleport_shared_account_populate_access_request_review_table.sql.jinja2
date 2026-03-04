@@ -1,0 +1,53 @@
+INSERT INTO ods.teleport_access_request_review (
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+    cluster_name,
+    proposed_state,
+    ei,
+    code,
+    expires,
+    reviewer,
+    state,
+    id,
+    uid,
+    "time", -- noqa: RF06
+    event,
+    reason,
+    max_duration,
+    event_type,
+    event_namespace,
+    created_at
+)
+SELECT
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    TRIM(json_message.id::VARCHAR) AS session_id,
+    json_message.time::DATE AS created_at_date,
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    TRIM(json_message.proposed_state::VARCHAR) AS proposed_state,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.code::VARCHAR) AS code,
+    json_message.expires::TIMESTAMP AS expires,
+    TRIM(json_message.reviewer::VARCHAR) AS reviewer,
+    TRIM(json_message.state::VARCHAR) AS state,
+    TRIM(json_message.id::VARCHAR) AS id,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    json_message.time::TIMESTAMP AS time,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.reason::VARCHAR) AS reason,
+    json_message.max_duration::TIMESTAMP AS max_duration,
+    TRIM(json_message.event::VARCHAR) AS event_type,
+    TRIM(json_message.namespace::VARCHAR) AS event_namespace,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm -- array unnesting
+) AS sq
+WHERE json_message.event = 'access_request.review';

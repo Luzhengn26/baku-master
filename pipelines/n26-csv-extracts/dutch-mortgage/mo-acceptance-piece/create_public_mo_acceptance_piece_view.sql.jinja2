@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.mo_acceptance_piece CASCADE;
+
+CREATE VIEW public.mo_acceptance_piece AS
+SELECT
+    loannumber,
+    applicationindexnumber,
+    type_code,
+    sys_uniqueid,
+    datelastreminder,
+    approvaldate,
+    manuallyadded,
+    description,
+    creditamount,
+    contractnumber,
+    creditinstitution,
+    receivaldate,
+    rejectiondate,
+    isdischarge,
+    hasattachment,
+    rejectionreason,
+    documentsequencenumber,
+    isoriginalobligatory,
+    purpose,
+    descriptionfordocuments,
+    receivaldateforapproval,
+    receivedocumentagain,
+    type,
+    active,
+    additionreason,
+    etl_updated
+FROM etl_reporting.mo_acceptance_piece
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_acceptance_piece OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_acceptance_piece TO {{ reader }};
+{%- endfor %}

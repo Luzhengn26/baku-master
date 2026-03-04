@@ -1,0 +1,46 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    business_unit                                         VARCHAR(64),
+    business_partner                                      VARCHAR(64),
+    external_policy_number                                VARCHAR(64),
+    master_contract_number                                VARCHAR(64),
+    master_contract_package                               VARCHAR(64),
+    product_package_name                                  VARCHAR(64),
+    external_product_code                                 VARCHAR(64),
+    contract_creation_date                                VARCHAR(64),
+    contract_inception_date                               VARCHAR(64),
+    contract_policy_status                                VARCHAR(64),
+    contract_cancellation_date                            VARCHAR(64),
+    batch_id                                              VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                       VARCHAR(256),
+    etl_updated                                           TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (external_policy_number)
+SORTKEY (contract_inception_date);
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO data_admin;
+
+CREATE OR REPLACE VIEW etl_reporting.{{ table_name }}_view AS
+WITH adding_window_clause AS (
+    SELECT
+        *,
+        MAX(TO_DATE(contract_inception_date, 'MM/DD/YYYY')) OVER() AS most_recent_contract,
+        MAX(TO_DATE(contract_inception_date, 'MM/DD/YYYY')) OVER(PARTITION BY etl_source_file ) AS most_recent_contract_per_file
+    FROM etl_reporting.{{ table_name }}
+)
+
+SELECT
+    business_unit,
+    business_partner,
+    external_policy_number,
+    master_contract_number,
+    master_contract_package,
+    product_package_name,
+    external_product_code,
+    TO_DATE(contract_creation_date, 'MM/DD/YYYY') AS contract_creation_date,
+    TO_DATE(contract_inception_date, 'MM/DD/YYYY') AS contract_inception_date,
+    contract_policy_status,
+    TO_DATE(contract_cancellation_date, 'MM/DD/YYYY') AS contract_cancellation_date
+FROM adding_window_clause
+WHERE most_recent_contract = most_recent_contract_per_file;
+
+ALTER TABLE etl_reporting.{{ table_name }}_view OWNER TO data_admin;

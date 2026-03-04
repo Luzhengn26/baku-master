@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.nd_notification CASCADE;
+
+CREATE VIEW etl_reporting.nd_notification AS
+SELECT
+    etl_updated,
+    id,
+    action_id,
+    claim_id,
+    is_send,
+    type,
+    template_id,
+    created,
+    updated
+FROM etl_reporting.neodymium_notification
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_notification OWNER TO {{ default_owner }};

@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    encoded_key                             VARCHAR(32) NOT NULL,
+    id                                      VARCHAR(32) ENCODE ZSTD,
+    name                                    VARCHAR(255) ENCODE ZSTD,
+    index                                   INTEGER ENCODE AZ64,
+    created_by_user_key                     VARCHAR(32) ENCODE ZSTD,
+    creation_date                           TIMESTAMP WITHOUT TIME ZONE ENCODE AZ64,
+    activated                               SMALLINT ENCODE AZ64,
+    savings_constraints_usage               VARCHAR(255) ENCODE ZSTD,
+    loan_constraints_usage                  VARCHAR(255) ENCODE ZSTD,
+    usage_rights_key                        VARCHAR(32) ENCODE ZSTD,
+    loan_custom_filter_constraint_key       VARCHAR(32) ENCODE ZSTD,
+    savings_custom_filter_constraint_key    VARCHAR(32) ENCODE ZSTD,
+    created_etl                             TIMESTAMP WITHOUT TIME ZONE ENCODE AZ64,
+    updated_etl                             TIMESTAMP WITHOUT TIME ZONE NOT NULL ENCODE AZ64,
+    batch_id                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_updated                             TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH,
+    PRIMARY KEY (encoded_key, updated_etl)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

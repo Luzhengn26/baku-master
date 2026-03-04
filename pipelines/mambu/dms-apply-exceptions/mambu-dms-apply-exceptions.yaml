@@ -1,0 +1,98 @@
+name: Mambu_DMS_Apply_Exceptions_Import
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Disabled due to being broken. Extract the Mambu DMS awsdms_apply_exceptions
+  table from Mambu DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+jobs:
+  create-awsdms-apply-exceptions-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - awsdms_apply_exceptions.sql.jinja2
+      template_variables:
+        table_name: mmbr_awsdms_apply_exceptions
+        sortkeys: ['error_time', 'table_name']
+        diststyle: AUTO
+  extract-awsdms-apply-exceptions:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-awsdms-apply-exceptions-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: awsdms_control
+        source_table_name: awsdms_apply_exceptions
+        source_columns:
+        - TASK_NAME
+        - TABLE_OWNER
+        - TABLE_NAME
+        - ERROR_TIME
+        - STATEMENT
+        - ERROR
+        batch_size: 10000
+        fetch_column: ERROR_TIME
+        fetch_column_type: timestamptz
+        source_latency_column: ERROR_TIME
+        source_latency_interval_seconds: 3600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-awsdms-apply-exceptions-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-awsdms-apply-exceptions
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_awsdms_apply_exceptions
+      manifest_path: rdbms/Mambu_DMS_Apply_Exceptions_Import/manifest
+      source_pipeline_name: Mambu_DMS_Apply_Exceptions_Import
+      source_job_name: extract-awsdms-apply-exceptions
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - task_name
+      - table_owner
+      - table_name
+      - error_time
+      - statement
+      - error
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,6 @@
+CREATE TABLE no_primary_key
+(
+    column_a        INTEGER NOT NULL,
+    column_b        VARCHAR(8) NOT NULL,
+    column_c        BOOLEAN NOT NULL
+);

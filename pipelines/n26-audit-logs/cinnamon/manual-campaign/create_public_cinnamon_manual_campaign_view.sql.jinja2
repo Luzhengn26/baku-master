@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.cinnamon_manual_campaign CASCADE;
+
+CREATE VIEW public.cinnamon_manual_campaign AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    reward_type_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.cinnamon_manual_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_manual_campaign OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cinnamon_manual_campaign TO {{ reader }};
+{%- endfor %}

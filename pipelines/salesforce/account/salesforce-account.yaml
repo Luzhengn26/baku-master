@@ -1,0 +1,1702 @@
+name: Salesforce_Account
+schedule: 2-59/15 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "account" object.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1670m
+  memory: 1040Mi
+jobs:
+  extract-salesforce-table-20230417190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: account
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv-20250612181407:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230417190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Account
+      source_job_name:
+      - extract-salesforce-table-20230417190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.IsDeleted
+        - row_data.MasterRecordId
+        - row_data.Name
+        - row_data.LastName
+        - row_data.FirstName
+        - row_data.Salutation
+        - row_data.MiddleName
+        - row_data.Suffix
+        - row_data.Type
+        - row_data.RecordTypeId
+        - row_data.ParentId
+        - row_data.BillingStreet
+        - row_data.BillingCity
+        - row_data.BillingState
+        - row_data.BillingPostalCode
+        - row_data.BillingCountry
+        - row_data.BillingLatitude
+        - row_data.BillingLongitude
+        - row_data.BillingGeocodeAccuracy
+        - row_data.ShippingStreet
+        - row_data.ShippingCity
+        - row_data.ShippingState
+        - row_data.ShippingPostalCode
+        - row_data.ShippingCountry
+        - row_data.ShippingLatitude
+        - row_data.ShippingLongitude
+        - row_data.ShippingGeocodeAccuracy
+        - row_data.Phone
+        - row_data.Fax
+        - row_data.AccountNumber
+        - row_data.Website
+        - row_data.PhotoUrl
+        - row_data.Sic
+        - row_data.Industry
+        - row_data.AnnualRevenue
+        - row_data.NumberOfEmployees
+        - row_data.Ownership
+        - row_data.TickerSymbol
+        - row_data.Description
+        - row_data.Rating
+        - row_data.Site
+        - row_data.CurrencyIsoCode
+        - row_data.OwnerId
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastActivityDate
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.PersonContactId
+        - row_data.IsPersonAccount
+        - row_data.PersonMailingStreet
+        - row_data.PersonMailingCity
+        - row_data.PersonMailingState
+        - row_data.PersonMailingPostalCode
+        - row_data.PersonMailingCountry
+        - row_data.PersonMailingLatitude
+        - row_data.PersonMailingLongitude
+        - row_data.PersonMailingGeocodeAccuracy
+        - row_data.PersonOtherStreet
+        - row_data.PersonOtherCity
+        - row_data.PersonOtherState
+        - row_data.PersonOtherPostalCode
+        - row_data.PersonOtherCountry
+        - row_data.PersonOtherLatitude
+        - row_data.PersonOtherLongitude
+        - row_data.PersonOtherGeocodeAccuracy
+        - row_data.PersonMobilePhone
+        - row_data.PersonHomePhone
+        - row_data.PersonOtherPhone
+        - row_data.PersonAssistantPhone
+        - row_data.PersonEmail
+        - row_data.PersonTitle
+        - row_data.PersonDepartment
+        - row_data.PersonAssistantName
+        - row_data.PersonLeadSource
+        - row_data.PersonBirthdate
+        - row_data.PersonHasOptedOutOfEmail
+        - row_data.PersonHasOptedOutOfFax
+        - row_data.PersonDoNotCall
+        - row_data.PersonLastCURequestDate
+        - row_data.PersonLastCUUpdateDate
+        - row_data.PersonEmailBouncedReason
+        - row_data.PersonEmailBouncedDate
+        - row_data.PersonIndividualId
+        - row_data.Jigsaw
+        - row_data.JigsawCompanyId
+        - row_data.AccountSource
+        - row_data.SicDesc
+        - row_data.UserID__c
+        - row_data.Accepted_FairUse__c
+        - row_data.C26_Rebalance_date__c
+        - row_data.C26_Rebalance_amount__c
+        - row_data.Admin_link__c
+        - row_data.Dash_Link__c
+        - row_data.CS_Mass_Mail__c
+        - row_data.PR_Type__c
+        - row_data.Frequency__c
+        - row_data.Language__c
+        - row_data.Shared_Email__c
+        - row_data.Incident_Flag__c
+        - row_data.Account_Assessment__c
+        - row_data.Entity__c
+        - row_data.Auto_Case_Date_Time__c
+        - row_data.Cancellation_Type__c
+        - row_data.HRC_Category__c
+        - row_data.HRC_Tag__c
+        - row_data.Account_Blocking_Rule__c
+        - row_data.Entity_Email__c
+        - row_data.Entity_Phone__c
+        - row_data.Is_Crypto_User__c
+        - row_data.AccountSnapshot__c
+        - row_data.RecordTypeDeveloperName__c
+        - row_data.LastSnapshotRun__c
+        - row_data.IBAN_Migration_Timestamp__c
+        - row_data.IBAN_Migrated__c
+        - row_data.N26_Investment_Account__c
+        - row_data.UnderReview__c
+        - row_data.Buffer_Period_Passed__c
+        - row_data.COBProcessedDate__c
+        - row_data.Cancellation_Date_Acc__c
+        - row_data.CancellationToBeSentToday__c
+        - row_data.COBAdhocRequest__c
+        - row_data.sf4twitter__Contact_Source__pc
+        - row_data.Shadow_Id__pc
+        - row_data.Gender__pc
+        - row_data.birthPlace__pc
+        - row_data.nationality__pc
+        - row_data.Status__pc
+        - row_data.First_PT__pc
+        - row_data.sf4twitter__Fcbk_Image_Url__pc
+        - row_data.kycType__pc
+        - row_data.mobilePaired__pc
+        - row_data.pinDefined__pc
+        - row_data.cardActivated__pc
+        - row_data.LastTransaction__pc
+        - row_data.street__pc
+        - row_data.streetNumber__pc
+        - row_data.zip__pc
+        - row_data.city__pc
+        - row_data.country__pc
+        - row_data.Kontostand__pc
+        - row_data.contactFormSubmittedDatetime__pc
+        - row_data.contactFormSubmitted__pc
+        - row_data.p2pCollectedDatetime__pc
+        - row_data.UserID__pc
+        - row_data.Gesamtvolumen_der_Transaktionen__pc
+        - row_data.durchschnittliches_Transaktionsvolumen__pc
+        - row_data.H_ufigkeit_der_Transaktionen__pc
+        - row_data.p2pCollected__pc
+        - row_data.p2pReceivedDatetime__pc
+        - row_data.p2pReceived__pc
+        - row_data.preSignUpEmailEnteredDatetime__pc
+        - row_data.preSignUpEmailEntered__pc
+        - row_data.referralEmailReceivedDatetime__pc
+        - row_data.referralEmailReceived__pc
+        - row_data.signUpEmailEnteredDatetime__pc
+        - row_data.signUpEmailEntered__pc
+        - row_data.signUpTncsAcceptedDatetime__pc
+        - row_data.signUpTncsAccepted__pc
+        - row_data.accountCreatedDateTime__pc
+        - row_data.accountCreated__pc
+        - row_data.cardActivatedDateTime__pc
+        - row_data.cardSendedDateTime__pc
+        - row_data.cardSended__pc
+        - row_data.emailVerifiedDateTime__pc
+        - row_data.emailVerified__pc
+        - row_data.kycCompletedDateTime__pc
+        - row_data.kycCompleted__pc
+        - row_data.mobilePairedDateTime__pc
+        - row_data.pinDefinedDateTime__pc
+        - row_data.Number_of_Transactions__pc
+        - row_data.accounCreatedAfter12__pc
+        - row_data.sf4twitter__Fcbk_Picture__pc
+        - row_data.SignUpTncsAcceptedafter12__pc
+        - row_data.sf4twitter__Fcbk_Profile_Url__pc
+        - row_data.sf4twitter__Fcbk_User_Id__pc
+        - row_data.sf4twitter__Fcbk_Username__pc
+        - row_data.sf4twitter__Follow_Status__pc
+        - row_data.sf4twitter__Influencer_Type__pc
+        - row_data.sf4twitter__Influencer__pc
+        - row_data.sf4twitter__Klout_Number__pc
+        - row_data.sf4twitter__Klout_Score__pc
+        - row_data.sf4twitter__Languages__pc
+        - row_data.sf4twitter__Level__pc
+        - row_data.sf4twitter__Origin__pc
+        - row_data.sf4twitter__Research_this_Contact__pc
+        - row_data.sf4twitter__Twitter_Bio__pc
+        - row_data.sf4twitter__Twitter_Creation_Date__pc
+        - row_data.KYC_completed_After_12__pc
+        - row_data.Full_Name__pc
+        - row_data.accountCreatedDateTime_11__pc
+        - row_data.cardActivatedDateTime_11__pc
+        - row_data.cardSendedDateTime_11__pc
+        - row_data.contactFormSubmittedDatetime_11__pc
+        - row_data.emailVerifiedDateTime_11__pc
+        - row_data.kycCompletedDateTime_11__pc
+        - row_data.mobilePairedDateTime_11__pc
+        - row_data.p2pCollectedDatetime_11__pc
+        - row_data.p2pReceivedDatetime_11__pc
+        - row_data.pinDefinedDateTime_11__pc
+        - row_data.preSignUpEmailEnteredDatetime_11__pc
+        - row_data.referralEmailReceivedDatetime_11__pc
+        - row_data.signUpEmailEnteredDatetime_11__pc
+        - row_data.signUpTncsAcceptedDatetime_11__pc
+        - row_data.sf4twitter__Twitter_Follower_Count__pc
+        - row_data.sf4twitter__Twitter_Following_count__pc
+        - row_data.sf4twitter__Twitter_Image_Url__pc
+        - row_data.sf4twitter__Twitter_Last_Tweet__pc
+        - row_data.sf4twitter__Twitter_Location__pc
+        - row_data.sf4twitter__Twitter_Picture__pc
+        - row_data.sf4twitter__Twitter_Status_count__pc
+        - row_data.sf4twitter__Twitter_User_Id__pc
+        - row_data.sf4twitter__Twitter_Username__pc
+        - row_data.sf4twitter__followed__pc
+        - row_data.Don_t_send_Reminder_Emails__pc
+        - row_data.Ueberweise_Geld_Reminder_gesendet__pc
+        - row_data.Account_Number__pc
+        - row_data.Blocked_for_Surveys__pc
+        - row_data.AverageOutgoingTransactionVolume30__pc
+        - row_data.TotalVolumeOutgoingTransactions30days__pc
+        - row_data.DD30Days__pc
+        - row_data.DR30days__pc
+        - row_data.DT30days__pc
+        - row_data.FT30days__pc
+        - row_data.NumberOfOutgoingTransactions30Days__pc
+        - row_data.NumberOfTransactions__pc
+        - row_data.PR30days__pc
+        - row_data.PT30days__pc
+        - row_data.Blocking_Issue__pc
+        - row_data.et4ae5__Mobile_Country_Code__pc
+        - row_data.FB_UserName__pc
+        - row_data.monetary_incentive_activated__pc
+        - row_data.extended_kyc_necessary__pc
+        - row_data.extended_kyc_done__pc
+        - row_data.kyc_initiated__pc
+        - row_data.CRM_number__pc
+        - row_data.Cancel_reason__pc
+        - row_data.CRM_group__pc
+        - row_data.Total_Calls__pc
+        - row_data.Total_Cases__pc
+        - row_data.Total_Chats__pc
+        - row_data.Migration_MC_Token__pc
+        - row_data.ATM_withdrawals_last_90_days__pc
+        - row_data.Cancel_redact_possible__pc
+        - row_data.Cancellation_redacted__pc
+        - row_data.Inactive_TOD_Dunning_IBAN__pc
+        - row_data.Inactive_TOD_Dunning_amount__pc
+        - row_data.Campaign__pc
+        - row_data.Overdraft__pc
+        - row_data.CRM_date__pc
+        - row_data.Salary_Account__pc
+        - row_data.Language__pc
+        - row_data.Last_Survey_Date__pc
+        - row_data.Survey_Opt_Out__pc
+        - row_data.CustomerCASESAFEIDAuto__pc
+        - row_data.MCKYCJourneyEmailsTrig__pc
+        - row_data.Device__pc
+        - row_data.First_Load__pc
+        - row_data.Account_Type__pc
+        - row_data.User_Type__pc
+        - row_data.Activity_Status__pc
+        - row_data.MCKYCJourneyEnteredTrig__pc
+        - row_data.Last_Senior_Interaction_Date__pc
+        - row_data.MC_Token__pc
+        - row_data.IBAN__pc
+        - row_data.MAE_Token__pc
+        - row_data.Migration_Status__pc
+        - row_data.no_transactions_30days__pc
+        - row_data.amount_transactions_30days__pc
+        - row_data.avg_balance_30days__pc
+        - row_data.Priority__pc
+        - row_data.Account_Created_Date__pc
+        - row_data.Influencer__pc
+        - row_data.CRM_text__pc
+        - row_data.Newsletter_OptIn__pc
+        - row_data.Account_Closed__pc
+        - row_data.CRM_amount__pc
+        - row_data.CRM_fee__pc
+        - row_data.CRM_booking_date__pc
+        - row_data.MC_Card_Activation_Journey__pc
+        - row_data.MC_Card_Activation_Journey_Emails__pc
+        - row_data.Owner__pc
+        - row_data.TC_country__pc
+        - row_data.Dash_Link__pc
+        - row_data.kyc_status__pc
+        - row_data.N26_Reporting_History__pc
+        - row_data.Comment_Section_2__pc
+        - row_data.PW_Reset__pc
+        - row_data.MC_Card_Activation_Journey_Emails_NEW__pc
+        - row_data.KYC_ID_Type__pc
+        - row_data.KYC_Fail_Reason__pc
+        - row_data.PR_Type__pc
+        - row_data.Beat__pc
+        - row_data.Focus__pc
+        - row_data.MC_KYC_Journey_Emails_2__pc
+        - row_data.Event_Release__pc
+        - row_data.PR_Mailing_List__pc
+        - row_data.Country_of_Residence__pc
+        - row_data.isPAccount__pc
+        - row_data.MC_Onboarding_Journey_Emails__pc
+        - row_data.MC_Onboarding_Journey__pc
+        - row_data.optinproduct__pc
+        - row_data.optincontent__pc
+        - row_data.MC_Onboarding_Testgroup__pc
+        - row_data.Important_Details__pc
+        - row_data.Dunning_Deadline__pc
+        - row_data.Dunning_Amount__pc
+        - row_data.CRM_journeygroup__pc
+        - row_data.CRM_odcancellationdate__pc
+        - row_data.CRM_odcancellationdate2__pc
+        - row_data.Terms_Refusal__pc
+        - row_data.overdraft_activated__pc
+        - row_data.overdraft_using__pc
+        - row_data.no_invites_sent_ref__pc
+        - row_data.no_accounts_created_ref__pc
+        - row_data.no_successful_referrals_ref__pc
+        - row_data.amount_granted_reward_ref__pc
+        - row_data.noGarnishment__pc
+        - row_data.last_referral_sent_ref__pc
+        - row_data.hashed_email__pc
+        - row_data.last_account_created_ref__pc
+        - row_data.last_reward_granted_ref__pc
+        - row_data.OS__pc
+        - row_data.App_Version__pc
+        - row_data.price_subscription__pc
+        - row_data.Promocode__pc
+        - row_data.CRM_additional__pc
+        - row_data.Special_Template_Footer__pc
+        - row_data.Local_Email_Footer__pc
+        - row_data.Unique_Count__pc
+        - row_data.AML_Issue__pc
+        - row_data.Landing_Page__pc
+        - row_data.lapse_probability__pc
+        - row_data.Legal_Entity__pc
+        - row_data.Dunning_Start_timestamp__pc
+        - row_data.Einstein_Link__pc
+        - row_data.MC_Token_2__pc
+        - row_data.Phished__pc
+        - row_data.membership_status__pc
+        - row_data.subscription_valid_until__pc
+        - row_data.card_color__pc
+        - row_data.ETL_updated__pc
+        - row_data.SepaAffected__pc
+        - row_data.SepaGroup__pc
+        - row_data.SepaNotifiedDate__pc
+        - row_data.SepaTransactionList__pc
+        - row_data.MC_Journey_Onboarding__pc
+        - row_data.ProductSelected_DateTime__pc
+        - row_data.friend_referral_code__pc
+        - row_data.first_time_lapse__pc
+        - row_data.MobilePay_activation_DateTime__pc
+        - row_data.amount_granted_reward__pc
+        - row_data.tempBlockedforSurvey__pc
+        - row_data.Steerco_Project_Pilot__pc
+        - row_data.tempLenField__pc
+        - row_data.Employee_Email__pc
+        - row_data.Employee_Phone_Number__pc
+        - row_data.Employee_Entity__pc
+        - row_data.N26_Customer_Branch_Address_1__pc
+        - row_data.N26_Customer_Branch_Address_2__pc
+        - row_data.N26_Customer_Branch_Name__pc
+        - row_data.Account_Id__pc
+        - row_data.Previous_Iban__pc
+        - row_data.Avg_90_days_Euro_balance__pc
+        - row_data.Balance_valid_Until__pc
+        - row_data.Balance_valid_from__pc
+        - row_data.Card_Amount_Euro_30_days__pc
+        - row_data.Card_Valid_Until__pc
+        - row_data.Card_Valid_from__pc
+        - row_data.HVC_End_Date__pc
+        - row_data.HVC_Start_Date__pc
+        - row_data.IS_HVC__pc
+        - row_data.Recently_Dropped__pc
+        - row_data.IsPAU__pc
+        - row_data.Is_PAU_Top_NC1__pc
+        - row_data.SourceSystemIdentifier
+        - row_data.nbavs__OmniExternalId__c
+        - row_data.nbavs__OmniExternalId__pc
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        quotechar: '"'
+      parallel_files: 10
+  create-table-20250612181407:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../salesforce_121_views.sql.jinja2
+      - create_salesforce_account_20250612181407_table.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_account_20250612181407
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_name: salesforce_account
+        view_schema: etl_reporting
+        view_aliases:
+        - name: Id
+          alias: id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: MasterRecordId
+          alias: master_record_id
+        - name: Name
+          alias: name
+        - name: LastName
+          alias: last_name
+        - name: FirstName
+          alias: first_name
+        - name: Salutation
+          alias: salutation
+        - name: MiddleName
+          alias: middle_name
+        - name: Suffix
+          alias: suffix
+        - name: Type
+          alias: type
+        - name: RecordTypeId
+          alias: record_type_id
+        - name: ParentId
+          alias: parent_id
+        - name: BillingStreet
+          alias: billing_street
+        - name: BillingCity
+          alias: billing_city
+        - name: BillingState
+          alias: billing_state
+        - name: BillingPostalCode
+          alias: billing_postal_code
+        - name: BillingCountry
+          alias: billing_country
+        - name: BillingLatitude
+          alias: billing_latitude
+        - name: BillingLongitude
+          alias: billing_longitude
+        - name: BillingGeocodeAccuracy
+          alias: billing_geocode_accuracy
+        - name: ShippingStreet
+          alias: shipping_street
+        - name: ShippingCity
+          alias: shipping_city
+        - name: ShippingState
+          alias: shipping_state
+        - name: ShippingPostalCode
+          alias: shipping_postal_code
+        - name: ShippingCountry
+          alias: shipping_country
+        - name: ShippingLatitude
+          alias: shipping_latitude
+        - name: ShippingLongitude
+          alias: shipping_longitude
+        - name: ShippingGeocodeAccuracy
+          alias: shipping_geocode_accuracy
+        - name: Phone
+          alias: phone
+        - name: Fax
+          alias: fax
+        - name: AccountNumber
+          alias: account_number
+        - name: Website
+          alias: website
+        - name: PhotoUrl
+          alias: photo_url
+        - name: Sic
+          alias: sic
+        - name: Industry
+          alias: industry
+        - name: AnnualRevenue
+          alias: annual_revenue
+        - name: NumberOfEmployees
+          alias: number_of_employees
+        - name: Ownership
+          alias: ownership
+        - name: TickerSymbol
+          alias: ticker_symbol
+        - name: Description
+          alias: description
+        - name: Rating
+          alias: rating
+        - name: Site
+          alias: site
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: OwnerId
+          alias: owner_id
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: LastActivityDate
+          alias: last_activity_date
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: PersonContactId
+          alias: person_contact_id
+        - name: IsPersonAccount
+          alias: is_person_account
+        - name: PersonMailingStreet
+          alias: person_mailing_street
+        - name: PersonMailingCity
+          alias: person_mailing_city
+        - name: PersonMailingState
+          alias: person_mailing_state
+        - name: PersonMailingPostalCode
+          alias: person_mailing_postal_code
+        - name: PersonMailingCountry
+          alias: person_mailing_country
+        - name: PersonMailingLatitude
+          alias: person_mailing_latitude
+        - name: PersonMailingLongitude
+          alias: person_mailing_longitude
+        - name: PersonMailingGeocodeAccuracy
+          alias: person_mailing_geocode_accuracy
+        - name: PersonOtherStreet
+          alias: person_other_street
+        - name: PersonOtherCity
+          alias: person_other_city
+        - name: PersonOtherState
+          alias: person_other_state
+        - name: PersonOtherPostalCode
+          alias: person_other_postal_code
+        - name: PersonOtherCountry
+          alias: person_other_country
+        - name: PersonOtherLatitude
+          alias: person_other_latitude
+        - name: PersonOtherLongitude
+          alias: person_other_longitude
+        - name: PersonOtherGeocodeAccuracy
+          alias: person_other_geocode_accuracy
+        - name: PersonMobilePhone
+          alias: person_mobile_phone
+        - name: PersonHomePhone
+          alias: person_home_phone
+        - name: PersonOtherPhone
+          alias: person_other_phone
+        - name: PersonAssistantPhone
+          alias: person_assistant_phone
+        - name: PersonEmail
+          alias: person_email
+        - name: PersonTitle
+          alias: person_title
+        - name: PersonDepartment
+          alias: person_department
+        - name: PersonAssistantName
+          alias: person_assistant_name
+        - name: PersonLeadSource
+          alias: person_lead_source
+        - name: PersonBirthdate
+          alias: person_birthdate
+        - name: PersonHasOptedOutOfEmail
+          alias: person_has_opted_out_of_email
+        - name: PersonHasOptedOutOfFax
+          alias: person_has_opted_out_of_fax
+        - name: PersonDoNotCall
+          alias: person_do_not_call
+        - name: PersonLastCURequestDate
+          alias: person_last_cu_request_date
+        - name: PersonLastCUUpdateDate
+          alias: person_last_cu_update_date
+        - name: PersonEmailBouncedReason
+          alias: person_email_bounced_reason
+        - name: PersonEmailBouncedDate
+          alias: person_email_bounced_date
+        - name: PersonIndividualId
+          alias: person_individual_id
+        - name: Jigsaw
+          alias: jigsaw
+        - name: JigsawCompanyId
+          alias: jigsaw_company_id
+        - name: AccountSource
+          alias: account_source
+        - name: SicDesc
+          alias: sic_desc
+        - name: UserID__c
+          alias: user_id_c
+        - name: Accepted_FairUse__c
+          alias: accepted_fair_use_c
+        - name: C26_Rebalance_date__c
+          alias: c26_rebalance_date_c
+        - name: C26_Rebalance_amount__c
+          alias: c26_rebalance_amount_c
+        - name: Admin_link__c
+          alias: admin_link_c
+        - name: Dash_Link__c
+          alias: dash_link_c
+        - name: CS_Mass_Mail__c
+          alias: cs_mass_mail_c
+        - name: PR_Type__c
+          alias: pr_type_c
+        - name: Frequency__c
+          alias: frequency_c
+        - name: Language__c
+          alias: language_c
+        - name: Shared_Email__c
+          alias: shared_email_c
+        - name: Incident_Flag__c
+          alias: incident_flag_c
+        - name: Account_Assessment__c
+          alias: account_assessment_c
+        - name: Entity__c
+          alias: entity_c
+        - name: Auto_Case_Date_Time__c
+          alias: auto_case_date_time_c
+        - name: Cancellation_Type__c
+          alias: cancellation_type_c
+        - name: HRC_Category__c
+          alias: hrc_category_c
+        - name: HRC_Tag__c
+          alias: hrc_tag_c
+        - name: Account_Blocking_Rule__c
+          alias: account_blocking_rule_c
+        - name: Entity_Email__c
+          alias: entity_email_c
+        - name: Entity_Phone__c
+          alias: entity_phone_c
+        - name: Is_Crypto_User__c
+          alias: is_crypto_user_c
+        - name: AccountSnapshot__c
+          alias: account_snapshot_c
+        - name: RecordTypeDeveloperName__c
+          alias: record_type_developer_name_c
+        - name: LastSnapshotRun__c
+          alias: last_snapshot_run_c
+        - name: IBAN_Migration_Timestamp__c
+          alias: iban_migration_timestamp_c
+        - name: IBAN_Migrated__c
+          alias: iban_migrated_c
+        - name: N26_Investment_Account__c
+          alias: n26_investment_account_c
+        - name: UnderReview__c
+          alias: under_review_c
+        - name: Buffer_Period_Passed__c
+          alias: buffer_period_passed_c
+        - name: COBProcessedDate__c
+          alias: cob_processed_date_c
+        - name: Cancellation_Date_Acc__c
+          alias: cancellation_date_acc_c
+        - name: CancellationToBeSentToday__c
+          alias: cancellation_to_be_sent_today_c
+        - name: COBAdhocRequest__c
+          alias: cob_adhoc_request_c
+        - name: sf4twitter__Contact_Source__pc
+          alias: sf4twitter_contact_source_pc
+        - name: Shadow_Id__pc
+          alias: shadow_id_pc
+        - name: Gender__pc
+          alias: gender_pc
+        - name: birthPlace__pc
+          alias: birth_place_pc
+        - name: nationality__pc
+          alias: nationality_pc
+        - name: Status__pc
+          alias: status_pc
+        - name: First_PT__pc
+          alias: first_pt_pc
+        - name: sf4twitter__Fcbk_Image_Url__pc
+          alias: sf4twitter_fcbk_image_url_pc
+        - name: kycType__pc
+          alias: kyc_type_pc
+        - name: mobilePaired__pc
+          alias: mobile_paired_pc
+        - name: pinDefined__pc
+          alias: pin_defined_pc
+        - name: cardActivated__pc
+          alias: card_activated_pc
+        - name: LastTransaction__pc
+          alias: last_transaction_pc
+        - name: street__pc
+          alias: street_pc
+        - name: streetNumber__pc
+          alias: street_number_pc
+        - name: zip__pc
+          alias: zip_pc
+        - name: city__pc
+          alias: city_pc
+        - name: country__pc
+          alias: country_pc
+        - name: Kontostand__pc
+          alias: kontostand_pc
+        - name: contactFormSubmittedDatetime__pc
+          alias: contact_form_submitted_datetime_pc
+        - name: contactFormSubmitted__pc
+          alias: contact_form_submitted_pc
+        - name: p2pCollectedDatetime__pc
+          alias: p2p_collected_datetime_pc
+        - name: UserID__pc
+          alias: user_id_pc
+        - name: Gesamtvolumen_der_Transaktionen__pc
+          alias: gesamtvolumen_der_transaktionen_pc
+        - name: durchschnittliches_Transaktionsvolumen__pc
+          alias: durchschnittliches_transaktionsvolumen_pc
+        - name: H_ufigkeit_der_Transaktionen__pc
+          alias: h_ufigkeit_der_transaktionen_pc
+        - name: p2pCollected__pc
+          alias: p2p_collected_pc
+        - name: p2pReceivedDatetime__pc
+          alias: p2p_received_datetime_pc
+        - name: p2pReceived__pc
+          alias: p2p_received_pc
+        - name: preSignUpEmailEnteredDatetime__pc
+          alias: pre_sign_up_email_entered_datetime_pc
+        - name: preSignUpEmailEntered__pc
+          alias: pre_sign_up_email_entered_pc
+        - name: referralEmailReceivedDatetime__pc
+          alias: referral_email_received_datetime_pc
+        - name: referralEmailReceived__pc
+          alias: referral_email_received_pc
+        - name: signUpEmailEnteredDatetime__pc
+          alias: sign_up_email_entered_datetime_pc
+        - name: signUpEmailEntered__pc
+          alias: sign_up_email_entered_pc
+        - name: signUpTncsAcceptedDatetime__pc
+          alias: sign_up_tncs_accepted_datetime_pc
+        - name: signUpTncsAccepted__pc
+          alias: sign_up_tncs_accepted_pc
+        - name: accountCreatedDateTime__pc
+          alias: account_created_date_time_pc
+        - name: accountCreated__pc
+          alias: account_created_pc
+        - name: cardActivatedDateTime__pc
+          alias: card_activated_date_time_pc
+        - name: cardSendedDateTime__pc
+          alias: card_sended_date_time_pc
+        - name: cardSended__pc
+          alias: card_sended_pc
+        - name: emailVerifiedDateTime__pc
+          alias: email_verified_date_time_pc
+        - name: emailVerified__pc
+          alias: email_verified_pc
+        - name: kycCompletedDateTime__pc
+          alias: kyc_completed_date_time_pc
+        - name: kycCompleted__pc
+          alias: kyc_completed_pc
+        - name: mobilePairedDateTime__pc
+          alias: mobile_paired_date_time_pc
+        - name: pinDefinedDateTime__pc
+          alias: pin_defined_date_time_pc
+        - name: Number_of_Transactions__pc
+          alias: number_of_transactions_pc#Number_of_Transactions__pc
+        - name: accounCreatedAfter12__pc
+          alias: accoun_created_after12_pc
+        - name: sf4twitter__Fcbk_Picture__pc
+          alias: sf4twitter_fcbk_picture_pc
+        - name: SignUpTncsAcceptedafter12__pc
+          alias: sign_up_tncs_acceptedafter12_pc
+        - name: sf4twitter__Fcbk_Profile_Url__pc
+          alias: sf4twitter_fcbk_profile_url_pc
+        - name: sf4twitter__Fcbk_User_Id__pc
+          alias: sf4twitter_fcbk_user_id_pc
+        - name: sf4twitter__Fcbk_Username__pc
+          alias: sf4twitter_fcbk_username_pc
+        - name: sf4twitter__Follow_Status__pc
+          alias: sf4twitter_follow_status_pc
+        - name: sf4twitter__Influencer_Type__pc
+          alias: sf4twitter_influencer_type_pc
+        - name: sf4twitter__Influencer__pc
+          alias: sf4twitter_influencer_pc
+        - name: sf4twitter__Klout_Number__pc
+          alias: sf4twitter_klout_number_pc
+        - name: sf4twitter__Klout_Score__pc
+          alias: sf4twitter_klout_score_pc
+        - name: sf4twitter__Languages__pc
+          alias: sf4twitter_languages_pc
+        - name: sf4twitter__Level__pc
+          alias: sf4twitter_level_pc
+        - name: sf4twitter__Origin__pc
+          alias: sf4twitter_origin_pc
+        - name: sf4twitter__Research_this_Contact__pc
+          alias: sf4twitter_research_this_contact_pc
+        - name: sf4twitter__Twitter_Bio__pc
+          alias: sf4twitter_twitter_bio_pc
+        - name: sf4twitter__Twitter_Creation_Date__pc
+          alias: sf4twitter_twitter_creation_date_pc
+        - name: KYC_completed_After_12__pc
+          alias: kyc_completed_after_12_pc
+        - name: Full_Name__pc
+          alias: full_name_pc
+        - name: accountCreatedDateTime_11__pc
+          alias: account_created_date_time_11_pc
+        - name: cardActivatedDateTime_11__pc
+          alias: card_activated_date_time_11_pc
+        - name: cardSendedDateTime_11__pc
+          alias: card_sended_date_time_11_pc
+        - name: contactFormSubmittedDatetime_11__pc
+          alias: contact_form_submitted_datetime_11_pc
+        - name: emailVerifiedDateTime_11__pc
+          alias: email_verified_date_time_11_pc
+        - name: kycCompletedDateTime_11__pc
+          alias: kyc_completed_date_time_11_pc
+        - name: mobilePairedDateTime_11__pc
+          alias: mobile_paired_date_time_11_pc
+        - name: p2pCollectedDatetime_11__pc
+          alias: p2p_collected_datetime_11_pc
+        - name: p2pReceivedDatetime_11__pc
+          alias: p2p_received_datetime_11_pc
+        - name: pinDefinedDateTime_11__pc
+          alias: pin_defined_date_time_11_pc
+        - name: preSignUpEmailEnteredDatetime_11__pc
+          alias: pre_sign_up_email_entered_datetime_11_pc
+        - name: referralEmailReceivedDatetime_11__pc
+          alias: referral_email_received_datetime_11_pc
+        - name: signUpEmailEnteredDatetime_11__pc
+          alias: sign_up_email_entered_datetime_11_pc
+        - name: signUpTncsAcceptedDatetime_11__pc
+          alias: sign_up_tncs_accepted_datetime_11_pc
+        - name: sf4twitter__Twitter_Follower_Count__pc
+          alias: sf4twitter_twitter_follower_count_pc
+        - name: sf4twitter__Twitter_Following_count__pc
+          alias: sf4twitter_twitter_following_count_pc
+        - name: sf4twitter__Twitter_Image_Url__pc
+          alias: sf4twitter_twitter_image_url_pc
+        - name: sf4twitter__Twitter_Last_Tweet__pc
+          alias: sf4twitter_twitter_last_tweet_pc
+        - name: sf4twitter__Twitter_Location__pc
+          alias: sf4twitter_twitter_location_pc
+        - name: sf4twitter__Twitter_Picture__pc
+          alias: sf4twitter_twitter_picture_pc
+        - name: sf4twitter__Twitter_Status_count__pc
+          alias: sf4twitter_twitter_status_count_pc
+        - name: sf4twitter__Twitter_User_Id__pc
+          alias: sf4twitter_twitter_user_id_pc
+        - name: sf4twitter__Twitter_Username__pc
+          alias: sf4twitter_twitter_username_pc
+        - name: sf4twitter__followed__pc
+          alias: sf4twitter_followed_pc
+        - name: Don_t_send_Reminder_Emails__pc
+          alias: don_t_send_reminder_emails_pc
+        - name: Ueberweise_Geld_Reminder_gesendet__pc
+          alias: ueberweise_geld_reminder_gesendet_pc
+        - name: Account_Number__pc
+          alias: account_number_pc
+        - name: Blocked_for_Surveys__pc
+          alias: blocked_for_surveys_pc
+        - name: AverageOutgoingTransactionVolume30__pc
+          alias: average_outgoing_transaction_volume30_pc
+        - name: TotalVolumeOutgoingTransactions30days__pc
+          alias: total_volume_outgoing_transactions30days_pc
+        - name: DD30Days__pc
+          alias: dd30_days_pc
+        - name: DR30days__pc
+          alias: dr30days_pc
+        - name: DT30days__pc
+          alias: dt30days_pc
+        - name: FT30days__pc
+          alias: ft30days_pc
+        - name: NumberOfOutgoingTransactions30Days__pc
+          alias: number_of_outgoing_transactions30_days_pc
+        - name: NumberOfTransactions__pc
+          alias: number_of_transactions_pc#NumberOfTransactions__pc
+        - name: PR30days__pc
+          alias: pr30days_pc
+        - name: PT30days__pc
+          alias: pt30days_pc
+        - name: Blocking_Issue__pc
+          alias: blocking_issue_pc
+        - name: et4ae5__Mobile_Country_Code__pc
+          alias: et4ae5_mobile_country_code_pc
+        - name: FB_UserName__pc
+          alias: fb_user_name_pc
+        - name: monetary_incentive_activated__pc
+          alias: monetary_incentive_activated_pc
+        - name: extended_kyc_necessary__pc
+          alias: extended_kyc_necessary_pc
+        - name: extended_kyc_done__pc
+          alias: extended_kyc_done_pc
+        - name: kyc_initiated__pc
+          alias: kyc_initiated_pc
+        - name: CRM_number__pc
+          alias: crm_number_pc
+        - name: Cancel_reason__pc
+          alias: cancel_reason_pc
+        - name: CRM_group__pc
+          alias: crm_group_pc
+        - name: Total_Calls__pc
+          alias: total_calls_pc
+        - name: Total_Cases__pc
+          alias: total_cases_pc
+        - name: Total_Chats__pc
+          alias: total_chats_pc
+        - name: Migration_MC_Token__pc
+          alias: migration_mc_token_pc
+        - name: ATM_withdrawals_last_90_days__pc
+          alias: atm_withdrawals_last_90_days_pc
+        - name: Cancel_redact_possible__pc
+          alias: cancel_redact_possible_pc
+        - name: Cancellation_redacted__pc
+          alias: cancellation_redacted_pc
+        - name: Inactive_TOD_Dunning_IBAN__pc
+          alias: inactive_tod_dunning_iban_pc
+        - name: Inactive_TOD_Dunning_amount__pc
+          alias: inactive_tod_dunning_amount_pc
+        - name: Campaign__pc
+          alias: campaign_pc
+        - name: Overdraft__pc
+          alias: overdraft_pc
+        - name: CRM_date__pc
+          alias: crm_date_pc
+        - name: Salary_Account__pc
+          alias: salary_account_pc
+        - name: Language__pc
+          alias: language_pc
+        - name: Last_Survey_Date__pc
+          alias: last_survey_date_pc
+        - name: Survey_Opt_Out__pc
+          alias: survey_opt_out_pc
+        - name: CustomerCASESAFEIDAuto__pc
+          alias: customer_casesafeid_auto_pc
+        - name: MCKYCJourneyEmailsTrig__pc
+          alias: mckyc_journey_emails_trig_pc
+        - name: Device__pc
+          alias: device_pc
+        - name: First_Load__pc
+          alias: first_load_pc
+        - name: Account_Type__pc
+          alias: account_type_pc
+        - name: User_Type__pc
+          alias: user_type_pc
+        - name: Activity_Status__pc
+          alias: activity_status_pc
+        - name: MCKYCJourneyEnteredTrig__pc
+          alias: mckyc_journey_entered_trig_pc
+        - name: Last_Senior_Interaction_Date__pc
+          alias: last_senior_interaction_date_pc
+        - name: MC_Token__pc
+          alias: mc_token_pc
+        - name: IBAN__pc
+          alias: iban_pc
+        - name: MAE_Token__pc
+          alias: mae_token_pc
+        - name: Migration_Status__pc
+          alias: migration_status_pc
+        - name: no_transactions_30days__pc
+          alias: no_transactions_30days_pc
+        - name: amount_transactions_30days__pc
+          alias: amount_transactions_30days_pc
+        - name: avg_balance_30days__pc
+          alias: avg_balance_30days_pc
+        - name: Priority__pc
+          alias: priority_pc
+        - name: Account_Created_Date__pc
+          alias: account_created_date_pc
+        - name: Influencer__pc
+          alias: influencer_pc
+        - name: CRM_text__pc
+          alias: crm_text_pc
+        - name: Newsletter_OptIn__pc
+          alias: newsletter_opt_in_pc
+        - name: Account_Closed__pc
+          alias: account_closed_pc
+        - name: CRM_amount__pc
+          alias: crm_amount_pc
+        - name: CRM_fee__pc
+          alias: crm_fee_pc
+        - name: CRM_booking_date__pc
+          alias: crm_booking_date_pc
+        - name: MC_Card_Activation_Journey__pc
+          alias: mc_card_activation_journey_pc
+        - name: MC_Card_Activation_Journey_Emails__pc
+          alias: mc_card_activation_journey_emails_pc
+        - name: Owner__pc
+          alias: owner_pc
+        - name: TC_country__pc
+          alias: tc_country_pc
+        - name: Dash_Link__pc
+          alias: dash_link_pc
+        - name: kyc_status__pc
+          alias: kyc_status_pc
+        - name: N26_Reporting_History__pc
+          alias: n26_reporting_history_pc
+        - name: Comment_Section_2__pc
+          alias: comment_section_2_pc
+        - name: PW_Reset__pc
+          alias: pw_reset_pc
+        - name: MC_Card_Activation_Journey_Emails_NEW__pc
+          alias: mc_card_activation_journey_emails_new_pc
+        - name: KYC_ID_Type__pc
+          alias: kyc_id_type_pc
+        - name: KYC_Fail_Reason__pc
+          alias: kyc_fail_reason_pc
+        - name: PR_Type__pc
+          alias: pr_type_pc
+        - name: Beat__pc
+          alias: beat_pc
+        - name: Focus__pc
+          alias: focus_pc
+        - name: MC_KYC_Journey_Emails_2__pc
+          alias: mc_kyc_journey_emails_2_pc
+        - name: Event_Release__pc
+          alias: event_release_pc
+        - name: PR_Mailing_List__pc
+          alias: pr_mailing_list_pc
+        - name: Country_of_Residence__pc
+          alias: country_of_residence_pc
+        - name: isPAccount__pc
+          alias: is_p_account_pc
+        - name: MC_Onboarding_Journey_Emails__pc
+          alias: mc_onboarding_journey_emails_pc
+        - name: MC_Onboarding_Journey__pc
+          alias: mc_onboarding_journey_pc
+        - name: optinproduct__pc
+          alias: optinproduct_pc
+        - name: optincontent__pc
+          alias: optincontent_pc
+        - name: MC_Onboarding_Testgroup__pc
+          alias: mc_onboarding_testgroup_pc
+        - name: Important_Details__pc
+          alias: important_details_pc
+        - name: Dunning_Deadline__pc
+          alias: dunning_deadline_pc
+        - name: Dunning_Amount__pc
+          alias: dunning_amount_pc
+        - name: CRM_journeygroup__pc
+          alias: crm_journeygroup_pc
+        - name: CRM_odcancellationdate__pc
+          alias: crm_odcancellationdate_pc
+        - name: CRM_odcancellationdate2__pc
+          alias: crm_odcancellationdate2_pc
+        - name: Terms_Refusal__pc
+          alias: terms_refusal_pc
+        - name: overdraft_activated__pc
+          alias: overdraft_activated_pc
+        - name: overdraft_using__pc
+          alias: overdraft_using_pc
+        - name: no_invites_sent_ref__pc
+          alias: no_invites_sent_ref_pc
+        - name: no_accounts_created_ref__pc
+          alias: no_accounts_created_ref_pc
+        - name: no_successful_referrals_ref__pc
+          alias: no_successful_referrals_ref_pc
+        - name: amount_granted_reward_ref__pc
+          alias: amount_granted_reward_ref_pc
+        - name: noGarnishment__pc
+          alias: no_garnishment_pc
+        - name: last_referral_sent_ref__pc
+          alias: last_referral_sent_ref_pc
+        - name: hashed_email__pc
+          alias: hashed_email_pc
+        - name: last_account_created_ref__pc
+          alias: last_account_created_ref_pc
+        - name: last_reward_granted_ref__pc
+          alias: last_reward_granted_ref_pc
+        - name: OS__pc
+          alias: os_pc
+        - name: App_Version__pc
+          alias: app_version_pc
+        - name: price_subscription__pc
+          alias: price_subscription_pc
+        - name: Promocode__pc
+          alias: promocode_pc
+        - name: CRM_additional__pc
+          alias: crm_additional_pc
+        - name: Special_Template_Footer__pc
+          alias: special_template_footer_pc
+        - name: Local_Email_Footer__pc
+          alias: local_email_footer_pc
+        - name: Unique_Count__pc
+          alias: unique_count_pc
+        - name: AML_Issue__pc
+          alias: aml_issue_pc
+        - name: Landing_Page__pc
+          alias: landing_page_pc
+        - name: lapse_probability__pc
+          alias: lapse_probability_pc
+        - name: Legal_Entity__pc
+          alias: legal_entity_pc
+        - name: Dunning_Start_timestamp__pc
+          alias: dunning_start_timestamp_pc
+        - name: Einstein_Link__pc
+          alias: einstein_link_pc
+        - name: MC_Token_2__pc
+          alias: mc_token_2_pc
+        - name: Phished__pc
+          alias: phished_pc
+        - name: membership_status__pc
+          alias: membership_status_pc
+        - name: subscription_valid_until__pc
+          alias: subscription_valid_until_pc
+        - name: card_color__pc
+          alias: card_color_pc
+        - name: ETL_updated__pc
+          alias: salesforce_etl_updated_pc
+        - name: SepaAffected__pc
+          alias: sepa_affected_pc
+        - name: SepaGroup__pc
+          alias: sepa_group_pc
+        - name: SepaNotifiedDate__pc
+          alias: sepa_notified_date_pc
+        - name: SepaTransactionList__pc
+          alias: sepa_transaction_list_pc
+        - name: MC_Journey_Onboarding__pc
+          alias: mc_journey_onboarding_pc
+        - name: ProductSelected_DateTime__pc
+          alias: product_selected_date_time_pc
+        - name: friend_referral_code__pc
+          alias: friend_referral_code_pc
+        - name: first_time_lapse__pc
+          alias: first_time_lapse_pc
+        - name: MobilePay_activation_DateTime__pc
+          alias: mobile_pay_activation_date_time_pc
+        - name: amount_granted_reward__pc
+          alias: amount_granted_reward_pc
+        - name: tempBlockedforSurvey__pc
+          alias: temp_blockedfor_survey_pc
+        - name: Steerco_Project_Pilot__pc
+          alias: steerco_project_pilot_pc
+        - name: tempLenField__pc
+          alias: temp_len_field_pc
+        - name: Employee_Email__pc
+          alias: employee_email_pc
+        - name: Employee_Phone_Number__pc
+          alias: employee_phone_number_pc
+        - name: Employee_Entity__pc
+          alias: employee_entity_pc
+        - name: N26_Customer_Branch_Address_1__pc
+          alias: n26_customer_branch_address_1_pc
+        - name: N26_Customer_Branch_Address_2__pc
+          alias: n26_customer_branch_address_2_pc
+        - name: N26_Customer_Branch_Name__pc
+          alias: n26_customer_branch_name_pc
+        - name: Account_Id__pc
+          alias: account_id_pc
+        - name: Previous_Iban__pc
+          alias: previous_iban_pc
+        - name: Avg_90_days_Euro_balance__pc
+          alias: avg_90_days_euro_balance_pc
+        - name: Balance_valid_Until__pc
+          alias: balance_valid_until_pc
+        - name: Balance_valid_from__pc
+          alias: balance_valid_from_pc
+        - name: Card_Amount_Euro_30_days__pc
+          alias: card_amount_euro_30_days_pc
+        - name: Card_Valid_Until__pc
+          alias: card_valid_until_pc
+        - name: Card_Valid_from__pc
+          alias: card_valid_from_pc
+        - name: HVC_End_Date__pc
+          alias: hvc_end_date_pc
+        - name: HVC_Start_Date__pc
+          alias: hvc_start_date_pc
+        - name: IS_HVC__pc
+          alias: is_hvc_pc
+        - name: Recently_Dropped__pc
+          alias: recently_dropped_pc
+        - name: IsPAU__pc
+          alias: is_pau_pc
+        - name: Is_PAU_Top_NC1__pc
+          alias: is_pau_top_nc1_pc
+        - name: SourceSystemIdentifier
+          alias: source_system_identifier
+        - name: nbavs__OmniExternalId__c
+          alias: nbavs_omni_external_id_c
+        - name: nbavs__OmniExternalId__pc
+          alias: nbavs_omni_external_id_pc
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  import-to-redshift-20250612181407:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250612181407
+    - transform-raw-to-csv-20250612181407
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_account_20250612181407_landing
+      manifest_path: salesforce/Salesforce_Account/import-to-redshift-20250612181407/manifest
+      source_pipeline_name: Salesforce_Account
+      source_job_name: transform-raw-to-csv-20250612181407
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - IsDeleted
+      - MasterRecordId
+      - Name
+      - LastName
+      - FirstName
+      - Salutation
+      - MiddleName
+      - Suffix
+      - Type
+      - RecordTypeId
+      - ParentId
+      - BillingStreet
+      - BillingCity
+      - BillingState
+      - BillingPostalCode
+      - BillingCountry
+      - BillingLatitude
+      - BillingLongitude
+      - BillingGeocodeAccuracy
+      - ShippingStreet
+      - ShippingCity
+      - ShippingState
+      - ShippingPostalCode
+      - ShippingCountry
+      - ShippingLatitude
+      - ShippingLongitude
+      - ShippingGeocodeAccuracy
+      - Phone
+      - Fax
+      - AccountNumber
+      - Website
+      - PhotoUrl
+      - Sic
+      - Industry
+      - AnnualRevenue
+      - NumberOfEmployees
+      - Ownership
+      - TickerSymbol
+      - Description
+      - Rating
+      - Site
+      - CurrencyIsoCode
+      - OwnerId
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastActivityDate
+      - LastViewedDate
+      - LastReferencedDate
+      - PersonContactId
+      - IsPersonAccount
+      - PersonMailingStreet
+      - PersonMailingCity
+      - PersonMailingState
+      - PersonMailingPostalCode
+      - PersonMailingCountry
+      - PersonMailingLatitude
+      - PersonMailingLongitude
+      - PersonMailingGeocodeAccuracy
+      - PersonOtherStreet
+      - PersonOtherCity
+      - PersonOtherState
+      - PersonOtherPostalCode
+      - PersonOtherCountry
+      - PersonOtherLatitude
+      - PersonOtherLongitude
+      - PersonOtherGeocodeAccuracy
+      - PersonMobilePhone
+      - PersonHomePhone
+      - PersonOtherPhone
+      - PersonAssistantPhone
+      - PersonEmail
+      - PersonTitle
+      - PersonDepartment
+      - PersonAssistantName
+      - PersonLeadSource
+      - PersonBirthdate
+      - PersonHasOptedOutOfEmail
+      - PersonHasOptedOutOfFax
+      - PersonDoNotCall
+      - PersonLastCURequestDate
+      - PersonLastCUUpdateDate
+      - PersonEmailBouncedReason
+      - PersonEmailBouncedDate
+      - PersonIndividualId
+      - Jigsaw
+      - JigsawCompanyId
+      - AccountSource
+      - SicDesc
+      - UserID__c
+      - Accepted_FairUse__c
+      - C26_Rebalance_date__c
+      - C26_Rebalance_amount__c
+      - Admin_link__c
+      - Dash_Link__c
+      - CS_Mass_Mail__c
+      - PR_Type__c
+      - Frequency__c
+      - Language__c
+      - Shared_Email__c
+      - Incident_Flag__c
+      - Account_Assessment__c
+      - Entity__c
+      - Auto_Case_Date_Time__c
+      - Cancellation_Type__c
+      - HRC_Category__c
+      - HRC_Tag__c
+      - Account_Blocking_Rule__c
+      - Entity_Email__c
+      - Entity_Phone__c
+      - Is_Crypto_User__c
+      - AccountSnapshot__c
+      - RecordTypeDeveloperName__c
+      - LastSnapshotRun__c
+      - IBAN_Migration_Timestamp__c
+      - IBAN_Migrated__c
+      - N26_Investment_Account__c
+      - UnderReview__c
+      - Buffer_Period_Passed__c
+      - COBProcessedDate__c
+      - Cancellation_Date_Acc__c
+      - CancellationToBeSentToday__c
+      - COBAdhocRequest__c
+      - sf4twitter__Contact_Source__pc
+      - Shadow_Id__pc
+      - Gender__pc
+      - birthPlace__pc
+      - nationality__pc
+      - Status__pc
+      - First_PT__pc
+      - sf4twitter__Fcbk_Image_Url__pc
+      - kycType__pc
+      - mobilePaired__pc
+      - pinDefined__pc
+      - cardActivated__pc
+      - LastTransaction__pc
+      - street__pc
+      - streetNumber__pc
+      - zip__pc
+      - city__pc
+      - country__pc
+      - Kontostand__pc
+      - contactFormSubmittedDatetime__pc
+      - contactFormSubmitted__pc
+      - p2pCollectedDatetime__pc
+      - UserID__pc
+      - Gesamtvolumen_der_Transaktionen__pc
+      - durchschnittliches_Transaktionsvolumen__pc
+      - H_ufigkeit_der_Transaktionen__pc
+      - p2pCollected__pc
+      - p2pReceivedDatetime__pc
+      - p2pReceived__pc
+      - preSignUpEmailEnteredDatetime__pc
+      - preSignUpEmailEntered__pc
+      - referralEmailReceivedDatetime__pc
+      - referralEmailReceived__pc
+      - signUpEmailEnteredDatetime__pc
+      - signUpEmailEntered__pc
+      - signUpTncsAcceptedDatetime__pc
+      - signUpTncsAccepted__pc
+      - accountCreatedDateTime__pc
+      - accountCreated__pc
+      - cardActivatedDateTime__pc
+      - cardSendedDateTime__pc
+      - cardSended__pc
+      - emailVerifiedDateTime__pc
+      - emailVerified__pc
+      - kycCompletedDateTime__pc
+      - kycCompleted__pc
+      - mobilePairedDateTime__pc
+      - pinDefinedDateTime__pc
+      - Number_of_Transactions__pc
+      - accounCreatedAfter12__pc
+      - sf4twitter__Fcbk_Picture__pc
+      - SignUpTncsAcceptedafter12__pc
+      - sf4twitter__Fcbk_Profile_Url__pc
+      - sf4twitter__Fcbk_User_Id__pc
+      - sf4twitter__Fcbk_Username__pc
+      - sf4twitter__Follow_Status__pc
+      - sf4twitter__Influencer_Type__pc
+      - sf4twitter__Influencer__pc
+      - sf4twitter__Klout_Number__pc
+      - sf4twitter__Klout_Score__pc
+      - sf4twitter__Languages__pc
+      - sf4twitter__Level__pc
+      - sf4twitter__Origin__pc
+      - sf4twitter__Research_this_Contact__pc
+      - sf4twitter__Twitter_Bio__pc
+      - sf4twitter__Twitter_Creation_Date__pc
+      - KYC_completed_After_12__pc
+      - Full_Name__pc
+      - accountCreatedDateTime_11__pc
+      - cardActivatedDateTime_11__pc
+      - cardSendedDateTime_11__pc
+      - contactFormSubmittedDatetime_11__pc
+      - emailVerifiedDateTime_11__pc
+      - kycCompletedDateTime_11__pc
+      - mobilePairedDateTime_11__pc
+      - p2pCollectedDatetime_11__pc
+      - p2pReceivedDatetime_11__pc
+      - pinDefinedDateTime_11__pc
+      - preSignUpEmailEnteredDatetime_11__pc
+      - referralEmailReceivedDatetime_11__pc
+      - signUpEmailEnteredDatetime_11__pc
+      - signUpTncsAcceptedDatetime_11__pc
+      - sf4twitter__Twitter_Follower_Count__pc
+      - sf4twitter__Twitter_Following_count__pc
+      - sf4twitter__Twitter_Image_Url__pc
+      - sf4twitter__Twitter_Last_Tweet__pc
+      - sf4twitter__Twitter_Location__pc
+      - sf4twitter__Twitter_Picture__pc
+      - sf4twitter__Twitter_Status_count__pc
+      - sf4twitter__Twitter_User_Id__pc
+      - sf4twitter__Twitter_Username__pc
+      - sf4twitter__followed__pc
+      - Don_t_send_Reminder_Emails__pc
+      - Ueberweise_Geld_Reminder_gesendet__pc
+      - Account_Number__pc
+      - Blocked_for_Surveys__pc
+      - AverageOutgoingTransactionVolume30__pc
+      - TotalVolumeOutgoingTransactions30days__pc
+      - DD30Days__pc
+      - DR30days__pc
+      - DT30days__pc
+      - FT30days__pc
+      - NumberOfOutgoingTransactions30Days__pc
+      - NumberOfTransactions__pc
+      - PR30days__pc
+      - PT30days__pc
+      - Blocking_Issue__pc
+      - et4ae5__Mobile_Country_Code__pc
+      - FB_UserName__pc
+      - monetary_incentive_activated__pc
+      - extended_kyc_necessary__pc
+      - extended_kyc_done__pc
+      - kyc_initiated__pc
+      - CRM_number__pc
+      - Cancel_reason__pc
+      - CRM_group__pc
+      - Total_Calls__pc
+      - Total_Cases__pc
+      - Total_Chats__pc
+      - Migration_MC_Token__pc
+      - ATM_withdrawals_last_90_days__pc
+      - Cancel_redact_possible__pc
+      - Cancellation_redacted__pc
+      - Inactive_TOD_Dunning_IBAN__pc
+      - Inactive_TOD_Dunning_amount__pc
+      - Campaign__pc
+      - Overdraft__pc
+      - CRM_date__pc
+      - Salary_Account__pc
+      - Language__pc
+      - Last_Survey_Date__pc
+      - Survey_Opt_Out__pc
+      - CustomerCASESAFEIDAuto__pc
+      - MCKYCJourneyEmailsTrig__pc
+      - Device__pc
+      - First_Load__pc
+      - Account_Type__pc
+      - User_Type__pc
+      - Activity_Status__pc
+      - MCKYCJourneyEnteredTrig__pc
+      - Last_Senior_Interaction_Date__pc
+      - MC_Token__pc
+      - IBAN__pc
+      - MAE_Token__pc
+      - Migration_Status__pc
+      - no_transactions_30days__pc
+      - amount_transactions_30days__pc
+      - avg_balance_30days__pc
+      - Priority__pc
+      - Account_Created_Date__pc
+      - Influencer__pc
+      - CRM_text__pc
+      - Newsletter_OptIn__pc
+      - Account_Closed__pc
+      - CRM_amount__pc
+      - CRM_fee__pc
+      - CRM_booking_date__pc
+      - MC_Card_Activation_Journey__pc
+      - MC_Card_Activation_Journey_Emails__pc
+      - Owner__pc
+      - TC_country__pc
+      - Dash_Link__pc
+      - kyc_status__pc
+      - N26_Reporting_History__pc
+      - Comment_Section_2__pc
+      - PW_Reset__pc
+      - MC_Card_Activation_Journey_Emails_NEW__pc
+      - KYC_ID_Type__pc
+      - KYC_Fail_Reason__pc
+      - PR_Type__pc
+      - Beat__pc
+      - Focus__pc
+      - MC_KYC_Journey_Emails_2__pc
+      - Event_Release__pc
+      - PR_Mailing_List__pc
+      - Country_of_Residence__pc
+      - isPAccount__pc
+      - MC_Onboarding_Journey_Emails__pc
+      - MC_Onboarding_Journey__pc
+      - optinproduct__pc
+      - optincontent__pc
+      - MC_Onboarding_Testgroup__pc
+      - Important_Details__pc
+      - Dunning_Deadline__pc
+      - Dunning_Amount__pc
+      - CRM_journeygroup__pc
+      - CRM_odcancellationdate__pc
+      - CRM_odcancellationdate2__pc
+      - Terms_Refusal__pc
+      - overdraft_activated__pc
+      - overdraft_using__pc
+      - no_invites_sent_ref__pc
+      - no_accounts_created_ref__pc
+      - no_successful_referrals_ref__pc
+      - amount_granted_reward_ref__pc
+      - noGarnishment__pc
+      - last_referral_sent_ref__pc
+      - hashed_email__pc
+      - last_account_created_ref__pc
+      - last_reward_granted_ref__pc
+      - OS__pc
+      - App_Version__pc
+      - price_subscription__pc
+      - Promocode__pc
+      - CRM_additional__pc
+      - Special_Template_Footer__pc
+      - Local_Email_Footer__pc
+      - Unique_Count__pc
+      - AML_Issue__pc
+      - Landing_Page__pc
+      - lapse_probability__pc
+      - Legal_Entity__pc
+      - Dunning_Start_timestamp__pc
+      - Einstein_Link__pc
+      - MC_Token_2__pc
+      - Phished__pc
+      - membership_status__pc
+      - subscription_valid_until__pc
+      - card_color__pc
+      - ETL_updated__pc
+      - SepaAffected__pc
+      - SepaGroup__pc
+      - SepaNotifiedDate__pc
+      - SepaTransactionList__pc
+      - MC_Journey_Onboarding__pc
+      - ProductSelected_DateTime__pc
+      - friend_referral_code__pc
+      - first_time_lapse__pc
+      - MobilePay_activation_DateTime__pc
+      - amount_granted_reward__pc
+      - tempBlockedforSurvey__pc
+      - Steerco_Project_Pilot__pc
+      - tempLenField__pc
+      - Employee_Email__pc
+      - Employee_Phone_Number__pc
+      - Employee_Entity__pc
+      - N26_Customer_Branch_Address_1__pc
+      - N26_Customer_Branch_Address_2__pc
+      - N26_Customer_Branch_Name__pc
+      - Account_Id__pc
+      - Previous_Iban__pc
+      - Avg_90_days_Euro_balance__pc
+      - Balance_valid_Until__pc
+      - Balance_valid_from__pc
+      - Card_Amount_Euro_30_days__pc
+      - Card_Valid_Until__pc
+      - Card_Valid_from__pc
+      - HVC_End_Date__pc
+      - HVC_Start_Date__pc
+      - IS_HVC__pc
+      - Recently_Dropped__pc
+      - IsPAU__pc
+      - Is_PAU_Top_NC1__pc
+      - SourceSystemIdentifier
+      - nbavs__OmniExternalId__c
+      - nbavs__OmniExternalId__pc
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive-20250612181407:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20250612181407
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        schema_name: ods
+        archive_historical_data: true
+        join_columns:
+        - id
+        fetch_column: systemmodstamp
+        table_schema: ods
+        table_name: salesforce_account_20250612181407
+        primary_keys:
+        - Id
+  create-public-view-20250612181407:
+    depends_on:
+    - create-table-20250612181407
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_account_view.sql.jinja2
+      run_mode: on-change

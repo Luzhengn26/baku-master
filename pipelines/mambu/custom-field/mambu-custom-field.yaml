@@ -1,0 +1,139 @@
+name: Mambu_Custom_Field_Import
+schedule: 20 8,16 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu customfield table from Mambu DMS Replica and copy it
+  to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 190Mi
+jobs:
+  create-custom-field-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - custom_field.sql.jinja2
+      - create_etl_reporting_mmbr_custom_field_view.sql.jinja2
+      template_variables:
+        table_name: mmbr_custom_field_raw
+        etl_reporting_view_name: mmbr_custom_field
+        sortkeys: none
+        diststyle: ALL
+  extract-custom-field:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-custom-field-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: customfield
+        source_columns:
+        - ENCODEDKEY
+        - ID
+        - CREATIONDATE
+        - LASTMODIFIEDDATE
+        - DATATYPE
+        - CAST(ISDEFAULT AS UNSIGNED)
+        - CAST(ISREQUIRED AS UNSIGNED)
+        - NAME
+        - '`VALUES`'
+        - AMOUNTS
+        - DESCRIPTION
+        - TYPE
+        - VALUELENGTH
+        - INDEXINLIST
+        - CUSTOMFIELDSET_ENCODEDKEY_OID
+        - STATE
+        - VALIDATIONPATTERN
+        - VIEWUSAGERIGHTSKEY
+        - EDITUSAGERIGHTSKEY
+        - BUILTINCUSTOMFIELDID
+        - CAST(`UNIQUE` AS UNSIGNED)
+        - TEMPORARYID
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 10000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-custom-field-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-custom-field
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_custom_field_raw
+      manifest_path: rdbms/Mambu_Custom_Field_Import/manifest
+      source_pipeline_name: Mambu_Custom_Field_Import
+      source_job_name: extract-custom-field
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - id
+      - creation_date
+      - last_modified_date
+      - data_type
+      - is_default
+      - is_required
+      - name
+      - values
+      - amounts
+      - description
+      - type
+      - value_length
+      - index_in_list
+      - customfieldset_encodedkey_oid
+      - state
+      - validation_pattern
+      - view_usage_rights_key
+      - edit_usage_rights_key
+      - built_in_custom_field_id
+      - is_unique
+      - temporary_id
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

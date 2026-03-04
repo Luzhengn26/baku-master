@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.moscovium_campaign_v2_infocard CASCADE;
+
+CREATE VIEW public.moscovium_campaign_v2_infocard AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    campaign_id,
+    infocard_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.moscovium_campaign_v2_infocard
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.moscovium_campaign_v2_infocard OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.moscovium_campaign_v2_infocard TO {{ reader }};
+{%- endfor %}

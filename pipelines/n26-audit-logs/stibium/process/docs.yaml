@@ -1,0 +1,40 @@
+name: stibium_process
+description: Tracks the user's progress through a single verification attempt (KYC,
+  CDR, etc.).
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: client_id
+  description: Unique ID for each user. The same as id in stibium_client but not the
+    same as id or verification_id in other Stibium tables
+- name: status
+  description: The status of a verification attempt. Used by both drop-in and native
+    code.
+- name: created
+  description: Timestamp the row was created in the database. Please keep in mind
+    mind this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: kalium_process_id
+  description: ID of the KYC process in Kalium. Can be used to join to km_processes
+    on stibium_process.kalium_process_id = km.id
+- name: user_id
+  description: Customer's user_id
+- name: status_v2
+  description: The new status of a verification attempt. Used by drop-in only.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

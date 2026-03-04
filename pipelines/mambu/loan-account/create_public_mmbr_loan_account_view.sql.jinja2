@@ -1,0 +1,106 @@
+DROP VIEW IF EXISTS public.mmbr_loan_account CASCADE;
+CREATE VIEW public.mmbr_loan_account AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_loan_account_raw
+    GROUP BY encoded_key
+)
+SELECT
+    t.encoded_key,
+    t.id,
+    t.updated_etl,
+    t.account_holder_key,
+    t.account_holder_type,
+    t.account_state,
+    t.account_sub_state,
+    t.rescheduled_account_key,
+    t.closed_date,
+    t.last_locked_date,
+    t.creation_date,
+    t.approved_date,
+    t.fees_due,
+    t.fees_paid,
+    t.grace_period,
+    t.grace_period_type,
+    SHA2(t.id, 256) AS id_sha2,
+    t.interest_calculation_method,
+    t.repayment_schedule_method,
+    t.interest_application_method,
+    t.payment_method,
+    t.interest_charge_frequency,
+    t.interest_balance,
+    t.interest_paid,
+    t.interest_rate,
+    t.last_modified_date,
+    t.last_set_to_arrears_date,
+    t.loan_amount,
+    t.periodic_payment,
+    t.loangroup_encodedkey_oid AS loan_group_encoded_key_oid,
+    t.loan_name,
+    t.penalty_due,
+    t.penalty_paid,
+    t.principal_balance,
+    t.principal_paid,
+    t.product_type_key,
+    t.repayment_installments,
+    t.repayment_period_count,
+    t.repayment_period_unit,
+    t.accounts_integer_idx,
+    t.migration_event_key,
+    t.last_account_appraisal_date,
+    t.principal_repayment_interval,
+    t.principal_due,
+    t.interest_due,
+    t.last_interest_review_date,
+    t.interest_spread,
+    t.interest_ratesource AS interest_rate_source,
+    t.interest_ratereviewunit AS interest_rate_review_unit,
+    t.interest_ratereviewcount AS interest_rate_review_count,
+    t.accrued_interest,
+    t.last_interest_applied_date,
+    t.fees_balance,
+    t.penalty_balance,
+    t.schedule_due_dates_method AS scheduled_due_dates_method,
+    t.has_custom_schedule,
+    t.tax_rate,
+    t.last_tax_rate_review_date AS last_tax_review_date,
+    t.penalty_rate,
+    t.loan_penalty_calculation_method,
+    t.accrued_penalty,
+    t.activation_transaction_key,
+    t.line_of_credit_key,
+    t.interest_commission,
+    t.default_first_repayment_due_date_offset,
+    t.principal_payment_settings_key,
+    t.interest_balance_calculation_method,
+    t.disbursement_details_key,
+    t.arrears_tolerance_period,
+    t.accrue_interest_after_maturity,
+    t.prepayment_recalculation_method,
+    t.principal_paid_installment_status,
+    t.elements_recalculation_method,
+    t.late_payments_recalculation_method,
+    t.apply_intereston_prepayment_method AS apply_interest_on_repayment_method,
+    t.allow_offset,
+    t.future_payments_acceptance,
+    t.interest_type,
+    t.redraw_balance,
+    t.prepayment_acceptance,
+    t.interest_from_arrears_accrued,
+    t.interest_from_arrears_due,
+    t.interest_from_arrears_paid,
+    t.interest_from_arrears_balance,
+    t.assigned_branch_key,
+    t.etl_updated
+FROM etl_reporting.mmbr_loan_account_raw AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_loan_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_loan_account TO {{ reader }};
+{%- endfor %}

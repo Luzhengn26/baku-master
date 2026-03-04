@@ -1,0 +1,86 @@
+-- noqa: disable=all
+
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    encoded_key                          VARCHAR(32) NOT NULL,
+    account_holder_key                   VARCHAR(32),
+    account_holder_type                  VARCHAR(256),
+    account_state                        VARCHAR(256),
+    account_type                         VARCHAR(256),
+    accrued_interest                     NUMERIC(38, 10),
+    assigned_branch_key                  VARCHAR(32),
+    assigned_user_key                    VARCHAR(32),
+    balance                              NUMERIC(38, 10),
+    closed_date                          TIMESTAMP,
+    creation_date                        TIMESTAMP,
+    approved_date                        TIMESTAMP,
+    activation_date                      TIMESTAMP,
+    id                                   VARCHAR(32),
+    last_account_appraisal_date          TIMESTAMP,
+    last_interest_calculation_date       TIMESTAMP,
+    last_interest_stored_date            TIMESTAMP,
+    last_modified_date                   TIMESTAMP,
+    maturity_date                        TIMESTAMP,
+    max_withdrawal_amount                NUMERIC(38, 10),
+    name                                 VARCHAR(256),
+    product_type_key                     VARCHAR(32),
+    recommended_deposit_amount           NUMERIC(38, 10),
+    target_amount                        NUMERIC(38, 10),
+    migration_event_key                  VARCHAR(32),
+    assigned_centre_key                  VARCHAR(32),
+    overdraft_interest_accrued           NUMERIC(38, 10),
+    overdraft_amount                     NUMERIC(38, 10),
+    interest_due                         NUMERIC(38, 10),
+    fees_due                             NUMERIC(38, 10),
+    overdraft_limit                      NUMERIC(38, 10),
+    overdraft_expiry_date                TIMESTAMP,
+    allow_overdraft                      VARCHAR(8),
+    locked_balance                       NUMERIC(38, 10),
+    interest_payment_point               VARCHAR(256),
+    withholding_tax_source_key           VARCHAR(32),
+    last_overdraft_interest_review_date  TIMESTAMP,
+    line_of_credit_key                   VARCHAR(32),
+    interest_settings_key                VARCHAR(32),
+    overdraft_interest_settings_key      VARCHAR(32),
+    locked_date                          TIMESTAMP,
+    currency_code                        VARCHAR(32),
+    last_set_to_arrears_date             TIMESTAMP,
+    hold_balance                         NUMERIC(38, 10),
+    technical_overdraft_amount           NUMERIC(38, 10),
+    technical_overdraft_interest_accrued NUMERIC(38, 10),
+    technical_interest_due               NUMERIC(38, 10),
+    blocked_balance                      NUMERIC(38, 10),
+    forward_available_balance            NUMERIC(38, 10),
+    created_etl                          TIMESTAMP,
+    updated_etl                          TIMESTAMP NOT NULL,
+    etl_batch_id                         TEXT,
+    etl_updated                     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_gdpr_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree (encoded_key)
+    WHERE account_holder_type = 'CLIENT'
+        AND product_type_key IN (
+            '8a2a978d50adacef0150b351c450146c',
+            '8a868e616933269d016933c0cad757ee',
+            '8a868eb76aba9592016abb92d4bf78fa',
+            '8a868e906e63df62016e653681366e40'
+        );
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_account_holder_key_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(account_holder_key);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

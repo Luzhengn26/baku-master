@@ -1,0 +1,71 @@
+name: taurine_incoming_payment
+description: Table contains information for bizum and core incoming payments.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier.
+- name: transaction_id
+  description: Unique transaction identifier.
+- name: status
+  description: Current status of the transaction.
+- name: channel
+  description: ''
+- name: reference_text
+  description: Reference text for the transaction.
+- name: amount
+  description: Transaction amount.
+- name: currency
+  description: Currency of the transaction.
+- name: failure_reason
+  description: Reason for transaction failure, if any.
+- name: creditor_iban
+  description: ''
+- name: creditor_bic
+  description: ''
+- name: creditor_name
+  description: ''
+- name: originator_iban
+  description: IBAN of the originator account.
+- name: originator_bic
+  description: BIC number of the originator account.
+- name: originator_name
+  description: Name of the originator.
+- name: debtor_iban
+  description: ''
+- name: debtor_bic
+  description: ''
+- name: debtor_name
+  description: ''
+- name: beneficiary_iban
+  description: IBAN of the beneficiary account.
+- name: beneficiary_bic
+  description: BIC number of the beneficiary account.
+- name: beneficiary_name
+  description: Name of the beneficiary.
+- name: ach
+  description: ACH system used for the transaction.
+- name: product
+  description: Product involved in the transaction.
+- name: ach_reference_id
+  description: ACH reference ID.
+- name: created
+  description: Timestamp when the row was created. Defaults to the current timestamp.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: account_id
+  description: Unique account identifier.
+- name: end_to_end_reference
+  description: End to end reference for the transaction.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.cinnamon_event CASCADE;
+
+CREATE VIEW public.cinnamon_event AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    account_id,
+    event_datetime,
+    event_date,
+    amount,
+    currency,
+    created,
+    updated,
+    type,
+    source_id,
+    etl_updated
+FROM etl_reporting.cinnamon_event
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_event OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cinnamon_event TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.cinnamon_event
+ORDER BY 1 LIMIT 0;

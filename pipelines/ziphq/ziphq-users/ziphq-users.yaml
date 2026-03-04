@@ -1,0 +1,184 @@
+name: Ziphq_Users
+schedule: "0 19 * * 6"
+tags:
+- Ziphq
+description: >-
+  Extract Users from the Zip Hq's API. Due to the nature of the API we're always
+  doing a full extract and exposing only the latest snapthost through the etl_reporting view's logic.
+regions:
+  - fra
+active_deadline_seconds: 7200
+pipeline_lock_time_minutes: 120
+resources:
+  cpu: 230m
+  memory: 262Mi
+jobs:
+  extract-ziphq-api:
+    job_type: ExtractZiphqJob
+    depends_on: []
+    source:
+      type: service
+      service_name: ziphq
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        endpoint: users
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-ziphq-api]
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Ziphq_Users
+      source_job_name:
+      - extract-ziphq-api
+      source_schema: api
+      destination_schema: api
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      parallel_files: 1
+      data_level: level_3
+      input:
+        source_type: csv
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        nullchar: ""
+        include_source: true
+        fields:
+        - row_data
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        encoding: utf8
+        nullchar: ""
+        compression: gzip
+        fields:
+        - row_data.id
+        - row_data.type
+        - row_data.is_active
+        - row_data.first_name
+        - row_data.last_name
+        - row_data.email
+        - row_data.department
+        - row_data.subsidiary
+        - row_data.manager
+        - row_data.sso_enforced
+        - row_data.groups
+        - row_data.external_data
+        - row_data.roles
+        - row_data.attributes
+        - batch_id
+        - etl_source_file
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_ziphq_users_table.sql.jinja2
+      - ../ziphq_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_users
+        view_schema: etl_reporting
+        view_name: ziphq_users
+        sortkeys: ['etl_updated']
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ziphq_users_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ziphq_users
+      manifest_path: api/Ziphq_Users/import-to-redshift/manifest
+      source_pipeline_name: Ziphq_Users
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 200
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - EMPTYASNULL
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - type
+      - is_active
+      - first_name
+      - last_name
+      - email
+      - department
+      - subsidiary
+      - manager
+      - sso_enforced
+      - groups
+      - external_data
+      - roles
+      - attributes
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  remove-historical-data-snapshots:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../remove_historical_data_snapshots.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_users
+        snapshots_to_keep: 3

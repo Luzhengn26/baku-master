@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    user_id,
+    type,
+    country,
+    city,
+    zip_code,
+    --house_number_block,
+    --street,
+    --address_line1,
+    --address_line2,
+    state,
+    is_co_address,
+    created,
+    updated,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

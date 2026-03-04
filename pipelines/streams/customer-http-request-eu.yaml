@@ -1,0 +1,143 @@
+name: Customer_HTTP_Request_Import
+schedule: "*/10 * * * *"
+tags:
+  - Import
+  - Kinesis
+description:
+  Extract customer HTTP request logs from Kinesis. Data definition here https://github.com/n26/argon/blob/master/src/main/proto/n26/proto/app/hassium/v1/customer_http_request.proto
+allow_parallel_pipelines: False
+regions:
+  - fra
+resources:
+  cpu: 760m
+  memory: 790Mi
+jobs:
+  extract-http-logs:
+    job_type: ExtractKinesisStreamJob
+    depends_on: []
+    source:
+      type: service
+      service_name: customer_http_requests_stream
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      shard_batch_size: 500000
+      folder_name: customer_http_request
+      schema: raw/v2
+      data_level: level_3
+      partition_attribute: ApproximateArrivalTimestamp
+      partition_schema: YYYY/MM/DD/HH
+      compression: gzip
+
+#  transform-raw-to-csv:
+#    job_type: TransformRawFileJob
+#    depends_on:
+#      - extract-http-logs
+#    source:
+#      type: service
+#      service_name: baku_s3_streams
+#    destination:
+#      type: service
+#      service_name: baku_s3_streams
+#    database:
+#      service_name: baku_db
+#    params:
+#      source_pipeline_name: Customer_HTTP_Request_Import
+#      source_job_name: extract-http-logs
+#      source_schema: raw/v2
+#      destination_schema: csv
+#      max_files_per_batch: 1000
+#      max_records_per_batch: 20000000
+#      data_level: level_3
+#      input:
+#        source_type: kinesis
+#        format: protobuf
+#        message: n26.proto.app.hassium.v1.customer_http_request_pb2.CustomerHttpRequest
+#        fields:
+#          - user_agent
+#          - user_ip
+#          - user_id
+#          - user_locale
+#          - device_token
+#          - method
+#          - path
+#          - time.seconds
+#          - time.nanos
+#      output:
+#        format: csv
+#        fields:
+#            - shard_id
+#            - sequence_number
+#            - user_agent
+#            - user_ip
+#            - user_id
+#            - user_locale
+#            - device_token
+#            - method
+#            - path
+#            - time.seconds
+#            - time.nanos
+#            - batch_id
+#        delimiter: "\t"
+#        quotechar: '"'
+#        header: false
+#        encoding: utf8
+#        compression: gzip
+#        nullchar: ""
+
+
+#  create-request-table:
+#    job_type: RunSqlJob
+#    depends_on:
+#      - transform-raw-to-csv
+#    database:
+#      service_name: redshift_dwh
+#    params:
+#      sql_template_paths:
+#        - pipelines/streams/templates/customer_http_request.sql.jinja2
+#      template_variables:
+#        table_name: h_customer_http_request
+#
+#  import-to-redshift:
+#    job_type: CopyFileToRedshiftJob
+#    depends_on:
+#      - create-request-table
+#    source:
+#      service_name: baku_s3_streams
+#    database:
+#      service_name: baku_db
+#    destination:
+#      service_name: redshift_dwh
+#    params:
+#      schema_name: etl_reporting
+#      table_name: h_customer_http_request
+#      manifest_path: customer_http_request/level_3/manifest
+#      source_pipeline_name: Customer_HTTP_Request_Import
+#      source_job_name: transform-raw-to-csv
+#      copy_args:
+#        - MANIFEST
+#        - STATUPDATE ON
+#        - COMPUPDATE OFF
+#        - EMPTYASNULL
+#        - FILLRECORD
+#      copy_columns:
+#        - shard_id
+#        - sequence_number
+#        - user_agent
+#        - user_ip
+#        - user_id
+#        - user_locale
+#        - device_token
+#        - method
+#        - path
+#        - seconds
+#        - nanos
+#        - batch_id
+#      input:
+#        format: CSV
+#        delimiter: "\t"
+#        quotechar: '"'
+#        header: false
+#        encoding: UTF8
+#        compression: GZIP

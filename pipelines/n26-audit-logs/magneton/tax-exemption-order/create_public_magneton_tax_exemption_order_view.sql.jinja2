@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.magneton_tax_exemption_order CASCADE;
+
+CREATE VIEW public.magneton_tax_exemption_order AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --created,
+    --updated,
+    user_id,
+    year,
+    amount,
+    created_at,
+    status,
+    status_updated_at,
+    --currency,
+    partner_order_id,
+    etl_updated
+FROM etl_reporting.magneton_tax_exemption_order
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_tax_exemption_order OWNER TO {{ default_owner }};

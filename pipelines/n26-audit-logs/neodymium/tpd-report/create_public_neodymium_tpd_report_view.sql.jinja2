@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.neodymium_tpd_report CASCADE;
+
+CREATE VIEW public.neodymium_tpd_report AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    parent_id,
+    type,
+    --error_message,
+    created,
+    updated,
+    --created_by,
+    --updated_by,
+    etl_updated
+FROM etl_reporting.neodymium_tpd_report
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_tpd_report OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.neodymium_tpd_report TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    deedindexnumber            BIGINT,
+    ordernumber                BIGINT,
+    amount                     DECIMAL(18, 9),
+    applicationindexnumber     BIGINT,
+    loannumber                 BIGINT,
+    existing                   VARCHAR(2),
+    realestate_ofkaid          BIGINT,
+    batch_id                   VARCHAR(256) NOT NULL,
+    etl_updated                TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file            VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

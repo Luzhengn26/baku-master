@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_stages CASCADE;
+
+CREATE VIEW etl_reporting.ghr_stages AS
+SELECT
+    id,
+    organization_id,
+    name,
+    "order" AS order_of,
+    active,
+    etl_updated
+FROM etl_reporting.greenhouse_stages
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_stages OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_stages TO {{ reader }};
+{%- endfor %}

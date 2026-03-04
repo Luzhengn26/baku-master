@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.na_product_closure CASCADE;
+
+CREATE VIEW etl_reporting.na_product_closure  AS
+SELECT
+    na.audit_rev_timestamp,
+    na.audit_operation,
+
+    na.process_id,
+    na.product_type,
+    na.status,
+    na.error_message,
+    na.created,
+    na.updated,
+    na.completed,
+    na.id,
+
+    na.etl_updated
+FROM etl_reporting.natrium_product_closure AS na
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.na_product_closure OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.na_product_closure TO {{ reader }};
+{%- endfor %}

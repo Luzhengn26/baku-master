@@ -1,0 +1,32 @@
+name: customer_user_work_information
+description: Contains self-reported work information
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: user_id
+  description: This is the user ID which originates from CMD's users table, that most
+    other services use for identifying a user. Can be joined with customer_users.
+- name: country
+  description: User work country
+- name: region
+  description: User work region
+- name: ateco_code
+  description: User ATECO economic activity code
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

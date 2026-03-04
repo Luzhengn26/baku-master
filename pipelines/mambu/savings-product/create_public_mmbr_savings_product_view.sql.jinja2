@@ -1,0 +1,63 @@
+DROP VIEW IF EXISTS public.mmbr_savings_product CASCADE;
+CREATE VIEW public.mmbr_savings_product AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_savings_product_raw
+    GROUP BY encoded_key
+)
+SELECT
+    t.encoded_key,
+    t.etl_updated,
+    t.activated,
+    t.collect_interest_when_locked,
+    t.creation_date,
+    t.default_maturity_period,
+    t.default_opening_balance,
+    t.description,
+    t.for_groups,
+    t.for_individuals,
+    t.id,
+    t.interest_calculation_balance,
+    t.interest_payment_point,
+    t.interest_rate_settings_key,
+    t.interest_paid_into_account,
+    t.last_modified_date,
+    t.maturity_period_unit,
+    t.max_maturity_period,
+    t.max_opening_balance,
+    t.max_withdrawal_amount,
+    t.min_maturity_period,
+    t.min_opening_balance,
+    t.name,
+    t.product_type,
+    t.recommended_deposit_amount,
+    t.min_overdraft_interest_rate,
+    t.max_overdraft_interest_rate,
+    t.max_overdraft_limit,
+    t.allow_overdraft,
+    t.allow_arbitrary_fees,
+    t.id_generator_type,
+    t.id_pattern,
+    t.accounting_method,
+    t.dormancy_period_days,
+    t.overdraft_days_in_year,
+    t.withholding_tax_enabled,
+    t.overdraft_interest_rate_settings_key,
+    t.line_of_credit_requirement,
+    t.interest_accrued_accounting_method,
+    t.interest_days_in_year,
+    t.allow_offset,
+    t.created_etl,
+    t.updated_etl
+FROM etl_reporting.mmbr_savings_product_raw AS t
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_savings_product OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_savings_product TO {{ reader }};
+{%- endfor %}

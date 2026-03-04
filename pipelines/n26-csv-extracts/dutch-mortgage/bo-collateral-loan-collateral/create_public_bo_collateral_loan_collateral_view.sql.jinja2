@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.bo_collateral_loan_collateral CASCADE;
+
+CREATE VIEW public.bo_collateral_loan_collateral AS
+SELECT
+    vlgnr_ondrpnd,
+    kd_ondrpnd_stat,
+    --hsnr,
+    kd_lnd,
+    kd_ondrpnd,
+    nr_lnng,
+    --str,
+    wnplts,
+    --pstkd,
+    --kd_sit,
+    nm_bw_pln,
+    kd_ondrpnd_stat_oms,
+    kd_ondrpnd_oms,
+    etl_updated
+FROM etl_reporting.bo_collateral_loan_collateral
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_collateral_loan_collateral OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_collateral_loan_collateral TO {{ reader }};
+{%- endfor %}

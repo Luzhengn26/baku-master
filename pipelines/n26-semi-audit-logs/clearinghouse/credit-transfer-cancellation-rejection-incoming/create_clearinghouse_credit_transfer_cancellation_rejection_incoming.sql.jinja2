@@ -1,0 +1,51 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                VARCHAR(255),
+    amount                            DECIMAL(19,2),
+    clearerBic                        VARCHAR(255),
+    created                           BIGINT,
+    creditorBic                       VARCHAR(255),
+    creditorIban                      VARCHAR(255),
+    creditorName                      VARCHAR(255),
+    currency                          VARCHAR(255),
+    debitorBic                        VARCHAR(255),
+    debitorIban                       VARCHAR(255),
+    debitorName                       VARCHAR(255),
+    endToEndId                        VARCHAR(255),
+    fileCycleNumber                   INT,
+    fileRef                           VARCHAR(255),
+    instructingAgent                  VARCHAR(255),
+    referenceText                     VARCHAR(255),
+    settlementDate                    BIGINT,
+    submissionDateTime                BIGINT,
+    assignmentId                      VARCHAR(255),
+    cancellationRejectionId           VARCHAR(255),
+    chargesAmount                     DECIMAL(19,2),
+    msgNameId                         VARCHAR(255),
+    originalEndToEndId                VARCHAR(255),
+    originalInstructionId             VARCHAR(255),
+    originalMsgId                     VARCHAR(255),
+    originalMsgNameId                 VARCHAR(255),
+    originalTransactionId             VARCHAR(255),
+    reasonCode                        VARCHAR(255),
+    reasonExplaination                VARCHAR(255),
+    reasonExplanation                 VARCHAR(255),
+    updated                           BIGINT,
+    originalSettlementDate            VARCHAR(255),
+    expectedSubmissionDateTime        BIGINT,
+    bulkId                            VARCHAR(255),
+    debtorCountry                     CHAR(2),
+    debtorAddressLine1                VARCHAR(100),
+    debtorAddressLine2                VARCHAR(100),
+    creditorCountry                   CHAR(2),
+    creditorAddressLine1              VARCHAR(100),
+    creditorAddressLine2              VARCHAR(100),
+    originalCategoryPurposeCode       VARCHAR(200),
+
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

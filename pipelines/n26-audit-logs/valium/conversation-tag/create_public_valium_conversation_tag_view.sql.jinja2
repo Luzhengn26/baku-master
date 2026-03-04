@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.valium_conversation_tag CASCADE;
+
+CREATE VIEW public.valium_conversation_tag AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    conversation_id,
+    created,
+    updated,
+    name,
+    etl_updated
+FROM etl_reporting.valium_conversation_tag
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.valium_conversation_tag OWNER TO {{ default_owner }};

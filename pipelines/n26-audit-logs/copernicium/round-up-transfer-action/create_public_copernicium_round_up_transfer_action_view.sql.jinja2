@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.copernicium_round_up_transfer_action CASCADE;
+
+CREATE VIEW public.copernicium_round_up_transfer_action AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    rule_id,
+    source_space_id,
+    destination_space_id,
+    created,
+    updated,
+    multiplier,
+    -- source_account_id,
+    -- destination_account_id,
+    currency,
+
+    etl_updated
+FROM etl_reporting.copernicium_round_up_transfer_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.copernicium_round_up_transfer_action OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.copernicium_round_up_transfer_action TO {{ reader }};
+{%- endfor %}

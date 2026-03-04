@@ -1,0 +1,45 @@
+name: bristol_dashboard_features
+description: Dashboard features captured during Bristol standards assessment. Contains the raw feature data used to evaluate dashboard quality against standards thresholds. Each row represents a snapshot of a dashboard's characteristics at assessment time.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) for this record
+- name: created
+  description: Timestamp when this feature record was created in Bristol's database
+- name: updated
+  description: Timestamp when this feature record was last updated in Bristol's database
+- name: assessment_id
+  description: Foreign key (UUID) linking to the corresponding dashboard_assessment_results record. Used to join features with assessment outcomes.
+- name: instance
+  description: Metabase instance name (e.g., 'main', 'product', 'marketing'). Identifies which Metabase environment the dashboard belongs to.
+- name: dashboard_id
+  description: Metabase dashboard ID. The unique identifier for the dashboard within its Metabase instance.
+- name: dashboard_name
+  description: Name of the dashboard as it appears in Metabase at assessment time
+- name: dashboard_description
+  description: Dashboard description text from Metabase. Used to evaluate the description_pass standard (must have meaningful content, not just automated OpenMetadata links).
+- name: average_total_runtime
+  description: Average end-to-end runtime in seconds for the dashboard. Sum of all card runtimes. Used to evaluate runtime_pass standard. NULL if no execution data available.
+- name: max_failure_rate
+  description: Maximum error rate across all dashboard cards with >5 runs since last update. Takes the highest failure rate among qualifying cards. Used to evaluate failure_rate_pass standard. NULL if no execution data available.
+- name: max_card_count
+  description: Maximum number of cards on any single dashboard tab. Used to evaluate card_count_pass standard.
+- name: last_updated
+  description: Timestamp when the dashboard was last updated in Metabase (excludes Bristol's automated updates). Used to evaluate last_updated_pass standard.
+- name: owners
+  description: JSON array of owner email addresses or usernames from the dashboard's collection ownership. Used to evaluate ownership_pass standard (must have at least 1 owner). NULL if no owners assigned.
+- name: assessed_at
+  description: Timestamp when this assessment was performed.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

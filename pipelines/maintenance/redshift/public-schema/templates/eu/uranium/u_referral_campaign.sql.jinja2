@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.u_referral_campaign CASCADE;
+
+CREATE VIEW public.u_referral_campaign  AS
+SELECT
+    id,
+    tnc_country,
+    referrer_reward_amount,
+    referee_reward_amount,
+    content_id,
+    created,
+    updated,
+    valid_from,
+    valid_until
+FROM etl_reporting.u_referral_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_referral_campaign OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_referral_campaign TO {{ reader }};
+{%- endfor %}

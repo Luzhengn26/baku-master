@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.uranium_referral_campaign_override CASCADE;
+
+CREATE VIEW public.uranium_referral_campaign_override AS
+SELECT
+    user_id,
+    referral_campaign_id,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_referral_campaign_override
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_referral_campaign_override OWNER TO {{ default_owner }};

@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }};
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    removed,
+    user_id,
+    user_created,
+    created,
+    updated,
+    account_type,
+    terms_accepted,
+    access_token,
+    refresh_token,
+    expire_time,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }};

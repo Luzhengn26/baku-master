@@ -1,0 +1,42 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    company_id                                  VARCHAR(40),
+    company_name                                VARCHAR(200),
+    active                                      VARCHAR(3),
+    availability_date                           DATE,
+    subtype                                     VARCHAR(40),
+    currency                                    VARCHAR(3),
+    primary_address                             VARCHAR(200),
+    primary_email_address                       VARCHAR(90),
+    worktag_type_id                             VARCHAR(40),
+    worktag_type_name                           VARCHAR(200),
+    account_set_code                            VARCHAR(40),
+    account_set_name                            VARCHAR(200),
+    level_01_company_hierarchy_id               VARCHAR(40),
+    level_01_company_hierarchy_name             VARCHAR(200),
+    level_02_company_hierarchy_id               VARCHAR(40),
+    level_02_company_hierarchy_name             VARCHAR(200),
+    level_03_company_hierarchy_id               VARCHAR(40),
+    level_03_company_hierarchy_name             VARCHAR(200),
+    level_04_company_hierarchy_id               VARCHAR(40),
+    level_04_company_hierarchy_name             VARCHAR(200),
+    level_05_company_hierarchy_id               VARCHAR(40),
+    level_05_company_hierarchy_name             VARCHAR(200),
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                             VARCHAR(256),
+    etl_updated                                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

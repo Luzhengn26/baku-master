@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.vinyl_product_accounting_rules CASCADE;
+
+CREATE VIEW public.vinyl_product_accounting_rules AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    configuration_id,
+    created,
+    updated,
+    product_id,
+    accounting_rules_data,
+    etl_updated
+FROM etl_reporting.vinyl_product_accounting_rules
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_product_accounting_rules OWNER TO {{ default_owner }};

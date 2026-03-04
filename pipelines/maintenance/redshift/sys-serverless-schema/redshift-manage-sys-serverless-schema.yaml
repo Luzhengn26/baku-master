@@ -1,0 +1,28 @@
+name: Manage_Sys_Serverless_Schema
+schedule: "22 2 * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Reschedule
+  - Maintenance
+description: Create admin views in Redshift (source https://github.com/awslabs/amazon-redshift-utils/tree/master/src/AdminViews).
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 214Mi
+jobs:
+  create-views:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/sys_serverless_usage.sql.jinja2
+        - templates/sys_query_detail.sql.jinja2
+        - templates/sys_query_history.sql.jinja2
+        - templates/sys_query_text.sql.jinja2
+        - templates/sys_users.sql.jinja2
+        - templates/endpoint_version_history.sql.jinja2

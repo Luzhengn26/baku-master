@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.sf_callback_attempt_history CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.sf_callback_attempt_history AS
+SELECT
+    'This object is deprecated and will be removed on 2022-12-31. Please change your scripts to point to etl_reporting.salesforce_callbackattempt__history. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS warning,
+    etl_updated,
+    created_by_id,
+    created_date,
+    field,
+    id,
+    is_deleted,
+    new_value,
+    old_value,
+    parent_id
+FROM etl_reporting.salesforce_callbackattempt__history
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_callback_attempt_history OWNER TO {{ default_owner }};

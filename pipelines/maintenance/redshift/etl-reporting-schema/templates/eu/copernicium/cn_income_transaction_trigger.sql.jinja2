@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS etl_reporting.cn_income_transaction_trigger CASCADE;
+
+CREATE VIEW etl_reporting.cn_income_transaction_trigger  AS
+SELECT
+    cn.audit_rev_timestamp,
+    cn.audit_operation,
+
+    cn.rule_id,
+    cn.amount_threshold,
+    cn.created,
+    cn.updated,
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_income_transaction_trigger AS cn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cn_income_transaction_trigger OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cn_income_transaction_trigger TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,47 @@
+name: casein_investment_plan_execution
+description: This table represents the execution done for the active investment plans
+  on a frequent basis. Frequency depends on the frequency in `casein_investment_plan.frequency`
+  - Initially investment_plan_execution is created with status `CREATED` - On successful
+  submission of order to Magneton, the status would be updated as `PROCESSING` - Once
+  the Order is executed successfully at Magenton (Upvest), the status is moved to
+  `SUCCESSFUL` - If there was some issue with the order submission (insufficient balance
+  or ineligible) or order failed at Magneton, then the status would be updated as
+  `FAILED`
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier represents Investment Plan execution
+- name: year_month
+  description: In what month the execution was done (to control what partition we
+    should look into)
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: plan_id
+  description: Investment Plan Id
+- name: order_id
+  description: This column refers to id of magneton.order
+- name: cash_amount
+  description: The investment amount for the each execution
+- name: status
+  description: Current status of the investment plan execution (CREATED/PROCESSING/FAILED/SUCCESSFUL)
+- name: plan_execution_date
+  description: Date when the investment plan was executed
+- name: amount
+  description: The investment amount for the each execution
+- name: amount_type
+  description: This defines the type of asset class, could be FIAT or other
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

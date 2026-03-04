@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.gsheets_gouda_securitised_portfolio_list CASCADE;
+
+CREATE VIEW public.gsheets_gouda_securitised_portfolio_list AS
+SELECT
+    report_date,
+    loan_identifier_ss,
+    etl_updated
+FROM etl_reporting.gsheets_gouda_securitised_portfolio_list
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_gouda_securitised_portfolio_list OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_gouda_securitised_portfolio_list TO {{ reader }};
+{% endfor %}

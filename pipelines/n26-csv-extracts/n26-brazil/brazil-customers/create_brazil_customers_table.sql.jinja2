@@ -1,0 +1,34 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    reporting_date            DATE NOT NULL,
+    user_id                   BIGINT NOT NULL,
+    account_type              VARCHAR(256) NOT NULL,
+    user_creation_date        TIMESTAMP NOT NULL,
+    first_name                VARCHAR(256) NOT NULL,
+    last_name                 VARCHAR(256) NOT NULL,
+    country_iso_2             VARCHAR(2) NOT NULL,
+    country_iso_3             VARCHAR(3) NOT NULL,
+    post_code                 VARCHAR(10) NOT NULL,
+    city                      VARCHAR(100) NOT NULL,
+    street                    VARCHAR(100) NOT NULL,
+    house_number              VARCHAR(100),
+    birth_date                DATE NOT NULL,
+    etl_updated_br            TIMESTAMP,
+    batch_id                  VARCHAR(256) NOT NULL,
+    etl_source_file           VARCHAR(256),
+    etl_updated               TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

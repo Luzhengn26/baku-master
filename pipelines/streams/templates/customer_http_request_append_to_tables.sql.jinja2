@@ -1,0 +1,104 @@
+/*
+    Lock landing table to prevent the table being loaded by import job
+    => It's an edge case when the pipeline is still running evem past its lock timeout,
+    is possibly killed however the query has already been submitted to Redshift
+*/
+LOCK {{ schema_name }}.{{ staging_table_name }};
+
+/* Insert from staging to user_id sorted table */
+INSERT INTO {{ schema_name }}.{{ user_id_sorted_table_name }} (
+    user_agent,
+    user_ip,
+    user_id,
+    user_locale,
+    device_token,
+    method,
+    path,
+    seconds,
+    userlocation_city_name,
+    userlocation_country_name,
+    userlocation_country_code,
+    etl_updated,
+    batch_id
+)
+SELECT
+    user_agent,
+    user_ip,
+    user_id,
+    user_locale,
+    device_token,
+    method,
+    path,
+    seconds,
+    userlocation_city_name,
+    userlocation_country_name,
+    userlocation_country_code,
+    etl_updated,
+    batch_id
+FROM {{ schema_name }}.{{ staging_table_name }};
+
+
+/* Insert from staging to seconds sorted table (the original implementation) */
+INSERT INTO {{ schema_name }}.{{ seconds_sorted_table_name }} (
+    shard_id,
+    sequence_number,
+    user_agent,
+    user_ip,
+    user_id,
+    user_locale,
+    device_token,
+    method,
+    path,
+    seconds,
+    nanos,
+    android_fingerprint,
+    batch_id,
+    etl_updated,
+    userlocation_city_name,
+    userlocation_country_name,
+    userlocation_country_code,
+    userlocation_latitude,
+    userlocation_longitude,
+    connection_network,
+    connection_type,
+    isp_network,
+    isp_name,
+    isp_organization,
+    isp_autonomous_system_number,
+    isp_autonomous_system_org,
+    isp_mobile_country_code,
+    isp_mobile_network_code
+)
+SELECT
+    shard_id,
+    sequence_number,
+    user_agent,
+    user_ip,
+    user_id,
+    user_locale,
+    device_token,
+    method,
+    path,
+    seconds,
+    nanos,
+    android_fingerprint,
+    batch_id,
+    etl_updated,
+    userlocation_city_name,
+    userlocation_country_name,
+    userlocation_country_code,
+    userlocation_latitude,
+    userlocation_longitude,
+    connection_network,
+    connection_type,
+    isp_network,
+    isp_name,
+    isp_organization,
+    isp_autonomous_system_number,
+    isp_autonomous_system_org,
+    isp_mobile_country_code,
+    isp_mobile_network_code
+FROM {{ schema_name }}.{{ staging_table_name }};
+
+
+TRUNCATE TABLE {{ schema_name }}.{{ staging_table_name }};

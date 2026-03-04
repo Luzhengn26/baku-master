@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.adrenaline_reverification_process CASCADE;
+
+CREATE VIEW public.adrenaline_reverification_process AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    state,
+    process_started,
+    created,
+    updated,
+    notification_sent,
+    user_answer_id,
+    account_seized,
+    account_unseized,
+    type,
+    boit22_module_state,
+    tps_block_added_at,
+    tps_block_ids,
+    -- last_updated_by,
+    process_completed,
+    -- kyc_status_reset_at,
+    etl_updated
+FROM etl_reporting.adrenaline_reverification_process
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.adrenaline_reverification_process OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.adrenaline_reverification_process TO {{ reader }};
+{%- endfor %}

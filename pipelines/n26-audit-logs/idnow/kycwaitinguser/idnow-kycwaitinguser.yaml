@@ -1,0 +1,164 @@
+name: Idnow_Kycwaitinguser
+schedule: 8-59/30 * * * *
+owner:
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Idnow
+description: Extract audit logs from Idnow and filter data from the "kycwaitinguser" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 470m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Idnow_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)kycwaitinguser(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.language
+        - row_data.notification_counter
+        - row_data.utc_difference
+        - row_data.last_notified
+        - row_data.user_id
+        - row_data.created
+        - row_data.updated
+        - row_data.remind_from
+        - row_data.remind_to
+        - row_data.reminder_time
+        - row_data.sorry_notification_counter
+        - row_data.company_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_idnow_kycwaitinguser_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: idnow_kycwaitinguser_audit_log
+        view_schema: etl_reporting
+        view_name: idnow_kycwaitinguser
+        source_primary_keys: ['id']
+        sortkeys: ['id', 'audit_rev_timestamp']
+        distkey: id
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: idnow_kycwaitinguser_audit_log
+      manifest_path: rdbms/Idnow_Kycwaitinguser/import-to-redshift/manifest
+      source_pipeline_name: Idnow_Kycwaitinguser
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - language
+      - notification_counter
+      - utc_difference
+      - last_notified
+      - user_id
+      - created
+      - updated
+      - remind_from
+      - remind_to
+      - reminder_time
+      - sorry_notification_counter
+      - company_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_idnow_kycwaitinguser_view.sql.jinja2

@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.pt_stripe_fee CASCADE;
+
+CREATE VIEW etl_reporting.pt_stripe_fee  AS
+SELECT
+    pt.audit_rev_timestamp,
+    pt.audit_operation,
+
+    pt.id,
+    pt.amount,
+    pt.currency,
+    pt.type,
+    pt.payment_intent_id,
+    pt.balance_tx_id,
+    pt.balance_tx_type,
+    pt.created,
+    pt.updated,
+
+    pt.etl_updated
+FROM etl_reporting.platinum_stripe_fee AS pt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pt_stripe_fee OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pt_stripe_fee TO {{ reader }};
+{%- endfor %}

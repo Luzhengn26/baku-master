@@ -1,0 +1,60 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    key                         VARCHAR(36),
+    freq                        VARCHAR(36),
+    ref_area                    VARCHAR(36),
+    currency                    VARCHAR(36),
+    provider_fm                 VARCHAR(36),
+    instrument_fm               VARCHAR(36),
+    provider_fm_id              VARCHAR(36),
+    data_type_fm                VARCHAR(36),
+    time_period                 VARCHAR(36),
+    obs_value                   NUMERIC(32, 16),
+    obs_status                  VARCHAR(36),
+    obs_conf                    VARCHAR(36),
+    obs_pre_break               VARCHAR(36),
+    obs_com                     VARCHAR(36),
+    time_format                 VARCHAR(36),
+    breaks                      VARCHAR(36),
+    collection                  VARCHAR(36),
+    compiling_org               VARCHAR(36),
+    diss_org                    VARCHAR(36),
+    dom_ser_ids                 VARCHAR(36),
+    fm_contract_time            VARCHAR(36),
+    fm_coupon_rate              VARCHAR(36),
+    fm_identifier               VARCHAR(36),
+    fm_lot_size                 VARCHAR(36),
+    fm_maturity                 VARCHAR(36),
+    fm_outs_amount              VARCHAR(36),
+    fm_put_call                 VARCHAR(36),
+    fm_strike_price             VARCHAR(36),
+    publ_mu                     VARCHAR(36),
+    publ_public                 VARCHAR(36),
+    unit_index_base             VARCHAR(36),
+    compilation                 VARCHAR(36),
+    coverage                    VARCHAR(36),
+    decimals                    VARCHAR(36),
+    source_agency               VARCHAR(36),
+    source_pub                  VARCHAR(36),
+    title                       VARCHAR(256),
+    title_compl                 VARCHAR(1000),
+    unit                        VARCHAR(36),
+    unit_mult                   INTEGER,
+    batch_id                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file             VARCHAR(256),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

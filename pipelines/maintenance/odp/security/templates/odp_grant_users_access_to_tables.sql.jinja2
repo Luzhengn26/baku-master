@@ -1,0 +1,5 @@
+{% for table_name in tables %}
+{% set list_ = table_name.split('.') %}
+GRANT USAGE ON SCHEMA {{ list_[0] }} TO {{ user_name }};
+GRANT SELECT ON {{ list_[0] }}.{{ list_[1] }} TO {{ user_name }};
+{%- endfor %}

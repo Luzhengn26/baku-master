@@ -1,0 +1,56 @@
+name: wolframium_space_user
+description: This table contains information about the users of N26 and their status
+  in relation to spaces.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier for any user that has signed up for a N26 account.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: is_tnc_notified
+  description: (true, false)
+- name: display_name
+  description: Concatenated first and last name of the user.
+- name: is_protected_account_user
+  description: Germany only. If the account falls under the debtor protection - see
+    de.tech26.protectedaccounts service.
+- name: product_configuration
+  description: Spaces related membership tier configuration - JSON that defines how
+    many spaces one can create/own or be part of, if one can add an external ID to
+    a space (IBAN) and other new features that depend on membership tier.
+- name: last_seen_space_creation_tnc_version
+  description: There are more versions of Spaces T&Cs. Currently, V1, V2. We store
+    the last accepted version.
+- name: free_trial_start_date
+  description: The start date of free trial.
+- name: free_trial_end_date
+  description: The end date of free trial.
+- name: tnc_country
+  description: TNC country.
+- name: free_trial_product_configuration
+  description: Optional - only set during the Spaces free trial which is now discontinued.
+    Defines Spaces product configuration - number of spaces one can own, how many
+    one can join, how many people to share a space with etc. - for the duration of
+    the trial.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: legal_entity
+  description: Legal entity region.
+- name: space_image_card_design
+  description: Space image URL that corresponds to "the best" card a user has (e.g.
+    when a user has silver metal it is an image for silver metal card).
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

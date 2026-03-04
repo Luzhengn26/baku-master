@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.bo_arrears_payment_arrangement CASCADE;
+
+CREATE VIEW public.bo_arrears_payment_arrangement AS
+SELECT
+    nr_lnng,
+    vlgnr_betrglng,
+    dtm_ing_betrglng,
+    dtm_eind_betrglng,
+    kdn_betrglng,
+    nr_lnngdl,
+    bedr_betrglng,
+    aantl_betrglng,
+    frekw_betrglng,
+    kdn_betrglng_oms,
+    etl_updated
+FROM etl_reporting.bo_arrears_payment_arrangement
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_arrears_payment_arrangement OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_arrears_payment_arrangement TO {{ reader }};
+{%- endfor %}

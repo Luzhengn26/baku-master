@@ -1,0 +1,49 @@
+INSERT INTO ods.teleport_client_disconnect (
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+    addr_local,
+    addr_remote,
+    cluster_name,
+    ei,
+    code,
+    reason,
+    login,
+    server_id,
+    uid,
+    "time", -- noqa: RF06
+    event,
+    event_type,
+    event_namespace,
+    created_at
+)
+SELECT
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    TRIM(json_message.sid::VARCHAR) AS session_id,
+    json_message.time::DATE AS created_at_date,
+    TRIM(json_message."addr.local"::VARCHAR) AS addr_local, -- noqa: RF05
+    TRIM(json_message."addr.remote"::VARCHAR) AS addr_remote, -- noqa: RF05
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.code::VARCHAR) AS code,
+    TRIM(json_message.reason::VARCHAR) AS reason,
+    TRIM(json_message.login::VARCHAR) AS login,
+    TRIM(json_message.server_id::VARCHAR) AS server_id,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    json_message.time::TIMESTAMP AS time,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.event::VARCHAR) AS event_type,
+    TRIM(json_message.namespace::VARCHAR) AS event_namespace,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm  -- array unnesting
+) AS sq
+WHERE json_message.event = 'client.disconnect';

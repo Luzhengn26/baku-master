@@ -1,0 +1,37 @@
+name: neodymium_system_action_log
+description: Contains information regarding the actions performed automatically by
+  the system.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in the table
+- name: affected_entity
+  description: Which entity effected by this action. JSONB column contains id and
+    type
+- name: metadata
+  description: Additional data associated to the specific action
+- name: process
+  description: Process name that triggered the action
+- name: type
+  description: Action type of automated task
+- name: metadata_visibility
+  description: Helps identify the visibility of metadata as private or public.
+- name: source
+  description: Which action is affected. JSONB column contains id and type
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

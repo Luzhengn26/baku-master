@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.tc_open_banking_request CASCADE;
+CREATE VIEW public.tc_open_banking_request AS
+SELECT
+    etl_updated,
+    type,
+    interface,
+    user_id,
+    tpp_name,
+    tpp_role,
+    seconds,
+    nanos,
+    status_code,
+    error_message,
+    request_id,
+    shard_id,
+    sequence_number
+FROM etl_reporting.tc_open_banking_request
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tc_open_banking_request OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.tc_open_banking_request TO {{ reader }};
+{% endfor %}

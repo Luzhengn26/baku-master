@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.w_invitation CASCADE;
+
+CREATE VIEW public.w_invitation  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to wolframium_invitation.' AS _WARNING,
+    wolf.audit_rev_timestamp,
+    wolf.audit_operation,
+
+    wolf.id::VARCHAR(64),
+    wolf.created::TIMESTAMP WITHOUT TIME ZONE,
+    wolf.updated::TIMESTAMP WITHOUT TIME ZONE,
+    wolf.owner_certification_id::VARCHAR(64),
+    wolf.invitee_certification_id::VARCHAR(64),
+    wolf.invitee_user_id AS user_id,
+    cmd_user.user_created,
+    wolf.space_id::VARCHAR(64),
+    wolf.status::VARCHAR(128),
+    wolf.alias_type::VARCHAR(128),
+
+    wolf.etl_updated
+FROM etl_reporting.wolframium_invitation AS wolf
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON wolf.invitee_user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.w_invitation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.w_invitation TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.bo_loan_mutation_loan CASCADE;
+
+CREATE VIEW public.bo_loan_mutation_loan AS
+SELECT
+    vlgnr_opdrcht,
+    nr_lnng,
+    dtm_ing_effktr,
+    bedr_tot,
+    ind_betlng_verwrkt,
+    nr_vrwrde,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.bo_loan_mutation_loan
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_loan_mutation_loan OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_loan_mutation_loan TO {{ reader }};
+{%- endfor %}

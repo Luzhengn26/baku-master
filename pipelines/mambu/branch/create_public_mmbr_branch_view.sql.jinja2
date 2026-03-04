@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.mmbr_branch CASCADE;
+CREATE VIEW public.mmbr_branch AS
+SELECT
+    etl_updated,
+    encoded_key,
+    creation_date,
+    id,
+    last_modified_date,
+    name,
+    state,
+    updated_etl
+FROM etl_reporting.mmbr_branch
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_branch OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_branch TO {{ reader }};
+{%- endfor %}

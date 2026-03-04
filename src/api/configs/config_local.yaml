@@ -1,0 +1,23 @@
+service_name: baku_api
+
+environment: local
+region: local
+aws_region: local
+domain: local
+db_host_addr: baku_db
+
+elk_addr: 127.0.0.1:5000
+log_dir: /var/log/baku
+log_level: INFO
+
+services:
+  baku_db:
+    type: db
+    host: dwh_realtime
+    dbname: baku
+    driver: PostgreSQL
+    default_owner: data_admin
+    secret:
+      keys_mapping:
+        user_key: BAKU_DB_USER
+        password_key: BAKU_DB_PASSWORD

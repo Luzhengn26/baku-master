@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.dopamine_retention_benefit_file_reference CASCADE;
+
+CREATE VIEW public.dopamine_retention_benefit_file_reference AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    --file_name,
+    received_at,
+    --operation_code,
+    --debtor_reference,
+    file_sent_at,
+    order_emitting_at,
+    --debtor_account_nrbe,
+    --debtor_account_branch,
+    --debtor_account_number,
+    --debtor_account_control_digit_charge,
+    --debtor_name,
+    --debtor_address,
+    --debtor_place,
+    int_total_amount,
+    dec_total_amount,
+    total_payment_records,
+    total_records,
+    --checksum,
+    unpaid_report_date,
+    execution_date,
+    etl_updated
+FROM etl_reporting.dopamine_retention_benefit_file_reference
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dopamine_retention_benefit_file_reference OWNER TO {{ default_owner }};

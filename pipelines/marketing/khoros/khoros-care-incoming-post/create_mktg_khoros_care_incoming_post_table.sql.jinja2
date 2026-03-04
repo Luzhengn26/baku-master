@@ -1,0 +1,94 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    conversation_id                         BIGINT,
+    conversation_work_queue                 VARCHAR(64),
+    conversation_priority                   BIGINT,
+    post_provider                           VARCHAR(32),
+    external_post_id                        VARCHAR(256),
+    date_post_published                     TIMESTAMPTZ,
+    date_post_received                      TIMESTAMPTZ,
+    author_handle                           VARCHAR(256),
+    external_author_handle_id               VARCHAR(64),
+    author_uuid                             VARCHAR(64),
+    all_author_tags                         VARCHAR(512),
+    author_auto_tag_tags                    VARCHAR(512),
+    author_manual_tag_tags                  VARCHAR(512),
+    post_type                               VARCHAR(64),
+    post_content                            VARCHAR(16384),
+    post_order                              BIGINT,
+    post_language                           VARCHAR(64),
+    post_location                           VARCHAR(256),
+    post_sentiment                          VARCHAR(32),
+    all_post_tags                           VARCHAR(512),
+    lsw_conversation_link                   VARCHAR(128),
+    received_during_business_hours          BOOLEAN,
+    post_source_tag                         VARCHAR(256),
+    post_permalink                          VARCHAR(256),
+    auto_tag_num_tags                       BIGINT,
+    auto_tag_tags                           VARCHAR(1024),
+    manual_tag_num_tags                     BIGINT,
+    manual_tag_tags                         VARCHAR(1024),
+    unique_id                               BIGINT,
+    work_queue_at_time_of_event             VARCHAR(64),
+    batch_id                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                         VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    conversation_id,
+    conversation_work_queue,
+    conversation_priority,
+    post_provider,
+    external_post_id,
+    date_post_published,
+    date_post_received,
+    author_handle,
+    external_author_handle_id,
+    author_uuid,
+    all_author_tags,
+    author_auto_tag_tags,
+    author_manual_tag_tags,
+    post_type,
+    post_content,
+    post_order,
+    post_language,
+    post_location,
+    post_sentiment,
+    all_post_tags,
+    lsw_conversation_link,
+    received_during_business_hours,
+    post_source_tag,
+    post_permalink,
+    auto_tag_num_tags,
+    auto_tag_tags,
+    manual_tag_num_tags,
+    manual_tag_tags,
+    unique_id,
+    work_queue_at_time_of_event,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 38, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_from_dt,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 52, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_to_dt,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

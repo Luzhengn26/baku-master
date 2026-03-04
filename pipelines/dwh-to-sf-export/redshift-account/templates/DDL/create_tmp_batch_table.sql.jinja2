@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS salesforce_exports.tmp_{{ tmp_batch_table }} (
+    user_id                               text NOT NULL,
+    UserID__c                             text NOT NULL,
+    UserID__pc                            text NOT NULL,
+    FirstName                             text NOT NULL,
+    Lastname                              text NOT NULL,
+    Gender__pc                            text NULL,
+    Salutation                            text NULL,
+    PersonBirthdate                       text NULL,
+    birthPlace__pc                        text NULL,
+    PersonMobilephone                     text NULL,
+    Phone                                 text NULL,
+    nationality__pc                       text NOT NULL,
+    PersonEmail                           text NULL,
+    accountCreatedDateTime__pc            text NOT NULL,
+    Account_Closed__pc                    text NOT NULL,
+    cardActivatedDateTime__pc             text NOT NULL,
+    language__pc                          text NOT NULL,
+    Newsletter_OptIn__pc                  text NOT NULL,
+    PersonMailingPostalCode               text NOT NULL,
+    PersonMailingCity                     text NOT NULL,
+    PersonMailingStreet                   text NOT NULL,
+    country__pc                           text NULL,
+    PersonMailingCountry                  text NOT NULL,
+    TC_country__pc                        text NOT NULL,
+    Device__pc                            text NOT NULL,
+    OS__pc                                text NOT NULL,
+    App_Version__pc                       text NOT NULL,
+    Shadow_id__pc                         text NOT NULL,
+    Landing_Page__pc                      text NOT NULL,
+    hashed_email__pc                      text NOT NULL,
+    monetary_incentive_activated__pc      text NOT NULL,
+    emailVerifiedDateTime__pc             text NOT NULL
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_batch_table }} OWNER TO {{ default_owner }};

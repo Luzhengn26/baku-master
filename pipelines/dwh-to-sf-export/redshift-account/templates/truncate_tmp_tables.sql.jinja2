@@ -1,0 +1,3 @@
+{% for table in tmp_tables %}
+TRUNCATE salesforce_exports.tmp_{{ table }};
+{%- endfor %}

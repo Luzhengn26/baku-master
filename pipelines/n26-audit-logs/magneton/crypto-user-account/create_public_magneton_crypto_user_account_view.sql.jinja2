@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.magneton_crypto_user_account CASCADE;
+
+CREATE VIEW public.magneton_crypto_user_account AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    account_status,
+    partner_user_id,
+    created,
+    updated,
+    submitted_date,
+    verified_date,
+    blocked_date,
+    blacklisted_date,
+    account_level_id,
+    account_level_key,
+    account_purpose
+FROM etl_reporting.magneton_crypto_user_account
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_crypto_user_account OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.magneton_crypto_user_account TO {{ reader }};
+{%- endfor %}

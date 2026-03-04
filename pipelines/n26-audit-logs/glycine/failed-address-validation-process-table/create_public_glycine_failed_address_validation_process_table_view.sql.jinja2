@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.glycine_failed_address_validation_process_table CASCADE;
+
+CREATE VIEW public.glycine_failed_address_validation_process_table AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --submitted_address,
+    --validationResponse,
+    created,
+    updated,
+    user_id,
+    validation_errors,
+    entry_point,
+    etl_updated
+FROM etl_reporting.glycine_failed_address_validation_process_table
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.glycine_failed_address_validation_process_table OWNER TO {{ default_owner }};

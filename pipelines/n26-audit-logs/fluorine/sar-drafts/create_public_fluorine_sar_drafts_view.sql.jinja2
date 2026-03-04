@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.fluorine_sar_drafts CASCADE;
+
+CREATE VIEW public.fluorine_sar_drafts AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    salesforce_case_id,
+    created,
+    updated,
+    status,
+    --thoth_response,
+    --review,
+    --comment,
+    submitted,
+    --agent_response,
+    --request_payload,
+    etl_updated
+FROM etl_reporting.fluorine_sar_drafts
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fluorine_sar_drafts OWNER TO {{ default_owner }};

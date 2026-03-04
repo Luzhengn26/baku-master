@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.wolframium_space CASCADE;
+
+CREATE VIEW public.wolframium_space AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    account_id,
+    --space_name,
+    image_id,
+    is_primary,
+    status,
+    time_bucket,
+    is_locked,
+    --external_id,
+    external_id_type,
+    --is_card_attached,
+    --is_event_published,
+    --account_type,
+    --legal_entity,
+    --closure_time,
+    --closure_reason,
+    --account_purpose,
+    --preferred_account,
+    --technical_overdraft_account_id,
+    --ownership_type,
+    product_id,
+    parent_account_id,
+    external_id_state,
+    etl_updated
+FROM etl_reporting.wolframium_space
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wolframium_space OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.wolframium_space TO {{ reader }};
+{%- endfor %}

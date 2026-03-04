@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE OR REPLACE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH last_update AS (
+    SELECT {{ source_primary_keys | join(', ') }}, MAX(audit_rev_timestamp) AS latest_update
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY {{ source_primary_keys | join(', ') }}
+)
+{% if truncate %},
+last_truncate AS (
+    SELECT COALESCE(MAX(audit_rev_timestamp), '2010-01-01' :: TIMESTAMP) AS audit_rev_timestamp
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    WHERE audit_operation = 'T'
+)
+{% endif %}
+SELECT t.*
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} AS t
+INNER JOIN last_update AS u
+    USING ({{ source_primary_keys | join(', ') }})
+WHERE
+    t.audit_operation != 'D'
+    AND u.latest_update = t.audit_rev_timestamp
+{% if truncate %}
+AND t.audit_rev_timestamp > (SELECT audit_rev_timestamp FROM last_truncate)
+{% endif %}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

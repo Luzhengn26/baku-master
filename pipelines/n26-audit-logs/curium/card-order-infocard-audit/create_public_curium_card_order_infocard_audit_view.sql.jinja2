@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.curium_card_order_infocard_audit CASCADE;
+
+CREATE VIEW public.curium_card_order_infocard_audit AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    created,
+    updated,
+    id,
+    card_order_schedule_id,
+    type,
+    template_id,
+    sent_on,
+    dismissed_on,
+    valid_from,
+
+    etl_updated
+FROM etl_reporting.curium_card_order_infocard_audit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.curium_card_order_infocard_audit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.curium_card_order_infocard_audit TO {{ reader }};
+{%- endfor %}

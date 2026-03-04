@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.pt_pending_top_up CASCADE;
+
+CREATE VIEW public.pt_pending_top_up  AS
+SELECT
+    pt.audit_rev_timestamp,
+    pt.audit_operation,
+
+    pt.id,
+    pt.created,
+    pt.updated,
+    pt.account_id::VARCHAR(256),
+    pt.stripe_id,
+    pt.user_id::VARCHAR(256),
+    pt.amount::NUMERIC(19, 2),
+    pt.currency,
+    pt.locale,
+    pt.payment_method,
+
+    pt.etl_updated
+FROM etl_reporting.platinum_pending_top_up AS pt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.pt_pending_top_up OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.pt_pending_top_up TO {{ reader }};
+{%- endfor %}

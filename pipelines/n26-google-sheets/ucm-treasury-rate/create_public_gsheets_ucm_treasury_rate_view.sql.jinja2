@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.gsheets_ucm_treasury_rate CASCADE;
+
+CREATE VIEW public.gsheets_ucm_treasury_rate AS
+SELECT
+    date,
+    ecb_cash,
+    total_assets,
+    ecb_cash_percentage,
+    ecb_cash_source,
+    quadrennial_swap_rate,
+    quadrennial_swap_rate_source,
+    etl_updated
+FROM etl_reporting.gsheets_ucm_treasury_rate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_ucm_treasury_rate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_ucm_treasury_rate TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_ucm_treasury_rate
+ORDER BY 1 LIMIT 0;

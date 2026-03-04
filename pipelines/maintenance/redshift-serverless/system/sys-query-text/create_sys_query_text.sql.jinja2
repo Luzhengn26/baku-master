@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS sys.sys_query_text (
+    user_id        INTEGER,
+    query_id       BIGINT,
+    transaction_id BIGINT,
+    session_id     INTEGER,
+    start_time     TIMESTAMP WITHOUT TIME ZONE,
+    sequence       INTEGER,
+    text           VARCHAR(4000),
+    cluster_name   VARCHAR(10) {{ '' if default_cluster_name| default(none) is none else "DEFAULT '" ~ default_cluster_name ~ "'" }}
+)
+DISTKEY (query_id)
+SORTKEY (cluster_name, query_id, start_time)
+ENCODE AUTO;
+
+ALTER TABLE sys.sys_query_text OWNER TO {{ default_owner }};

@@ -1,0 +1,81 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    collection_id              VARCHAR(40),
+    status                     VARCHAR(256),
+    merchant                   VARCHAR(256),
+    account_number             VARCHAR(256),
+    account_type               VARCHAR(256),
+    user_id                    VARCHAR(64),
+    card_order_date            DATE,
+    card_activation_date       DATE,
+    reason                     VARCHAR(256),
+    currency                   VARCHAR(3),
+    total_amount_due           NUMERIC(12, 2),
+    interest_rate              NUMERIC(4, 2),
+    contract_date_account      DATE,
+    contract_date_product      DATE,
+    arrears_start_date         DATE,
+    termination_date           DATE,
+    gender                     VARCHAR(10),
+    last_name                  VARCHAR(256),
+    first_name                 VARCHAR(256),
+    birth_date                 DATE,
+    addr_street                VARCHAR(256),
+    addr_country               VARCHAR(256),
+    addr_zip                   VARCHAR(256),
+    addr_city                  VARCHAR(256),
+    mobile_phone_nr            VARCHAR(256),
+    email_address              VARCHAR(256),
+    insolvency_status          VARCHAR(256),
+    mobile_phone               VARCHAR(256),
+    date_mobile                DATE,
+    subscription               VARCHAR(256),
+    overdraft_fees             NUMERIC(12, 2),
+    cash26_fees                NUMERIC(12, 2),
+    ddr_fees                   NUMERIC(12, 2),
+    express_card_reorder_fees  NUMERIC(12, 2),
+    fairuse_fees               NUMERIC(12, 2),
+    fxatm_fees                 NUMERIC(12, 2),
+    n26_smart_fees             NUMERIC(12, 2),
+    n26_you_fees               NUMERIC(12, 2),
+    n26_metal_fees             NUMERIC(12, 2),
+    n26_business_smart_fees    NUMERIC(12, 2),
+    n26_business_you_fees      NUMERIC(12, 2),
+    n26_business_metal_fees    NUMERIC(12, 2),
+    flex_fees                  NUMERIC(12, 2),
+    dunningnotifs_fees         NUMERIC(12, 2),
+    amount_overdraft_cancelled NUMERIC(12, 2),
+    amount_miscellaneous       NUMERIC(12, 2),
+    created_at                 TIMESTAMPTZ,
+    updated_at                 TIMESTAMPTZ,
+    created                    TIMESTAMPTZ,
+    updated                    TIMESTAMPTZ,
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+{% endfor %}

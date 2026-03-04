@@ -1,0 +1,38 @@
+name: Test_PostgreSQL_Copy
+description: Pipeline to import a CSV from S3 to docker PG DWH
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  import-to-postgres:
+    job_type: CopyFileToPostgresqlJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3
+    database:
+      service_name: baku_db
+    destination:
+      service_name: aurora_odp
+    params:
+      schema_name: public
+      table_name: copy_table_append
+      source_pipeline_name: Some_Test_Pipeline
+      source_job_name: some-job
+      max_records_per_batch: 200000
+      write_mode: append
+      copy_columns:
+        - id
+        - field_1
+        - field_2
+        - updated
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

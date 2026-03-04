@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.tourmaline_outgoing_payment_failure_reason CASCADE;
+
+CREATE VIEW public.tourmaline_outgoing_payment_failure_reason AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    failure_reason_name,
+    etl_updated
+FROM etl_reporting.tourmaline_outgoing_payment_failure_reason
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tourmaline_outgoing_payment_failure_reason OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tourmaline_outgoing_payment_failure_reason TO {{ reader }};
+{%- endfor %}

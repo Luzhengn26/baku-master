@@ -1,0 +1,33 @@
+name: Manage_Metabase_Marketing_User_Permissions
+schedule: 0 * * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Maintenance
+- Permissions
+- Marketing
+- type:security
+- team:datagovernance
+- jira:dam
+description: Manage Metabase Marketing user access on tables
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 213Mi
+jobs:
+  manage-permissions:
+    job_type: RedshiftManageTablesAccessJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: redshift_marketing
+    params:
+      dry_run: false
+      consumer_cluster: true
+      table_mapping:
+        mba_marketing__referral_code_reader:
+          identity_type: USER
+          tables:
+          - dbt_pii.zrh_friend_referral_codes_pii
+          - etl_reporting.u_referral_code
+          - etl_reporting.uranium_referral_code

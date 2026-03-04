@@ -1,0 +1,87 @@
+name: zurich_dbt_logs_v2
+description: View containing detailed "atomic" log events of dbt invocation.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: code
+  description: code
+- name: atomic_event_type
+  description: atomic_event_type
+- name: execution_time
+  description: execution time, not null only for "end" events.
+- name: test_failures
+  description: number of test failures.
+- name: log_description
+  description: description of event.
+- name: log_index
+  description: log_index
+- name: materialized
+  description: node materialization.
+- name: meta
+  description: meta json.
+- name: node_finished_at
+  description: Timestamp of node completion. Does not always exist!
+- name: node_name
+  description: name of node.
+- name: node_name_hashed
+  description: md5(node_name)
+- name: node_path
+  description: path to node on Zurich repo.
+- name: node_started_at
+  description: Timestamp of node start.
+- name: node_status
+  description: node_status
+- name: resource_type
+  description: resource_type of node.
+- name: node_id
+  description: unique identifier of node.
+- name: node_id_hashed
+  description: md5(node_id)
+- name: num_models
+  description: num_models
+- name: relation
+  description: relation
+- name: target_schema
+  description: target_schema
+- name: node_schema
+  description: node_schema
+- name: status_event
+  description: status_event
+- name: total
+  description: total
+- name: msg
+  description: log message.
+- name: parsed_run_time
+  description: parsed_run_time
+- name: invocation_id
+  description: identifier for dbt invocation, coming from dbt.
+- name: log_level
+  description: log_level
+- name: log_version
+  description: version of dbt logs.
+- name: pid
+  description: process id.
+- name: thread_name
+  description: thread_name
+- name: log_ts
+  description: timestamp of log event creation.
+- name: log_type
+  description: log_type
+- name: log_id
+  description: log_id uniquely identifies a dbt invocation and is defined in tasks_flow.py.
+- name: updated
+  description: updated timestamp.
+- name: created
+  description: timestamp when row is inserted on zurich DB.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

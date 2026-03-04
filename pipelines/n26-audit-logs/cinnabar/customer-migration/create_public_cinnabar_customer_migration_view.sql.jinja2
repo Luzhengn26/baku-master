@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.cinnabar_customer_migration CASCADE;
+
+CREATE VIEW public.cinnabar_customer_migration AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    migrate_from,
+    migrate_to,
+    created,
+    updated,
+    etl_updated,
+    version,
+    migration_request_id,
+    migration_version
+FROM etl_reporting.cinnabar_customer_migration
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnabar_customer_migration OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cinnabar_customer_migration TO {{ reader }};
+{%- endfor %}

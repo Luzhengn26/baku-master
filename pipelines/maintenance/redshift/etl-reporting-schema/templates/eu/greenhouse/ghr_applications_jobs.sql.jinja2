@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_applications_jobs CASCADE;
+
+CREATE VIEW etl_reporting.ghr_applications_jobs AS
+SELECT
+    application_id,
+    job_id,
+    etl_updated
+FROM etl_reporting.greenhouse_applications_jobs
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_applications_jobs OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_applications_jobs TO {{ reader }};
+{%- endfor %}

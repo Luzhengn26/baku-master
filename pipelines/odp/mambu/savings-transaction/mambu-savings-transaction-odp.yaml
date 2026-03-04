@@ -1,0 +1,244 @@
+name: ODP_Mambu_Savings_Transaction
+schedule: 3-59/5 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Audit_Log
+  - Mambu
+  - ODP
+description: Extract the Mambu savings transaction table from S3 and copy it to ODP.
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 520m
+  memory: 192Mi
+jobs:
+  create-table-202311151612:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_mambu_savings_transaction_table.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: savings_transaction_202311151612
+        source_pkeys:
+          - encoded_key
+        source_event_ts_column: creation_date
+
+  create-table-partitions-202311151612:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-202311151612
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: savings_transaction_202311151612
+        partition_column: creation_date
+        partition_interval: daily
+        partition_premake: 90
+        partition_start: '2016-08-17'
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table-202311151612]
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_savings_transaction_private_view.sql.jinja2
+        - templates/create_savings_transaction_public_view.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: savings_transaction_202311151612
+        private_schema: mambu_private
+        public_schema: mambu_public
+        view_name: savings_transaction
+
+  import-to-odp-202311151612:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-202311151612
+      - create-table-partitions-202311151612
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_mambu
+    params:
+      schema_name: mambu
+      table_name: savings_transaction_202311151612
+      source_pipeline_name: Mambu_Savings_Transaction_Import
+      source_job_name: extract-savings-transaction-data
+      max_files_per_batch: 50
+      max_records_per_batch: 2000000
+      write_mode: merge
+      sort_column: updated_etl
+      copy_columns:
+        - encoded_key
+        - amount
+        - balance
+        - comment
+        - details_encoded_key_oid
+        - parent_account_key
+        - creation_date
+        - transaction_id
+        - type
+        - reversal_transaction_key
+        - linked_loan_transaction_key
+        - linked_savings_transaction_key
+        - overdraft_interest_amount
+        - overdraft_fees_amount
+        - overdraft_amount
+        - entry_date
+        - funds_amount
+        - fees_amount
+        - interest_amount
+        - product_type_key
+        - tax_rate_encoded_key
+        - overdraft_index_rate_key
+        - currency_code
+        - created_etl
+        - updated_etl
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ''
+        header: false
+        encoding: UTF8
+
+
+  create-table-20240203103000:
+    job_type: RunSqlJob
+    depends_on: []
+    on_failure: warning
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_mambu_savings_transaction_20240203103000_table.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: savings_transaction_20240203103000
+        source_pkeys:
+          - encoded_key
+        source_event_ts_column: creation_date
+
+  create-table-partitions-20240203103000:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20240203103000
+    database:
+      service_name: odp_mambu
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: mambu
+        table_name: savings_transaction_20240203103000
+        partition_column: creation_date
+        partition_interval: daily
+        partition_premake: 90
+        partition_start: '2016-08-17'
+
+  # create-views-20240203103000:
+  #   job_type: RunSqlJob
+  #   depends_on: [create-table-20240203103000]
+  #   database:
+  #     service_name: odp_mambu
+  #   params:
+  #     run_mode: on-change
+  #     sql_template_paths:
+  #       - templates/create_savings_transaction_private_view.sql.jinja2
+  #       - templates/create_savings_transaction_public_view.sql.jinja2
+  #     template_variables:
+  #       table_schema: mambu
+  #       table_name: savings_transaction_20240203103000
+  #       private_schema: mambu_private
+  #       public_schema: mambu_public
+  #       view_name: savings_transaction
+
+  import-to-odp-20240203103000:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-20240203103000
+      - create-table-partitions-20240203103000
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_mambu
+    params:
+      schema_name: mambu
+      table_name: savings_transaction_20240203103000
+      source_pipeline_name: Mambu_Savings_Transaction
+      source_job_name: extract-savings-transaction-data-20250117123000
+      max_files_per_batch: 50
+      max_records_per_batch: 2000000
+      write_mode: merge
+      sort_column: updated_etl
+      copy_columns:
+        - encoded_key
+        - amount
+        - balance
+        - branch_key
+        - centre_key
+        - comment
+        - details_encoded_key_oid
+        - parent_account_key
+        - creation_date
+        - transaction_id
+        - transaction_performer_key
+        - type
+        - user_key
+        - reversal_transaction_key
+        - linked_loan_transaction_key
+        - linked_savings_transaction_key
+        - overdraft_interest_amount
+        - overdraft_fees_amount
+        - overdraft_amount
+        - entry_date
+        - funds_amount
+        - fees_amount
+        - interest_amount
+        - migration_event_key
+        - product_type_key
+        - tax_rate_encoded_key
+        - overdraft_index_rate_key
+        - till_key
+        - currency_code
+        - interest_rate
+        - overdraf_tinterest_rate
+        - overdraft_limit
+        - fraction_amount
+        - precise_interest_amount
+        - technical_overdraft_amount
+        - technical_overdraft_interest_amount
+        - external_id
+        - payment_order_id
+        - created_etl
+        - updated_etl
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ''
+        header: true
+        encoding: UTF8

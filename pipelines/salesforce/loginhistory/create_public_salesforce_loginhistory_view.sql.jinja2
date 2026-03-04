@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.salesforce_loginhistory CASCADE;
+
+CREATE VIEW public.salesforce_loginhistory AS
+SELECT
+    id,
+    user_id,
+    login_time,
+    --login_type,
+    --source_ip,
+    --login_url,
+    --network_id,
+    --authentication_service_id,
+    --login_geo_id,
+    --tls_protocol,
+    --cipher_suite,
+    --options_is_get,
+    --options_is_post,
+    --browser,
+    --platform,
+    --status,
+    --application,
+    --client_version,
+    --api_type,
+    --api_version,
+    --country_iso,
+    --auth_method_reference,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_loginhistory
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_loginhistory OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_loginhistory TO {{ reader }};
+{%- endfor %}

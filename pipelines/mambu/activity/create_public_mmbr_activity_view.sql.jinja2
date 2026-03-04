@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.mmbr_activity CASCADE;
+CREATE VIEW public.mmbr_activity AS
+SELECT
+    etl_updated,
+    encoded_key,
+    transaction_id,
+    assigned_user_key,
+    branch_key,
+    centre_key,
+    client_key,
+    group_key,
+    line_of_credit_key,
+    loan_account_key,
+    loan_product_key,
+    savings_account_key,
+    saving_product_key,
+    tstamp,
+    type,
+    user_key,
+    assigned_centre_key,
+    task_key,
+    gl_account_key,
+    gl_accounts_closure_key,
+    entity_type,
+    entity_key,
+    parent_key,
+    activity_changes_integer_idx,
+    field_change_name,
+    updated_etl
+FROM etl_reporting.mmbr_activity
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE public.mmbr_activity OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_activity TO {{ reader }};
+{%- endfor %}

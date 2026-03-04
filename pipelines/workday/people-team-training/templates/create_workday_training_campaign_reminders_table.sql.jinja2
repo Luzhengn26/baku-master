@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    worker                                  VARCHAR(120),
+    campaign                                VARCHAR(120),
+    campaign_sent_date                      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    reminder                                VARCHAR(256),
+    reminder_sent_date                      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    notification_content                    VARCHAR(512),
+    reminder_channels                       VARCHAR(60),
+    completion_status                       VARCHAR(40),
+    batch_id                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                         VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

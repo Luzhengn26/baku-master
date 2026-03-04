@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.adamantium_card_settings CASCADE;
+
+CREATE VIEW public.adamantium_card_settings AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    card_id,
+    created,
+    updated,
+    account_id,
+    card_user_id,
+    payments_abroad_enabled,
+    online_payments_enabled,
+    atm_withdrawals_enabled,
+    daily_payments_limit,
+    daily_atm_withdrawals_limit,
+    gambling_block_enabled,
+    instant_issuing_status,
+    card_status,
+    contactless_enabled,
+    magstripe_enabled,
+    category
+FROM etl_reporting.adamantium_card_settings
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.adamantium_card_settings OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.adamantium_card_settings TO {{ reader }};
+{%- endfor %}

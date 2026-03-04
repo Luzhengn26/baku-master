@@ -1,0 +1,169 @@
+name: ODP_Customer_Login_Attempt_Import
+schedule: 6-59/5 * * * *
+tags:
+  - Import
+  - Kinesis
+  - ODP
+description:
+  Customer_Login_Attempt_Extract protobufs are transformed and loaded to ODP.
+  Data definition here https://github.com/n26/argon/blob/master/v2/src/main/proto/n26/proto/app/oxygenium/v1/customer_login_attempt.proto
+allow_parallel_pipelines: False
+default_active_state: True
+regions:
+  - fra
+resources:
+  cpu: 550m
+  memory: 197Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Customer_Login_Attempt_Extract
+      source_job_name: extract-from-stream
+      source_schema: raw/v2
+      destination_schema: csv
+      max_files_per_batch: 8
+      parallel_files: 8
+      data_level: level_3
+      input:
+        source_type: kinesis
+        format: protobuf
+        message: n26.proto.app.oxygenium.v1.customer_login_attempt_pb2.CustomerLoginAttempt
+        fields:
+          - time::DateTime
+          - process
+          - hashed_mfa_token.value
+          - user_agent
+          - client_id
+          - user_ip
+          - device_token
+          - user_id.value
+          - plain_email.value
+          - tpp_name.value
+          - result
+          - result_failure_cause.value
+      output:
+        format: csv
+        fields:
+          - shard_id
+          - sequence_number
+          - time::DateTime
+          - process
+          - hashed_mfa_token.value
+          - user_agent
+          - client_id
+          - user_ip
+          - device_token
+          - user_id.value
+          - plain_email.value
+          - tpp_name.value
+          - result
+          - result_failure_cause.value
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        nullchar: ""
+        encoding: utf8
+        compression: gzip
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table-20240227094514]
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_customer_login_attempt_private_view.sql.jinja2
+        - templates/create_customer_login_attempt_public_view.sql.jinja2
+      template_variables:
+        table_schema: oxygenium
+        table_name: customer_login_attempt_20240227094514
+        private_schema: oxygenium_private
+        public_schema: oxygenium_public
+        view_name: customer_login_attempt
+
+  create-table-20240227094514:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_customer_login_attempt_20240227094514_table.sql.jinja2
+      template_variables:
+        table_schema: oxygenium
+        table_name: customer_login_attempt_20240227094514
+        source_event_ts_column: created
+
+  create-table-partitions-20240227094514:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table-20240227094514
+    database:
+      service_name: odp_oxygenium
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: oxygenium
+        table_name: customer_login_attempt_20240227094514
+        partition_interval: daily
+        partition_column: created
+        partition_premake: 90
+        partition_start: '2020-08-01'
+
+  import-to-odp-20240227094514:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table-20240227094514
+      - create-table-partitions-20240227094514
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_oxygenium
+    params:
+      schema_name: oxygenium
+      table_name: customer_login_attempt_20240227094514
+      source_pipeline_name: ODP_Customer_Login_Attempt_Import
+      source_job_name: transform-raw-to-csv
+      max_records_per_batch: 5000000
+      max_files_per_batch: 500
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - shard_id
+        - sequence_number
+        - created
+        - process
+        - hashed_mfa_token
+        - user_agent
+        - client_id
+        - user_ip
+        - device_token
+        - user_id
+        - plain_email
+        - tpp_name
+        - result
+        - result_failure_cause
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: ""
+        header: false
+        encoding: UTF8

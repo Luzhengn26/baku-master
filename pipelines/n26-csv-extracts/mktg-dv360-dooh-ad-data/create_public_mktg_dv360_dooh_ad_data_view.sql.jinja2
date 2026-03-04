@@ -1,0 +1,40 @@
+DROP VIEW IF EXISTS public.mktg_dv360_dooh_ad_data;
+
+CREATE VIEW public.mktg_dv360_dooh_ad_data AS
+SELECT
+    date,
+    advertiser,
+    advertiser_id,
+    campaign,
+    campaign_id,
+    insertion_order,
+    insertion_order_id,
+    line_item,
+    line_item_id,
+    creative,
+    creative_id,
+    creative_type,
+    creative_source,
+    advertiser_currency,
+    country,
+    region,
+    region_id,
+    city,
+    city_id,
+    publisher_impressions,
+    cpm,
+    cost,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_dv360_dooh_ad_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_dv360_dooh_ad_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_dv360_dooh_ad_data TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_dv360_dooh_ad_data
+ORDER BY 1 LIMIT 0;

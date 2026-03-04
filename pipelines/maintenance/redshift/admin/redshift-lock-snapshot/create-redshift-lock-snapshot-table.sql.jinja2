@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS admin.redshift_lock_snapshot (
+    txn_owner VARCHAR(50),
+    txn_db VARCHAR(10),
+    xid BIGINT,
+    pid INTEGER,
+    txn_start TIMESTAMP WITHOUT TIME ZONE,
+    lock_mode VARCHAR(50),
+    table_id INTEGER,
+    tablename VARCHAR(200),
+    granted BOOLEAN,
+    blocking_pid INTEGER,
+    txn_duration VARCHAR(150),
+    snapshot_ts TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE
+)
+DISTSTYLE EVEN
+SORTKEY (snapshot_ts)
+ENCODE AUTO;
+
+
+ALTER TABLE admin.redshift_lock_snapshot OWNER TO {{ default_owner }};

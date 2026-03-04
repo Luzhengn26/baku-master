@@ -1,0 +1,32 @@
+name: simendan_contract_summary
+description: This table stores information about local eSim contract summaries received
+  by our external service provider.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to identify a contract_summary
+- name: user_id
+  description: N26 user ID
+- name: external_id
+  description: Unique ID to identify a contract_summary from the external provider
+- name: order_id
+  description: Unique ID to for the order associated with that contract_summary
+- name: pdf_link
+  description: Link to download the contract_summary PDF
+- name: created
+  description: Timestamp for when a contract_summary was created (db technical field)
+- name: updated
+  description: Timestamp for when a contract_summary was updated (db technical field)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

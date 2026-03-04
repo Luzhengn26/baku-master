@@ -1,0 +1,179 @@
+/*
+Query to join together the separate tables from the previous steps
+*/
+
+INSERT INTO  salesforce_exports.tmp_{{ table_name }} (
+    user_id,
+    source_etl_updated,
+    source_table_name,
+    etl_updated,
+    ----------------
+    -- cmd_mono_data
+    ----------------
+    UserID__c,
+    UserID__pc,
+    FirstName,
+    Lastname,
+    -- Gender__pc,
+    -- Salutation,
+    -- PersonBirthdate,
+    -- birthPlace__pc,
+    -- PersonMobilephone,
+    -- Phone,
+    nationality__pc,
+    -- PersonEmail,
+    accountCreatedDateTime__pc,
+    cardActivatedDateTime__pc,
+    Account_Closed__pc,
+    language__pc,
+    Newsletter_OptIn__pc,
+    PersonMailingPostalCode,
+    PersonMailingCity,
+    PersonMailingStreet,
+    -- country__pc,
+    PersonMailingCountry,
+    TC_country__pc,
+    Device__pc,
+    OS__pc,
+    App_Version__pc,
+    Shadow_id__pc,
+    Landing_Page__pc,
+    hashed_email__pc,
+    monetary_incentive_activated__pc,
+    emailVerifiedDateTime__pc,
+    ----------------
+    -- cerium_data
+    ----------------
+    mobilePairedDateTime__pc,
+    pinDefinedDateTime__pc,
+    ----------------
+    -- account_type
+    ----------------
+    Account_Type__pc,
+    ----------------
+    -- activity data
+    ----------------
+    LastTransaction__pc,
+    no_transactions_30days__pc,
+    amount_transactions_30days__pc,
+    avg_balance_30days__pc,
+    Activity_Status__pc,
+    First_Load__pc,
+    ----------------
+    --  kyc_data
+    ----------------
+    kycType__pc,
+    kyc_initiated__pc,
+    kycCompletedDateTime__pc,
+    KYC_ID_Type__pc,
+    KYC_fail_reason__pc,
+    kyc_status__pc,
+    ----------------
+    -- misc data
+    ----------------
+    MC_Token__pc,
+    MC_Token_2__pc,
+    MAE_Token__pc,
+    -- Legal_Entity__pc,
+    -- Account_Id__pc,
+    -- IBAN__pc,
+    Promocode__pc,
+    Is_Crypto_User__c,
+    IBAN_Migration_Timestamp__c,
+    Avg_90_days_Euro_balance__pc,
+    Balance_valid_from__pc,
+    Balance_valid_Until__pc,
+    Card_Amount_Euro_30_days__pc,
+    Card_Valid_from__pc,
+    Card_Valid_Until__pc,
+    HVC_Start_Date__pc,
+    HVC_End_Date__pc,
+    IS_HVC__pc,
+    Recently_Dropped__pc,
+    IsPAU__pc
+)
+SELECT
+    sf_batch.user_id,
+    sf_batch.etl_updated,
+    sf_batch.source_table_name,
+    SYSDATE AS etl_updated, -- noqa: AL08
+    cmd_mono.UserID__c,
+    cmd_mono.UserID__pc,
+    cmd_mono.FirstName,
+    cmd_mono.Lastname,
+    -- cmd_mono.Gender__pc,
+    -- cmd_mono.Salutation,
+    -- cmd_mono.PersonBirthdate,
+    -- cmd_mono.birthPlace__pc,
+    -- cmd_mono.PersonMobilephone,
+    -- cmd_mono.Phone,
+    cmd_mono.nationality__pc,
+    -- cmd_mono.PersonEmail,
+    cmd_mono.accountCreatedDateTime__pc,
+    cmd_mono.cardActivatedDateTime__pc,
+    cmd_mono.Account_Closed__pc,
+    cmd_mono.language__pc,
+    cmd_mono.Newsletter_OptIn__pc,
+    cmd_mono.PersonMailingPostalCode,
+    cmd_mono.PersonMailingCity,
+    cmd_mono.PersonMailingStreet,
+    -- cmd_mono.country__pc,
+    cmd_mono.PersonMailingCountry,
+    cmd_mono.TC_country__pc,
+    cmd_mono.Device__pc,
+    cmd_mono.OS__pc,
+    cmd_mono.App_Version__pc,
+    cmd_mono.Shadow_id__pc,
+    cmd_mono.Landing_Page__pc,
+    cmd_mono.hashed_email__pc,
+    cmd_mono.monetary_incentive_activated__pc,
+    cmd_mono.emailVerifiedDateTime__pc,
+
+    cerium.mobilePairedDateTime__pc,
+    cerium.pinDefinedDateTime__pc,
+
+    acct_type.Account_Type__pc,
+
+    activity.LastTransaction__pc,
+    activity.no_transactions_30days__pc,
+    activity.amount_transactions_30days__pc,
+    activity.avg_balance_30days__pc,
+    activity.Activity_Status__pc,
+    activity.First_Load__pc,
+
+    kyc.kycType__pc,
+    kyc.kyc_initiated__pc,
+    kyc.kycCompletedDateTime__pc,
+    kyc.KYC_ID_Type__pc,
+    kyc.KYC_fail_reason__pc,
+    kyc.kyc_status__pc,
+
+    misc.MC_Token__pc,
+    misc.MC_Token_2__pc,
+    misc.MAE_Token__pc,
+    -- misc.Legal_Entity__pc,
+    -- misc.Account_Id__pc,
+    -- misc.IBAN__pc,
+    misc.Promocode__pc,
+    misc.Is_Crypto_User__c,
+    misc.IBAN_Migration_Timestamp__c,
+    misc.Avg_90_days_Euro_balance__pc,
+    misc.Balance_valid_from__pc,
+    misc.Balance_valid_Until__pc,
+    misc.Card_Amount_Euro_30_days__pc,
+    misc.Card_Valid_from__pc,
+    misc.Card_Valid_Until__pc,
+    misc.HVC_Start_Date__pc,
+    misc.HVC_End_Date__pc,
+    misc.IS_HVC__pc,
+    misc.Recently_Dropped__pc,
+    misc.ispau__pc
+FROM salesforce_exports.tmp_{{ queue_batch_table }} AS sf_batch
+INNER JOIN salesforce_exports.tmp_{{ cmd_table }} AS cmd_mono ON sf_batch.user_id = cmd_mono.user_id
+INNER JOIN salesforce_exports.tmp_{{ cerium_table }} AS cerium ON sf_batch.user_id = cerium.user_id
+INNER JOIN salesforce_exports.tmp_{{ account_type_table }} AS acct_type ON sf_batch.user_id = acct_type.user_id
+INNER JOIN salesforce_exports.tmp_{{ activity_table }} AS activity ON sf_batch.user_id = activity.user_id
+INNER JOIN salesforce_exports.tmp_{{ kyc_table }} AS kyc ON sf_batch.user_id = kyc.user_id
+INNER JOIN salesforce_exports.tmp_{{ misc_table }} AS misc ON sf_batch.user_id = misc.user_id;
+
+ANALYZE salesforce_exports.tmp_{{ table_name }};

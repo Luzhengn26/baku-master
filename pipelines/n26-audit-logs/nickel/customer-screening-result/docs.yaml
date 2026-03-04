@@ -1,0 +1,37 @@
+name: nickel_customer_screening_result
+description: The results of onboarding PEP, PIL and Sanctions screenings
+columns:
+- name: audit_event_id
+  description: Unique ID of the audit event.
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Schema of the original audit table.
+- name: audit_tbl_name
+  description: Name of the original audit table.
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert, D for Delete
+    and U for Update).
+- name: id
+  description: Unique ID for the screening result entry.
+- name: user_id
+  description: Unique user identifier
+- name: screening_phase
+  description: The phase of the screening process
+- name: hit_reason
+  description: The reason for the hit (e.g. PEP, SANCTION, etc.)
+- name: hit_result
+  description: The outcome of the screening process
+- name: provider_reference_id
+  description: The provider reference ID. Also found in some Kalium sources such as
+    kalium_processes.
+- name: created
+  description: When this entry was created
+- name: updated
+  description: When this entry was last updated
+- name: description
+  description: A description of the screening outcome
+- name: batch_id
+  description: Identifier for the batch
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

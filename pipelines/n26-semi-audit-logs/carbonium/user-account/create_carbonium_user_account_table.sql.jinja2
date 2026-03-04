@@ -1,0 +1,13 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    user_id             VARCHAR(64),
+    account_id          VARCHAR(64),
+    created             TIMESTAMPTZ,
+    updated             TIMESTAMPTZ,
+    user_role           VARCHAR(128),
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (user_id)
+SORTKEY (user_id, updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

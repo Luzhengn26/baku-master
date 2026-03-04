@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.aspirin_dunning_process_task_definition CASCADE;
+
+CREATE VIEW public.aspirin_dunning_process_task_definition AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    task_type,
+    dunning_process_step,
+    notification_template,
+    notification_translation_key,
+    sendgrid_translation_key,
+    sendgrid_template_key,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.aspirin_dunning_process_task_definition
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aspirin_dunning_process_task_definition OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.aspirin_dunning_process_task_definition TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.aspirin_dunning_process_task_definition
+ORDER BY 1 LIMIT 0;

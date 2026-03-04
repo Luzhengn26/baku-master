@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS sys_serverless.endpoint_version_history; -- noqa: disable=LT09
+
+CREATE VIEW sys_serverless.endpoint_version_history AS
+WITH query AS (
+    SELECT cluster_name, start_time, redshift_version FROM sys_bizops.sys_query_history
+    UNION ALL
+    SELECT cluster_name, start_time, redshift_version FROM sys_fincrime.sys_query_history
+    UNION ALL
+    SELECT cluster_name, start_time, redshift_version FROM sys_generic.sys_query_history
+    UNION ALL
+    SELECT cluster_name, start_time, redshift_version FROM sys_marketing.sys_query_history
+    UNION ALL
+    SELECT cluster_name, start_time, redshift_version FROM sys_product.sys_query_history
+    UNION ALL
+    SELECT cluster_name, start_time, redshift_version FROM sys_statsig.sys_query_history
+)
+SELECT
+    cluster_name,
+    redshift_version,
+    MAX(start_time) AS effective_on
+FROM query
+WHERE start_time > CURRENT_TIMESTAMP - 180
+GROUP BY
+    cluster_name,
+    redshift_version
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE sys_serverless.endpoint_version_history OWNER TO {{ default_owner }};

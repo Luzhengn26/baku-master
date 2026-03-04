@@ -1,0 +1,22 @@
+name: Redshift_Monitoring
+schedule: "*/10 * * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Run various Redshift monitoring operations.
+regions:
+  - fra
+
+resources:
+  cpu: 480m
+  memory: 213Mi
+jobs:
+  cancel-blocking-sessions:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - cancel_blocking_sessions.sql.jinja2

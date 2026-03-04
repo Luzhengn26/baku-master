@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.sc_user_remediation CASCADE;
+
+CREATE VIEW public.sc_user_remediation  AS
+SELECT
+    sc.audit_rev_timestamp,
+    sc.audit_operation,
+
+    sc.user_id,
+    sc.created,
+    sc.updated,
+
+    sc.etl_updated
+FROM etl_reporting.scandium_user_remediation AS sc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sc_user_remediation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sc_user_remediation TO {{ reader }};
+{%- endfor %}

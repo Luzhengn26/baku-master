@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS  sys.stl_wlm_query_hist (
+    userid                   integer        NOT NULL ENCODE AZ64,
+    xid                      bigint         NOT NULL ENCODE AZ64,
+    task                     integer        NOT NULL ENCODE AZ64,
+    query                    integer        NOT NULL ENCODE AZ64,
+    service_class            integer        NOT NULL ENCODE AZ64,
+    slot_count               integer        NOT NULL ENCODE AZ64,
+    service_class_start_time timestamp      NOT NULL ENCODE AZ64,
+    queue_start_time         timestamp      NOT NULL ENCODE AZ64,
+    queue_end_time           timestamp      NOT NULL ENCODE AZ64,
+    total_queue_time         bigint         NOT NULL ENCODE AZ64,
+    exec_start_time          timestamp      NOT NULL ENCODE AZ64,
+    exec_end_time            timestamp      NOT NULL ENCODE AZ64,
+    total_exec_time          bigint         NOT NULL ENCODE AZ64,
+    service_class_end_time   timestamp      NOT NULL ENCODE AZ64,
+    final_state              varchar(16)    NOT NULL,
+    est_peak_mem             bigint         NOT NULL ENCODE AZ64,
+    query_priority           varchar(20)    NOT NULL,
+    service_class_name       varchar(64)    NOT NULL
+)
+DISTKEY (query)
+SORTKEY (service_class, userid, query, exec_start_time);

@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.glycine_legal_address_module_completion CASCADE;
+
+CREATE VIEW public.glycine_legal_address_module_completion AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    use_case,
+    completed_at,
+    etl_updated
+FROM etl_reporting.glycine_legal_address_module_completion
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.glycine_legal_address_module_completion OWNER TO {{ default_owner }};

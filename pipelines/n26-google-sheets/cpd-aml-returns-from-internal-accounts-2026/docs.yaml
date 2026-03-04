@@ -1,0 +1,14 @@
+name: import_cpd_aml_returns_from_internal_accounts_2026_data
+description: 'Pipeline to extract and import CPD AML returns from internal accounts data from Google Sheets for year 2026.'
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: user_or_account_id
+  description: 'The unique identifier for the user or account associated with the CPD AML return transaction.'
+- name: transaction_date
+  description: 'The date when the transaction occurred.'
+- name: amount
+  description: 'The monetary amount of the transactions from internal account.'
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

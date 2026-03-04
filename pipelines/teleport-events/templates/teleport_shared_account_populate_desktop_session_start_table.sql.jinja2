@@ -1,0 +1,72 @@
+-- data for 'windows.desktop.session.start' events, should match table name
+INSERT INTO ods.teleport_desktop_session_start (
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+    addr_local,
+    addr_remote,
+    allow_user_creation,
+    cluster_name,
+    ei,
+    code,
+    desktop_addr,
+    desktop_name,
+    login,
+    success,
+    private_key_policy,
+    proto,
+    server_id,
+    sid,
+    uid,
+    "time", -- noqa: RF06
+    user_kind,
+    event,
+    username,
+    access_requests,
+    event_type,
+    windows_desktop_service,
+    windows_domain,
+    windows_user,
+    created_at
+)
+SELECT
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    TRIM(json_message.sid::VARCHAR) AS session_id,
+    json_message.time::DATE AS created_at_date,
+    TRIM(json_message."addr.local"::VARCHAR) AS addr_local, -- noqa: RF05
+    TRIM(json_message."addr.remote"::VARCHAR) AS addr_remote, -- noqa: RF05
+    json_message.allow_user_creation::BOOLEAN AS allow_user_creation,
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.code::VARCHAR) AS code,
+    TRIM(json_message.desktop_addr::VARCHAR) AS desktop_addr,
+    TRIM(json_message.desktop_name::VARCHAR) AS desktop_name,
+    TRIM(json_message.login::VARCHAR) AS login,
+    json_message.success::BOOLEAN AS success,
+    TRIM(json_message.private_key_policy::VARCHAR) AS private_key_policy,
+    TRIM(json_message.proto::VARCHAR) AS proto,
+    TRIM(json_message.server_id::VARCHAR) AS server_id,
+    TRIM(json_message.sid::VARCHAR) AS sid,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    json_message.time::TIMESTAMP AS time,
+    json_message.user_kind::INTEGER AS user_kind,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.user::VARCHAR) AS username,
+    TRIM(JSON_SERIALIZE(json_message.access_requests)::VARCHAR) AS access_requests,
+    TRIM(json_message.event::VARCHAR) AS event_type,
+    TRIM(json_message.windows_desktop_service::VARCHAR) AS windows_desktop_service,
+    TRIM(json_message.windows_domain::VARCHAR) AS windows_domain,
+    TRIM(json_message.windows_user::VARCHAR) AS windows_user,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm -- array unnesting
+) AS sq
+WHERE json_message.event = 'windows.desktop.session.start';

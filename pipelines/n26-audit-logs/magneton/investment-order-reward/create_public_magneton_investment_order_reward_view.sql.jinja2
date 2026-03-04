@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.magneton_investment_order_reward CASCADE;
+
+CREATE VIEW public.magneton_investment_order_reward AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    order_id,
+    --created,
+    --updated,
+    user_id,
+    reward_campaign_key,
+    reward_product_type,
+    status,
+    requested_amount,
+    order_total_amount,
+    reward_amount,
+    reward_type,
+    reward_id,
+    created_at,
+    updated_at,
+    etl_updated
+FROM etl_reporting.magneton_investment_order_reward
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_investment_order_reward OWNER TO {{ default_owner }};

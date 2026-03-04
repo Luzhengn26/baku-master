@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.la_dunning_process CASCADE;
+
+CREATE VIEW public.la_dunning_process  AS
+SELECT
+    la.audit_rev_timestamp,
+    la.audit_operation,
+
+    la.dunning_process_id,
+    la.created,
+    la.updated,
+    la.arrears_id::VARCHAR(64),
+    la.user_id::VARCHAR(64),
+    cmd_user.user_created,
+    la.account_id::VARCHAR(64),
+    la.current_state::VARCHAR(256),
+    la.start_date,
+
+    la.etl_updated
+FROM etl_reporting.lanthanum_dunning_process AS la
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON la.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.la_dunning_process OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.la_dunning_process TO {{ reader }};
+{%- endfor %}

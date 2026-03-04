@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.vinyl_booking_codes CASCADE;
+
+CREATE VIEW public.vinyl_booking_codes AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    configuration_id,
+    created,
+    updated,
+    booking_code_type,
+    booking_code_name,
+    booking_code_data,
+    etl_updated
+FROM etl_reporting.vinyl_booking_codes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_booking_codes OWNER TO {{ default_owner }};

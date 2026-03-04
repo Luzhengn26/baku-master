@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.cc_credit_draft_aud CASCADE;
+CREATE VIEW public.cc_credit_draft_aud AS
+SELECT
+    id,
+    rev,
+    rev_timestamp,
+    status,
+    status_mod,
+    end_timestamp
+FROM etl_reporting.cc_credit_draft_aud
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cc_credit_draft_aud OWNER TO data_admin;
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cc_credit_draft_aud TO {{ reader }};
+{%- endfor %}

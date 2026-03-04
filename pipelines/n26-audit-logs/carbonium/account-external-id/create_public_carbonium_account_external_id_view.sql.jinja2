@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.carbonium_account_external_id CASCADE;
+
+CREATE VIEW public.carbonium_account_external_id AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    account_id,
+    --external_id,
+    external_id_type,
+    created,
+    updated,
+    active,
+    assigned_at,
+    etl_updated
+FROM etl_reporting.carbonium_account_external_id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.carbonium_account_external_id OWNER TO {{ default_owner }};

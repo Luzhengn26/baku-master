@@ -1,0 +1,62 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    country                VARCHAR(64),
+    start_month            VARCHAR(64),
+    end_month              VARCHAR(64),
+    x                      VARCHAR(64),
+    conversion_diff_final  NUMERIC(12,8),
+    conversion_final       NUMERIC(12,8),
+    forecast_flg           NUMERIC(4,0),
+    updated_at             VARCHAR(64),
+    batch_id               VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file        VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.country,
+    t.start_month,
+    t.end_month,
+    t.x,
+    t.conversion_diff_final,
+    t.conversion_final,
+    t.forecast_flg,
+    t.updated_at,
+    SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[name\:[a-zA-Z0-9_]*'), '[name:', 2) AS name,
+    SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[step\:[a-zA-Z0-9_]*'), '[step:', 2) AS step,
+    TO_DATE(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[start\:[a-zA-Z0-9_]*'), '[start:', 2), 'YYYYMMDD') AS forecast_start_date,
+    TO_DATE(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[upload\:[a-zA-Z0-9_]*'), '[upload:', 2), 'YYYYMMDD') AS upload_date,
+    ROW_NUMBER() OVER (PARTITION BY name, step, forecast_start_date, t.country, t.start_month, t.end_month ORDER BY upload_date DESC) = 1 AS last_model_run,
+    ROW_NUMBER() OVER (PARTITION BY step, forecast_start_date, t.country, t.start_month, t.end_month ORDER BY upload_date DESC) = 1 AS last_month_run,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

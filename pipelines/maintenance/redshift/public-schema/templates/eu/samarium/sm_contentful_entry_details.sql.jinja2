@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.sm_contentful_entry_details CASCADE;
+
+CREATE VIEW public.sm_contentful_entry_details  AS
+SELECT
+    sm.audit_rev_timestamp,
+    sm.audit_operation,
+
+    sm.id::VARCHAR(256),
+    sm.title::VARCHAR(256),
+    sm.payload::VARCHAR(65535),
+    sm.contentful_updated_at,
+    sm.contentful_created_at,
+    sm.created,
+    sm.updated,
+    sm.locale::VARCHAR(256),
+    sm.attachments::VARCHAR(65535),
+
+    sm.etl_updated
+FROM etl_reporting.samarium_contentful_entry_details AS sm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sm_contentful_entry_details OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.sm_contentful_entry_details TO {{ reader }};
+{%- endfor %}

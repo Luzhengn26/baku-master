@@ -1,0 +1,176 @@
+name: Import_Panama_Beta_Scores_Data
+schedule: 0 12 * * *  # At 12:00 every day
+owner: ds-fcp-automation@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - panama_beta_scores
+  - Infrequent
+description: Import delimiter separated files for table panama_beta_scores from s3:/n26-live-fra-panama/outputs-beta/*.csv.gz
+regions:
+  - fra
+resources:
+  cpu: 7590m
+  memory: 691Mi
+jobs:
+  create-panama-beta-scores-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_panama_beta_scores_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: panama_beta_scores_raw
+        view_schema: etl_reporting
+        view_name: panama_beta_scores
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        distkey: user_id
+
+  create-panama-beta-scores-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-panama-beta-scores-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_panama_beta_scores_view.sql.jinja2
+
+  extract-panama-beta-scores-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: panama_live_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 100
+      source_url:
+        file_template: ".*/outputs-beta/.*.csv.gz$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-panama-beta-scores-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-panama-beta-scores-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Panama_Beta_Scores_Data
+      source_job_name:
+        - extract-panama-beta-scores-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - id
+          - user_id
+          - score
+          - score_calib
+          - created
+          - observation_end
+          - model_id
+          - features_id
+          - metadata
+          - metadata_cooldown
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - id
+          - user_id
+          - score
+          - score_calib
+          - created
+          - observation_end
+          - model_id
+          - features_id
+          - metadata
+          - metadata_cooldown
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - transform-panama-beta-scores-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: panama_beta_scores_raw
+      manifest_path: Import_Panama_Beta_Scores_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Panama_Beta_Scores_Data
+      source_job_name: transform-panama-beta-scores-reports
+      max_files_per_batch: 1000
+      max_records_per_batch: 50000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - user_id
+        - score
+        - score_calib
+        - created
+        - observation_end
+        - model_id
+        - features_id
+        - metadata
+        - metadata_cooldown
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP

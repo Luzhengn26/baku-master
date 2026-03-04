@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.test26_device CASCADE;
+
+CREATE VIEW public.test26_device AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --id,
+    --n26_device_id,
+    --n26_user_id,
+    --public_key,
+    --private_key_passphrase,
+    --status,
+    --created,
+    --updated,
+    --key_type,
+    --initial_paired_on,
+    --repaired_on,
+    --verified,
+    --key,
+    --value,
+    --is_deleted,
+    --tags,
+    etl_updated
+FROM etl_reporting.test26_device
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.test26_device OWNER TO {{ default_owner }};

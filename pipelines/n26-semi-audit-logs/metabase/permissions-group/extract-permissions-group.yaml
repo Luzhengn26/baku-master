@@ -1,0 +1,436 @@
+name: Metabase_Extract_Permissions_Group
+schedule: 0-59/30 * * * *
+tags:
+  - Import
+  - RDBMS
+  - N26_Semi_Audit_Log
+  - Metabase
+description: Extract the 'permissions_group' table from all Metabase instances.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 530m
+  memory: 253Mi
+jobs:
+  extract-from-metabase-main-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_main_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'main' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  extract-from-metabase-marketing-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_marketing_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'marketing' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  extract-from-metabase-bizops-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_bizops_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'bizops' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  extract-from-metabase-oncall-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_oncall_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'oncall' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  extract-from-metabase-critical-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_critical_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'critical' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  extract-from-metabase-backend-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_backend_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'backend' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  extract-from-metabase-fincrime-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_fincrime_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'fincrime' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  extract-from-metabase-product-20250512162300:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: metabase_product_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: permissions_group
+        source_columns:
+          - "'product' AS source_instance"
+          - id
+          - name
+          - entity_id
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: id
+        fetch_column_type: bigint
+        default_fetch_start: "'0'"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  transform-raw-to-csv-20250512162300:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-from-metabase-main-20250512162300
+      - extract-from-metabase-marketing-20250512162300
+      - extract-from-metabase-bizops-20250512162300
+      - extract-from-metabase-oncall-20250512162300
+      - extract-from-metabase-critical-20250512162300
+      - extract-from-metabase-backend-20250512162300
+      - extract-from-metabase-fincrime-20250512162300
+      - extract-from-metabase-product-20250512162300
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Metabase_Extract_Permissions_Group
+      source_job_name:
+      - extract-from-metabase-main-20250512162300
+      - extract-from-metabase-marketing-20250512162300
+      - extract-from-metabase-bizops-20250512162300
+      - extract-from-metabase-oncall-20250512162300
+      - extract-from-metabase-critical-20250512162300
+      - extract-from-metabase-backend-20250512162300
+      - extract-from-metabase-fincrime-20250512162300
+      - extract-from-metabase-product-20250512162300
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 10
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - source_instance
+        - id
+        - name
+        - entity_id
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - source_instance
+        - id
+        - name
+        - entity_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+
+  create-table-20250512162300:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_permissions_group_20250512162300_table.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: metabase_permissions_group_20250512162300_semi_audit_log
+        view_schema: etl_reporting
+        view_name: metabase_permissions_group
+        sort_column: etl_updated
+        source_primary_keys:
+        - source_instance
+        - id
+
+  import-to-redshift-20250512162300:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250512162300
+    - transform-raw-to-csv-20250512162300
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: metabase_permissions_group_20250512162300_semi_audit_log
+      manifest_path: rdbms/Metabase_Extract_Permissions_Group/import-to-redshift-20250512162300/manifest
+      source_pipeline_name: Metabase_Extract_Permissions_Group
+      source_job_name: transform-raw-to-csv-20250512162300
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - source_instance
+      - id
+      - name
+      - entity_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP

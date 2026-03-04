@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.metabase_audit_log CASCADE;
+
+CREATE VIEW public.metabase_audit_log AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    topic,
+    "timestamp",
+    user_id,
+    model,
+    model_id
+FROM etl_reporting.metabase_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_audit_log OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_audit_log TO {{ reader }};
+{%- endfor %}

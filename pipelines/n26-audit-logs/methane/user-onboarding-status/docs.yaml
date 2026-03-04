@@ -1,0 +1,86 @@
+name: methane_user_onboarding_status
+description: contains the user onboarding status data
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: The user id stored in CMD after signup complete
+- name: onboarding_status
+  description: shows which onboarding step the user at
+- name: created
+  description: Actual creation date of the row in this table
+- name: updated
+  description: Last update date of the row
+- name: version
+  description: the record update version
+- name: phone_pairing_state
+  description: shows the phone pairing status
+- name: phone_pairing_completed
+  description: the timestamp of completing the phone pairing
+- name: aml_questionnaire_completed
+  description: the timestamp of completing the AML questionnaire
+- name: tnc_country
+  description: the user tnc country
+- name: signup_completed
+  description: the timestamp of completing the signup flow
+- name: email_confirmation_completed
+  description: the timestamp of confirming the email address
+- name: product_selection_completed
+  description: the timestamp of completing product selection
+- name: kyc_status
+  description: the status of the KYC process of the user
+- name: kyc_initiated
+  description: the timestamp of initiating the KYC process for a user
+- name: kyc_completed
+  description: the timestamp of completing the KYC process
+- name: proof_of_address_status
+  description: the status of getting a proof of address process
+- name: proof_of_address_required
+  description: a flag that tells if the proof of address is required for that user
+    or not
+- name: proof_of_address_completed
+  description: the timestamp of completing the proof of address process
+- name: pin_definition_completed
+  description: the timestamp of completing pin setting by a user
+- name: product_selection_confirmed
+  description: the timestamp of confirming the selected product by a user
+- name: onboarding_tour_completed
+  description: the timestamp of completing the onboarding journey that runs at the
+    end of the onboarding flow
+- name: kyc_provider
+  description: the name of the KYC provider that handled the user KYC process
+- name: legal_address_completed
+  description: the timestamp of completing the legal address data filling by the user
+- name: tax_information_completed
+  description: the timestamp of completing the tax information filling by the user
+- name: account_type_selection_completed
+  description: the timestamp of completing the account type selection onboarding step
+- name: is_flex_customer
+  description: a flag that tells if the customer is flex or not
+- name: user_closed
+  description: the timestamp of closing the user (if closed)
+- name: shadow_user_id
+  description: ID for someone who has started the registration process for an N26
+    account
+- name: freelancer_tax_information_completed
+  description: ''
+- name: freelancer_tax_information_required
+  description: ''
+- name: last_onboarding_activity
+  description: ''
+- name: biometric_consent_completed
+  description: ''
+- name: biometric_consent_status
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

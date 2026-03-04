@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.valium_conversation CASCADE;
+
+CREATE VIEW public.valium_conversation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    external_conversation_id,
+    --customer_id,
+    started_at,
+    status,
+    type,
+    --summary,
+    tags,
+    --title,
+    --full_transcript,
+    salesforce_case_id,
+    created,
+    updated,
+    customer_platform,
+    ended_at,
+    assigned_bot,
+    etl_updated
+FROM etl_reporting.valium_conversation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.valium_conversation OWNER TO {{ default_owner }};

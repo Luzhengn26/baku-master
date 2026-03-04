@@ -1,0 +1,70 @@
+-- SELECT MIN(rev_timestamp) FROM auditing.audit_log_dml WHERE tbl_schema = 'public' AND tbl_name = 'device'
+-- --> 2022-10-12T00:01:30.174895Z
+
+DROP VIEW IF EXISTS etl_reporting.ce_device_aud CASCADE;
+
+CREATE VIEW etl_reporting.ce_device_aud AS
+SELECT
+    id,
+    device_id,
+    user_id,
+    user_created,
+    status,
+    created,
+    updated,
+    CASE
+        WHEN device_all.created = (LEAD(device_all.created) OVER (PARTITION BY device_all.id ORDER BY device_all.updated DESC)) THEN device_all.updated
+        ELSE device_all.created
+    END AS rev_timestamp,
+    COALESCE(
+        CASE
+            WHEN device_all.created = (LEAD(device_all.created) OVER (PARTITION BY device_all.id ORDER BY device_all.updated)) THEN (LEAD(device_all.updated) OVER (PARTITION BY device_all.id ORDER BY device_all.updated)) - '00:00:00.000001'::interval
+            ELSE (LEAD(device_all.created) OVER (PARTITION BY device_all.id ORDER BY device_all.updated)) - '00:00:00.000001'::interval
+        END, '2100-01-01 00:00:00+00'::timestamp with time zone
+    ) AS end_timestamp,
+    initial_paired_on,
+    repaired_on,
+    device_token,
+    etl_updated
+FROM (
+    SELECT
+        ce_new.id,
+        ce_new.n26_device_id AS device_id,
+        ce_new.n26_user_id AS user_id,
+        cmd_user.user_created,
+        ce_new.status,
+        ce_new.created,
+        ce_new.updated,
+        ce_new.initial_paired_on,
+        ce_new.repaired_on,
+        ce_new.device_token,
+        ce_new.etl_updated
+    FROM etl_reporting.cerium_device_audit_log AS ce_new
+    LEFT JOIN etl_reporting.cmd_users AS cmd_user
+        ON ce_new.n26_user_id = cmd_user.id
+    WHERE ce_new.audit_rev_timestamp >= TO_TIMESTAMP('2022-10-12 00:01:30', 'YYYY-MM-DD HH24:MI:SS')
+    UNION ALL
+    SELECT
+        ce_old.id,
+        ce_old.device_id,
+        ce_old.user_id,
+        cmd_user.user_created,
+        ce_old.status,
+        ce_old.created,
+        ce_old.updated,
+        ce_old.initial_paired_on,
+        ce_old.repaired_on,
+        NULL AS device_token,
+        ce_old.etl_updated
+    FROM etl_reporting_depr.ce_device_aud AS ce_old
+    LEFT JOIN etl_reporting.cmd_users AS cmd_user
+        ON ce_old.user_id = cmd_user.id
+    WHERE ce_old.rev_timestamp < TO_TIMESTAMP('2022-10-12 00:01:30', 'YYYY-MM-DD HH24:MI:SS')
+) AS device_all
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ce_device_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ce_device_aud TO {{ reader }};
+{%- endfor %}

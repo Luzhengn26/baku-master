@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS  sys.svcs_concurrency_scaling_usage_hist (
+    start_time              TIMESTAMP WITHOUT TIME ZONE ENCODE az64,
+    end_time                TIMESTAMP WITHOUT TIME ZONE ENCODE az64,
+    queries                 BIGINT ENCODE az64,
+    usage_in_seconds        NUMERIC(23, 0) ENCODE az64
+)
+DISTKEY (start_time)
+SORTKEY (start_time, end_time);

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.celestine_referral CASCADE;
+
+CREATE VIEW public.celestine_referral AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    referral_id,
+    referee_user_id,
+    referrer_user_id,
+    status,
+    campaign_id,
+    created,
+    updated,
+    referred_at,
+    completed_at,
+    referrer_outcome,
+    referee_outcome,
+    etl_updated
+FROM etl_reporting.celestine_referral
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.celestine_referral OWNER TO {{ default_owner }};

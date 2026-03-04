@@ -1,0 +1,173 @@
+name: Import_Fourthline_Forecasts_Data
+owner: moses.stevens@n26.com
+tags:
+  - Import
+  - S3
+  - Fourthline
+  - CSV
+description: Import delimiter separated files for fourthline_forecasts
+regions:
+  - fra
+resources:
+  cpu: 800m
+  memory: 256Mi
+jobs:
+  create-fourthline-forecasts-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_fourthline_forecasts_table.sql.jinja2
+      template_variables:
+        table_name: fourthline_forecasts
+        view_name: fourthline_forecasts
+        sortkeys: none
+        diststyle: ALL
+
+  extract-fourthline-forecasts-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/ops/kyc_forecasts/fourthline_forecasts/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-fourthline-forecasts-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-fourthline-forecasts-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Fourthline_Forecasts_Data
+      source_job_name:
+        - extract-fourthline-forecasts-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - forecast_submission
+          - provider
+          - "date"
+          - weekday
+          - aut
+          - deu
+          - esp
+          - fra
+          - gbr
+          - ita
+          - others
+          - other_europe
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0
+        compression: gzip
+        header: true
+        fields:
+          - forecast_submission
+          - provider
+          - "date"
+          - weekday
+          - aut
+          - deu
+          - esp
+          - fra
+          - gbr
+          - ita
+          - others
+          - other_europe
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-fourthline-forecasts-table
+      - transform-fourthline-forecasts-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: fourthline_forecasts
+      manifest_path: fourthline_forecasts/Import_Fourthline_Forecasts_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Fourthline_Forecasts_Data
+      source_job_name: transform-fourthline-forecasts-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - forecast_submission
+          - provider
+          - "date"
+          - weekday
+          - aut
+          - deu
+          - esp
+          - fra
+          - gbr
+          - ita
+          - others
+          - other_europe
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-fourthline-forecasts-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_fourthline_forecasts_view.sql.jinja2

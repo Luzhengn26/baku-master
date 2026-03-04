@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time TIMESTAMP NOT NULL,
+    country       VARCHAR(256) ENCODE ZSTD,
+    zip           VARCHAR(256) ENCODE ZSTD,
+    state         VARCHAR(256) ENCODE ZSTD NOT NULL,
+    state_local   VARCHAR(256) ENCODE ZSTD NOT NULL,
+    city          VARCHAR(256) ENCODE ZSTD NOT NULL,
+    city_local    VARCHAR(256) ENCODE ZSTD NOT NULL,
+    batch_id      VARCHAR(256) NOT NULL,
+    etl_updated   TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT gs_zip_input_sheet_pkey PRIMARY KEY (country, zip)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,60 @@
+name: mktg_workday_expenditures
+description: 'Expenditures that are in the mktg_workday_expenditures table represent
+  the actual amount that was paid out to third-parties, and as such should be privileged
+  over the purchase order amounts. However, the mktg_workday_requisitions table is
+  still required for marketing reporting because: (1) The Marketing team allocates
+  spend to the periods when the campaigns actually ran, not to the days on which the
+  amounts were paid out. (2) The Marketing team wishes to include in their reporting
+  the marketing spend that is provisioned and not yet expensed. Many purchase order
+  numbers (purchase_order_for_marketing) are null in the expenditures report. In principle,
+  such expenses would then be allocated to the accounting date. There can be multiple
+  reasons behind those null values: (1) Some expense types by definition do not have
+  POs. Note that in some cases (e.g. friend referral or promocodes expenditures),
+  marketing spend data is in fact fetched from other sources than Workday (e.g. backend
+  services). (2) Some expenses are manual entries (journal_source = ''Manual Journal'').
+  Such entries are temporary fixes, if the PO / invoice haven''t been made, and are
+  generally offset the next month when the invoice is there. Such expenses can be
+  disregarded from our Marketing reporting. (3) Other / unknown reasons. Expenditures
+  files are uploaded from Workday to S3 at the beginning of every month. Each file
+  contains year-to-date expenditures. In other words, the Marketing team should take
+  the records from the last available file of every year.'
+columns:
+- name: company
+  description: Company.
+- name: journal_source
+  description: Accounting journal.
+- name: accounting_date
+  description: Date on which the expense was paid out.
+- name: period
+  description: Accounting period / month.
+- name: ledger_account
+  description: Ledger account is the General Ledger account where the accounting impact
+    is reflected.
+- name: cost_center_id
+  description: ID of the cost center to which the expenditure was allocated.
+- name: cost_center
+  description: Name of the cost center to which the expenditure was allocated. Names
+    are subject to change, it is recommended to use IDs instead.
+- name: spend_category_id
+  description: ID of the spend category to which the expenditure was allocated.
+- name: spend_category_as_worktag
+  description: Name of the spend category to which the expenditure was allocated.
+    Names are subject to change, it is recommended to use IDs instead.
+- name: region
+  description: Region to which the expenditure was allocated.
+- name: supplier_invoice_document
+  description: Supplier invoice number.
+- name: purchase_order_for_marketing
+  description: Purchase order number. Can be used to join this table with mktg_workday_requisitions.
+- name: customer_tier
+  description: This column still needs a description.
+- name: product
+  description: This column still needs a description.
+- name: payable_amount
+  description: Payable Amount is the total amount to be paid. Amount in euros.
+- name: tax_amount
+  description: Amount paid out in tax. Amount in euros.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

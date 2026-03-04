@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS  sys.svcs_plan_info_hist (
+    userid      integer          NOT NULL ENCODE AZ64,
+    query       integer          NOT NULL ENCODE AZ64,
+    nodeid      integer          NOT NULL ENCODE AZ64,
+    segment     integer          NOT NULL ENCODE AZ64,
+    step        integer          NOT NULL ENCODE AZ64,
+    locus       integer          NOT NULL ENCODE AZ64,
+    plannode    integer          NOT NULL ENCODE AZ64,
+    startupcost double precision NOT NULL,
+    totalcost   double precision NOT NULL,
+    rows        bigint           NOT NULL ENCODE AZ64,
+    bytes       bigint           NOT NULL ENCODE AZ64
+)
+DISTKEY (query)
+SORTKEY (userid, query);

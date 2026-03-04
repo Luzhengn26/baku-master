@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.strontium_loan_amortization CASCADE;
+
+CREATE VIEW public.strontium_loan_amortization AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    loan_id,
+    amount_to_amortize,
+    amortized_amount,
+    account_type,
+    status,
+    started_date,
+    completed_date,
+    created,
+    updated,
+    transaction_id,
+    product_id,
+    retries,
+    --credit_account_status,
+    --instalment_number,
+    charged_amount,
+    total_pending_amount,
+    account_id,
+    etl_updated
+FROM etl_reporting.strontium_loan_amortization
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.strontium_loan_amortization OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.strontium_loan_amortization TO {{ reader }};
+{%- endfor %}

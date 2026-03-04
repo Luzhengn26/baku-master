@@ -1,0 +1,69 @@
+name: mercury_edd_case
+description: This table contains all the information related to EDD cases
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: edd_request_id
+  description: Unique identifier of the EDD process
+- name: edd_case_type_id
+  description: Type of EDD case (onboarding or lifecycle)
+- name: user_id
+  description: Unique identifier of the user
+- name: crr_risk_category
+  description: CRR risk category (UNNACCEPTABLE ,LOW, MEDIUM or HIGH)
+- name: pep
+  description: If the user is PEP
+- name: reason_to_open_account
+  description: Reason that the user picked during the onboarding
+- name: salesforce_link
+  description: Link to the salesforce case
+- name: edd_flow_status_id
+  description: Status of the EDD
+- name: edd_assessment_result_id
+  description: Result of the EDD
+- name: trigger_reasons
+  description: ''
+- name: crr_scoring_time
+  description: ''
+- name: rated_by
+  description: ''
+- name: rated_on
+  description: ''
+- name: triggered_date
+  description: ''
+- name: legal_entity_type_id
+  description: ''
+- name: notes
+  description: ''
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: source
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: edd_created_at
+  description: Timestamp of the creation
+- name: edd_crr_scored_at
+  description: Timestamp when the CRR was scored
+- name: edd_rated_at
+  description: Timestamp of the rate
+- name: edd_rated_by
+  description: Person who rate it
+- name: edd_trigger_reason
+  description: Reason of the EDD Trigger (Can be more than one)
+- name: edd_triggered_at
+  description: Timestamp when the edd was triggered
+- name: legal_entity
+  description: Legal Identity
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

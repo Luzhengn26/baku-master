@@ -1,0 +1,28 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1389';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users as (
+    SELECT DISTINCT lgn.user_id
+    FROM dbt.login_attempts as lgn
+            INNER JOIN zno_transaction_info zti ON lgn.user_id = zti.initiator_user_id
+    WHERE (lgn.user_agent ILIKE '%3.58%' OR lgn.user_agent ILIKE '%3.57%' OR lgn.user_agent = 'axios/0.19.2')
+      AND lgn.result = 'AUTHENTICATION_SUCCESS'
+      AND lgn.attempt_datetime between '2021-03-12 15:02:00' AND '2021-03-12 15:19:00'
+    AND zti.display_timestamp between '2021-03-12 15:02:00' AND '2021-03-12 15:19:00'
+  )
+  SELECT
+    '2021-03-12' :: DATE AS incident_start,
+    '2021-03-12' :: DATE AS incident_end,
+    '1389' AS incident_id,
+    3 AS incident_type,
+    u.user_id,
+    'query' AS source,
+    CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+      LEFT JOIN etl_reporting.{{ table_name }} i
+          ON i.user_id = u.user_id
+          AND i.incident_id = '1389'
+  WHERE i.user_id IS NULL;

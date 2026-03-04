@@ -1,0 +1,41 @@
+name: silicon_content_asset
+description: This table stores content for steps that don't have options, but are
+  used as welcome/goodbye screens.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of a content asset
+- name: step_id
+  description: Unique step id
+- name: title_translation_key
+  description: Houston translation key for the step title
+- name: description_translation_key
+  description: Houston translation key for the step description
+- name: media_type
+  description: IMAGE or ANIMATION
+- name: bright_media_relative_url
+  description: Environment and format agnostic URL to the bright version of media
+    asset
+- name: dark_media_relative_url
+  description: Environment and format agnostic URL to the dark version of media asset
+- name: button_title_translation_key
+  description: Houston translation key for the step button
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: footer_translation_key
+  description: Houston translation key for the step footer
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cn_sepa_money_transfer_action CASCADE;
+
+CREATE VIEW public.cn_sepa_money_transfer_action  AS
+SELECT
+    cn.audit_rev_timestamp,
+    cn.audit_operation,
+
+    cn.created,
+    cn.updated,
+    cn.rule_id,
+    cn.account_id,
+    cn.amount,
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_sepa_money_transfer_action AS cn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cn_sepa_money_transfer_action OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cn_sepa_money_transfer_action TO {{ reader }};
+{%- endfor %}

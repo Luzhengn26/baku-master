@@ -1,0 +1,60 @@
+DROP VIEW IF EXISTS public.msc_secure_transaction_metadata CASCADE;
+
+CREATE VIEW public.msc_secure_transaction_metadata AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.dubnium_secure_transaction_metadata.' AS _WARNING,
+    transaction_id,
+    key AS tx_key,
+    value,
+    (EXTRACT(EPOCH FROM updated) * 1000.0)::BIGINT AS updated
+FROM etl_reporting.dubnium_secure_transaction_metadata
+WHERE
+    tx_key = ANY(ARRAY[
+        'acceptance_rate_estimate'::TEXT,
+        'acceptance_rate_estimate_n'::TEXT,
+        'acceptance_rate_risk_correction'::TEXT,
+        'acceptance_rate_target'::TEXT,
+        'acquire_bin'::TEXT,
+        'amount'::TEXT,
+        'amount_eur'::TEXT,
+        'cardholder_ip'::TEXT,
+        'challenge_rate_risk_correction'::TEXT,
+        'currency_code'::TEXT,
+        'currency_exponent'::TEXT,
+        'ds_transaction_id'::TEXT,
+        'merchant_country'::TEXT,
+        'merchant_id'::TEXT,
+        'merchant_name'::TEXT,
+        'merchant_url'::TEXT,
+        'min_challenge_rate'::TEXT,
+        'previous_tx_cancelled'::TEXT,
+        'previous_tx_cancelled_expired'::TEXT,
+        'previous_tx_confirmed'::TEXT,
+        'probability_accepted'::TEXT,
+        'probability_challenge'::TEXT,
+        'probability_high_risk'::TEXT,
+        'probability_low_risk'::TEXT,
+        'risk_threshold_challenge_all'::TEXT,
+        'ticket'::TEXT,
+        'transaction_date'::TEXT,
+        'transaction_end_recur'::TEXT,
+        'transaction_expiry'::TEXT,
+        'transaction_install'::TEXT,
+        'transaction_protocol_version'::TEXT,
+        'transaction_recur_freq'::TEXT,
+        'tx_id'::TEXT,
+        'version'::TEXT,
+        'acquirer_country'::TEXT,
+        'transaction_status'::TEXT,
+        'transaction_status_reason'::TEXT,
+        'challenge_cancelation_indicator'::TEXT,
+        'last_interaction_status'::TEXT,
+        'last_interaction_timestamp'::TEXT
+    ])
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.msc_secure_transaction_metadata OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.msc_secure_transaction_metadata TO {{ reader }};
+{%- endfor %}

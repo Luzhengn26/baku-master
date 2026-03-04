@@ -1,0 +1,40 @@
+DROP VIEW IF EXISTS etl_reporting.si_payment CASCADE;
+
+CREATE VIEW etl_reporting.si_payment  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id,
+    si.created::TIMESTAMP WITHOUT TIME ZONE,
+    si.updated::TIMESTAMP WITHOUT TIME ZONE,
+    si.status::VARCHAR(256),
+    si.type::VARCHAR(128),
+    si.amount,
+    si.currency::VARCHAR(128),
+    si.reference_text,
+    si.customer_user_id::VARCHAR(64),
+    si.customer_account_id::VARCHAR(64),
+    si.creditor_iban::VARCHAR(256),
+    si.creditor_bic::VARCHAR(256),
+    si.creditor_name::VARCHAR(256),
+    si.debtor_iban::VARCHAR(256),
+    si.debtor_bic::VARCHAR(256),
+    si.debtor_name::VARCHAR(256),
+    si.debtor_address_line1::VARCHAR(512),
+    si.debtor_address_line2::VARCHAR(512),
+    si.debtor_country,
+    NULL AS form3_id,
+    si.processing_date,
+    si.scheme_transaction_id,
+    si.external_id::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_payment AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.si_payment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.si_payment TO {{ reader }};
+{%- endfor %}

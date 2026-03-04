@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_rejection_reasons CASCADE;
+
+CREATE VIEW etl_reporting.ghr_rejection_reasons AS
+SELECT
+    id,
+    organization_id,
+    name,
+    type,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_rejection_reasons
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_rejection_reasons OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_rejection_reasons TO {{ reader }};
+{%- endfor %}

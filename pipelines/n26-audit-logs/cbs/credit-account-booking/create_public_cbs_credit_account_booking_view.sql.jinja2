@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.cbs_credit_account_booking CASCADE;
+
+CREATE VIEW public.cbs_credit_account_booking AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    transaction_id,
+    action_id,
+    channel_id,
+    booking_date,
+    mambu_transaction_id,
+    created,
+    updated,
+    batch_id,
+    etl_updated
+FROM etl_reporting.cbs_credit_account_booking
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_credit_account_booking OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_credit_account_booking TO {{ reader }};
+{%- endfor %}

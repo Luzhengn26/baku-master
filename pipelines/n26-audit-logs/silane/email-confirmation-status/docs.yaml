@@ -1,0 +1,37 @@
+name: silane_email_confirmation_status
+description: contains the shadow users and their email confirmation status
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: The shadow user ID for someone who has started the registration process
+    for an N26 account
+- name: user_id
+  description: The user id stored in Customer after signup complete
+- name: email_confirmation_initiated
+  description: Timestamp for when email confirmation process for new user was initiated
+- name: email_confirmation_completed
+  description: Timestamp for when email confirmation was verified and completed
+- name: created
+  description: Creation date of the shadow user
+- name: updated
+  description: Last update date of the row
+- name: email
+  description: email address of the customer
+- name: verification_type
+  description: Type of verification that was used for email confirmation (GOOGLE_SSO
+    / LINK)
+- name: newsletter_opt_in
+  description: Timestamp for when the user opted in to receive product updates
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

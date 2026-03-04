@@ -1,0 +1,26 @@
+name: import_definitions_data
+description: 'Mapping table for feature adoption definitions'
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: feature_name
+  description: 'Name of the feature'
+- name: feature_description
+  description: 'Feature adoption definition'
+- name: category
+  description: 'Pre-defined Feature Category: Banking & Payments, Saving & Investing, Lending & Credit, Value Added Services'
+- name: subcategory
+  description: 'Pre-defined Feature Subcategory: Payments, Flexible Banking, Automations & Insights, Unsecured Lending, Savings, Investing, Value Added Services, Cards'
+- name: is_internal_reporting
+  description: 'Used for internal (Engagement Segment) reports'
+- name: internal_time_period
+  description: 'Time period used for internal reports'
+- name: is_external_reporting
+  description: 'Used for external (benchmark) reports'
+- name: external_time_period
+  description: 'Time period used for external reports'
+- name: eligibility
+  description: 'Eligibiliy criteria. This matches eligibility data models'
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

@@ -1,0 +1,57 @@
+DROP VIEW IF EXISTS public.salesforce_casehistory CASCADE;
+
+CREATE VIEW public.salesforce_casehistory AS
+SELECT
+    salesforce.id,
+    salesforce.is_deleted,
+    salesforce.case_id,
+    salesforce.created_by_id,
+    salesforce.created_date,
+    salesforce.field,
+    salesforce.data_type,
+    salesforce.batch_id,
+    salesforce.etl_updated,
+    FROM_HEX(
+        LEFT(
+            SHA2(
+                REGEXP_REPLACE(
+                    REGEXP_REPLACE(
+                        LOWER(salesforce.new_value),
+                        '[[:blank:],[:space:],[:cntrl:],+]+',
+                        ''
+                    ),
+                    '^[0]',
+                    '49'
+                )
+                || salt.hash_salt,
+                256
+            ),
+            16
+        )
+    )::bigint AS new_value_bigint,
+    FROM_HEX(
+        LEFT(
+            SHA2(
+                REGEXP_REPLACE(
+                    REGEXP_REPLACE(
+                        LOWER(salesforce.old_value),
+                        '[[:blank:],[:space:],[:cntrl:],+]+',
+                        ''
+                    ),
+                    '^[0]',
+                    '49'
+                )
+                || salt.hash_salt,
+                256
+            ),
+            16
+        )
+    )::bigint AS old_value_bigint
+FROM etl_reporting.salesforce_casehistory AS salesforce
+CROSS JOIN etl_reporting.sha256_hash_salt AS salt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_casehistory OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.salesforce_casehistory TO {{ reader }};
+{%- endfor %}

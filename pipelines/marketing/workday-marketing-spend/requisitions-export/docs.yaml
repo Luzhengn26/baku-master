@@ -1,0 +1,76 @@
+name: mktg_workday_requisitions
+description: 'Requisitions are purchase orders. Expenditures that are in the mktg_workday_expenditures
+  table represent the actual amount that was paid out to third-parties, and as such
+  should be privileged over the purchase order amounts. However, the present table
+  is still required for marketing reporting because: (1) The Marketing team allocates
+  spend to the periods when the campaigns actually ran, not to the days on which the
+  amounts were paid out. (2) The Marketing team wishes to include in their reporting
+  the marketing spend that is provisioned and not yet expensed. **One purchase order
+  can have multiple invoices**, e.g. if a supplier provides multiple invoices for
+  each country and month. **One purchase order can have multiple "lines"**, for various
+  reasons. Typically, one purchase order could encompass expenses that would be allocated
+  to different cost centers, spend categories, regions or months (but each single
+  line of a purchase order can have only one cost center and spend category).However,
+  purchase orders that are split on multiple lines do not necessarily have a separate
+  invoice for each line. Therefore, when joining the requisitions and expenditures
+  reports, be mindful to not double count expenditures. Requisition files are uploaded
+  from Workday to S3 on a daily basis. Each file compiles all the purchase orders
+  that have been created on Workday. In other words, only the last file should be
+  considered.'
+columns:
+- name: company
+  description: Company.
+- name: cost_center_id
+  description: ID of the cost center to which the expenditure was allocated.
+- name: cost_center
+  description: Name of the cost center to which the expenditure was allocated. Names
+    are subject to change, it is recommended to use IDs instead.
+- name: purchase_order
+  description: Purchase order number. Can be used to join this table with mktg_workday_expenditures.
+- name: line
+  description: One PO might have multiple lines if e.g. some items should be split
+    across different spend categories.
+- name: purchase_order_status
+  description: Status of the purchase order.
+- name: po_creation_date
+  description: Creation date of the purchase order. The PO creation due date and due
+    date correspond to the start and end of the initiative. If values are null, it
+    means that the fields were left empty by creator / reviewer of the purchase order.
+- name: po_due_date
+  description: End date of the purchase order.
+- name: service_start_date
+  description: ''
+- name: service_end_date
+  description: ''
+- name: supplier
+  description: Name of the supplier.
+- name: supplier_invoice_number
+  description: Number of the supplier invoice. One purchase order can have more than
+    one invoice.
+- name: spend_category_id
+  description: ID of the spend category to which the expenditure was allocated.
+- name: spend_category
+  description: Name of the spend category to which the expenditure was allocated.
+    Names are subject to change, it is recommended to use IDs instead.
+- name: spend_category_hierarchy
+  description: Grouping or hierarchy assigned to each spend category.
+- name: region
+  description: ''
+- name: buyer
+  description: Name of the N26 employee that originated the purchase order.
+- name: quantity_ordered
+  description: ''
+- name: quantity_received
+  description: Quantity received.
+- name: actual_amount_invoiced
+  description: Actual amount invoiced. Amount in euros.
+- name: tax_amount
+  description: Amount paid out in tax. Amount in euros.
+- name: purchase_order_amount
+  description: Amount of the purchase order. Amount in euros.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: quantity_order
+  description: Quantity ordered.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

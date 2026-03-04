@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.mc_performance_monitoring CASCADE;
+
+CREATE VIEW public.mc_performance_monitoring  AS
+SELECT
+    mc.audit_rev_timestamp,
+    mc.audit_operation,
+
+    mc.created,
+    mc.updated,
+    mc.sample_size,
+    mc.reference_date,
+    mc.performance::VARCHAR(4096),
+    mc.model_type,
+    mc.model_version,
+    mc.frequency,
+
+    mc.etl_updated
+FROM etl_reporting.macau_performance_monitoring AS mc
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mc_performance_monitoring OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mc_performance_monitoring TO {{ reader }};
+{%- endfor %}

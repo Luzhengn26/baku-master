@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+
+WITH most_recent_snapshot_per_claim AS (
+    SELECT
+        *,
+        RANK() OVER(PARTITION BY claim_number ORDER BY snapshot_time DESC) AS rank
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+)
+SELECT
+    etl_updated,
+    dummy,
+    abs_policy_number,
+    country_of_revenue,
+    claim_number,
+    allianz_subscription_id,
+    incident_date,
+    fnol_date,
+    cover_name,
+    event_description,
+    overall_status,
+    approval_reject_date,
+    closing_date,
+    amount_requested,
+    amount_paid,
+    reserve,
+    documentation_receipt_date_revised,
+    ack_fnol_revised,
+    closing_fnol_revised
+FROM most_recent_snapshot_per_claim
+WHERE rank = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};
+
+SELECT 1 FROM {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} LIMIT 1;

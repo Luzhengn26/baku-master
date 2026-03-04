@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.mb_metabase_database CASCADE;
+
+CREATE VIEW etl_reporting.mb_metabase_database AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    created_at,
+    updated_at,
+    name,
+    description,
+    engine,
+    is_sample,
+    is_full_sync,
+    points_of_interest,
+    caveats,
+    metadata_sync_schedule,
+    cache_field_values_schedule,
+    timezone,
+    is_on_demand,
+    null AS options,
+    batch_id
+FROM etl_reporting.metabase_metabase_database
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mb_metabase_database OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mb_metabase_database TO {{ reader }};
+{%- endfor %}

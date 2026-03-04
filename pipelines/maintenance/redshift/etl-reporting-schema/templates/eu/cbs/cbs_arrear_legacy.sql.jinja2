@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS etl_reporting.cbs_arrear_legacy CASCADE;
+
+CREATE VIEW etl_reporting.cbs_arrear_legacy AS
+SELECT
+    a.id,
+    ao.user_id,
+    u.user_created,
+    ROUND(a.amount * 100.0)::BIGINT AS amount_cents,
+    a.account_number,
+    a.total_start AS total_start_tstmp,
+    a.start_tstmp,
+    a.start_transaction_id,
+    a.end_tstmp,
+    a.end_transaction_id,
+    a.updated,
+    a.note,
+    a.reason,
+    a.etl_updated
+FROM etl_reporting.cbs_arrear AS a
+LEFT JOIN etl_reporting.cbs_account_overdraft AS ao
+    USING (account_number)
+LEFT JOIN etl_reporting.cmd_users AS u
+    ON ao.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cbs_arrear_legacy OWNER TO {{ default_owner }};
+
+{% for reader in etl_reporting_view_readers %}
+GRANT SELECT ON etl_reporting.cbs_arrear_legacy TO {{ reader }};
+{%- endfor %}

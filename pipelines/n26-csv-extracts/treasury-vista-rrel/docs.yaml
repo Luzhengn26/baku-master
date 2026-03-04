@@ -1,0 +1,201 @@
+name: import_treasury_vista_rrel_data
+description: 'Import delimiter separated files for table treasury_vista_rrel from s3:/n26-etl/@data_uploads/treasury_team/vista/rrel/*.csv'
+columns:
+- name: rrel2_original_underlying_exposure_identifier
+  description: 'Original Underlying Exposure Identifier'
+- name: rrel3_new_underlying_exposure_identifier
+  description: 'New Underlying Exposure Identifier'
+- name: rrel4_original_obligor_identifier
+  description: 'Original Obligor Identifier'
+- name: rrel5_new_obligor_identifier
+  description: 'New Obligor Identifier'
+- name: rrel7_pool_addition_date
+  description: 'Pool Addition Date'
+- name: rrel8_date_of_repurchase
+  description: 'Date Of Repurchase'
+- name: rrel9_redemption_date
+  description: 'Redemption Date'
+- name: rrel10_resident
+  description: 'Resident'
+- name: rrel11_geographic_region_obligor
+  description: 'Geographic Region Obligor'
+- name: rrel12_geographic_region_classification
+  description: 'Geographic Region Classification'
+- name: rrel13_employment_status
+  description: 'Employment Status'
+- name: rrel14_credit_impaired_obligor
+  description: 'Credit Impaired Obligor'
+- name: rrel15_customer_type
+  description: 'Customer Type'
+- name: rrel16_primary_income
+  description: 'Primary Income'
+- name: rrel16_currency
+  description: 'Primary Income Currency'
+- name: rrel17_primary_income_type
+  description: 'Primary Income Type'
+- name: rrel19_primary_income_verification
+  description: 'Primary Income Verification'
+- name: rrel20_secondary_income
+  description: 'Secondary Income'
+- name: rrel20_currency
+  description: 'Secondary Income Currency'
+- name: rrel21_secondary_income_verification
+  description: 'Secondary Income Verification'
+- name: rrel22_special_scheme
+  description: 'Special Scheme'
+- name: rrel23_origination_date
+  description: 'Origination Date'
+- name: rrel24_maturity_date
+  description: 'Maturity Date'
+- name: rrel25_original_term
+  description: 'Original Term'
+- name: rrel26_origination_channel
+  description: 'Origination Channel'
+- name: rrel27_purpose
+  description: 'Purpose'
+- name: rrel29_original_principal_balance
+  description: 'Original Principal Balance'
+- name: rrel29_currency
+  description: 'Original Principal Balance Currency'
+- name: rrel30_current_principal_balance
+  description: 'Current Principal Balance'
+- name: rrel30_currency
+  description: 'Current Principal Balance Currency'
+- name: rrel31_prior_principal_balances
+  description: 'Prior Principal Balances'
+- name: rrel31_currency
+  description: 'Prior Principal Balances Currency'
+- name: rrel32_pari_passu_underlying_exposures
+  description: 'Pari Passu Underlying Exposures'
+- name: rrel32_currency
+  description: 'Pari Passu Underlying Exposures Currency'
+- name: rrel33_total_credit_limit
+  description: 'Total Credit Limit'
+- name: rrel33_currency
+  description: 'Total Credit Limit Currency'
+- name: rrel34_purchase_price
+  description: 'Purchase Price'
+- name: rrel35_amortisation_type
+  description: 'Amortisation Type'
+- name: rrel36_principal_grace_period_end_date
+  description: 'Principal Grace Period End Date'
+- name: rrel37_scheduled_principal_payment_frequency
+  description: 'Scheduled Principal Payment Frequency'
+- name: rrel38_scheduled_interest_payment_frequency
+  description: 'Scheduled Interest Payment Frequency'
+- name: rrel39_payment_due
+  description: 'Payment Due'
+- name: rrel39_currency
+  description: 'Payment Due Currency'
+- name: rrel40_debt_to_income_ratio
+  description: 'Debt To Income Ratio'
+- name: rrel41_balloon_amount
+  description: 'Balloon Amount'
+- name: rrel41_currency
+  description: 'Balloon Amount Currency'
+- name: rrel42_interest_rate_type
+  description: 'Interest Rate Type'
+- name: rrel43_current_interest_rate
+  description: 'Current Interest Rate'
+- name: rrel44_current_interest_rate_index
+  description: 'Current Interest Rate Index'
+- name: rrel45_current_interest_rate_index_tenor
+  description: 'Current Interest Rate Index Tenor'
+- name: rrel46_current_interest_rate_margin
+  description: 'Current Interest Rate Margin'
+- name: rrel47_interest_rate_reset_interval
+  description: 'Interest Rate Reset Interval'
+- name: rrel48_interest_rate_cap
+  description: 'Interest Rate Cap'
+- name: rrel49_interest_rate_floor
+  description: 'Interest Rate Floor'
+- name: rrel50_revision_margin_1
+  description: 'Revision Margin 1'
+- name: rrel51_interest_revision_date_1
+  description: 'Interest Revision Date 1'
+- name: rrel52_revision_margin_2
+  description: 'Revision Margin 2'
+- name: rrel53_interest_revision_date_2
+  description: 'Interest Revision Date 2'
+- name: rrel54_revision_margin_3
+  description: 'Revision Margin 3'
+- name: rrel55_interest_revision_date_3
+  description: 'Interest Revision Date 3'
+- name: rrel56_revised_interest_rate_index
+  description: 'Revised Interest Rate Index'
+- name: rrel57_revised_interest_rate_index_tenor
+  description: 'Revised Interest Rate Index Tenor'
+- name: rrel58_number_of_payments_before_securitisation
+  description: 'Number Of Payments Before Securitisation'
+- name: rrel59_percentage_of_prepayments_allowed_per_year
+  description: 'Percentage Of Prepayments Allowed Per Year'
+- name: rrel60_prepayment_lock_out_end_date
+  description: 'Prepayment Lock Out End Date'
+- name: rrel61_prepayment_fee
+  description: 'Prepayment Fee'
+- name: rrel61_currency
+  description: 'Prepayment Fee Currency'
+- name: rrel62_prepayment_fee_end_date
+  description: 'Prepayment Fee End Date'
+- name: rrel63_prepayment_date
+  description: 'Prepayment Date'
+- name: rrel64_cumulative_prepayments
+  description: 'Cumulative Prepayments'
+- name: rrel64_currency
+  description: 'Cumulative Prepayments Currency'
+- name: rrel65_date_of_restructuring
+  description: 'Date Of Restructuring'
+- name: rrel66_date_last_in_arrears
+  description: 'Date Last In Arrears'
+- name: rrel67_arrears_balance
+  description: 'Arrears Balance'
+- name: rrel67_currency
+  description: 'Arrears Balance Currency'
+- name: rrel68_number_of_days_in_arrears
+  description: 'Number Of Days In Arrears'
+- name: rrel69_account_status
+  description: 'Account Status'
+- name: rrel70_reason_for_default_or_foreclosure
+  description: 'Reason For Default Or Foreclosure'
+- name: rrel71_default_amount
+  description: 'Default Amount'
+- name: rrel71_currency
+  description: 'Default Amount Currency'
+- name: rrel72_default_date
+  description: 'Default Date'
+- name: rrel73_allocated_losses
+  description: 'Allocated Losses'
+- name: rrel73_currency
+  description: 'Allocated Losses Currency'
+- name: rrel74_cumulative_recoveries
+  description: 'Cumulative Recoveries'
+- name: rrel74_currency
+  description: 'Cumulative Recoveries Currency'
+- name: rrel75_litigation
+  description: 'Litigation'
+- name: rrel76_recourse
+  description: 'Recourse'
+- name: rrel77_deposit_amount
+  description: 'Deposit Amount'
+- name: rrel77_currency
+  description: 'Deposit Amount Currency'
+- name: rrel78_insurance_or_investment_provider
+  description: 'Insurance Or Investment Provider'
+- name: rrel79_original_lender_name
+  description: 'Original Lender Name'
+- name: rrel80_original_lender_legal_entity_identifier
+  description: 'Original Lender Legal Entity Identifier'
+- name: rrel81_original_lender_establishment_country
+  description: 'Original Lender Establishment Country'
+- name: rrel82_originator_name
+  description: 'Originator Name'
+- name: rrel83_originator_legal_entity_identifier
+  description: 'Originator Legal Entity Identifier'
+- name: rrel84_originator_establishment_country
+  description: 'Originator Establishment Country'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH
+- name: etl_source_file
+  description: The source file path from which the data was imported.

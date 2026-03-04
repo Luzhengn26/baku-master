@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    partition_timestamp,
+    user_id,
+    transfer_id,
+    account_id,
+    account_role,
+    amount,
+    currency,
+    reference_text,
+    type,
+    partner_iban,
+    partner_bic,
+    state,
+    transfer_details,
+    is_custom_reference_text,
+    value_date,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

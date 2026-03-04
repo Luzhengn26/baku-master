@@ -1,0 +1,47 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    VARCHAR(50),
+    audit_tbl_name      VARCHAR(50),
+    audit_operation     VARCHAR(4),
+
+    id                    VARCHAR(64),
+    description           VARCHAR(256),
+    campaign_start        DATE,
+    campaign_end          DATE,
+    enrollment            VARCHAR(128),
+    enrollment_start      DATE,
+    enrollment_end        DATE,
+    eligibility           VARCHAR(MAX),
+    recognizer_type       VARCHAR(128),
+    recognizer_config     VARCHAR(MAX),
+    rewarder_type         VARCHAR(128),
+    rewarder_config       VARCHAR(MAX),
+    created               TIMESTAMPTZ,
+    updated               TIMESTAMPTZ,
+    reward_duration       VARCHAR(50),
+    automatic_campaign_id VARCHAR(64),
+    batch_id            VARCHAR(36) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{% elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{% endif -%}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] -%}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{% endif -%}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

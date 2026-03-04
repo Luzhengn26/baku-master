@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.dwh_mktg_goals CASCADE;
+CREATE VIEW public.dwh_mktg_goals AS
+SELECT
+    growth_plan_version,
+    country,
+    metric,
+    channel,
+    month_dd,
+    value_nn,
+    created_dd,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.dwh_mktg_goals
+WHERE etl_updated = (SELECT MAX(etl_updated) FROM etl_reporting.dwh_mktg_goals )
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_mktg_goals OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.dwh_mktg_goals TO {{ reader }};
+{% endfor %}

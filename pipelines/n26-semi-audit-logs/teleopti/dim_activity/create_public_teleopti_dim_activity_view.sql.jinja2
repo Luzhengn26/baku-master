@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.teleopti_dim_activity CASCADE;
+
+CREATE VIEW public.teleopti_dim_activity AS
+SELECT
+    activity_id,
+    activity_code,
+    activity_name,
+    in_ready_time,
+    in_ready_time_name,
+    in_contract_time,
+    in_contract_time_name,
+    in_paid_time,
+    in_paid_time_name,
+    in_work_time,
+    in_work_time_name,
+    business_unit_id,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    is_deleted,
+    etl_updated
+FROM etl_reporting.teleopti_dim_activity
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_dim_activity OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_dim_activity TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    scenario_id            INTEGER NOT NULL,
+    scenario_code          VARCHAR(36),
+    scenario_name          VARCHAR(128),
+    default_scenario       BOOLEAN,
+    business_unit_id       INTEGER,
+    business_unit_code     VARCHAR(36),
+    business_unit_name     VARCHAR(128),
+    datasource_id          INTEGER,
+    insert_date            TIMESTAMP,
+    update_date            TIMESTAMP,
+    datasource_update_date TIMESTAMP,
+    is_deleted             BOOLEAN,
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (scenario_id)
+SORTKEY (insert_date)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

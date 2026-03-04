@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.dakar_tx_risk CASCADE;
+
+CREATE VIEW public.dakar_tx_risk AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    partition_date,
+    id,
+    created,
+    updated,
+    user_id,
+    card_id,
+    transaction_id,
+    model_id,
+    meta,
+    risk_probability,
+    is_beta,
+    --features,
+    etl_updated
+FROM etl_reporting.dakar_tx_risk
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dakar_tx_risk OWNER TO {{ default_owner }};

@@ -1,0 +1,84 @@
+-- populate dimensions
+INSERT INTO etl_reporting.{{ dim_table }} (
+    id,
+    survey_id,
+    start_date,
+    end_date,
+    recorded_date,
+    distribution_channel,
+    user_language,
+    progress,
+    duration,
+    location_latitude,
+    location_longitude,
+    ip_address,
+    record_id,
+    status,
+    finished,
+    id_value,
+    country,
+    batch_id
+)
+SELECT
+    staging.id,
+    staging.survey_id,
+    staging.start_date::timestamptz,
+    staging.end_date::timestamptz,
+    staging.recorded_date::timestamptz,
+    staging.distribution_channel,
+    staging.user_language,
+    staging.progress,
+    staging.duration,
+    staging.location_latitude,
+    staging.location_longitude,
+    staging.ip_address,
+    staging.record_id,
+    staging.status,
+    staging.finished,
+    staging.id_value,
+    staging.country,
+    staging.batch_id
+FROM etl_reporting.{{ staging_table }} AS staging
+LEFT JOIN etl_reporting.{{ dim_table }} AS dim
+    ON dim.id = staging.id
+        AND dim.survey_id = staging.survey_id
+WHERE dim.id IS NULL AND dim.survey_id IS NULL;
+
+-- populate facts
+INSERT INTO etl_reporting.{{ fact_table }} (
+    id,
+    survey_id,
+    question_id,
+    answer,
+    batch_id
+)
+SELECT
+    staging.id,
+    staging.survey_id,
+    staging.q_id,
+    staging.answer,
+    staging.batch_id
+FROM (
+    WITH cte AS (
+        SELECT
+            id,
+            survey_id,
+            batch_id,
+            responses AS json_str
+        FROM etl_reporting.{{ staging_table }}
+    )
+    SELECT
+        x.id,
+        x.survey_id,
+        x.batch_id,
+        json_key AS q_id, -- noqa: L027
+        json_val::text AS answer -- noqa: L027
+    FROM cte AS x, x.json_str AS unnested, UNPIVOT unnested AS json_val AT json_key -- noqa: L025
+) AS staging
+LEFT JOIN etl_reporting.{{ fact_table }} AS fact
+    ON fact.id = staging.id
+        AND fact.survey_id = staging.survey_id
+WHERE fact.id IS NULL AND fact.survey_id IS NULL;
+
+-- clean tables
+TRUNCATE etl_reporting.{{ staging_table }};

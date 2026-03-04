@@ -1,0 +1,13 @@
+name: import_cpd_closure_daily_recon_2026_data
+description: 'Imports CPD (Customer Protection Deposits) closure daily reconciliation data for 2026 from a Google Sheet. This pipeline tracks customer account closures for daily reconciliation purposes.'
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: user_or_account_id
+  description: 'The unique identifier for the user or account associated with the CPD closure transaction.'
+- name: cpd_closure_transaction_date
+  description: 'The date when the CPD closure transaction occurred.'
+- name: cpd_customer_balance
+  description: 'The customer balance amount at the time of CPD closure.'
+- name: batch_id
+  description: 'A unique identifier for the batch of data imported from the Google Sheet.'

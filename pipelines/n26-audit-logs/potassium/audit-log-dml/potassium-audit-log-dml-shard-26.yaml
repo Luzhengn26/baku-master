@@ -1,0 +1,60 @@
+name: Potassium_Audit_Log_Dml_Shard_26
+schedule: 0-59/25 * * * *
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Potassium
+description: Extract entire dml audit log from Potassium service DB, shard 26
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+environments:
+  - live
+resources:
+  cpu: 710m
+  memory: 227Mi
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLAuditLogJob
+    depends_on: []
+    source:
+      type: db
+      service_name: potassium_db_shard_26
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_4
+        source_schema_name: auditing
+        source_table_name: audit_log_dml
+        source_columns:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - 26 as shard_id
+        audit_log_target_schemas: []    # important to keep it empty for sharded DBs. Default value is "public" and it is not sufficient.
+        batch_size: 200000
+        source_latency_interval_seconds: 600
+        terminate_long_running_transactions: true
+        cancel_excluded_users:
+        - master
+        - rdsadmin
+        - rdsrepladmin
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+        partition_keys:
+        - tbl_schema
+        - tbl_name

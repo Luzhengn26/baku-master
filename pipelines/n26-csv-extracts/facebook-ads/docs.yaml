@@ -1,0 +1,108 @@
+name: facebook_ads
+description: The Meta Ads resource represents an ad object in the Marketing API. It
+  contains data such as the ad's creative elements and performance metrics, allowing
+  for programmatic management and reporting. This resource is a child of an Ad Set
+  and is a key component in the ad campaign hierarchy.
+columns:
+- name: account_id
+  description: The unique identifier of the ad account to which the ad belongs.
+- name: ad_active_time
+  description: The total amount of time the ad has been active, in seconds.
+- name: ad_review_feedback
+  description: Feedback provided by Meta's ad review process, often indicating reasons
+    for rejection or issues.
+- name: ad_schedule_end_time
+  description: The end time for the ad's delivery schedule.
+- name: ad_schedule_start_time
+  description: The start time for the ad's delivery schedule.
+- name: adlabels
+  description: Labels used to categorize and organize ads.
+- name: adset
+  description: A reference to the parent ad set object.
+- name: adset_id
+  description: The unique identifier of the parent ad set.
+- name: bid_amount
+  description: The amount of a bid, typically in cents of the ad account currency.
+- name: bid_info
+  description: A map containing information about the bidding strategy.
+- name: bid_type
+  description: The bidding type used for the ad.
+- name: campaign
+  description: A reference to the parent campaign object.
+- name: campaign_id
+  description: The unique identifier of the parent campaign.
+- name: configured_status
+  description: The status of the ad as configured by the user.
+- name: conversion_domain
+  description: The domain associated with conversion tracking.
+- name: conversion_specs
+  description: Specifications for how conversions are tracked and attributed.
+- name: created_time
+  description: The time the ad was created.
+- name: creative
+  description: A reference to the ad's creative object, which contains the visual
+    and textual components.
+- name: creative_asset_groups_spec
+  description: A specification used to group assets for flexible ad formats.
+- name: demolink_hash
+  description: A hash used for generating a preview link of the ad.
+- name: display_sequence
+  description: The display order of the ad within a sequence, for example, in a carousel.
+- name: effective_status
+  description: The current, effective status of the ad, which can differ from the
+    configured status due to various factors (e.g., ad review, delivery issues).
+- name: engagement_audience
+  description: A flag to create a new audience based on users who engaged with this
+    ad.
+- name: failed_delivery_checks
+  description: Information about checks that failed and prevented the ad from delivering.
+- name: id
+  description: The unique identifier for the ad object.
+- name: issues_info
+  description: Information about any issues or warnings related to the ad.
+- name: last_updated_by_app_id
+  description: The ID of the app that last updated the ad.
+- name: name
+  description: The name of the ad.
+- name: preview_shareable_link
+  description: A shareable link to a preview of the ad.
+- name: priority
+  description: The priority of the ad within its ad set.
+- name: recommendations
+  description: Recommendations from Meta for optimizing the ad's performance.
+- name: source_ad
+  description: A reference to the source ad object, if the ad was created by copying
+    an existing one.
+- name: source_ad_id
+  description: The unique identifier of the source ad from which this ad was copied.
+- name: status
+  description: The user-specified status of the ad (e.g., ACTIVE, PAUSED).
+- name: targeting
+  description: Details of the ad's audience targeting.
+- name: tracking_and_conversion_with_defaults
+  description: A flag indicating if tracking and conversion specifications are populated
+    with default values.
+- name: tracking_specs
+  description: The specifications for how user actions and conversions are tracked
+    for the ad.
+- name: updated_time
+  description: The time the ad was last updated.
+- name: adset_spec
+  description: A specification used for creating or updating an ad set.
+- name: audience_id
+  description: The ID of the audience targeted by the ad.
+- name: date_format
+  description: The format for date and time fields.
+- name: draft_adgroup_id
+  description: The identifier for a draft version of an ad.
+- name: execution_options
+  description: Additional options that can be provided when performing actions on
+    the ad, such as for validation.
+- name: include_demolink_hashes
+  description: A flag to include hashes for preview links.
+- name: filename
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

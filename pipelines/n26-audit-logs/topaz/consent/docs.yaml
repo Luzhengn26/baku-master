@@ -1,0 +1,47 @@
+name: topaz_consent
+description: Contains the consent for a user and a processing activity. Only internal
+  user consents. The ones stored in UserCentrics and related to the Cookie policies
+  are stored in Limonene.
+columns:
+- name: audit_event_id
+  description: Unique ID of the audit event.
+- name: audit_rev_timestamp
+  description: Timestamp of the audit log.
+- name: audit_tbl_schema
+  description: schema of the original audit table.
+- name: audit_tbl_name
+  description: name of the original audit table.
+- name: audit_operation
+  description: Operation from the audit log. [I = Insert, U = Update, D = Delete]
+- name: id
+  description: Unique Identifier for the consent
+- name: created
+  description: Timestamp when the consent was created
+- name: updated
+  description: Timestamp of last update in the consent
+- name: user_id
+  description: Unique Identifier for the user
+- name: processing_activity
+  description: Identifies the type of consent, ex INFORMATIVE_PUSH, MARKETING_IN_APP,
+    NEWSLETTER, etc.
+- name: expires_at
+  description: When the consent will automatically be withdraw
+- name: version
+  description: Version of the consent, increments each time the consent is updated.
+- name: event_timestamps
+  description: List of timestamps when the consent was updated
+- name: account_id
+  description: Unique Identifier for the account
+- name: last_event_type
+  description: Represents the last status of the event, ex GIVEN, EXPIRED, WITHDRAWN,
+    WITHDRAWN_BY_EMPLOYEE, etc.
+- name: last_event_updated_at
+  description: Timestamp of the last event updating the consent
+- name: legal_entity
+  description: Customer legal entity, useful to determine market based on IBAN
+- name: tnc_country
+  description: Terms and Condition country of user.
+- name: batch_id
+  description: Identifier for the ETL batch process.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

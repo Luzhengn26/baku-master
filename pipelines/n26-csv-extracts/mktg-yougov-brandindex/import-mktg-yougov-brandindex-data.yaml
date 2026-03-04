@@ -1,0 +1,196 @@
+name: Import_Mktg_Yougov_Brandindex_Data
+schedule: "0 */5 * * *"
+owner:
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_yougov_brandindex
+description: Import delimiter separated files for table mktg_yougov_brandindex from s3://n26-etl-local/@data_services/fargo/yougov/mktg_yougov_brandindex/mktg_yougov_brandindex_2021-01-01.tsv
+regions:
+  - fra
+resources:
+  cpu: 1080m
+  memory: 232Mi
+jobs:
+  create-mktg-yougov-brandindex-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_mktg_yougov_brandindex_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: mktg_yougov_brandindex_raw
+        view_schema: etl_reporting
+        view_name: mktg_yougov_brandindex
+        view_readers:
+          - GROUP n26_users
+          - GROUP metabase
+          - GROUP metabase_slow
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-mktg-yougov-brandindex-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/yougov/mktg_yougov_brandindex/.*.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-yougov-brandindex-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-yougov-brandindex-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Yougov_Brandindex_Data
+      source_job_name:
+        - extract-mktg-yougov-brandindex-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - "date"
+          - brand_name
+          - sector_id
+          - brand_id
+          - score_type
+          - country
+          - age
+          - gender
+          - subregion
+          - metric
+          - volume
+          - score
+          - positives
+          - negatives
+          - neutrals
+          - positives_neutrals
+          - negatives_neutrals
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - "date"
+          - brand_name
+          - sector_id
+          - brand_id
+          - score_type
+          - country
+          - age
+          - gender
+          - subregion
+          - metric
+          - volume
+          - score
+          - positives
+          - negatives
+          - neutrals
+          - positives_neutrals
+          - negatives_neutrals
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-yougov-brandindex-table
+      - transform-mktg-yougov-brandindex-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mktg_yougov_brandindex_raw
+      manifest_path: mktg_yougov_brandindex/Import_Mktg_Yougov_Brandindex_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Yougov_Brandindex_Data
+      source_job_name: transform-mktg-yougov-brandindex-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - "date"
+          - brand_name
+          - sector_id
+          - brand_id
+          - score_type
+          - country
+          - age
+          - gender
+          - subregion
+          - metric
+          - volume
+          - score
+          - positives
+          - negatives
+          - neutrals
+          - positives_neutrals
+          - negatives_neutrals
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mktg-yougov-brandindex-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_yougov_brandindex_view.sql.jinja2

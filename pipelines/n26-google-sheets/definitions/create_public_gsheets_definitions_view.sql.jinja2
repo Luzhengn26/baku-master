@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.gsheets_definitions CASCADE;
+
+CREATE VIEW public.gsheets_definitions AS
+SELECT
+    feature_name,
+    feature_description,
+    category,
+    subcategory,
+    is_internal_reporting,
+    internal_time_period,
+    is_external_reporting,
+    external_time_period,
+    eligibility,
+    etl_updated
+FROM etl_reporting.gsheets_definitions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_definitions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_definitions TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_definitions
+WHERE 1 = 0;

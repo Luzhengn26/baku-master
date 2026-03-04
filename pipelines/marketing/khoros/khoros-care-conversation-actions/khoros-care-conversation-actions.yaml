@@ -1,0 +1,230 @@
+name: Khoros_Care_Conversation_Actions
+schedule: 10 */3 * * *
+tags:
+  - Import
+  - API
+  - Khoros
+  - Analytics
+  - CSV
+description: "Import 'Conversation Actions Export' from Khoros Care"
+active_deadline_seconds: 18000  # 300 minutes
+pipeline_lock_time_minutes: 59
+regions:
+  - fra
+resources:
+  cpu: 460m
+  memory: 247Mi
+jobs:
+  extract-khoros-care-conversation-actions:
+    job_type: ExtractKhorosCareReportJob
+    skip_job: False
+    depends_on: []
+    source:
+      type: service
+      service_name: khoros_care
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_name: conversation_actions
+        default_fetch_start: 1687910400000  # 28 June 2023 00:00:00 KhorosCare launch date
+        max_batch_hours: 240                # 10 days
+        latency_minutes: 5                  # 5 minutes lag
+        use_body_parameters_in_api_request: true
+        report_parameters:
+          reportMetrics:
+            - CONVERSATION_ID
+            - CREATED_DATE
+            - SOURCE
+            - SOURCE_TAGS
+            - CONVERSATION_LINK
+            - ACTION_PERFORMED
+            - ACTION_PERFORMED_DATE
+            - ACTING_AGENT
+            - ACTING_AGENT_EMAIL
+            - ACTING_AGENT_ID
+            - ACTING_AGENT_TEAM
+            - STATUS_PRE_ACTION
+            - STATUS_POST_ACTION
+            - WORKQUEUE_PRE_ACTION
+            - WORKQUEUE_POST_ACTION
+            - ASSIGNEE_PRE_ACTION
+            - ASSIGNEE_PRE_ACTION_EMAIL
+            - ASSIGNEE_PRE_ACTION_ID
+            - ASSIGNEE_PRE_ACTION_TEAM
+            - ASSIGNEE_POST_ACTION
+            - ASSIGNEE_POST_ACTION_EMAIL
+            - ASSIGNEE_POST_ACTION_ID
+            - ASSIGNEE_POST_ACTION_TEAM
+            - STATUS_CURRENT
+            - WORKQUEUE_CURRENT
+            - ASSIGNEE_CURRENT
+            - ASSIGNEE_CURRENT_EMAIL
+            - ASSIGNEE_CURRENT_ID
+            - ASSIGNEE_CURRENT_TEAM
+      output:
+        data_level: level_3
+
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_khoros_care_conversation_actions_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_khoros_care_conversation_actions_raw
+        view_schema: etl_reporting
+        view_name: mktg_khoros_care_conversation_actions
+        sortkeys: none
+        diststyle: ALL
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_khoros_care_conversation_actions_view.sql.jinja2
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-khoros-care-conversation-actions
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      source_pipeline_name: Khoros_Care_Conversation_Actions
+      source_job_name:
+        - extract-khoros-care-conversation-actions
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - "Conversation ID"
+          - "Created Date"
+          - "Source"
+          - "Source Tags"
+          - "Conversation Link"
+          - "Action Performed"
+          - "Action Performed Date"
+          - "Acting Agent"
+          - "Acting Agent Email"
+          - "Acting Agent ID"
+          - "Acting Agent Team"
+          - "Status Before Action"
+          - "Status After Action"
+          - "Work Queue Before Action"
+          - "Work Queue After Action"
+          - "Assignee Before Action"
+          - "Assignee Before Action Email"
+          - "Assignee Before Action ID"
+          - "Assignee Before Action Team"
+          - "Assignee After Action"
+          - "Assignee After Action Email"
+          - "Assignee After Action ID"
+          - "Assignee After Action Team"
+          - "Current Status"
+          - "Current Work Queue"
+          - "Current Assignee"
+          - "Current Assignee Email"
+          - "Current Assignee ID"
+          - "Current Assignee Team"
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_khoros_care_conversation_actions_raw
+      manifest_path: import/Khoros_Care_Conversation_Actions/import-files-to-redshift/manifest
+      source_pipeline_name: Khoros_Care_Conversation_Actions
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - conversation_id
+        - created_date
+        - source
+        - source_tags
+        - conversation_link
+        - action_performed
+        - action_performed_date
+        - acting_agent
+        - acting_agent_email
+        - acting_agent_id
+        - acting_agent_team
+        - status_pre_action
+        - status_post_action
+        - workqueue_pre_action
+        - workqueue_post_action
+        - assignee_pre_action
+        - assignee_pre_action_email
+        - assignee_pre_action_id
+        - assignee_pre_action_team
+        - assignee_post_action
+        - assignee_post_action_email
+        - assignee_post_action_id
+        - assignee_post_action_team
+        - status_current
+        - workqueue_current
+        - assignee_current
+        - assignee_current_email
+        - assignee_current_id
+        - assignee_current_team
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

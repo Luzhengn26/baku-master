@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.mpe_chargeback_disputes;
+CREATE VIEW public.mpe_chargeback_disputes AS
+SELECT
+    unique_num,
+    mpe_ticket,
+    masked_pan,
+    arn,
+    amount,
+    currency,
+    chargeback_rc,
+    initial_date,
+    final_date,
+    status,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.mpe_chargeback_disputes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mpe_chargeback_disputes OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mpe_chargeback_disputes TO {{ reader }};
+{% endfor %}

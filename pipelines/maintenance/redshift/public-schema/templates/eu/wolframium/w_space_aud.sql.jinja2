@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.w_space_aud CASCADE;
+
+CREATE VIEW public.w_space_aud  AS
+SELECT
+    wolf.id,
+    wolf.rev_timestamp,
+    wolf.end_timestamp,
+    wolf.user_id,
+    wolf.account_id,
+    wolf.image_id,
+    wolf.is_primary,
+    wolf.status,
+    wolf.time_bucket,
+    wolf.is_locked,
+    NULL AS is_hidden_from_balance
+
+FROM etl_reporting.w_space_aud AS wolf
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.w_space_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.w_space_aud TO {{ reader }};
+{%- endfor %}

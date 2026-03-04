@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.cmd_kyc_process CASCADE;
+
+CREATE VIEW public.cmd_kyc_process AS
+SELECT
+    customer_kycprocess.id,
+    cmd_user.user_created,
+    customer_kycprocess.provider,
+    customer_kycprocess.status,
+    customer_kycprocess.status_reason,
+    TIMESTAMP 'epoch' + customer_kycprocess.initiated / 1000.0 * INTERVAL '1 second' AS initiated,
+    TIMESTAMP 'epoch' + customer_kycprocess.completed / 1000.0 * INTERVAL '1 second' AS completed,
+    customer_kycprocess.created,
+    (EXTRACT(EPOCH FROM customer_kycprocess.updated) * 1000.0)::BIGINT AS updated,
+    CASE
+        WHEN customer_kycprocess.provider = 'IDNOW' THEN (
+            SHA2(
+                REGEXP_REPLACE(
+                    REGEXP_REPLACE(
+                        customer_kycprocess.provider_id,
+                        '[[:blank:],[:space:],[:cntrl:],+]+',
+                        ''
+                    ),
+                    '^[0]',
+                    '49'
+                )
+                || (SELECT hash_salt FROM etl_reporting.sha256_hash_salt LIMIT 1),
+                256
+            )::VARCHAR(64)
+        )
+    END AS id_now_token_sha2,
+    customer_kycprocess.user_id,
+    customer_kycprocess.provider_id
+FROM etl_reporting.customer_kycprocess AS customer_kycprocess
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON customer_kycprocess.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cmd_kyc_process OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cmd_kyc_process TO {{ reader }};
+{%- endfor %}

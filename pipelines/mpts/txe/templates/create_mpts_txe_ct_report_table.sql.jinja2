@@ -1,0 +1,91 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    record_type_id                                        VARCHAR(2),
+    log_id                                                VARCHAR(20),
+    transaction_code                                      VARCHAR(6),
+    transaction_description                               VARCHAR(50),
+    posting_status                                        VARCHAR(5),
+    function_code                                         VARCHAR(3),
+    message_reason_code                                   VARCHAR(4),
+    currency_exponents                                    VARCHAR(60),
+    settlement_indicator                                  VARCHAR(30),
+    reconciled_file                                       VARCHAR(25),
+    member_activity                                       VARCHAR(1),
+    account_range                                         VARCHAR(38),
+    processing_code                                       VARCHAR(2),
+    debits_transaction_amount_in_transaction_currency     VARCHAR(17),
+    credits_transaction_amount_in_transaction_currency    VARCHAR(17),
+    amount_net_transaction_in_transaction_currency        VARCHAR(17),
+    debits_transaction_amount_in_reconciliation_currency  VARCHAR(17),
+    credits_transaction_amount_in_reconciliation_currency VARCHAR(17),
+    debits_fee_amounts_in_reconciliation_currency         VARCHAR(216),
+    credits_fee_amounts_in_reconciliation_currency        VARCHAR(216),
+    amount_net_transaction_in_reconciliation_currency     VARCHAR(17),
+    amount_net_fee_in_reconciliation_currency             VARCHAR(16),
+    amount_net_total_in_reconciliation_currency           VARCHAR(17),
+    debits_transaction_number                             VARCHAR(10),
+    credits_transaction_number                            VARCHAR(10),
+    total_transaction_number                              VARCHAR(10),
+    transaction_currency                                  VARCHAR(3),
+    settlement_currency                                   VARCHAR(3),
+    ipm_message_number                                    VARCHAR(8),
+    ipm_file_id                                           VARCHAR(25),
+    original_log_id                                       VARCHAR(20),
+    batch_id                                              VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                       VARCHAR(256),
+    etl_updated                                           TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (transaction_code)
+COMPOUND SORTKEY (transaction_code);
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO data_admin;
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.record_type_id,
+    t.log_id,
+    t.transaction_code,
+    t.transaction_description,
+    t.posting_status,
+    t.function_code,
+    t.message_reason_code,
+    t.currency_exponents,
+    t.settlement_indicator,
+    t.reconciled_file,
+    t.member_activity,
+    t.account_range,
+    t.processing_code,
+    t.debits_transaction_amount_in_transaction_currency,
+    t.credits_transaction_amount_in_transaction_currency,
+    t.amount_net_transaction_in_transaction_currency,
+    t.debits_transaction_amount_in_reconciliation_currency,
+    t.credits_transaction_amount_in_reconciliation_currency,
+    t.debits_fee_amounts_in_reconciliation_currency,
+    t.credits_fee_amounts_in_reconciliation_currency,
+    t.amount_net_transaction_in_reconciliation_currency,
+    t.amount_net_fee_in_reconciliation_currency,
+    t.amount_net_total_in_reconciliation_currency,
+    t.debits_transaction_number,
+    t.credits_transaction_number,
+    t.total_transaction_number,
+    t.transaction_currency,
+    t.settlement_currency,
+    t.ipm_message_number,
+    t.ipm_file_id,
+    t.original_log_id,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

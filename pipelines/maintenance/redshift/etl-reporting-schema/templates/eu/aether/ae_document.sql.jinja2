@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.ae_document CASCADE;
+
+CREATE VIEW etl_reporting.ae_document  AS
+SELECT
+    ae.audit_rev_timestamp,
+    ae.audit_operation,
+
+    ae.id,
+    ae.document_type,
+    ae.report_id,
+    ae.storage_key,
+    ae.storage_version,
+    ae.document_source,
+    ae.created,
+    ae.updated,
+
+    ae.etl_updated
+FROM etl_reporting.aether_document AS ae
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ae_document OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ae_document TO {{ reader }};
+{%- endfor %}

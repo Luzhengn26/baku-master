@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.citral_account_closure_failure_log CASCADE;
+
+CREATE VIEW public.citral_account_closure_failure_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    profile_id,
+    created,
+    updated,
+    attempt_number,
+    failure_reason,
+    failure_metadata,
+    etl_updated
+FROM etl_reporting.citral_account_closure_failure_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.citral_account_closure_failure_log OWNER TO {{ default_owner }};

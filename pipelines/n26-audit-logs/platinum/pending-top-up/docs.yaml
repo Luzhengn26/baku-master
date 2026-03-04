@@ -1,0 +1,47 @@
+name: platinum_pending_top_up
+description: All topup processes which are still ongoing
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: account_id
+  description: Unique identifier of account. Used to join with cr_account.
+- name: amount
+  description: Amount of transaction
+- name: stripe_id
+  description: The payment ID as used by Stripe
+- name: created
+  description: Timestamp for when row is added to table
+- name: currency
+  description: Currency of the transaction
+- name: user_id
+  description: Customer's user_id
+- name: locale
+  description: Customer's locale
+- name: updated
+  description: Timestamp for when row is updated in a a table
+- name: iban
+  description: ''
+- name: fee_percentage
+  description: ''
+- name: fee
+  description: ''
+- name: fee_accounting_entry_id
+  description: ''
+- name: payment_method
+  description: ''
+- name: payment_flow
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

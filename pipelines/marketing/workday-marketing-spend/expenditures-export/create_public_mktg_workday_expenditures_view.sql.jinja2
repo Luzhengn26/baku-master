@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.mktg_workday_expenditures CASCADE;
+CREATE VIEW public.mktg_workday_expenditures AS
+WITH latest_state AS (
+    SELECT
+        DATE_TRUNC(
+            'year',
+            REPLACE(SPLIT_PART(etl_source_file, '_', 4), '.csv', '')::date
+        ) AS source_file_year,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_workday_expenditures
+    GROUP BY source_file_year
+)
+SELECT
+    a.company,
+    a.journal_source,
+    a.accounting_date,
+    a.period,
+    a.ledger_account,
+    a.cost_center,
+    a.spend_category_as_worktag,
+    a.region,
+    a.supplier_invoice_document,
+    a.purchase_order_for_marketing,
+    a.customer_tier,
+    a.product,
+    a.payable_amount,
+    a.tax_amount,
+    a.batch_id,
+    a.etl_source_file,
+    a.etl_updated
+FROM etl_reporting.mktg_workday_expenditures AS a
+INNER JOIN latest_state AS ls
+    ON
+        DATE_TRUNC('year', SPLIT_PART(a.etl_source_file, '_', 3)::date) = ls.source_file_year
+        AND a.etl_updated = ls.etl_updated
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_workday_expenditures OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_workday_expenditures TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,25 @@
+-- sqlfluff:dialect:athena
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP,
+    audit_tbl_schema    STRING,
+    audit_tbl_name      STRING,
+    audit_operation     STRING,
+
+    card_id             STRING,
+    account_id          STRING,
+    created             TIMESTAMP,
+    updated             TIMESTAMP,
+    batch_id            STRING,
+    etl_updated         TIMESTAMP
+)
+{% if partition_columns %}
+PARTITIONED BY ( {{ partition_columns|join(', ') }} )
+{% endif %}
+LOCATION 's3://{{ bucket_name }}/{{ path_name }}/{{ table_name }}'
+TBLPROPERTIES (
+    'table_type'='ICEBERG',
+    'format'='parquet',
+    'write_compression'='snappy',
+    'optimize_rewrite_delete_file_threshold'='10'
+)

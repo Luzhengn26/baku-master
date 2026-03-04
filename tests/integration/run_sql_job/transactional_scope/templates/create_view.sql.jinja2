@@ -1,0 +1,6 @@
+DROP VIEW IF EXISTS {{ schema }}.{{ view_name }};
+CREATE VIEW {{ schema }}.{{ view_name }} AS
+SELECT
+    id,
+    data
+FROM {{ schema }}.{{ table_name }};

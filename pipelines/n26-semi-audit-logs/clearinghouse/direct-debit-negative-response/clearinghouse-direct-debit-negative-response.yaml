@@ -1,0 +1,169 @@
+name: Clearinghouse_Direct_Debit_Negative_Response
+tags:
+- Import
+- MySQL
+- N26_Semi_Audit_Log
+- Clearinghouse
+description: Extract the DirectDebitNegativeResponse table from Clearinghouse db and
+  copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_clearinghouse_direct_debit_negative_response.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: clearinghouse_direct_debit_negative_response_semi_audit_log
+        view_schema: etl_reporting
+        view_name: clearinghouse_direct_debit_negative_response
+        source_primary_keys:
+        - id
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_clearinghouse_direct_debit_negative_response_view.sql.jinja2
+  extract-data:
+    job_type: ExtractMySQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: clearinghouse_db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: ClearingHouse
+        source_table_name: DirectDebitNegativeResponse
+        source_columns:
+        - id
+        - operationId
+        - bulkId
+        - rejectionId
+        - reason
+        - chargesAmount
+        - submissionDateTime
+        - originalMessageId
+        - originalMessageNameId
+        - originalMandateId
+        - originalMandateSignatureDate
+        - originalCollectionDate
+        - originalCreditorId
+        - originalSequenceType
+        - originalCreditorBic
+        - originalCreditorIban
+        - originalCreditorName
+        - originalDebtorBic
+        - originalDebtorIban
+        - originalDebtorName
+        - originalInstructionId
+        - originalEndToEndId
+        - originalReferenceText
+        - originalTransactionId
+        - originalSettlementCurrency
+        - originalSettlementAmount
+        - originalSettlementDate
+        - created
+        - updated
+        - expectedSubmissionDateTime
+        - attempt
+        - settlementDate
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: bigint
+        source_latency_column: updated
+        source_latency_column_type: epoch_ms
+        source_latency_interval_seconds: 3600
+        lock_source_table: false
+        default_fetch_start: 1274486400000
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-data
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: clearinghouse_direct_debit_negative_response_semi_audit_log
+      manifest_path: rdbms/Clearinghouse_Direct_Debit_Negative_Response/manifest
+      source_pipeline_name: Clearinghouse_Direct_Debit_Negative_Response
+      source_job_name: extract-data
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      - DATEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - operation_id
+      - bulk_id
+      - rejection_id
+      - reason
+      - charges_amount
+      - submission_date_time
+      - original_message_id
+      - original_message_name_id
+      - original_mandate_id
+      - original_mandate_signature_date
+      - original_collection_date
+      - original_creditor_id
+      - original_sequence_type
+      - original_creditor_bic
+      - original_creditor_iban
+      - original_creditor_name
+      - original_debtor_bic
+      - original_debtor_iban
+      - original_debtor_name
+      - original_instruction_id
+      - original_end_to_end_id
+      - original_reference_text
+      - original_transaction_id
+      - original_settlement_currency
+      - original_settlement_amount
+      - original_settlement_date
+      - created
+      - updated
+      - expected_submission_date_time
+      - attempt
+      - settlement_date
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.mo_income_data_collectively CASCADE;
+
+CREATE VIEW public.mo_income_data_collectively AS
+SELECT
+    loannumber,
+    applicationindexnumber,
+    sys_uniqueid,
+    consumergroup_identifier,
+    compensationamountforheirs,
+    currentlivingobligations,
+    currentmortgageobligations,
+    equitytobeused,
+    existingcollateralowner,
+    externalcurrentmortgagesinformation,
+    externalloanobligationsamountmonthly,
+    externalloansubscribtionamount,
+    groundleaseamountmonthly,
+    hascurrentmortages,
+    livingsituation,
+    obligationsamountmonthly,
+    remainingdebtamountexternal,
+    remainingdebtamountexternal_standardvalue,
+    remainingsubscramntplusinterestext_standardvalue,
+    remainingsubscriptionamountexternal,
+    remainingsubscriptionamountexternal_standardvalue,
+    remainingsubscriptionamountplusinterestexternal,
+    rentalrevenuesgross,
+    rentalrevenuesnet,
+    servicechargeamountmonthly,
+    totalcapitalconsumer,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.mo_income_data_collectively
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_income_data_collectively OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_income_data_collectively TO {{ reader }};
+{%- endfor %}

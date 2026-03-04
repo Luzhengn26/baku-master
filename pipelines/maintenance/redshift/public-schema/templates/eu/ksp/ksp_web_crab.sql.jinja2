@@ -1,0 +1,46 @@
+DROP VIEW IF EXISTS public.ksp_web_crab CASCADE;
+
+CREATE VIEW public.ksp_web_crab AS
+SELECT
+    network_userid,
+    domain_sessionid,
+    domain_userid,
+    refr_domain_userid,
+    domain_sessionidx,
+    user_fingerprint,
+    event_id,
+    collector_tstamp,
+    event_type,
+    page_title,
+    page_urlhost,
+    page_urlpath,
+    refr_urlhost,
+    refr_urlpath,
+    refr_medium,
+    refr_source,
+    refr_term,
+    mkt_medium,
+    mkt_source,
+    mkt_term,
+    mkt_content,
+    mkt_campaign,
+    br_lang,
+    os_family,
+    os_major,
+    os_minor,
+    useragent_family,
+    useragent_major,
+    no_original_userid,
+    internal_source,
+    webview,
+    user_ipaddress,
+    ip_fingerprint,
+    dvce_type,
+    etl_updated
+FROM etl_reporting.ksp_web_crab
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ksp_web_crab OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.ksp_web_crab TO {{ reader }};
+{%- endfor %}

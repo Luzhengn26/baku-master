@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS {{ table_name }} (
+    snapshot_time TIMESTAMP WITH TIME ZONE,
+    schema_name   TEXT,
+    table_name    TEXT,
+    size_gb       NUMERIC(6, 1),
+    PRIMARY KEY (snapshot_time, schema_name, table_name)
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (snapshot_time, schema_name, table_name, size_gb);

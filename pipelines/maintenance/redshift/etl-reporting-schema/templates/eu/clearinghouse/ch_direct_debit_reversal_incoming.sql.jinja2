@@ -1,0 +1,51 @@
+DROP VIEW IF EXISTS etl_reporting.ch_direct_debit_reversal_incoming CASCADE;
+
+CREATE VIEW etl_reporting.ch_direct_debit_reversal_incoming AS
+SELECT
+    id,
+    amount,
+    clearer_bic,
+    created,
+    creditor_bic,
+    creditor_iban,
+    creditor_name,
+    currency,
+    debitor_bic,
+    debitor_iban,
+    debitor_name,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    instructing_agent,
+    reference_text,
+    settlement_date,
+    submission_date_time,
+    assignment_id,
+    charges_amount,
+    creditor_id,
+    mandate_id,
+    mandate_signature_date,
+    msg_id,
+    original_collection_date,
+    original_end_to_end_id,
+    original_instruction_id,
+    original_msg_id,
+    original_msg_name_id,
+    original_settlement_date,
+    original_transaction_id,
+    reason,
+    reversal_id,
+    sequence_type,
+    updated,
+    expected_submission_date_time,
+    bulk_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_direct_debit_reversal_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.clearinghouse_direct_debit_reversal_incoming OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_direct_debit_request_incoming TO {{ reader }};
+{%- endfor %}

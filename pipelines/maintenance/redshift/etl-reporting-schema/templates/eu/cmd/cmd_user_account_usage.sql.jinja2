@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_account_usage CASCADE;
+
+CREATE OR REPLACE VIEW etl_reporting.cmd_user_account_usage AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    updated,
+    user_id,
+    account_usage,
+    occupation
+FROM etl_reporting.customer_user_account_usage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_account_usage OWNER TO {{ default_owner }};

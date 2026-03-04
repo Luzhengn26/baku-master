@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.cn_date_time_trigger CASCADE;
+
+CREATE VIEW etl_reporting.cn_date_time_trigger  AS
+SELECT
+    cn.audit_rev_timestamp,
+    cn.audit_operation,
+
+    cn.rule_id,
+    cn.start_date_time,
+    cn.end_date_time,
+    cn.frequency,
+    cn.created,
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_date_time_trigger AS cn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cn_date_time_trigger OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cn_date_time_trigger TO {{ reader }};
+{%- endfor %}

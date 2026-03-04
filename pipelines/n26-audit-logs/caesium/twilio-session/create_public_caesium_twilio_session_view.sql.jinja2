@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public_depr.caesium_twilio_session CASCADE;
+
+CREATE VIEW public_depr.caesium_twilio_session AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    channel_id,
+    twilio_channel_id,
+    status,
+    reason,
+    etl_updated
+FROM etl_reporting_depr.caesium_twilio_session
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.caesium_twilio_session OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.caesium_twilio_session TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,24 @@
+INSERT INTO sys.stl_load_errors_hist
+SELECT
+    le.userid,
+    le.slice,
+    le.tbl,
+    le.starttime,
+    le.session,
+    le.query,
+    le.filename,
+    le.line_number,
+    le.colname,
+    le.type,
+    le.col_length,
+    le.position,
+    le.raw_line,
+    le.raw_field_value,
+    le.err_code,
+    le.err_reason,
+    le.is_partial,
+    le.start_offset
+FROM stl_load_errors AS le
+LEFT JOIN sys.stl_load_errors_hist AS h
+    USING(query, slice)
+WHERE h.query IS NULL;

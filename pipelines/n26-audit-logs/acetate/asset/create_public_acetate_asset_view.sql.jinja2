@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.acetate_asset CASCADE;
+
+CREATE VIEW public.acetate_asset AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    code,
+    internal_trading_status,
+    partner_trading_status,
+    metadata_updated,
+    name,
+    ticker,
+    wkn,
+    icon_key,
+    type,
+    external_id,
+    issuer,
+    etl_updated
+FROM etl_reporting.acetate_asset
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.acetate_asset OWNER TO {{ default_owner }};

@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    group_page_id                INTEGER NOT NULL,
+    group_page_code              VARCHAR(36),
+    group_page_name              VARCHAR(26),
+    group_page_name_resource_key VARCHAR(24),
+    group_code                   VARCHAR(36),
+    group_name                   VARCHAR(64),
+    group_is_custom              BOOLEAN,
+    business_unit_id             INTEGER,
+    business_unit_code           VARCHAR(36),
+    business_unit_name           VARCHAR(3),
+    datasource_id                INTEGER,
+    insert_date                  TIMESTAMP,
+    datasource_update_date       TIMESTAMP,
+    group_id                     INTEGER,
+    update_date                  TIMESTAMP,
+
+    batch_id                     TEXT,
+    etl_updated                  TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (group_page_id)
+SORTKEY (insert_date)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

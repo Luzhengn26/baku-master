@@ -1,0 +1,60 @@
+name: berlin_conversation_events
+description: Table that stores all chatbot conversation events
+columns:
+- name: audit_event_id
+  description: The ID of the audit event
+- name: audit_rev_timestamp
+  description: The timestamp of the audit revision
+- name: audit_tbl_schema
+  description: The schema of the audited table
+- name: audit_tbl_name
+  description: The name of the audited table
+- name: audit_operation
+  description: The operation performed during the audit (e.g. INSERT, UPDATE, DELETE)
+- name: year_month
+  description: always set to the first day of the current month
+- name: id
+  description: Unique identifier of conversation
+- name: created
+  description: When the entry is created in the database
+- name: updated
+  description: When an entry is updated (if the entry is internally modified after
+    its creation)
+- name: event_created
+  description: time when event was created in the bot tracker store
+- name: model_id
+  description: the bot model_id
+- name: purpose
+  description: Purpose of the model, its context, or task (cs_auth, cs_unauth)
+- name: locale
+  description: model locale, e.g. fr-FR
+- name: conversation_id
+  description: a UUID that identifies a conversation
+- name: is_bot_action
+  description: True for bot actions, False for user
+- name: user_id
+  description: N26 user_id that had the chat, null for unauthenticated chats
+- name: action_name
+  description: the name of the predicted action, e.g. utter_greet
+- name: action_policy
+  description: the policy that produced the action prediction, e.g. TEDPolicy
+- name: action_confidence
+  description: the confidence score of the action prediction, e.g. 0.0763274
+- name: intent_name
+  description: the name if the intent w/ the highest confidence score, e.g. greet
+- name: intent_confidence
+  description: the confidence score of the NLU classification, e.g. 0.0763274
+- name: intent_ranking
+  description: all possible intents of a user message and their confidence scores
+- name: entities
+  description: all entities that were extracted
+- name: message_text
+  description: the message that was sent, either by the user or by the bot
+- name: message_buttons
+  description: buttons attached to a bot message
+- name: message_custom
+  description: custom payload attached to a bot message
+- name: batch_id
+  description: The ID of the batch for this event
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

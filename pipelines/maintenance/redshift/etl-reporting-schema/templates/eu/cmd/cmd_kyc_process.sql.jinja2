@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_kyc_process CASCADE;
+
+CREATE VIEW etl_reporting.cmd_kyc_process AS
+SELECT
+    customer_kycprocess.id,
+    customer_kycprocess.user_id,
+    cmd_user.user_created,
+    customer_kycprocess.provider,
+    customer_kycprocess.provider_id,
+    customer_kycprocess.status,
+    customer_kycprocess.initiated,
+    customer_kycprocess.completed,
+    (EXTRACT(EPOCH FROM customer_kycprocess.created) * 1000.0)::BIGINT AS created,
+    (EXTRACT(EPOCH FROM customer_kycprocess.updated) * 1000.0)::BIGINT AS updated,
+    customer_kycprocess.version,
+    NULLIF(customer_kycprocess.status_reason, '') AS status_reason,
+    customer_kycprocess.download_url,
+    customer_kycprocess.batch_id,
+    customer_kycprocess.etl_updated
+FROM etl_reporting.customer_kycprocess AS customer_kycprocess
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON customer_kycprocess.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_kyc_process OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cmd_kyc_process TO {{ reader }};
+{%- endfor %}

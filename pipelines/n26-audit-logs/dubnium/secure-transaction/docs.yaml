@@ -1,0 +1,63 @@
+name: dubnium_secure_transaction
+description: This table keeps a record for each transaction that went through the
+  3DS authentication flow.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: partition_date
+  description: the table is partitioned by day based on this column
+- name: id
+  description: an identifier that when combined with the partition_date, it uniquely
+    identifies a transaction
+- name: created
+  description: timestamp when the record was created in the database
+- name: updated
+  description: timestamp when the record was last updated in the database
+- name: card_id
+  description: the id of the card that was used to initiate the transaction
+- name: decision_reason
+  description: the reason behind the decision that was made by the risk engine(Warsaw
+    Microservice)
+- name: notified
+  description: a timestamp that will be filled when the challenge flow is triggered
+    for the transaction
+- name: risk_model_decision
+  description: the decision made by the risk engine(Warsaw Microservice), to accept,
+    reject or challenge the transaction
+- name: risk_model_version
+  description: the version of the risk model
+- name: status
+  description: the transaction status like CANCELLED or CHALLENGED which is set by
+    N26
+- name: user_id
+  description: the id of the user that triggered the transaction
+- name: authentication_id
+  description: randomly generated id that identifies the transaction(similar to the
+    id)
+- name: external_transaction_id
+  description: a transaction identifier that comes from our 3DS partner
+- name: acs_transaction_id
+  description: a unique transaction id(EMVCo transaction id) that comes from our 3DS
+    partner
+- name: final_status
+  description: the final status of the transaction that corresponds to the final decision
+    made by the 3DS partner
+- name: final_status_reason
+  description: the reason for the final status
+- name: external_ecommerce_indicator
+  description: indicator that is received from our 3DS partner
+- name: exemption_identifier
+  description: The exemption identifier in Netcetera ACS. Example values MERCHANT_WHITELIST,
+    RISK_EXEMPTION, LOW_VALUE_EXEMPTION, MERCHANT_INITIATED_TRANSACTION or VIP_EXEMPTION
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

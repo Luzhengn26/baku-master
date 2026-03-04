@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.borax_tax_report_users CASCADE;
+
+CREATE VIEW public.borax_tax_report_users AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    tax_year,
+    --birthplace_code,
+    --preferred_name,
+    legal_entity,
+    processed_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.borax_tax_report_users
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.borax_tax_report_users OWNER TO {{ default_owner }};

@@ -1,0 +1,147 @@
+name: Import_Allianz_Claims_Data
+owner: avjit.singh@n26.com
+tags:
+- Import
+- S3
+- Google_Sheets
+- allianz_claims
+- Trigger_Manually
+description: Extract google sheet data from sheet_id -> 17viHNtN5UgutshkNl0soHbAbw7UZ0neBB4cdeHOSOkw
+  and tab_name -> allianz_claims. For updates trigger the pipeline manually through automation.
+regions:
+- fra
+resources:
+  cpu: 400m
+  memory: 128Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 17viHNtN5UgutshkNl0soHbAbw7UZ0neBB4cdeHOSOkw
+        tab_name: allianz_claims
+        tab_columns:
+        - dummy
+        - abs_policy_number
+        - country_of_revenue
+        - claim_number
+        - allianz_subscription_id
+        - incident_date
+        - fnol_date
+        - cover_name
+        - event_description
+        - overall_status
+        - approval_reject_date
+        - closing_date
+        - amount_requested
+        - amount_paid
+        - reserve
+        - documentation_receipt_date_revised
+        - ack_fnol_revised
+        - closing_fnol_revised
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_allianz_claims_table.sql.jinja2
+      - create_etl_reporting_allianz_claims_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_allianz_claims_raw
+        view_schema: etl_reporting
+        view_name: gsheets_allianz_claims
+        sortkeys: none
+        diststyle: ALL
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_allianz_claims_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Allianz_Claims_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - snapshot_time
+      - dummy
+      - abs_policy_number
+      - country_of_revenue
+      - claim_number
+      - allianz_subscription_id
+      - incident_date
+      - fnol_date
+      - cover_name
+      - event_description
+      - overall_status
+      - approval_reject_date
+      - closing_date
+      - amount_requested
+      - amount_paid
+      - reserve
+      - documentation_receipt_date_revised
+      - ack_fnol_revised
+      - closing_fnol_revised
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+# do not do it now, will affect the deduplication logic
+#  delete-old-snapshots:
+#    depends_on:
+#    - import-gsheets-data-to-redshift
+#    database:
+#      service_name: redshift_dwh
+#    job_type: RunSqlJob
+#    params:
+#      sql_template_paths:
+#      - ../google_sheets_delete_old_snapshots.sql.jinja2
+#      run_mode: always
+#      template_variables:
+#        table_schema: ods
+#        table_name: gsheets_allianz_claims_raw
+#        snapshot_limit: 5

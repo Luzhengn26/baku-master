@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.bismuth_user_budget_changelog CASCADE;
+
+CREATE VIEW public.bismuth_user_budget_changelog AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    user_id,
+    monthly_budget,
+    --account_currency,
+    exclude_savings,
+    enabled,
+    budget_id,
+    etl_updated
+FROM etl_reporting.bismuth_user_budget_changelog
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bismuth_user_budget_changelog OWNER TO {{ default_owner }};

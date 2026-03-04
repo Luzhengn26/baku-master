@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS private.es_credit_risk_requests CASCADE;
+
+CREATE VIEW private.es_credit_risk_requests  AS
+SELECT
+    es.audit_rev_timestamp,
+    es.audit_operation,
+
+    es.request_id,
+    es.user_id,
+    es.credit_score_search_purpose,
+    es.requested_at,
+    es.created,
+    es.updated,
+
+    es.etl_updated
+FROM private.einsteinium_credit_risk_requests AS es
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.es_credit_risk_requests OWNER TO {{ default_owner }};

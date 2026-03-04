@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.cbs_transaction CASCADE;
+
+CREATE VIEW public.cbs_transaction AS
+SELECT
+    transaction_id,
+    rule_id,
+    initialised_ts,
+    processed_ts,
+    created,
+    updated,
+    error_message,
+    etl_updated
+FROM etl_reporting.cbs_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_transaction TO {{ reader }};
+{%- endfor %}

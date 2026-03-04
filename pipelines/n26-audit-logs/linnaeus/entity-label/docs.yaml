@@ -1,0 +1,40 @@
+name: linnaeus_entity_label
+description: This tables relates entities with the labels. For example if you are
+  labeling a customer in this table you will have the customer ID of the user (entity_type_id).
+  The label you are using label_id and the type of entity (entity_id) in this case
+  "User".
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ''
+- name: entity_type_id
+  description: Foreign key to the linnaeus_entity_type table to know what type of
+    entity you have tagged.
+- name: label_id
+  description: Foreign key to the linnaeus_label table to know with what label you
+    have tagged the entity.
+- name: entity_id
+  description: ''
+- name: created
+  description: ''
+- name: updated
+  description: ''
+- name: note
+  description: ''
+- name: created_by
+  description: ''
+- name: updated_by
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

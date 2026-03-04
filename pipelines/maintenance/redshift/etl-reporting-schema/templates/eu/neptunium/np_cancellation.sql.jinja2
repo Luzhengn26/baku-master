@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS etl_reporting.np_cancellation CASCADE;
+
+CREATE VIEW etl_reporting.np_cancellation  AS
+SELECT
+    np.audit_rev_timestamp,
+    np.audit_operation,
+
+    np.id,
+    np.created,
+    np.updated,
+    np.sepa_cancellation_id,
+    np.transaction_id,
+    np.original_sepa_transaction_id,
+    np.scl_processing_date,
+    np.cancellation_reason,
+    np.status,
+    np.rejection_reason,
+    np.original_settlement_date,
+    np.original_debtor_bic,
+    np.account_audit_id,
+    np.operation_id,
+
+    np.etl_updated
+FROM etl_reporting.neptunium_cancellation AS np
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.np_cancellation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.np_cancellation TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,51 @@
+name: neodymium_action
+description: Contains all the task details created from documents and claim
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a table
+- name: type
+  description: Type of the action
+- name: source
+  description: Actions can be created from a document or existing claim. This indicates
+    which source created the action. JSONB column contains id and type
+- name: status
+  description: Current status of the action
+- name: metadata
+  description: ''
+- name: assignee
+  description: User to which the action is assigned.
+- name: available_from
+  description: Indicates the date from which action will be visible to user
+- name: affected_entity
+  description: Which entity effected by this action. JSONB column contains id and
+    type
+- name: audience
+  description: ''
+- name: retry
+  description: ''
+- name: market
+  description: ''
+- name: parsed_payload
+  description: Parsed JSON content extracted from the payload field of the metadata.
+- name: action_batch_id
+  description: ''
+- name: reference_trace_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

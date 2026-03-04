@@ -1,0 +1,65 @@
+name: luminol_customer_risk_rating
+description: 'A row in this table represents a customer risk rating of a customer
+  at a point in time. The row is immutable an can''t be updated. Override is performed
+  through adding `customer_risk_rating_override` row and linking it to the customer_risk_rating
+  entity Based on the `risk_rating` a customer will be classified as `LOW`, `MEDIUM`,
+  `HIGH` or `UNACCEPTABLE` risk. Every risk factor listed as a list of Pairs in JSONB
+  format: 1. `RiskType` e.g. `Nationality` 2. `weight` e.g. `0.5` The weighting model
+  version which was used to generate the risk scoring The source which triggered the
+  CRR calculation'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Unique identifier of the user for customer risk rating
+- name: crr_trigger
+  description: KYC currently only, source which trigger CRR calculation
+- name: scoring_time
+  description: time when customer risk rating score was calculated, also used as partition
+    key (partion per month)
+- name: weighting_model_version
+  description: reference to the weighting model used for calculating customer risk
+    rating
+- name: risk_rating
+  description: accumulated customer risk score between 0.0 and 1.0 (double percision)
+    (PII data)
+- name: risk_category
+  description: one of LOW, MEDIUM, HIGH, UNACCEPTABLE, customer risk classification
+    (PII data)
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: market
+  description: one of DEU, FRA, ESP, ITA, ROE(Rest of europe)
+- name: unnormalized_score
+  description: risk rating non normalized (PII data)
+- name: request_id
+  description: Unique identifier of the request that initiated the CRR calculation
+- name: notes
+  description: brief description of why the CRR rating was given
+- name: user_weightings
+  description: individual weights per data point stored as JSONB as Pair(FeatureType,
+    score) (PII data)
+- name: feature_ratings
+  description: individual features per data point stored as JSONB for CRR 3.0 (PII
+    data)
+- name: rated_by
+  description: ''
+- name: raw_risk_ratings
+  description: individual features per data point stored as JSONB for CRR 3.5 (PII
+    data)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: id
+  description: The primary key of the row
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

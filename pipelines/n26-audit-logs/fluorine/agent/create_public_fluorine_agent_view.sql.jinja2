@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.fluorine_agent CASCADE;
+
+CREATE VIEW public.fluorine_agent AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    --email,
+    etl_updated
+FROM etl_reporting.fluorine_agent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fluorine_agent OWNER TO {{ default_owner }};

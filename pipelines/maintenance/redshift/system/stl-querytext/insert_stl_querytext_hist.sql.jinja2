@@ -1,0 +1,12 @@
+INSERT INTO sys.stl_querytext_hist
+SELECT DISTINCT
+    stl_querytext.userid,
+    stl_querytext.xid,
+    stl_querytext.pid,
+    stl_querytext.query,
+    stl_querytext.sequence,
+    stl_querytext.text
+FROM stl_querytext
+LEFT JOIN sys.stl_querytext_hist AS h
+    USING (query, sequence)
+WHERE h.query IS NULL;

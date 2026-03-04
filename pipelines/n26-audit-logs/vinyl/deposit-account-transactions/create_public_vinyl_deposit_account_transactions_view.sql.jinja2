@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.vinyl_deposit_account_transactions CASCADE;
+
+CREATE VIEW public.vinyl_deposit_account_transactions AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    external_id,
+    external_accepted_at,
+    created,
+    updated,
+    account_id,
+    amount,
+    currency,
+    booking_code,
+    value_date,
+    bank_balance,
+    account_transaction_order,
+    partition_key,
+    etl_updated
+FROM etl_reporting.vinyl_deposit_account_transactions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.vinyl_deposit_account_transactions OWNER TO {{ default_owner }};

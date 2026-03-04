@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.sf_n26_case_verification CASCADE;
+
+CREATE VIEW etl_reporting.sf_n26_case_verification AS
+SELECT
+    'This object is deprecated and will be removed on 2022-10-30. Please change your scripts to point to public.salesforce_n26_case_verification__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    id,
+    owner_id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp             AS systemmodstamp,
+    case_c                      AS case_id,
+    method_c                    AS method,
+    success_c                   AS success_id,
+    verification_questions_c    AS verification_questions_id,
+    contact_c                   AS contact_id,
+    etl_updated
+FROM etl_reporting.salesforce_n26_case_verification__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_n26_case_verification OWNER TO {{ default_owner }};

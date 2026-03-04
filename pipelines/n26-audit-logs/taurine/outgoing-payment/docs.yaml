@@ -1,0 +1,61 @@
+name: taurine_outgoing_payment
+description: Table contains information for bizum and core outgoing payments.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier.
+- name: n26_payment_id
+  description: N26 unique payment identifier.
+- name: transaction_id
+  description: Unique transaction identifier.
+- name: end_to_end_reference
+  description: End to end reference for the transaction.
+- name: product
+  description: Product involved in the transaction.
+- name: amount
+  description: Transaction amount.
+- name: currency
+  description: Currency of the transaction.
+- name: beneficiary_iban
+  description: IBAN of the beneficiary account.
+- name: beneficiary_bic
+  description: BIC number of the beneficiary account.
+- name: beneficiary_name
+  description: Name of the beneficiary.
+- name: originator_iban
+  description: IBAN of the originator account.
+- name: originator_bic
+  description: BIC number of the originator account.
+- name: originator_name
+  description: Name of the originator.
+- name: reference_text
+  description: Reference text for the transaction.
+- name: status
+  description: Current status of the transaction.
+- name: failure_reason
+  description: Reason for transaction failure, if any.
+- name: created
+  description: Timestamp when the row was created. Defaults to the current timestamp.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: user_id
+  description: User identifier.
+- name: account_id
+  description: Account identifier.
+- name: ach_reference_id
+  description: ACH reference ID.
+- name: ach
+  description: ACH system used for the transaction. Defaults to 'IBERPAY'.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

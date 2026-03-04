@@ -1,0 +1,48 @@
+name: adamantium_booked_transactions
+description: Table that keeps the transactions that were booked in aurum service.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: N26 unique identifier for the booked transactions, single id for each
+    row
+- name: created
+  description: timestamp where the record was created in the database
+- name: n26_received_time
+  description: timestamp where the transaction was received by N26
+- name: card_id
+  description: id of the card used for the booked transaction
+- name: account_id
+  description: id of the account used for the booked transaction
+- name: link_id
+  description: UUID used to link transactions
+- name: transaction_type
+  description: identifies the type of the authorization
+- name: billing_amount
+  description: transaction amount in the currency of the account
+- name: aurum_hold_amount
+  description: amount of the hold booked in aurum service
+- name: updated
+  description: timestamp where the record was last updated in the database
+- name: source_system
+  description: from which service the transaction took place, can be TPS or ADAMANTIUM
+- name: limit_impact
+  description: the amount impacting the user limits
+- name: transaction_category
+  description: identify the type of transaction
+- name: bank_balance_impact
+  description: bank balance impact
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: matching_key
+  description: matches transaction with a previous transaction
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

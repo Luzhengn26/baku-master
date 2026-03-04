@@ -1,0 +1,107 @@
+name: Tonbeller_GL_GWGLAND_Import
+schedule: "30 5 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWGLAND table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+
+resources:
+  cpu: 320m
+  memory: 150Mi
+jobs:
+  create-gl-gwgland-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/gl_gwgland.sql.jinja2
+      template_variables:
+        table_name: tonbeller_gl_gwgland_raw
+        view_name: tonbeller_gl_gwgland
+
+  extract-gl-gwgland:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-gl-gwgland-table
+    source:
+      type: db
+      service_name: tonbellerdms-gl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_GL
+        source_table_name: GWGLAND
+        source_columns:
+        - LANDINT
+        - LANDEXT
+        - BEZ
+        - HISTVON
+        - HISTBIS
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-gl-gwgland-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-gl-gwgland
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_gl_gwgland_raw
+      manifest_path: rdbms/Tonbeller_GL_GWGLAND_Import/manifest
+      source_pipeline_name: Tonbeller_GL_GWGLAND_Import
+      source_job_name: extract-gl-gwgland
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - landint
+        - landext
+        - bez
+        - histvon
+        - histbis
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

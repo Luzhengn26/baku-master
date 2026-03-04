@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.oecd_economic_outlook_117 CASCADE;
+
+CREATE VIEW public.oecd_economic_outlook_117 AS
+SELECT
+    dataflow,
+    ref_area,
+    measure,
+    freq,
+    time_period,
+    obs_value,
+    obs_status,
+    unit_measure,
+    unit_mult,
+    currency,
+    base_per,
+    methodology,
+    decimals,
+    price_base,
+    adjustment,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.oecd_economic_outlook_117
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.oecd_economic_outlook_117 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.oecd_economic_outlook_117 TO {{ reader }};
+{%- endfor %}

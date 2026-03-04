@@ -1,0 +1,175 @@
+name: Radonium_Customer
+schedule: 20 6 * * *
+owner: core-systems-compliance@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Radonium
+description: Extract audit logs from Radonium and filter data from the "customer"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1360m
+  memory: 458Mi
+jobs:
+  create-table-20240822123000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_radonium_customer_20240822123000_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: radonium_customer_20240822123000_audit_log
+        view_schema: etl_reporting
+        view_name: radonium_customer
+        source_primary_keys:
+        - user_id
+        sortkeys:
+        - audit_rev_timestamp
+        diststyle: AUTO
+  transform-raw-to-csv-20240822123000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Radonium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)customer(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.user_id
+        - row_data.created
+        - row_data.updated
+        - row_data.primary_account_id
+        - row_data.legal_entity
+        - row_data.opened_at
+        - row_data.closed_at
+        - row_data.secondary_account_ids
+        - row_data.is_kyc_completed
+        - row_data.is_high_risk_customer
+        - row_data.state
+        - row_data.expired_data_types
+        - row_data.next_event_at
+        - row_data.sequence_number
+        - row_data.buffer_period_passed
+        - row_data.lifecycle_rule_id
+        - row_data.retention_period_event_outdated
+        - row_data.account_ids
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20240822123000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240822123000
+    - transform-raw-to-csv-20240822123000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: radonium_customer_20240822123000_audit_log
+      manifest_path: rdbms/Radonium_Customer/import-to-redshift-20240822123000/manifest
+      source_pipeline_name: Radonium_Customer
+      source_job_name: transform-raw-to-csv-20240822123000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - user_id
+      - created
+      - updated
+      - primary_account_id
+      - legal_entity
+      - opened_at
+      - closed_at
+      - secondary_account_ids
+      - is_kyc_completed
+      - is_high_risk_customer
+      - state
+      - expired_data_types
+      - next_event_at
+      - sequence_number
+      - buffer_period_passed
+      - lifecycle_rule_id
+      - retention_period_event_outdated
+      - account_ids
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240822123000:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20240822123000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_radonium_customer_view.sql.jinja2

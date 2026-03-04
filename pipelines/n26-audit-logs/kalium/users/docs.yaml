@@ -1,0 +1,43 @@
+name: kalium_users
+description: Table belonging to km_users. As typically users who have completed their
+  KYC process.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: Customer's user_id
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp the row was updated in the database
+- name: kyc_process_id
+  description: Unique Identifier of KYC process. Referred to as process_id in tables
+    linked to kalium_processes via the foreign key id.
+- name: first_name
+  description: User's first name as captured during the KYC process.
+- name: last_name
+  description: User's last name as captured during the KYC process.
+- name: birth_place
+  description: User's birth place as captured during the KYC process.
+- name: birth_date
+  description: User's birth date as captured during the KYC process.
+- name: nationality
+  description: User's nationality as captured during the KYC process.
+- name: gender
+  description: User's gender as captured during the KYC process.
+- name: title
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,74 @@
+name: User_Audit_Logs_Export
+schedule: "8-59/10 * * * *"
+tags:
+  - Export
+  - Magellan
+  - Exclude_Optimisation
+description: Export audit log of user's events in the SIEM format required by the Magellan project.
+regions:
+  - fra
+resources:
+  cpu: 470m
+  memory: 237Mi
+jobs:
+  create-audit-log-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_audit_log_table.sql.jinja2
+      template_variables:
+        table_name: user_audit_logs
+
+  extract-audit-log:
+    job_type: RunSqlJob
+    depends_on:
+      - create-audit-log-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/extract_user_audit_logs.sql.jinja2
+      template_variables:
+        table_name: user_audit_logs
+
+  export-audit-log:
+    job_type: RedshiftToFileExportJob
+    depends_on:
+      - extract-audit-log
+    source:
+      type: service
+      service_name: redshift_dwh
+    destination:
+      type: service
+      service_name: security_stash_s3
+    archive:
+      type: service
+      service_name: baku_s3
+
+    params:
+      query:
+        template: templates/select_user_audit_logs.sql.jinja2
+        variables:
+          table_name: user_audit_logs
+      data_level: level_3
+      upload_path: audit/baku/baku_redshift_user_audit/%Y/%m/%d/user_audit_logs_%f.json
+      format:
+        type: JSON
+
+  update-exported-audit-log:
+    job_type: RunSqlJob
+    depends_on:
+      - export-audit-log
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - templates/update_exported_logs.sql.jinja2
+      template_variables:
+        table_name: user_audit_logs

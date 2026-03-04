@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public_depr.mktg_sov_earned CASCADE;
+
+CREATE VIEW public_depr.mktg_sov_earned AS
+SELECT
+    month,
+    country,
+    company_hashtag,
+    positive,
+    neutral,
+    negative,
+    total_mentions,
+    type,
+    etl_updated
+FROM etl_reporting_depr.mktg_sov_earned
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_sov_earned OWNER TO {{ default_owner }};

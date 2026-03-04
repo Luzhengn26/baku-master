@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.ce_pin CASCADE;
+
+CREATE VIEW public.ce_pin  AS
+SELECT
+    ce.audit_rev_timestamp,
+    ce.audit_operation,
+
+    ce.id,
+    ce.created::TIMESTAMP WITHOUT TIME ZONE,
+    ce.updated::TIMESTAMP WITHOUT TIME ZONE,
+    ce.n26_user_id AS user_id,
+    cmd_user.user_created,
+    ce.pin_defined::TIMESTAMP WITHOUT TIME ZONE,
+    ce.pin_try_count,
+    COALESCE(ce.pin_hash IS NOT NULL, FALSE) AS pin_hash_flag,
+
+    ce.etl_updated
+FROM etl_reporting.cerium_pin AS ce
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON ce.n26_user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ce_pin OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ce_pin TO {{ reader }};
+{%- endfor %}

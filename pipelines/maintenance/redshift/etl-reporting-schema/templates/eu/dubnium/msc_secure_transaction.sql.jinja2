@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.msc_secure_transaction CASCADE;
+CREATE VIEW etl_reporting.msc_secure_transaction AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.dubnium_secure_transaction.' AS _WARNING,
+    st.id,
+    st.user_id,
+    u.user_created,
+    st.card_id,
+    NULL AS token,
+    st.status,
+    st.risk_model_decision,
+    st.risk_model_version,
+    st.decision_reason,
+    st.notified,
+    NULL AS action_ts,
+    st.created,
+    st.updated,
+    st.authentication_id,
+    st.external_transaction_id,
+    st.acs_transaction_id
+FROM etl_reporting.dubnium_secure_transaction AS st
+LEFT JOIN etl_reporting.cmd_users AS u
+    ON st.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.msc_secure_transaction OWNER TO {{ default_owner }};

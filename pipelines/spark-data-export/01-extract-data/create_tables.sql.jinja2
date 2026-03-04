@@ -1,0 +1,248 @@
+CREATE TABLE IF NOT EXISTS spark_data.batch_days (
+    day DATE
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (day);
+
+ALTER TABLE spark_data.batch_days OWNER TO data_admin;
+
+
+-- Keep track of batches that have already been exported.
+CREATE TABLE IF NOT EXISTS spark_data.exported_merchant_combinations_batches (
+    batch_id TEXT,
+    exported_at TIMESTAMP
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (batch_id);
+
+ALTER TABLE spark_data.exported_merchant_combinations_batches OWNER TO data_admin;
+
+
+-- Keep track of batches that have been exported.
+CREATE TABLE IF NOT EXISTS spark_data.exported_transaction_batches (
+    batch_id TEXT,
+    exported_at TIMESTAMP
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (batch_id);
+
+ALTER TABLE spark_data.exported_transaction_batches OWNER TO data_admin;
+
+
+-- Internal table to collect relevant transactions.
+CREATE TABLE IF NOT EXISTS spark_data.raw_transactions (
+    etl_updated                    TIMESTAMP,
+    transaction_date               DATE,
+    transaction_id                 TEXT PRIMARY KEY,
+    transaction_type               TEXT,
+    original_transaction_type      TEXT,
+    user_id                        TEXT,
+    merchant_or_partner_identifier TEXT,
+    merchant_name                  TEXT,
+    normalized_merchant_name       TEXT,
+    partner_name                   TEXT,
+    normalized_partner_name        TEXT,
+    reference_text                 TEXT,
+    normalized_reference_text      TEXT,
+    partner_iban                   TEXT,
+    hashed_partner_iban            TEXT,
+    noise_percentage               FLOAT,
+    original_currency              TEXT,
+    original_amount                NUMERIC(16, 2),
+    amount                         NUMERIC(16, 2),
+    iban_country_code              TEXT,
+    normalized_iban_country_code   TEXT
+)
+DISTKEY (transaction_id)
+COMPOUND SORTKEY (transaction_date, transaction_id);
+
+ALTER TABLE spark_data.raw_transactions OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.transformed_transactions (
+    -- metadata columns
+    etl_updated                TIMESTAMP,
+    batch_id                   TEXT, -- will be exported to allow deduplication
+    -- internal columns needed for deduplication
+    user_id                    TEXT,
+    transaction_id             TEXT PRIMARY KEY,
+    -- columns to be exported
+    transaction_date           DATE,
+    transaction_type           TEXT,
+    original_transaction_type  TEXT,
+    cohort_id                  TEXT,
+    original_currency          TEXT,
+    original_amount_with_noise NUMERIC(16, 2),
+    amount_with_noise          NUMERIC(16, 2),
+    merchant_name_sanitized    TEXT,
+    partner_iban_hashed        TEXT,
+    partner_name_sanitized     TEXT,
+    reference_text_sanitized   TEXT,
+    iban_country_code          TEXT
+)
+DISTKEY (transaction_id)
+COMPOUND SORTKEY (transaction_date, transaction_id);
+
+ALTER TABLE spark_data.transformed_transactions OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.transformed_transactions_w_aa_date
+(
+    etl_updated TIMESTAMP ENCODE AZ64,
+    batch_id    VARCHAR(256),
+    user_id VARCHAR(256),
+    transaction_id  VARCHAR(256) NOT NULL,
+    transaction_date    DATE,
+    transaction_type    VARCHAR(256),
+    original_transaction_type   VARCHAR(256),
+    cohort_id   VARCHAR(256),
+    original_currency   VARCHAR(256),
+    original_amount_with_noise  NUMERIC(16, 2) ENCODE AZ64,
+    amount_with_noise   NUMERIC(16, 2) ENCODE AZ64,
+    merchant_name_sanitized VARCHAR(256),
+    partner_iban_hashed VARCHAR(256),
+    partner_name_sanitized  VARCHAR(256),
+    reference_text_sanitized    VARCHAR(256),
+    iban_country_code   VARCHAR(256),
+    story_first_operation_date  DATE ENCODE AZ64
+)
+DISTKEY (transaction_id)
+SORTKEY (transaction_date, transaction_id);
+
+ALTER TABLE spark_data.transformed_transactions_w_aa_date OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.merchant_name_words (
+    user_id                        TEXT,
+    transaction_date               DATE,
+    transaction_id                 TEXT,
+    merchant_or_partner_identifier TEXT,
+    word                           TEXT,
+    -- We store the position of the word in the reference text here,
+    -- so we can later "restore" the allowed words in the correct order.
+    word_position                  INTEGER
+)
+DISTKEY (user_id)
+COMPOUND SORTKEY (transaction_date, transaction_id, word_position);
+
+ALTER TABLE spark_data.merchant_name_words OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.partner_name_words (
+    user_id                        TEXT,
+    transaction_date               DATE,
+    transaction_id                 TEXT,
+    merchant_or_partner_identifier TEXT,
+    word                           TEXT,
+    word_position                  INTEGER
+)
+DISTKEY (user_id)
+COMPOUND SORTKEY (transaction_date, transaction_id, word_position);
+
+ALTER TABLE spark_data.partner_name_words OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.raw_users (
+    user_id                   TEXT PRIMARY KEY,
+    account_type              TEXT,
+    normalized_signup_country TEXT,
+    gender                    TEXT,
+    first_transaction_date    DATE
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (user_id);
+ALTER TABLE spark_data.raw_users OWNER TO data_admin;
+
+ALTER TABLE spark_data.raw_users OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.reference_text_words (
+    user_id                        TEXT,
+    transaction_date               DATE,
+    transaction_id                 TEXT,
+    merchant_or_partner_identifier TEXT,
+    word                           TEXT,
+    word_position                  INTEGER
+)
+DISTKEY (user_id)
+COMPOUND SORTKEY (transaction_date, transaction_id, word_position);
+
+ALTER TABLE spark_data.reference_text_words OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.cohort_mapping (
+    user_id                       TEXT UNIQUE,
+    cohort_id                     TEXT,
+    account_type                  TEXT,
+    normalized_signup_country     TEXT,
+    gender                        TEXT,
+    first_cohort_transaction_date DATE,
+    last_cohort_transaction_date  DATE,
+    PRIMARY KEY (user_id, cohort_id)
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (user_id, cohort_id);
+
+ALTER TABLE spark_data.cohort_mapping OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.allowed_merchant_name_words (
+    transaction_date               DATE,
+    merchant_or_partner_identifier TEXT,
+    allowed_word                   TEXT,
+    num_users                      INT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (transaction_date, merchant_or_partner_identifier);
+
+ALTER TABLE spark_data.allowed_merchant_name_words OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.allowed_partner_ibans (
+    transaction_date     DATE,
+    allowed_partner_iban TEXT,
+    num_users            INT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (transaction_date, allowed_partner_iban);
+
+ALTER TABLE spark_data.allowed_partner_ibans OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.allowed_partner_name_words (
+    transaction_date               DATE,
+    merchant_or_partner_identifier TEXT,
+    allowed_word                   TEXT,
+    num_users                      INT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (transaction_date, merchant_or_partner_identifier);
+
+ALTER TABLE spark_data.allowed_partner_name_words OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.allowed_reference_text_words (
+    transaction_date               DATE,
+    merchant_or_partner_identifier TEXT,
+    allowed_word                   TEXT,
+    num_users                      INT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (transaction_date, merchant_or_partner_identifier);
+
+ALTER TABLE spark_data.allowed_reference_text_words OWNER TO data_admin;
+
+
+CREATE TABLE IF NOT EXISTS spark_data.merchant_combinations (
+    etl_updated TIMESTAMP,
+    batch_id    TEXT,
+
+    day         DATE,
+    merchant_a  TEXT,
+    merchant_b  TEXT,
+    num_users   INT
+)
+DISTSTYLE ALL
+COMPOUND SORTKEY (day, merchant_a, merchant_b);
+
+ALTER TABLE spark_data.merchant_combinations OWNER TO data_admin;

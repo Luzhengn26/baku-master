@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.salesforce_test_table CASCADE;
+
+CREATE VIEW public.salesforce_test_table AS
+SELECT
+    --test_column_a,
+    --test_column_b,
+    --test_column_c,
+    --test_column_d,
+    --test_column_e,
+    --test_column_f,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_test_table
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_test_table OWNER TO {{ default_owner }};

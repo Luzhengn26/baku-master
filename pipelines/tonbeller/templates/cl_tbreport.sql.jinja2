@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    institutsnr                     VARCHAR(256),
+    anwend_kz                       VARCHAR(256),
+    reportname                      VARCHAR(256),
+    reportgruppe                    VARCHAR(256),
+    datentyp                        VARCHAR(256),
+    anzeigetyp                      VARCHAR(256),
+    convstyle                       VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (UPDATED_ETL);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.argentum_space CASCADE;
+
+CREATE VIEW public.argentum_space AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --account_id,
+    --id,
+    --name,
+    --image,
+    --members,
+    --is_locked,
+    --is_shared,
+    --status,
+    --account_type,
+    --created,
+    --updated,
+    etl_updated
+FROM etl_reporting.argentum_space
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.argentum_space OWNER TO {{ default_owner }};

@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_zip_input CASCADE;
+
+CREATE VIEW public.gsheets_mktg_zip_input AS
+SELECT
+    country,
+    replace(zip, '_', '') AS zip,
+    state,
+    state_local,
+    city,
+    city_local,
+    etl_updated
+FROM etl_reporting.gsheets_zip_input
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_zip_input OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_mktg_zip_input TO {{ reader }};
+{% endfor %}
+
+-- Why (line 6):-
+--   sometimes it's mix of `integer` and `varchar` say A567, A42
+--   sometimes they are only `integer` like 2345
+--   sometimes they are padded `integer`s like 02345
+--   sometimes they are of length 4, sometimes 3, sometimes 6
+-- Solution:-
+--   add a `_` before and after the zip code in the google sheet and in the public view we ignore the underscores

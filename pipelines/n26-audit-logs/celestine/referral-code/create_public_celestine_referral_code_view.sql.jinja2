@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.celestine_referral_code CASCADE;
+
+CREATE VIEW public.celestine_referral_code AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    referral_code_id,
+    user_id,
+    --code,
+    created,
+    updated,
+    is_blacklisted,
+    etl_updated
+FROM etl_reporting.celestine_referral_code
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.celestine_referral_code OWNER TO {{ default_owner }};

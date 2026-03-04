@@ -1,0 +1,54 @@
+DROP VIEW IF EXISTS sys.svl_query_metrics_summary_all;
+
+CREATE VIEW sys.svl_query_metrics_summary_all AS
+SELECT
+    h.userid,
+    h.query,
+    h.service_class,
+    h.query_cpu_time,
+    h.query_blocks_read,
+    h.query_execution_time,
+    h.query_cpu_usage_percent,
+    h.query_temp_blocks_to_disk,
+    h.segment_execution_time,
+    h.cpu_skew,
+    h.io_skew,
+    h.scan_row_count,
+    h.join_row_count,
+    h.nested_loop_join_row_count,
+    h.return_row_count,
+    h.spectrum_scan_row_count,
+    h.spectrum_scan_size_mb,
+    h.query_queue_time,
+    h.service_class_name
+FROM sys.svl_query_metrics_summary_hist AS h
+
+UNION ALL
+
+SELECT
+    sqms.userid,
+    sqms.query,
+    sqms.service_class,
+    sqms.query_cpu_time,
+    sqms.query_blocks_read,
+    sqms.query_execution_time,
+    sqms.query_cpu_usage_percent,
+    sqms.query_temp_blocks_to_disk,
+    sqms.segment_execution_time,
+    sqms.cpu_skew,
+    sqms.io_skew,
+    sqms.scan_row_count,
+    sqms.join_row_count,
+    sqms.nested_loop_join_row_count,
+    sqms.return_row_count,
+    sqms.spectrum_scan_row_count,
+    sqms.spectrum_scan_size_mb,
+    sqms.query_queue_time,
+    sqms.service_class_name
+FROM svl_query_metrics_summary AS sqms
+LEFT JOIN sys.svl_query_metrics_summary_hist AS h
+    USING(query)
+WHERE h.userid IS NULL;
+
+ALTER TABLE sys.svl_query_metrics_summary_all OWNER TO {{ default_owner }};
+GRANT SELECT ON sys.svl_query_metrics_summary_all TO GROUP admins;

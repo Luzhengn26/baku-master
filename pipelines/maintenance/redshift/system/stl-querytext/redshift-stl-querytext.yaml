@@ -1,0 +1,32 @@
+name: Redshift_Stl_Querytext
+schedule: "0 */12 * * *"
+tags:
+  - Maintenance
+description: Pipeline persist Redshift system tables.
+regions:
+  - fra
+
+resources:
+  cpu: 480m
+  memory: 213Mi
+jobs:
+  create-stl-querytext-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_stl_querytext_hist.sql.jinja2
+        - create_stl_querytext_all.sql.jinja2
+
+  insert-stl-querytext-history:
+    job_type: RunSqlJob
+    depends_on: [create-stl-querytext-history]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - insert_stl_querytext_hist.sql.jinja2

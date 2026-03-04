@@ -1,0 +1,198 @@
+name: Penicillin_Outgoing_Return
+schedule: 40 23 * * *
+owner: carolina.cota@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Penicillin
+description: Extract audit logs from Penicillin and filter data from the "outgoing_return"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 520m
+  memory: 264Mi
+jobs:
+  create-table-20250903110141:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_penicillin_outgoing_return_20250903110141_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: penicillin_outgoing_return_20250903110141_audit_log
+        view_name: penicillin_outgoing_return
+        view_schema: etl_reporting
+        source_primary_keys:
+        - settlement_date
+        - attempt
+        - original_uetr
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: settlement_date
+  transform-raw-to-csv-20250903110141:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Penicillin_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      - extract-postgresql-table-backfill
+      source_file_filter: (\_\_|public/)outgoing_return(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.settlement_date
+        - row_data.created
+        - row_data.updated
+        - row_data.status
+        - row_data.attempt
+        - row_data.original_settlement_date
+        - row_data.creditor_bic
+        - row_data.debtor_bic
+        - row_data.amount
+        - row_data.reason
+        - row_data.original_transaction_type
+        - row_data.original_transaction_id
+        - row_data.original_instruction_id
+        - row_data.original_uetr
+        - row_data.original_end_to_end_id
+        - row_data.transaction_reference
+        - row_data.instructing_agent
+        - row_data.instructed_agent
+        - row_data.created_date_time
+        - row_data.creditor_name
+        - row_data.creditor_postal_address
+        - row_data.debtor_name
+        - row_data.debtor_postal_address
+        - row_data.creditor_agent
+        - row_data.debtor_agent
+        - row_data.account_id
+        - row_data.product_id
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250903110141:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250903110141
+    - transform-raw-to-csv-20250903110141
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: penicillin_outgoing_return_20250903110141_audit_log
+      manifest_path: rdbms/Penicillin_Outgoing_Return/import-to-redshift-20250903110141/manifest
+      source_pipeline_name: Penicillin_Outgoing_Return
+      source_job_name: transform-raw-to-csv-20250903110141
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - settlement_date
+      - created
+      - updated
+      - status
+      - attempt
+      - original_settlement_date
+      - creditor_bic
+      - debtor_bic
+      - amount
+      - reason
+      - original_transaction_type
+      - original_transaction_id
+      - original_instruction_id
+      - original_uetr
+      - original_end_to_end_id
+      - transaction_reference
+      - instructing_agent
+      - instructed_agent
+      - created_date_time
+      - creditor_name
+      - creditor_postal_address
+      - debtor_name
+      - debtor_postal_address
+      - creditor_agent
+      - debtor_agent
+      - account_id
+      - product_id
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250903110141:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250903110141
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_penicillin_outgoing_return_view.sql.jinja2

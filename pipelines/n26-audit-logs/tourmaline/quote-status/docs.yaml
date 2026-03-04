@@ -1,0 +1,27 @@
+name: tourmaline_quote_status
+description: 'Functions as an enumeration table that defines different status values
+  for currency conversion quotes. It offers status descriptions with foreign key references
+  to the corresponding quote records. Key Columns: id, status'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the quote status enumeration record.
+- name: status
+  description: The status of the quote
+- name: created
+  description: The date and time when the quote status record was created.
+- name: updated
+  description: The date and time when the quote status record was last updated.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.teleopti_dim_interval CASCADE;
+
+CREATE VIEW public.teleopti_dim_interval AS
+SELECT
+    interval_id,
+    interval_name,
+    halfhour_name,
+    hour_name,
+    interval_start,
+    interval_end,
+    datasource_id,
+    insert_date,
+    update_date,
+    etl_updated
+FROM etl_reporting.teleopti_dim_interval
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_dim_interval OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_dim_interval TO {{ reader }};
+{%- endfor %}

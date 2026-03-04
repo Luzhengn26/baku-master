@@ -1,0 +1,125 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time                           TIMESTAMP,
+    position_id                             VARCHAR(256) NOT NULL,
+    secondary_id                            VARCHAR(256),
+    counterparty_id                         VARCHAR(256) NOT NULL,
+    instrument_type                         VARCHAR(256),
+    currency                                VARCHAR(256),
+    coupon_type                             VARCHAR(256),
+    maturity                                DATE,
+    notional_amount                         NUMERIC(32, 16),
+    settlement_date                         DATE,
+    purchase_price                          NUMERIC(32, 16),
+    book_quote                              NUMERIC(32, 16),
+    market_value                            NUMERIC(32, 16),
+    market_price                            NUMERIC(32, 16),
+    accrued_interest                        NUMERIC(32, 16),
+    market_value_eur                        NUMERIC(32, 16),
+    accrued_interest_eur                    NUMERIC(32, 16),
+    book_value_eur                          NUMERIC(32, 16),
+    notional_amount_eur                     NUMERIC(32, 16),
+    lcr_class                               VARCHAR(256),
+    instrument                              VARCHAR(256),
+    coupon_frequency                        VARCHAR(256),
+    collateral                              VARCHAR(256),
+    coupon_rate                             NUMERIC(32, 16),
+    risk_weight_overwrite                   VARCHAR(256),
+    seniority                               VARCHAR(256),
+    coupon_benchmark                        VARCHAR(256),
+    powb_eur                                NUMERIC(32, 16),
+    coupon_margin_bps                       NUMERIC(32, 16),
+    next_coupon_date                        DATE,
+    coupon_floor                            VARCHAR(256),
+    trade_date                              VARCHAR(256),
+    coupon_reset_frequency                  VARCHAR(256),
+    principal_paydown                       NUMERIC(32, 16),
+    issued_currency                         VARCHAR(256),
+    issued_notional                         NUMERIC(32, 16),
+    nco_thirty                              NUMERIC(32, 16),
+    entity                                  VARCHAR(256) NOT NULL,
+    workday_principal_account               VARCHAR(256),
+    rating_note_moodys                      VARCHAR(256),
+    date_ratings_moodys                     DATE,
+    rating_note_s_and_p                     VARCHAR(256),
+    date_ratings_ratings_s_and_p            DATE,
+    rating_note_fitch                       VARCHAR(256),
+    date_ratings_ratings_fitch              DATE,
+    rating_type                             VARCHAR(256),
+    scra_cluster                            VARCHAR(256),
+    senior_non_preferred_flag               VARCHAR(256),
+    batch_id                                VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT gs_tsy_sheet_pkey PRIMARY KEY (position_id, counterparty_id)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+CREATE OR REPLACE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    position_id,
+    secondary_id,
+    LPAD(counterparty_id, 9, 0) AS counterparty_id,
+    instrument_type,
+    currency,
+    coupon_type,
+    maturity,
+    notional_amount,
+    settlement_date,
+    purchase_price,
+    book_quote,
+    market_value,
+    market_price,
+    accrued_interest,
+    market_value_eur,
+    accrued_interest_eur,
+    book_value_eur,
+    notional_amount_eur,
+    lcr_class,
+    instrument,
+    coupon_frequency,
+    collateral,
+    coupon_rate,
+    risk_weight_overwrite,
+    seniority,
+    coupon_benchmark,
+    powb_eur,
+    coupon_margin_bps,
+    next_coupon_date,
+    coupon_floor,
+    trade_date,
+    coupon_reset_frequency,
+    principal_paydown,
+    issued_currency,
+    issued_notional,
+    nco_thirty,
+    entity,
+    workday_principal_account,
+    rating_note_moodys,
+    date_ratings_moodys,
+    rating_note_s_and_p,
+    date_ratings_ratings_s_and_p,
+    rating_note_fitch,
+    date_ratings_ratings_fitch,
+    rating_type,
+    scra_cluster,
+    senior_non_preferred_flag,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WHERE snapshot_time = (SELECT MAX(t.snapshot_time) FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

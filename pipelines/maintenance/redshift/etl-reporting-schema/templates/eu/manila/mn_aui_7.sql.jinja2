@@ -1,0 +1,46 @@
+DROP VIEW IF EXISTS etl_reporting.mn_aui_7 CASCADE;
+
+CREATE VIEW etl_reporting.mn_aui_7  AS
+SELECT
+    mn.audit_rev_timestamp,
+    mn.audit_operation,
+
+    mn.a01a_intermediate_type::VARCHAR(256),
+    mn.a01b_intermediary_code::VARCHAR(256),
+    mn.a02_information_type::VARCHAR(256),
+    mn.a03_identification_registration,
+    mn.c11_personal_data_link,
+    mn.d11_last_and_first_name,
+    mn.d13_country_of_residence,
+    mn.d14a_cab_code::VARCHAR(256),
+    mn.d14b_description_in_light,
+    mn.d14c_province_initial,
+    mn.d15_home_address,
+    mn.d16_zip_code,
+    mn.d17_fiscal_code,
+    mn.d18_date_of_birth::VARCHAR(256),
+    mn.d19_country_of_birth,
+    mn.d21_group_of_economic_activities,
+    mn.d22_ateco_code,
+    mn.d23_economic_synthetic_sectorization,
+    mn.d31_account::VARCHAR(256),
+    mn.d32_report_type::VARCHAR(256),
+    mn.d41_document_type_presented,
+    mn.d42_presented_document_number,
+    mn.d43_release_date,
+    mn.d44_authority_and_release_locations,
+    mn.d45_gender,
+    mn.created,
+    mn.user_id::VARCHAR(256),
+    DECODE(mn.is_deleted, 'false', 0, 'true', 1, NULL)::BOOLEAN AS is_deleted,
+    mn.updated,
+
+    mn.etl_updated
+FROM etl_reporting.manila_aui_7 AS mn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.mn_aui_7 OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.mn_aui_7 TO {{ reader }};
+{%- endfor %}

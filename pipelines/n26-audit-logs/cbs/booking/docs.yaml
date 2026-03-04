@@ -1,0 +1,47 @@
+name: cbs_booking
+description: This table still needs a description
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: transaction_id
+  description: This needs a description
+- name: action_id
+  description: This needs a description
+- name: type
+  description: This needs a description
+- name: amount
+  description: This needs a description
+- name: note
+  description: This needs a description
+- name: initiated_ts
+  description: This needs a description
+- name: processed_ts
+  description: This needs a description
+- name: failed_ts
+  description: This needs a description
+- name: accrual_status
+  description: This needs a description
+- name: accrual_date
+  description: This needs a description
+- name: error_message
+  description: This needs a description
+- name: error_code
+  description: This needs a description
+- name: currency
+  description: This needs a description
+- name: created
+  description: This needs a description
+- name: updated
+  description: This needs a description
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

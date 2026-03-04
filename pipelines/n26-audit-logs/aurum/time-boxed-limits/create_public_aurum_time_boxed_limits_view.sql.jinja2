@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.aurum_time_boxed_limits CASCADE;
+
+CREATE VIEW public.aurum_time_boxed_limits AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    sequence,
+    created,
+    updated,
+    chain_id,
+    provider_id,
+    external_id,
+    account_id,
+    value_cents,
+    valid_from,
+    valid_to,
+
+    etl_updated
+FROM etl_reporting.aurum_time_boxed_limits
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aurum_time_boxed_limits OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.aurum_time_boxed_limits TO {{ reader }};
+{%- endfor %}

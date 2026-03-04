@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.gsheets_ucm_debt_collection CASCADE;
+
+CREATE VIEW public.gsheets_ucm_debt_collection AS
+SELECT
+    label,
+    month,
+    value,
+    unit,
+    description,
+    business_owner,
+    etl_updated
+FROM etl_reporting.gsheets_ucm_debt_collection
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_ucm_debt_collection OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_ucm_debt_collection TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_ucm_debt_collection
+ORDER BY 1 LIMIT 0;

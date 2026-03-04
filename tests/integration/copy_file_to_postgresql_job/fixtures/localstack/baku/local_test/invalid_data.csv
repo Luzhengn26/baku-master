@@ -1,0 +1,2 @@
+id	field_1	field_2	updated	batch_id
+abc	"contains an invalid id"	"{""a"": 4}"	2023-07-01 11:43:14.070505	4444d4f1-f1d6-45cb-b98c-c1a60ae74fe4

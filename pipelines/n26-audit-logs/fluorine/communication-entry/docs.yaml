@@ -1,0 +1,33 @@
+name: fluorine_communication_entry
+description: Communication entries within AFC investigations. Contains internal team communications and notes recorded by agents during case investigation and review processes.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) of the communication entry record
+- name: created
+  description: Timestamp when the communication entry record was created
+- name: updated
+  description: Timestamp when the communication entry record was last updated
+- name: investigation_id
+  description: UUID of the investigation to which this communication entry belongs
+- name: agent_id
+  description: UUID of the N26 agent (AFC analyst) who created this communication entry
+- name: agent_role
+  description: Role of the agent who created the entry (e.g., LEAD_AFC, L1_AFC, L2_AFC, SME, MLRO, ADMINISTRATOR)
+- name: content
+  description: Text content of the communication entry containing notes, observations or team communications
+- name: submitted
+  description: Timestamp when the communication entry was submitted by the agent
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

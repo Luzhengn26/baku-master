@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS etl_reporting.bk_certificate CASCADE;
+
+CREATE VIEW etl_reporting.bk_certificate  AS
+SELECT
+    bk.audit_rev_timestamp,
+    bk.audit_operation,
+
+    bk.id,
+    bk.created,
+    bk.updated,
+    bk.subject_organization,
+    bk.subject_name,
+    bk.issuer_organization,
+    bk.issuer_name,
+    bk.fingerprint256,
+    bk.valid_from_date,
+    bk.valid_until_date,
+    bk.roles,
+    bk.status,
+    bk.content::VARCHAR(8192),
+    bk.authority_key_id,
+    bk.organization_id,
+
+    bk.etl_updated
+FROM etl_reporting.berkelium_certificate AS bk
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.bk_certificate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.bk_certificate TO {{ reader }};
+{%- endfor %}

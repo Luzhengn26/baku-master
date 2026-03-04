@@ -1,0 +1,120 @@
+# This workflow validates Airflow DAGs
+
+name: Airflow CI Workflow
+
+on:
+  pull_request:
+
+jobs:
+  planner:
+    runs-on:
+      group: "Default"
+    outputs:
+      skip_ci: ${{ steps.legit-airflow-pipelines.outputs.skip_ci }}
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+    - name: "Checkout Baku ${{ github.ref }} ( ${{ github.sha }} )"
+      uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    - name: Check if there are changes in Baku Pipelines with Airflow tags
+      id: legit-airflow-pipelines
+      run: |
+        if bash .github/workflows/scripts/airflow_pipelines.sh --verbose; then
+          echo ""
+          echo "Airflow related pipeline has been changed, running CI"
+          echo "skip_ci=no" >> "$GITHUB_OUTPUT"
+        else
+          echo "No Airflow related pipeline has been changed, skipping CI"
+          echo "skip_ci=yes" >> "$GITHUB_OUTPUT"
+        fi
+
+  ci-pipeline:
+    runs-on:
+      group: "Default"
+
+    permissions:
+      contents: read
+      id-token: write
+
+    needs: planner
+
+    # Skip this job when the "skip_ci" condition is 'yes'
+    if: needs.planner.outputs.skip_ci == 'no'
+
+    steps:
+    - name: "Checkout Baku ${{ github.ref }} ( ${{ github.sha }} )"
+      uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    # Login to Artifactory, retrieve Vault credentials
+    - name: Workflow Setup
+      id: setup
+      uses: n26/github-actions-catalog/composite-workflow-setup@v9.0.3
+      with:
+        vault-token: ${{ secrets.VAULT_TOKEN }}
+
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      id: setup-python
+      with:
+        python-version: "3.12" # See https://docs.aws.amazon.com/mwaa/latest/userguide/airflow-versions.html
+        cache: "pip"
+        cache-dependency-path: '**/dev-requirements.txt'
+
+    - run: echo '${{ steps.setup-python.outputs.cache-hit }}' # true if cache-hit occurred on the primary key
+
+    - name: Install DEV requirements
+      env:
+        PIP_EXTRA_INDEX_URL: ${{ steps.setup.outputs.PIP_EXTRA_INDEX_URL }}
+      run: |
+        pip install --disable-pip-version-check -r ./requirements/dev-requirements.txt;
+
+    - name: Test Airflow DAG Generator
+      working-directory: mwaa/dag_generator
+      run: |
+        echo "Running in ${PWD}"
+        pytest -svx tests -p no:warnings
+
+    - name: Generate Airflow DAGs # TODO: Convert to resuable workflow and run tests against dev/staging/live DAGs
+      run: |
+        echo "Generating Airflow DAGs..."
+        python mwaa/dag_generator/main.py --env live --region fra --pod-template-file=/usr/local/airflow/dags/baku-pod-template.yaml
+
+    - name: Lint with ruff
+      run: |
+        echo "Running ruff checks ..."
+        ruff check --output-format=github ./mwaa/dag_generator/generated_dags/
+
+    - name: Format check with Black
+      run: |
+        # Run black to check which files that were changed still need to be reformated.
+        echo "Running black format checks ..."
+        black --check --diff --config=./pyproject.toml ./mwaa/dag_generator/generated_dags/
+
+    - name: Imports format check with isort
+      run: |
+        echo "Running isort import format checks ..."
+        isort --filter-files --check --diff ./mwaa/dag_generator/generated_dags/
+
+    - name: Build Docker Images for MWAA Local Runner
+      env:
+        N26_PIP_INDEX_URL: ${{ steps.setup.outputs.PIP_EXTRA_INDEX_URL }}
+      run: |
+        echo "Populating .env file ..."
+        touch .env && cat .env.common > .env
+        make docker-up-airflow-detached
+
+    - name: Docker Run Airflow Tests
+      run: |
+        make test-airflow
+
+    - name: Docker Compose Cleanup
+      run: |
+        make docker-down-airflow

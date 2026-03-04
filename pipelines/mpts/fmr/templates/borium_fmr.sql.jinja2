@@ -1,0 +1,40 @@
+-- Redshift
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    doc_id              VARCHAR(64),
+    doc_date            VARCHAR(32),
+    doc_hour            VARCHAR(16),
+    client_id           VARCHAR(256),
+    doc_susp_degree     VARCHAR(32),
+    rule_name           VARCHAR(64),
+    transaction_date    VARCHAR(128),
+    transaction_hour    VARCHAR(16),
+    trans_amount        VARCHAR(32),
+    trans_currency      VARCHAR(16),
+    return_code         VARCHAR(128),
+    settl_amount        VARCHAR(32),
+    settl_currency      VARCHAR(16),
+    is_authorisation    VARCHAR(16),
+    mcc_code            VARCHAR(8),
+    client_phone        VARCHAR(32),
+    client_mobile_phone VARCHAR(32),
+    merchant_name       VARCHAR(256),
+    merchant_id         VARCHAR(32),
+    trans_country       VARCHAR(256),
+    trans_city          VARCHAR(256),
+    source_number       VARCHAR(16),
+    request_category    VARCHAR(16),
+    trans_type          VARCHAR(64),
+    trans_condition     VARCHAR(128),
+    message_code        VARCHAR(512),
+    trans_cond_attr     VARCHAR(512),
+    batch_id            VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file     VARCHAR(256),
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT etl_reporting_{{ table_name | replace(".", "_") }}_pk
+    PRIMARY KEY (doc_id)
+)
+DISTSTYLE KEY
+DISTKEY(client_id)
+COMPOUND SORTKEY (client_id, transaction_date);
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,177 @@
+name: Idnow_Videokycprocess
+schedule: 7-59/30 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Idnow
+description: Extract audit logs from Idnow and filter data from the "videokycprocess"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 540m
+  memory: 264Mi
+jobs:
+  create-table-20250918151351:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_idnow_videokycprocess_20250918151351_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: idnow_videokycprocess_20250918151351_audit_log
+        view_schema: etl_reporting
+        view_name: idnow_videokycprocess
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20250918151351:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Idnow_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)videokycprocess(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.user_id
+        - row_data.idnow_token
+        - row_data.created
+        - row_data.updated
+        - row_data.status
+        - row_data.reason
+        - row_data.result_fetch_count
+        - row_data.result_fetch_ts
+        - row_data.kalium_process_id
+        - row_data.downloaded
+        - row_data.download_retries
+        - row_data.device_token
+        - row_data.type
+        - row_data.is_address_validated
+        - row_data.idnow_code
+        - row_data.company_id
+        - row_data.process_type
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250918151351:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250918151351
+    - transform-raw-to-csv-20250918151351
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: idnow_videokycprocess_20250918151351_audit_log
+      manifest_path: rdbms/Idnow_Videokycprocess/import-to-redshift-20250918151351/manifest
+      source_pipeline_name: Idnow_Videokycprocess
+      source_job_name: transform-raw-to-csv-20250918151351
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - user_id
+      - idnow_token
+      - created
+      - updated
+      - status
+      - reason
+      - result_fetch_count
+      - result_fetch_ts
+      - kalium_process_id
+      - downloaded
+      - download_retries
+      - device_token
+      - type
+      - is_address_validated
+      - idnow_code
+      - company_id
+      - process_type
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250918151351:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250918151351
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_idnow_videokycprocess_view.sql.jinja2

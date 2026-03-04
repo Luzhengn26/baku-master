@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    agent_id                    BIGINT,
+    employee_id                 VARCHAR(64),
+    agent_login_name            VARCHAR(256),
+    agent_user_name             VARCHAR(256),
+    agent_group_id              BIGINT,
+    time                        TIMESTAMPTZ,
+    session_id                  BIGINT,
+    sequence_number             BIGINT,
+    status_type                 BIGINT,
+    status_sub_type             BIGINT,
+    status_reason_id            BIGINT,
+    status_reason_text          VARCHAR(512),
+    prev_status_change_time     TIMESTAMPTZ,
+    etl_source_file             VARCHAR(256),
+    batch_id                    VARCHAR(36),
+    etl_updated                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

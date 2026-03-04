@@ -1,0 +1,39 @@
+name: bristol_name_change_log
+description: Name change history log from Bristol. Tracks how Bristol updates dashboard and question names in Metabase to reflect their standards compliance status. Contains both baseline entries (original names) and assessment-linked entries (names updated with emoji prefixes). Used to manage name prefixes based on failing checks and revert to clean names when entities pass assessments.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) for this name change log entry
+- name: created
+  description: Timestamp when this name change log entry was created in Bristol's database
+- name: updated
+  description: Timestamp when this name change log entry was last updated in Bristol's database
+- name: assessment_id
+  description: Foreign key to the assessment result (dashboard_assessment_results or question_assessment_results) that triggered this name change. NULL for baseline entries which store the original clean name without being linked to a specific assessment.
+- name: instance
+  description: Metabase instance name (e.g., 'main', 'product', 'marketing'). Identifies which Metabase environment the entity belongs to.
+- name: entity_type
+  description: Type of entity this log entry refers to. Either 'dashboard' or 'question'. Determines which Metabase API endpoint Bristol uses for name updates.
+- name: entity_id
+  description: Metabase entity ID (dashboard_id or question_id). The unique identifier for the dashboard or question within its Metabase instance. NULL for baseline entries created before entity_id tracking was implemented.
+- name: results_prefix
+  description: Emoji prefix string generated from failing checks. Contains space-separated emojis indicating which standards failed (e.g., '⏱️ 🔗' for runtime and join_count failures). Empty string or NULL when all checks pass. Maps failing checks to visual indicators in the entity name.
+- name: checks_passed
+  description: Boolean indicating whether the entity passed all standards checks at the time of this entry. True if all checks passed, False if any checks failed, NULL for baseline entries which store original names independent of assessment outcomes.
+- name: original_name
+  description: Clean entity name without any emoji prefixes. Represents the baseline name that Bristol reverts to when assessments pass. For baseline entries, this is the entity's name at first assessment or after user rename. For assessment entries, this matches the baseline's original_name.
+- name: display_name
+  description: Full name as displayed in Metabase including any emoji prefix. Format is 'results_prefix original_name' when checks fail, or just 'original_name' when checks pass. This is what Bristol sets in Metabase and what users see.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

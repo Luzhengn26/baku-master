@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS public.dds_controls CASCADE;
+
+CREATE VIEW public.dds_controls AS
+SELECT
+    controletype,
+    groepering,
+    aantalrijen,
+    etl_updated
+FROM etl_reporting.dds_controls
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dds_controls OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dds_controls TO {{ reader }};
+{%- endfor %}

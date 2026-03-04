@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.silicium_report CASCADE;
+
+CREATE VIEW public.silicium_report AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    type,
+    status,
+    location,
+    digest,
+    file_cycle,
+    file_ref,
+    file_date,
+    admission_date
+FROM etl_reporting.silicium_report
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.silicium_report OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.silicium_report TO {{ reader }};
+{%- endfor %}

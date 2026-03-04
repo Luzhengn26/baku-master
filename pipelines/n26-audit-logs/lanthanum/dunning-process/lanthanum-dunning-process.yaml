@@ -1,0 +1,161 @@
+name: Lanthanum_Dunning_Process
+schedule: 40 3 * * *
+owner: core-systems-lending-processes-team@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Lanthanum
+description: Extract audit logs from Lanthanum and filter data from the "dunning_process"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 720m
+  memory: 392Mi
+jobs:
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20230314150030
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_lanthanum_dunning_process_view.sql.jinja2
+  create-table-20230314150030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_lanthanum_dunning_process_20230314150030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: lanthanum_dunning_process_20230314150030_audit_log
+        source_primary_keys:
+        - dunning_process_id
+        view_name: lanthanum_dunning_process
+        view_schema: etl_reporting
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: dunning_process_id
+  transform-raw-to-csv-20230314150030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Lanthanum_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)dunning_process(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.dunning_process_id
+        - row_data.created
+        - row_data.updated
+        - row_data.arrears_id
+        - row_data.user_id
+        - row_data.account_id
+        - row_data.current_state
+        - row_data.start_date
+        - row_data.last_action
+        - row_data.updated_at
+        - row_data.overdraft_enabled
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20230314150030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230314150030
+    - transform-raw-to-csv-20230314150030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: lanthanum_dunning_process_20230314150030_audit_log
+      manifest_path: rdbms/Lanthanum_Dunning_Process/import-to-redshift-20230314150030/manifest
+      source_pipeline_name: Lanthanum_Dunning_Process
+      source_job_name: transform-raw-to-csv-20230314150030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - dunning_process_id
+      - created
+      - updated
+      - arrears_id
+      - user_id
+      - account_id
+      - current_state
+      - start_date
+      - last_action
+      - updated_at
+      - overdraft_enabled
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.diamond_account_tnc_contract CASCADE;
+
+CREATE VIEW public.diamond_account_tnc_contract AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    savings_account_id,
+    contract_flow_id,
+    created,
+    updated,
+    user_id,
+    contract_version,
+    status,
+    started_at,
+    etl_updated
+FROM etl_reporting.diamond_account_tnc_contract
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.diamond_account_tnc_contract OWNER TO {{ default_owner }};

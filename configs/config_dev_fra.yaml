@@ -1,0 +1,1283 @@
+service_name: baku
+service_version: 2
+metadata_service: baku_db
+metadata_schema: baku_metadata
+metadata_control_table: pipeline_control
+metadata_pipeline_table: pipeline_event_log
+metadata_job_table: job_event_log
+metadata_lock_table: pipeline_locks
+pipeline_lock_time_minutes: 60
+catalog_schema: baku_catalog
+kinesis_catalog_table: kinesis_catalog
+kafka_catalog_table: kafka_catalog
+catalog_mapping_table: catalog_mapping
+redshift_copy_catalog_table: redshift_copy_catalog
+postgresql_copy_catalog_table: postgresql_copy_catalog
+iceberg_copy_catalog_table: iceberg_copy_catalog
+s3_catalog_table: s3_catalog
+api_catalog_table: api_catalog
+rdbms_catalog_table: rdbms_catalog
+file_catalog_table: file_catalog
+dynamodb_catalog_table: dynamodb_catalog
+redshift_varchar_lengths_catalog_table: redshift_varchar_lengths_catalog
+data_quality_checks_log_table: data_quality_checks_log
+rdbms_state_table: rdbms_state
+run_sql_job_hash_table: run_sql_job_hash
+
+environment: dev
+region: fra
+aws_region: eu-central-1
+domain: dev-tech26.de
+
+elk_addr: devstash.service.consul:5091
+log_dir: /var/log/baku
+
+
+
+alerts:
+  datadog:
+    host: 172.17.0.1  # in k8s runtime it will be overwritten by env var DD_AGENT_HOST
+    port: 8125
+
+services:
+
+  athena_source_db:
+    type: db
+    driver: Athena
+    default_owner: data_admin
+    handler_kwargs:
+      aws_region: eu-central-1
+      workgroup: dwh_baku_wg
+      catalog: AwsDataCatalog
+      endpoint_url: https://athena.eu-central-1.amazonaws.com
+
+  baku_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: baku
+    driver: PostgreSQL
+    default_owner: baku_migration
+    secret:
+      keys_mapping:
+        user_key: BAKU_DB_USER
+        password_key: BAKU_DB_PASSWORD
+
+  redshift_dwh:
+    type: db
+    host: n26-dwh-{environment}-{region}.{domain}
+    port: 5439
+    dbname: n26
+    driver: Redshift
+    params: {}
+    handler_kwargs:
+      iam_role: arn:aws:iam::538639307912:role/dev-fra-redshift-serverless-role
+    default_owner: data_admin
+    default_view_readers:
+      - GROUP n26_users
+      - GROUP metabase
+      - GROUP metabase_slow
+    secret:
+      keys_mapping:
+        user_key: REDSHIFT_DWH_USER
+        password_key: REDSHIFT_DWH_PASSWORD
+
+  baku_s3:
+    type: storage
+    driver: AWSS3
+    params: {}
+    bucket: n26-dev-fra-etl
+    prefix: baku
+
+  baku_s3_streams:
+    type: storage
+    driver: AWSS3
+    params: {}
+    bucket: n26-dev-fra-etl
+    prefix: "baku/streams"
+
+  baku_s3_csv:
+    type: storage
+    driver: AWSS3
+    params: {}
+    bucket: n26-dev-fra-etl
+    prefix: "baku/csv"
+
+  baku_s3_api:
+    type: storage
+    driver: AWSS3
+    params: {}
+    bucket: n26-dev-fra-etl
+    prefix: "baku/api"
+
+  data_uploads_s3:
+    type: storage
+    driver: AWSS3
+    params: { }
+    bucket: n26-dev-fra-etl
+    prefix: "@data_uploads"
+
+  iceberg_catalog:
+    type: iceberg
+    catalog_name: dev_iceberg
+    driver: Iceberg
+    catalog_type: glue
+    region: eu-central-1
+
+  customer_login_attempt_stream:
+    type: stream
+    driver: Kinesis
+    name: n26-dev-fra-customer-login-attempts
+    aws_region: eu-central-1
+    shards:
+      - shardId-000000000000
+
+  # Kafka Streams
+  n26_kafka:
+    type: stream
+    driver: Kafka
+    bootstrap_servers: b-1.backend-dev-fra.4c6g4k.c4.kafka.eu-central-1.amazonaws.com:9094,b-2.backend-dev-fra.4c6g4k.c4.kafka.eu-central-1.amazonaws.com:9094,b-3.backend-dev-fra.4c6g4k.c4.kafka.eu-central-1.amazonaws.com:9094
+    security_protocol: ssl
+    certfile_location: /etc/ssl/baku.service.consul/msk/backend/cert.pem
+    keyfile_location: /etc/ssl/baku.service.consul/msk/backend/key.pem
+
+  adamantium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: adamantium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ADAMANTIUM_DB_USER
+        password_key: ADAMANTIUM_DB_PASSWORD
+
+  cmd_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: cmd
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: CMD_DB_USER
+        password_key: CMD_DB_PASSWORD
+
+  astatium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: astatium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ASTATIUM_DB_USER
+        password_key: ASTATIUM_DB_PASSWORD
+
+  argentum_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: argentum
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ARGENTUM_DB_USER
+        password_key: ARGENTUM_DB_PASSWORD
+
+  beryl_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: beryl
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: BERYL_DB_USER
+        password_key: BERYL_DB_PASSWORD
+
+  caffeine_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: caffeine
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: CAFFEINE_DB_USER
+        password_key: CAFFEINE_DB_PASSWORD
+
+  carbonium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: carbonium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: CARBONIUM_DB_USER
+        password_key: CARBONIUM_DB_PASSWORD
+
+  cerium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: cerium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: CERIUM_DB_USER
+        password_key: CERIUM_DB_PASSWORD
+
+  clearinghouse_db:
+    type: db
+    host: dev-mysql-5-7.{domain}
+    port: 3306
+    dbname: ClearingHouse
+    driver: MySQL
+    params:
+      connect_timeout: 10
+      charset: utf8mb4
+      ssl:
+          ssl_verify_cert: true
+          ssl_verify_identity: true
+    secret:
+      keys_mapping:
+        user_key: CLEARINGHOUSE_DB_USER
+        password_key: CLEARINGHOUSE_DB_PASSWORD
+
+  cobalt_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: cobalt
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: COBALT_DB_USER
+        password_key: COBALT_DB_PASSWORD
+
+  copernicium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: copernicium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: COPERNICIUM_DB_USER
+        password_key: COPERNICIUM_DB_PASSWORD
+
+  consumercredit_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: consumercredit
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: CONSUMERCREDIT_DB_USER
+        password_key: CONSUMERCREDIT_DB_PASSWORD
+
+  darwin_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: darwin
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: DARWIN_DB_USER
+        password_key: DARWIN_DB_PASSWORD
+
+  fluorine_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: fluorine
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: FLUORINE_DB_USER
+        password_key: FLUORINE_DB_PASSWORD
+
+  fluorium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: fluorium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: FLUORIUM_DB_USER
+        password_key: FLUORIUM_DB_PASSWORD
+
+  kalium_db:
+    type: db
+    host: kalium-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: kalium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: KALIUM_DB_USER
+        password_key: KALIUM_DB_PASSWORD
+
+  magneton_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: magneton
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: MAGNETON_DB_USER
+        password_key: MAGNETON_DB_PASSWORD
+
+  nickel_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: nickel
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: NICKEL_DB_USER
+        password_key: NICKEL_DB_PASSWORD
+
+  plumbum_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: plumbum
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: PLUMBUM_DB_USER
+        password_key: PLUMBUM_DB_PASSWORD
+
+  plutonium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: plutonium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: PLUTONIUM_DB_USER
+        password_key: PLUTONIUM_DB_PASSWORD
+
+  product_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: product
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: PRODUCT_DB_USER
+        password_key: PRODUCT_DB_PASSWORD
+
+  silane_db:
+    type: db
+    host: silane-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: silane
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SILANE_DB_USER
+        password_key: SILANE_DB_PASSWORD
+
+  silicium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: silicium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SILICIUM_DB_USER
+        password_key: SILICIUM_DB_PASSWORD
+
+  samarium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: samarium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SAMARIUM_DB_USER
+        password_key: SAMARIUM_DB_PASSWORD
+
+  scandium_db:
+    type: db
+    host: scandium-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: scandium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SCANDIUM_DB_USER
+        password_key: SCANDIUM_DB_PASSWORD
+
+  stibium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: stibium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: STIBIUM_DB_USER
+        password_key: STIBIUM_DB_PASSWORD
+
+  uranium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: uranium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: URANIUM_DB_USER
+        password_key: URANIUM_DB_PASSWORD
+
+  wolframium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: wolframium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: WOLFRAMIUM_DB_USER
+        password_key: WOLFRAMIUM_DB_PASSWORD
+
+  zincum_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_0:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum00
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_1:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum01
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_2:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum02
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_3:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum03
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_4:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum04
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_5:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum05
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_6:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum06
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_7:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum07
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_8:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum08
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_9:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum09
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_10:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum10
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_11:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum11
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_12:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum12
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_13:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum13
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_14:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum14
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_15:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum15
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_16:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum16
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_17:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum17
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_18:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum18
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_19:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum19
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_20:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum20
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_21:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum21
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_22:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum22
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_23:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum23
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_24:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum24
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_25:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum25
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_26:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum26
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_27:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum27
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_28:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum28
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_29:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum29
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_30:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum30
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zincum_db_shard_31:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zincum31
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZINCUM_DB_USER
+        password_key: ZINCUM_DB_PASSWORD
+
+  zirconium_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: zirconium
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: ZIRCONIUM_DB_USER
+        password_key: ZIRCONIUM_DB_PASSWORD
+
+  dolomite_db:
+    type: db
+    host: postgres-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: dolomite
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: DOLOMITE_DB_USER
+        password_key: DOLOMITE_DB_PASSWORD
+
+  odp_master:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: master
+    secret:
+      keys_mapping:
+        user_key: ODP_MASTER_USERNAME
+        password_key: ODP_MASTER_PASSWORD
+
+  odp_oxygenium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: oxygenium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_OYXGENIUM_USERNAME
+        password_key: ODP_OYXGENIUM_PASSWORD
+
+  odp_cmd:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: cmd_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_CMD_USERNAME
+        password_key: ODP_CMD_PASSWORD
+
+  odp_cobalt:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: cobalt_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_COBALT_USERNAME
+        password_key: ODP_COBALT_PASSWORD
+
+  odp_dubnium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: dubnium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_DUBNIUM_USERNAME
+        password_key: ODP_DUBNIUM_PASSWORD
+
+  odp_nickel:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: nickel_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_NICKEL_USERNAME
+        password_key: ODP_NICKEL_PASSWORD
+
+  odp_beryl:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: beryl_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_BERYL_USERNAME
+        password_key: ODP_BERYL_PASSWORD
+
+  odp_plumbum:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: plumbum_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_PLUMBUM_USERNAME
+        password_key: ODP_PLUMBUM_PASSWORD
+
+  odp_silicium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: silicium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_SILICIUM_USERNAME
+        password_key: ODP_SILICIUM_PASSWORD
+
+  odp_carbonium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: carbonium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_CARBONIUM_USERNAME
+        password_key: ODP_CARBONIUM_PASSWORD
+
+  odp_zirconium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: zirconium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_ZIRCONIUM_USERNAME
+        password_key: ODP_ZIRCONIUM_PASSWORD
+
+  odp_platinum:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: platinum_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_PLATINUM_USERNAME
+        password_key: ODP_PLATINUM_PASSWORD
+
+  odp_cerium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: cerium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_CERIUM_USERNAME
+        password_key: ODP_CERIUM_PASSWORD
+
+  odp_fluorium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: fluorium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_FLUORIUM_USERNAME
+        password_key: ODP_FLUORIUM_PASSWORD
+
+  odp_samarium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: samarium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_SAMARIUM_USERNAME
+        password_key: ODP_SAMARIUM_PASSWORD
+
+  odp_astatium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: astatium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_ASTATIUM_USERNAME
+        password_key: ODP_ASTATIUM_PASSWORD
+
+  odp_darwin:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: darwin_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_DARWIN_USERNAME
+        password_key: ODP_DARWIN_PASSWORD
+
+  odp_mambu:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: mambu_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_MAMBU_USERNAME
+        password_key: ODP_MAMBU_PASSWORD
+
+  odp_fluorine:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: fluorine_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_FLUORINE_USERNAME
+        password_key: ODP_FLUORINE_PASSWORD
+
+  odp_salesforce:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: salesforce_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_SALESFORCE_USERNAME
+        password_key: ODP_SALESFORCE_PASSWORD
+
+  odp_stibium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: stibium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_STIBIUM_USERNAME
+        password_key: ODP_STIBIUM_PASSWORD
+
+  odp_hassium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: hassium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_HASSIUM_USERNAME
+        password_key: ODP_HASSIUM_PASSWORD
+
+  odp_linnaeus:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: linnaeus_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_LINNAEUS_USERNAME
+        password_key: ODP_LINNAEUS_PASSWORD
+
+  odp_snowplow:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: snowplow_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_SNOWPLOW_USERNAME
+        password_key: ODP_SNOWPLOW_PASSWORD
+
+  odp_stannum:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: stannum_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_STANNUM_USERNAME
+        password_key: ODP_STANNUM_PASSWORD
+
+  odp_caffeine:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: caffeine_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_CAFFEINE_USERNAME
+        password_key: ODP_CAFFEINE_PASSWORD
+
+  odp_consumercredit:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: consumercredit_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_CONSUMERCREDIT_USERNAME
+        password_key: ODP_CONSUMERCREDIT_PASSWORD
+
+  odp_copernicium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: copernicium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_COPERNICIUM_USERNAME
+        password_key: ODP_COPERNICIUM_PASSWORD
+
+  odp_magneton:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: magneton_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_MAGNETON_USERNAME
+        password_key: ODP_MAGNETON_PASSWORD
+
+  odp_plutonium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: plutonium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_PLUTONIUM_USERNAME
+        password_key: ODP_PLUTONIUM_PASSWORD
+
+  odp_product:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: product_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_PRODUCT_USERNAME
+        password_key: ODP_PRODUCT_PASSWORD
+
+  odp_argentum:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: argentum_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_ARGENTUM_USERNAME
+        password_key: ODP_ARGENTUM_PASSWORD
+
+  odp_uranium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: uranium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_URANIUM_USERNAME
+        password_key: ODP_URANIUM_PASSWORD
+
+  odp_wolframium:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: wolframium_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_WOLFRAMIUM_USERNAME
+        password_key: ODP_WOLFRAMIUM_PASSWORD
+
+  odp_dynamo:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: dynamo_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_DYNAMO_USERNAME
+        password_key: ODP_DYNAMO_PASSWORD
+
+  odp_zincum:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: zincum_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_ZINCUM_USERNAME
+        password_key: ODP_ZINCUM_PASSWORD
+
+  odp_silane:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: silane_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_SILANE_USERNAME
+        password_key: ODP_SILANE_PASSWORD
+
+  odp_tourmaline:
+    type: db
+    host: odp-{environment}-{region}-rds.{domain}
+    dbname: odp
+    driver: PostgreSQL
+    default_owner: tourmaline_writer
+    secret:
+      keys_mapping:
+        user_key: ODP_TOURMALINE_USERNAME
+        password_key: ODP_TOURMALINE_PASSWORD
+
+  ziphq:
+    type: ziphq
+    driver: Ziphq
+    host: api.ziphq.com
+    secret:
+      keys_mapping:
+        api_token: ZIPHQ_API_TOKEN
+
+  snowplow_enterprise_stream_shard_0:
+    type: stream
+    driver: Kinesis
+    name: n26-dev-eu-central-1-fe-tracking-sink-dev
+    aws_region: eu-central-1
+    shards:
+      - shardId-000000000000
+
+  snowplow_enterprise_stream_shard_1:
+    type: stream
+    driver: Kinesis
+    name: n26-dev-eu-central-1-fe-tracking-sink-dev
+    aws_region: eu-central-1
+    shards:
+      - shardId-000000000001

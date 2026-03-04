@@ -1,0 +1,37 @@
+name: aldrin_inbox
+description: Table that reliably stores the events to be processed, used for providing
+  a retry mechanism in case of failures.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: ID of the inbox event
+- name: created
+  description: Timestamp when the event was added to inbox
+- name: updated
+  description: Timestamp if the event was updated, for example after a failure
+- name: event_key
+  description: Unique event key provided by the producer
+- name: event_type
+  description: Type of the event, depending on the producer from which we consumed
+    it
+- name: event_payload
+  description: Payload of the event, stored as a json object
+- name: retry_count
+  description: Field for monitoring how many times was the event retried
+- name: retry_next_execution_at
+  description: Timestamp of next retry attempt
+- name: inbox_id
+  description: UUID of the inbox event
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

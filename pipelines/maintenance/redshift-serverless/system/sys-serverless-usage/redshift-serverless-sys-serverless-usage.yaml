@@ -1,0 +1,221 @@
+name: Redshift_Serverless_Sys_Serverless_Usage
+schedule: 0 */12 * * *
+owner: dataengineering-dwh@n26.com
+tags:
+- Maintenance
+description: Pipeline persist system tables from Redshift Serverless instances into
+  the main cluster
+regions:
+- fra
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 7200
+environments:
+- live
+resources:
+  cpu: 450m
+  memory: 214Mi
+jobs:
+  create-sys-table-on-bizops:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_bizops
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_serverless_usage.sql.jinja2
+      template_variables:
+        default_cluster_name: bizops
+
+  upsert-to-sys-table-on-bizops:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-bizops
+    database:
+      service_name: redshift_bizops
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_serverless_usage
+        fetch_column: start_time
+        source_columns:
+        - start_time
+        - end_time
+        - compute_seconds
+        - compute_capacity
+        - data_storage
+        - cross_region_transferred_data
+        - charged_seconds
+
+  create-sys-table-on-fincrime:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_fincrime
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_serverless_usage.sql.jinja2
+      template_variables:
+        default_cluster_name: fincrime
+
+  upsert-to-sys-table-on-fincrime:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-fincrime
+    database:
+      service_name: redshift_fincrime
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_serverless_usage
+        fetch_column: start_time
+        source_columns:
+        - start_time
+        - end_time
+        - compute_seconds
+        - compute_capacity
+        - data_storage
+        - cross_region_transferred_data
+        - charged_seconds
+
+  create-sys-table-on-generic:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_serverless_usage.sql.jinja2
+      template_variables:
+        default_cluster_name: generic
+
+  upsert-to-sys-table-on-generic:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-generic
+    database:
+      service_name: redshift_generic
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_serverless_usage
+        fetch_column: start_time
+        source_columns:
+        - start_time
+        - end_time
+        - compute_seconds
+        - compute_capacity
+        - data_storage
+        - cross_region_transferred_data
+        - charged_seconds
+
+  create-sys-table-on-marketing:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_marketing
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_serverless_usage.sql.jinja2
+      template_variables:
+        default_cluster_name: marketing
+
+  upsert-to-sys-table-on-marketing:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-marketing
+    database:
+      service_name: redshift_marketing
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_serverless_usage
+        fetch_column: start_time
+        source_columns:
+        - start_time
+        - end_time
+        - compute_seconds
+        - compute_capacity
+        - data_storage
+        - cross_region_transferred_data
+        - charged_seconds
+
+  create-sys-table-on-product:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_product
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_serverless_usage.sql.jinja2
+      template_variables:
+        default_cluster_name: product
+
+  upsert-to-sys-table-on-product:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-product
+    database:
+      service_name: redshift_product
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_serverless_usage
+        fetch_column: start_time
+        source_columns:
+        - start_time
+        - end_time
+        - compute_seconds
+        - compute_capacity
+        - data_storage
+        - cross_region_transferred_data
+        - charged_seconds
+
+  create-sys-table-on-statsig:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_statsig
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_sys_serverless_usage.sql.jinja2
+      template_variables:
+        default_cluster_name: statsig
+
+  upsert-to-sys-table-on-statsig:
+    job_type: RunSqlJob
+    depends_on:
+    - create-sys-table-on-statsig
+    database:
+      service_name: redshift_statsig
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../upsert_to_sys_table.sql.jinja2
+      template_variables:
+        table_name: sys_serverless_usage
+        fetch_column: start_time
+        source_columns:
+        - start_time
+        - end_time
+        - compute_seconds
+        - compute_capacity
+        - data_storage
+        - cross_region_transferred_data
+        - charged_seconds

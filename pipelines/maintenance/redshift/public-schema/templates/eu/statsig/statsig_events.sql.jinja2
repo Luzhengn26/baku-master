@@ -1,0 +1,11 @@
+DROP VIEW IF EXISTS public.statsig_events CASCADE;
+
+CREATE VIEW public.statsig_events AS
+SELECT * --noqa: AM04
+FROM public_statsig.events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.statsig_events OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.statsig_events TO {{ reader }};
+{%- endfor %}

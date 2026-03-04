@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.kratom_customer_reverse_search_hit_audit CASCADE;
+
+CREATE VIEW public.kratom_customer_reverse_search_hit_audit AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    customer_id,
+    --customer_first_name,
+    --customer_last_name,
+    --customer_dob,
+    similarity_score,
+    hits_result,
+    etl_updated
+FROM etl_reporting.kratom_customer_reverse_search_hit_audit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kratom_customer_reverse_search_hit_audit OWNER TO {{ default_owner }};

@@ -1,0 +1,25 @@
+name: nihonium_mcc_eligibility
+description: 'Merchant Category Codes Eligible for TBIL'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: mcc_id
+  description: 'The (4-digit) Merchant Category Code'
+- name: eligible
+  description: 'if the MCC is eligible for a TBIL'
+- name: created
+  description: 'when the row was first added'
+- name: updated
+  description: 'when the row was last updated'
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

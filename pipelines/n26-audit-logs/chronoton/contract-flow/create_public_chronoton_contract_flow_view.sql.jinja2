@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.chronoton_contract_flow CASCADE;
+
+CREATE VIEW public.chronoton_contract_flow AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    flow_request_id,
+    user_id,
+    status,
+    type,
+    version,
+    event_sent,
+    completed,
+    invalidated,
+    last_known_error,
+    expires,
+    legal_entity,
+    contract_flow_definition_key,
+    tnc_country,
+    contract_flow_definition_id
+FROM etl_reporting.chronoton_contract_flow
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chronoton_contract_flow OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.chronoton_contract_flow TO {{ reader }};
+{%- endfor %}

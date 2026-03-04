@@ -1,0 +1,176 @@
+name: Tonbeller_CL_GWGKTBEZ_Import
+schedule: "20 21 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller GWGKTBEZ table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 500m
+  memory: 253Mi
+jobs:
+  create-cl-gwgktbez-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_gwgktbez.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_gwgktbez_raw
+        view_name: tonbeller_cl_gwgktbez
+
+  extract-cl-gwgktbez:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-gwgktbez-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: GWGKTBEZ
+        source_columns:
+        - VFB_INSTITUTSNR
+        - VFB_KUNDNR
+        - KD_INSTITUTSNR
+        - KD_KUNDNR
+        - KT_GESCHART
+        - KT_KTONR
+        - KT_GESCHNR
+        - KT_WAEISO
+        - INHABER_JN
+        - VERFTYP
+        - HISTVON
+        - HISTBIS
+        - LOEDATTIME
+        - ROLLE_01
+        - ROLLE_02
+        - ROLLE_03
+        - ROLLE_04
+        - ROLLE_05
+        - ROLLE_06
+        - ROLLE_07
+        - ROLLE_08
+        - ROLLE_09
+        - ROLLE_10
+        - ROLLE_11
+        - ROLLE_12
+        - ROLLE_13
+        - ROLLE_14
+        - ROLLE_15
+        - ROLLE_16
+        - ROLLE_17
+        - ROLLE_18
+        - ROLLE_19
+        - ROLLE_20
+        - ROLLE_21
+        - ROLLE_22
+        - ROLLE_23
+        - ROLLE_24
+        - ANRECHJN
+        - ANRECHJN_ORIG
+        - INHABER_SEIT
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-gwgktbez-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-gwgktbez
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_gwgktbez_raw
+      manifest_path: rdbms/Tonbeller_CL_GWGKTBEZ_Import/manifest
+      source_pipeline_name: Tonbeller_CL_GWGKTBEZ_Import
+      source_job_name: extract-cl-gwgktbez
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - vfb_institutsnr
+        - vfb_kundnr
+        - kd_institutsnr
+        - kd_kundnr
+        - kt_geschart
+        - kt_ktonr
+        - kt_geschnr
+        - kt_waeiso
+        - inhaber_jn
+        - verftyp
+        - histvon
+        - histbis
+        - loedattime
+        - rolle_01
+        - rolle_02
+        - rolle_03
+        - rolle_04
+        - rolle_05
+        - rolle_06
+        - rolle_07
+        - rolle_08
+        - rolle_09
+        - rolle_10
+        - rolle_11
+        - rolle_12
+        - rolle_13
+        - rolle_14
+        - rolle_15
+        - rolle_16
+        - rolle_17
+        - rolle_18
+        - rolle_19
+        - rolle_20
+        - rolle_21
+        - rolle_22
+        - rolle_23
+        - rolle_24
+        - anrechjn
+        - anrechjn_orig
+        - inhaber_seit
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

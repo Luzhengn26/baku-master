@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.sf_emergency_service CASCADE;
+
+CREATE VIEW public.sf_emergency_service AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to public.salesforce_emergency_service__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    etl_updated,
+    system_modstamp     AS systemmodstamp,
+    id,
+    owner_id,
+    block_type_c        AS block_type,
+    card_type_c         AS card_type,
+    case_c              AS case_id,
+    contact_c           AS contact,
+    created_by_id,
+    currency_iso_code,
+    last_modified_by_id,
+    status_c            AS status
+FROM etl_reporting.salesforce_emergency_service__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.sf_emergency_service OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.sf_emergency_service TO {{ reader }};
+{%- endfor %}

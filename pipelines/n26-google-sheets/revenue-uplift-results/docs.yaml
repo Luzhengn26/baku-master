@@ -1,0 +1,22 @@
+name: import_revenue_uplift_results_data
+description: 'This file contains the results of Feature Impact Modelling on Revenue (Engagement Analytics AH-8504)'
+columns:
+- name: snapshot_time
+  description: The timestamp when the snapshot was taken from the Google Sheet.
+- name: variable
+  description: 'Variable used for the model'
+- name: variable_definition
+  description: 'Variable description'
+- name: coefficient
+  description: Model's output
+- name: highly_significant
+  description: Very strong evidence (p < 0.01)
+- name: model_version
+  description: Model Iteration Version
+- name: variable_type
+  description: Variable Type
+- name: feature_category
+  description: Variable Category based on its coefficient
+- name: batch_id
+  description: A unique identifier for the batch of data imported from the Google
+    Sheet.

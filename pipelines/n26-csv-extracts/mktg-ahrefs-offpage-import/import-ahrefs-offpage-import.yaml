@@ -1,0 +1,168 @@
+name: Import_Mktg_Ahrefs_Offpage_Import_Data
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Manual
+  - Adhoc
+  - mktg_ahrefs_offpage_import
+description: Import delimiter separated files for table mktg_ahrefs_offpage_import from s3:/n26-etl/@data_unloads/data_analyst/mktg/*.csv
+regions:
+  - fra
+
+jobs:
+  create-mktg-ahrefs-offpage-import-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_mktg_ahrefs_offpage_import_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_ahrefs_offpage_import_raw
+        view_schema: etl_reporting
+        view_name: mktg_ahrefs_offpage_import
+        sortkeys: none
+        diststyle: ALL
+
+  extract-mktg-ahrefs-offpage-import-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_unloads_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/data_analyst/mktg/ahrefs_offpage/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-ahrefs-offpage-import-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-ahrefs-offpage-import-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Ahrefs_Offpage_Import_Data
+      source_job_name:
+        - extract-mktg-ahrefs-offpage-import-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - domain_rating
+          - referring_url
+          - target_url
+          - anchor
+          - first_seen
+          - domain_traffic
+          - type
+          - follow
+          - category
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - domain_rating
+          - referring_url
+          - target_url
+          - anchor
+          - first_seen
+          - domain_traffic
+          - type
+          - follow
+          - category
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-ahrefs-offpage-import-table
+      - transform-mktg-ahrefs-offpage-import-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_ahrefs_offpage_import_raw
+      manifest_path: mktg_ahrefs_offpage_import_raw/Import_Mktg_Ahrefs_Offpage_Import_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Ahrefs_Offpage_Import_Data
+      source_job_name: transform-mktg-ahrefs-offpage-import-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+          - domain_rating
+          - referring_url
+          - target_url
+          - anchor
+          - first_seen
+          - domain_traffic
+          - type
+          - follow
+          - category
+          - batch_id
+          - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mktg-ahrefs-offpage-import-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_ahrefs_offpage_import_view.sql.jinja2

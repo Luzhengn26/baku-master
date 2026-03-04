@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.collagen_scheduled_payment CASCADE;
+
+CREATE VIEW public.collagen_scheduled_payment AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    amount,
+    currency,
+    created,
+    updated,
+    execution_date,
+    account_owner_id,
+    account_id,
+    --creditor_name,
+    payment_id,
+    status,
+    type,
+    notified,
+    visible_to_users,
+    frequency,
+    link_id
+FROM etl_reporting.collagen_scheduled_payment
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.collagen_scheduled_payment OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.collagen_scheduled_payment TO {{ reader }};
+{%- endfor %}

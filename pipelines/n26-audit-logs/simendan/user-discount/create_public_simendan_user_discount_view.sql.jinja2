@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.simendan_user_discount CASCADE;
+
+CREATE VIEW public.simendan_user_discount AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    discount_type,
+    applied_at,
+    valid_until,
+    status,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_user_discount
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_user_discount OWNER TO {{ default_owner }};

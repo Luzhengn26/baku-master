@@ -1,0 +1,25 @@
+name: PR Title Checker
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+
+jobs:
+  title_check:
+    runs-on:
+      group: "Default"
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          TITLE_REGEX="^\[[A-Z]+\-[0-9]+\] .*$"
+          echo "Checking PR tile $PR_TITLE against $TITLE_REGEX regex ..."
+
+          if ! echo "$PR_TITLE" | grep -qE "$TITLE_REGEX"; then
+            echo "PR title does not match the required pattern."
+            exit 1
+          fi

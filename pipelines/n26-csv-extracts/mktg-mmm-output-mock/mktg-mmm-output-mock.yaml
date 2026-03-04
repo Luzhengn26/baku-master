@@ -1,0 +1,184 @@
+name: Import_Mktg_Mmm_Output_Mock_Data
+owner: pamela.honorato@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+description: Import delimiter separated files for table mktg_mmm_output_mock from s3:/n26-etl/@data_services/fargo/marketing_data_upload/internal_mmm/mmm_output_data_mock/*.csv
+regions:
+  - fra
+
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_mmm_output_mock_table.sql.jinja2
+        - ../csv_extracts_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_mmm_output_mock_raw
+        view_schema: etl_reporting
+        view_name: mktg_mmm_output_mock
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/marketing_data_upload/internal_mmm/mmm_output_data_mock/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Mmm_Output_Mock_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - country
+          - model_version
+          - inference_date
+          - "date"
+          - category
+          - sub_category
+          - channel
+          - placement
+          - funnel_step
+          - campaign_cluster
+          - inventory_type
+          - cluster_type
+          - mmm_suc
+          - mmm_sessions
+          - mmm_kycc
+          - cost
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - country
+          - model_version
+          - inference_date
+          - "date"
+          - category
+          - sub_category
+          - channel
+          - placement
+          - funnel_step
+          - campaign_cluster
+          - inventory_type
+          - cluster_type
+          - mmm_suc
+          - mmm_sessions
+          - mmm_kycc
+          - cost
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_mmm_output_mock_raw
+      manifest_path: Import_Mktg_Mmm_Output_Mock_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Mmm_Output_Mock_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 2000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - country
+        - model_version
+        - inference_date
+        - "date"
+        - category
+        - sub_category
+        - channel
+        - placement
+        - funnel_step
+        - campaign_cluster
+        - inventory_type
+        - cluster_type
+        - mmm_suc
+        - mmm_sessions
+        - mmm_kycc
+        - cost
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_mmm_output_mock_view.sql.jinja2

@@ -1,0 +1,185 @@
+name: Astatium_Operation_Iceberg
+schedule: 12-59/15 * * * *
+owner: card-transactions-team@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Astatium
+- Sensitive
+- SparkDataDep
+description: Extract audit logs from Astatium and filter data from the "operation"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 7200
+regions:
+- fra
+environments:
+- dev
+- staging
+- live
+resources:
+  cpu: 890m
+  memory: 5488Mi
+jobs:
+  create-athena-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: athena_source_db
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_astatium_operation_iceberg_20250630111211_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: astatium_operation_20250630111211
+        bucket_name: n26-etl
+        path_name: iceberg/ods
+        partition_columns:
+          - day(audit_rev_timestamp)
+
+  create-materialized-view:
+    depends_on:
+      - create-athena-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - astatium_operation_iceberg_materialised.sql.jinja2
+      run_mode: on-change
+      template_variables:
+        table_schema: lakehouse_ods
+        table_name: astatium_operation_20250630111211
+#        view_schema: etl_reporting
+#        view_name: astatium_operation
+        source_primary_keys:
+          - id
+        sortkeys:
+          - id
+          - audit_rev_timestamp
+        mv_distkey: id
+
+  create-materialized-view-perf-test:
+    depends_on:
+      - create-athena-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+        - astatium_operation_iceberg_materialised_perf_test.sql.jinja2
+      run_mode: on-change
+
+  import-to-iceberg:
+    job_type: CopyFileToIcebergJob
+    depends_on:
+    - create-athena-table
+    - create-materialized-view
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: iceberg_catalog
+    params:
+      schema_name: ods
+      table_name: astatium_operation_20250630111211
+      source_pipeline_name: Astatium_Operation
+      source_job_name: transform-raw-to-csv-20250630111211
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      input:
+        format: csv
+        delimiter: "\t"
+      output:
+        rename_columns: True
+        fields:
+        - audit_event_id
+        - audit_rev_timestamp
+        - audit_tbl_schema
+        - audit_tbl_name
+        - audit_operation
+        - id
+        - partition_timestamp
+        - card_id
+        - account_id
+        - card_user_id
+        - story_id
+        - story_first_operation_timestamp
+        - deduplication_key
+        - matching_key
+        - transaction_type
+        - transaction_category
+        - entry_mode
+        - response_code
+        - wallet
+        - original_amount
+        - original_currency
+        - booking_amount
+        - booking_currency
+        - exchange_rate
+        - network
+        - mcc
+        - merchant_name
+        - merchant_country
+        - merchant_city
+        - arn
+        - terminal_id
+        - finality
+        - approval_code
+        - fees
+        - signed_hold_impact
+        - signed_settlement_impact
+        - transaction_initiated_timestamp
+        - transaction_initiated_timestamp_network
+        - transaction_initiated_timestamp_merchant
+        - settlement_date
+        - created
+        - updated
+        - retrieval_reference_number
+        - banknet_reference
+        - ecommerce_category
+        - rejection_reason
+        - processing_type
+        - additional_information
+        - sca_status
+        - cashback_amount
+        - cashback_currency
+        - match_status
+        - terminal_authentication_capability
+        - card_holder_authentication_method
+        - online_indicator
+        - fraud_score
+        - fraud_score_reason_code
+        - authentication_external_id
+        - authorization_record_id
+        - acquiring_institution_id
+        - transaction_condition
+        - acquirer_country
+        - lifecycle_id
+        - ecommerce_security_level_indicator
+        - payment_account_reference
+        - cvc2_verification_result
+        - pin_verification_result
+        - token_number
+        - aav_leading_indicator
+        - merchant_id
+        - transaction_region
+        - batch_id
+
+  refresh-materialized-view:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-iceberg
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../../refresh_materialized_views.sql.jinja2
+      template_variables:
+        materialized_views:
+        - ods.lakehouse_astatium_operation_20250630111211_latest_update_mv
+        # - etl_reporting.lakehouse_astatium_operation_mv

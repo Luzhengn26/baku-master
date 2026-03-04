@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.gsheets_blog_category_url CASCADE;
+
+CREATE VIEW public.gsheets_blog_category_url AS
+SELECT
+    blog_url,
+    blog_path_url,
+    blog_category_local,
+    blog_category_en,
+    first_topic,
+    second_topic,
+    third_topic,
+    fourth_topic,
+    first_extra_topic,
+    second_extra_topic,
+    publication_date,
+    crawl_depth,
+    length,
+    headline_en,
+    owner,
+    editorial_issue,
+    etl_updated
+FROM etl_reporting.gsheets_blog_category_url
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_blog_category_url OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.gsheets_blog_category_url TO {{ reader }};
+{% endfor %}

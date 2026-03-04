@@ -1,0 +1,40 @@
+name: methane_automatic_user_closure
+description: contains the automatic user closure data
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: unique id assigned to the user after finishing signup flow
+- name: created
+  description: Record created timestamp
+- name: updated
+  description: Record updated timestamp
+- name: closure_status
+  description: the status that shows if the user is eligible for closure or not or
+    already closed
+- name: user_closed
+  description: timestamp of the closure
+- name: notification_status
+  description: the status that shows if the closed user was notified or not
+- name: notification_sent
+  description: timestamp of the closure notification
+- name: closed_user_email_hash
+  description: the hashed email address of the closed user
+- name: first_warning_email_sent
+  description: the timestamp of sending the first warning / reminder email to continue
+    the onboarding flow
+- name: second_warning_email_sent
+  description: the timestamp of sending the second warning / reminder email to continue
+    the onboarding flow
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

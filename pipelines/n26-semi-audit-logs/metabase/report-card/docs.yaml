@@ -1,0 +1,110 @@
+name: metabase_report_card
+description: This table contains information on all cards (questions, queries) stored
+  on all Metabase instances.
+columns:
+- name: source_instance
+  description: Metabase instance at hand
+- name: id
+  description: Unique identifier for the row
+- name: created_at
+  description: Timestamp when the card was created
+- name: updated_at
+  description: Timestamp when the card has been last updated
+- name: name
+  description: Name of the card as it appears in Metabase
+- name: description
+  description: Description of the card (if any)
+- name: display
+  description: Type of visualisation for the card as it shows in Metabase (bar, line,
+    pie chart, etc.)
+- name: dataset_query
+  description: JSON formatted information for the query which was used to generate
+    the card
+- name: visualization_settings
+  description: More detailed info for the columns which were used when generating
+    the card visualisation
+- name: creator_id
+  description: user_id of the user who generated the card
+- name: database_id
+  description: ID of the database which the card relies on
+- name: table_id
+  description: Identifier of the table the card is based on. Used when the card's
+    dataset query references a specific table.
+- name: query_type
+  description: Type of query used in the card. Indicates whether it is an MBQL query,
+    a native SQL query, or another supported type.
+- name: archived
+  description: Boolean value if the card is archived or not
+- name: collection_id
+  description: ID of the collection where the card belongs to
+- name: public_uuid
+  description: Unique UUID used in publicly-accessible links to this Card
+- name: made_public_by_id
+  description: The ID of the User who first publicly shared this Card
+- name: enable_embedding
+  description: Is this Card allowed to be embedded in different websites (using a
+    signed JWT)?
+- name: embedding_params
+  description: Serialized JSON containing information about required parameters that
+    must be supplied when embedding this Card
+- name: cache_ttl
+  description: The maximum time, in seconds, to return cached results for this Card
+    rather than running a new query
+- name: result_metadata
+  description: Result of the query in JSON format
+- name: collection_position
+  description: Optional pinned position for this item in its Collection. NULL means
+    item is not pinned
+- name: entity_id
+  description: Unique identifier of the card entity. Used internally by Metabase for
+    cross-references and embedding.
+- name: parameters
+  description: JSON definition of parameters configured for this card. Used to define
+    filter options in queries and dashboards.
+- name: parameter_mappings
+  description: JSON mapping of how parameters apply to this card. Defines filter-to-field
+    relationships.
+- name: collection_preview
+  description: ''
+- name: metabase_version
+  description: Metabase application version string stored with the card. Helps track
+    which version created or last modified the card.
+- name: type
+  description: Type of card. Indicates whether it is a question, model, or other supported
+    card type.
+- name: initially_published_at
+  description: Timestamp when the card was first published or shared. Helps track
+    its lifecycle.
+- name: cache_invalidated_at
+  description: "Timestamp when the card\u2019s cache was last invalidated. Used to\
+    \ determine when cached results should be refreshed."
+- name: last_used_at
+  description: Timestamp when the card was last opened or queried. Provides usage
+    tracking information.
+- name: view_count
+  description: Counter of how many times the card has been viewed. Useful for analytics
+    and popularity tracking.
+- name: archived_directly
+  description: ''
+- name: dataset_query_metrics_v2_migration_backup
+  description: Backup of query metrics from before the migration to dataset_query
+    v2. Used internally to preserve compatibility.
+- name: source_card_id
+  description: Identifier of the source card, if this card was created as a derivative
+    or clone. Supports lineage tracking.
+- name: dashboard_id
+  description: Identifier of a dashboard this card is directly associated with, if
+    applicable.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: dataset_query_v2
+  description: JSON field storing the dataset query in the new v2 format. Used by
+    newer Metabase versions for query execution.
+- name: is_archived_directly
+  description: Boolean flag indicating whether the card was archived directly, rather
+    than via an ancestor collection.
+- name: is_collection_preview
+  description: Boolean flag indicating whether this card is marked as a preview in
+    its collection.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

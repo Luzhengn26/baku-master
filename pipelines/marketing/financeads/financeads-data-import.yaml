@@ -1,0 +1,170 @@
+name: Financeads_Data_Import
+schedule: "30 7 * * *"
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+description: "Import data from the financeads-platform on OrderID level"
+regions:
+  - fra
+resources:
+  cpu: 1290m
+  memory: 234Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - financeads_data_import.sql.jinja2
+      template_variables:
+        table_name: mktg_financeads_orderid
+        sortkeys: none
+        diststyle: ALL
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*/fargo/financeads/order_id/financeads_\\d{4}-\\d{2}-\\d{2}.tsv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Financeads_Data_Import
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - order_id
+          - description
+          - category
+          - value
+          - affiliate
+          - affiliate_id
+          - provision
+          - network_provision
+          - status
+          - Provisionsart
+          - finance_ads_updated_at
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - order_id
+          - description
+          - category
+          - value
+          - affiliate
+          - affiliate_id
+          - provision
+          - network_provision
+          - status
+          - provisionsart
+          - finance_ads_updated_at
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mktg_financeads_orderid
+      manifest_path: import/Financeads_Data_Import/import-files-to-redshift/manifest
+      source_pipeline_name: Financeads_Data_Import
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - order_id
+        - description
+        - category
+        - value
+        - affiliate
+        - affiliate_id
+        - provision
+        - network_provision
+        - status
+        - finance_ads_updated_at
+        - provisionsart
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-target-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_financeads_data_import_view.sql.jinja2

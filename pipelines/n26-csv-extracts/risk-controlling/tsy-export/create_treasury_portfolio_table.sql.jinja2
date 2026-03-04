@@ -1,0 +1,94 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    position_id                             BIGINT NOT NULL,
+    market_risk_index                       VARCHAR(256) DEFAULT NULL,
+    secondary_id                            VARCHAR(32),
+    issue_description                       VARCHAR(256) DEFAULT NULL,
+    counterparty_name                       VARCHAR(256) NOT NULL,
+    counterparty_id                         BIGINT NOT NULL,
+    instrument_type                         VARCHAR(256) NOT NULL,
+    direction                               VARCHAR(256) NOT NULL,
+    seniority                               VARCHAR(256) NOT NULL,
+    currency                                VARCHAR(3) NOT NULL,
+    country                                 VARCHAR(3) DEFAULT NULL,
+    coupon_type                             VARCHAR(20) NOT NULL,
+    coupon_frequency                        VARCHAR(4) DEFAULT NULL,
+    coupon_benchmark                        VARCHAR(20) NOT NULL,
+    coupon_margin_in_bps                    NUMERIC(38, 8) DEFAULT NULL,
+    coupon_reset_frequency                  VARCHAR(20) DEFAULT NULL,
+    maturity                                DATE NOT NULL,
+    issue_amount                            NUMERIC(38, 8) DEFAULT NULL,
+    issue_date                              DATE DEFAULT NULL,
+    initial_rating_moody                    VARCHAR(10) DEFAULT NULL,
+    initial_rating_sandp                    VARCHAR(10) DEFAULT NULL,
+    initial_rating_fitch                    VARCHAR(10) DEFAULT NULL,
+    initial_internal_rating                 VARCHAR(10) DEFAULT NULL,
+    initial_internal_rating_date            DATE DEFAULT NULL,
+    business_day_calendar                   VARCHAR(10) NOT NULL,
+    business_day_count                      VARCHAR(30) NOT NULL,
+    business_day_convention                 VARCHAR(30),
+    coupon_floor                            NUMERIC(38, 8) DEFAULT NULL,
+    principal_paydown_at_each_payment_date  NUMERIC(38, 8),
+    amortisation_date                       DATE,
+    instrument                              VARCHAR(256) NOT NULL,
+    notional_amount                         NUMERIC(38, 8) NOT NULL,
+    trade_date                              DATE NOT NULL,
+    settlement_date                         DATE NOT NULL,
+    purchase_price                          NUMERIC(38, 8) DEFAULT NULL,
+    yield_at_purchase                       NUMERIC(38, 8),
+    asw_spread_at_purchase                  NUMERIC(38, 8),
+    ecb_eligible                            VARCHAR(3) DEFAULT NULL,
+    book_quote                              NUMERIC(38, 8) DEFAULT NULL,
+    posted_received_collateral              NUMERIC(38, 8),
+    risk_weight_overwrite                   NUMERIC(38, 8),
+    business_model                          VARCHAR(256) DEFAULT NULL,
+    sppi_pass                               VARCHAR(3) DEFAULT NULL,
+    current_coupon                          NUMERIC(38, 8) DEFAULT NULL,
+    previous_coupon_date                    DATE DEFAULT NULL,
+    next_coupon_date                        DATE DEFAULT NULL,
+    next_coupon_reset_date                  DATE,
+    next_coupon                             NUMERIC(38, 8),
+    market_price                            NUMERIC(38, 8),
+    principal_payment_start_date            DATE NOT NULL,
+    moody_rating                            VARCHAR(10) DEFAULT NULL,
+    moody_rating_date                       DATE DEFAULT NULL,
+    fitch_rating                            VARCHAR(10) DEFAULT NULL,
+    fitch_rating_date                       DATE DEFAULT NULL,
+    sandp_rating                            VARCHAR(10) DEFAULT NULL,
+    sandp_rating_date                       DATE DEFAULT NULL,
+    rating_type                             VARCHAR(32) DEFAULT NULL,
+    internal_rating                         VARCHAR(10) DEFAULT NULL,
+    internal_rating_date                    DATE DEFAULT NULL,
+    pd                                      NUMERIC(38, 8),
+    lgd                                     NUMERIC(38, 8),
+    current_asw_bps                         NUMERIC(38, 8),
+    current_outstanding_value               NUMERIC(38, 8),
+    counterparty_group                      VARCHAR(256),
+    traded_outside_office_premises          VARCHAR(3)   DEFAULT NULL,
+    late_trade                              VARCHAR(3)   DEFAULT NULL,
+    esg                                     VARCHAR(3)   DEFAULT NULL,
+    call_date                               VARCHAR(256) DEFAULT NULL,
+    scra_cluster                            VARCHAR(256) DEFAULT NULL,
+    senior_non_preferred_flag               VARCHAR(32)  DEFAULT NULL,
+    batch_id                                VARCHAR(256) NOT NULL,
+    etl_source_file                         VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    siena_common_ref                        VARCHAR(256),
+    name_firm                               VARCHAR(256),
+    name_centre                             VARCHAR(256),
+    trader                                  VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

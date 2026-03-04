@@ -1,0 +1,44 @@
+INSERT INTO sys.stl_query_hist
+WITH modulated AS (
+    SELECT
+        sq.userid,
+        sq.query,
+        sq.label,
+        sq.xid,
+        sq.pid,
+        sq.database,
+        sq.querytxt,
+        sq.starttime,
+        sq.endtime,
+        sq.aborted,
+        sq.insert_pristine,
+        sq.concurrency_scaling_status,
+        CASE
+            WHEN sq.querytxt LIKE '-- {"app": "baku"%' THEN LTRIM(LTRIM(SPLIT_PART(sq.querytxt, '} ', 1) || '}', '-- '), '/* ')
+            WHEN sq.querytxt LIKE '/* {"app": "dbt"%' OR sq.querytxt LIKE '/* {"app": "OpenMetadata"%' THEN REPLACE(LTRIM(LTRIM(SPLIT_PART(sq.querytxt, '} */', 1) || '}', '-- '), '/* '), '\\\\', '\\')
+            WHEN sq.querytxt LIKE '-- /* partner: "metabase", %' THEN '{"app": "metabase",' || SPLIT_PART(SPLIT_PART(sq.querytxt, '} */', 1) || '}', 'partner: "metabase", {', 2)
+            ELSE '{}'
+        END AS metadata
+    FROM stl_query AS sq
+    LEFT JOIN sys.stl_query_hist AS h
+        USING (query, starttime)
+    WHERE h.query IS NULL
+)
+SELECT
+    userid,
+    query,
+    label,
+    xid,
+    pid,
+    database,
+    querytxt,
+    starttime,
+    endtime,
+    aborted,
+    insert_pristine,
+    concurrency_scaling_status,
+    CASE
+        WHEN CAN_JSON_PARSE(metadata) THEN JSON_PARSE(metadata)
+        ELSE JSON_PARSE('{}')
+    END AS metadata
+FROM modulated;

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_user_preferences CASCADE;
+
+CREATE VIEW etl_reporting.cmd_user_preferences AS
+SELECT
+    cmd_user_preferences.id::VARCHAR(36) AS id,
+    cmd_user_preferences.user_id::VARCHAR(256) AS user_id,
+    cmd_user_preferences.locale::VARCHAR(2) AS locale,
+    cmd_user_preferences.newsletter_opt_in::INTEGER AS newsletter_opt_in,
+    cmd_user_preferences.visible_as_contact::INTEGER AS visible_as_contact,
+    cmd_user_preferences.created,
+    cmd_user_preferences.updated,
+    cmd_user_preferences.facebook_audience_consent::INTEGER AS facebook_audience_consent,
+    cmd_user_preferences.marketing_push_notifications_opt_in,
+    cmd_user_preferences.marketing_in_app_update_opt_in,
+    cmd_user_preferences.data_processing_opt_in,
+    cmd_user_preferences.marketing_in_app_chat_opt_in,
+    cmd_user_preferences.batch_id,
+    cmd_user_preferences.etl_updated
+FROM etl_reporting.customer_userpreferences AS cmd_user_preferences
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_user_preferences OWNER TO {{ default_owner }};

@@ -1,0 +1,126 @@
+name: Dutch_Mortgages_Import_Bo_Leningbeheer_Oorspronkelijk_Leningdeel_Data
+schedule: 55 9 * * *
+owner: mark.vandergeer@n26.com
+tags:
+- Import
+- S3
+- CSV
+- Dutch_Mortgage
+description: Import delimiter separated files to bo_loan_management_original_loan_part
+regions:
+  - fra
+resources:
+  cpu: 490m
+  memory: 236Mi
+jobs:
+  create-bo-loan-management-original-loan-part-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../csv_extracts_current_status.sql.jinja2
+      - create_bo_loan_management_original_loan_part_table.sql.jinja2
+      template_variables:
+        table_name: bo_loan_management_original_loan_part_raw
+        view_name: bo_loan_management_original_loan_part
+  transform-bo-loan-management-original-loan-part-reports:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Extract_DDS_Archive
+      source_job_name:
+      - extract-dm-archive-files
+      source_file_filter: .*/N26_BO_Leningbeheer_oorspronkelijk_leningdeel_\d{8}.csv$
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ;
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        escapechar: "\\"
+        quoting: 0
+        source_type: csv
+        include_source: true
+      output:
+        compression: gzip
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        fields:
+        - nr_lnng
+        - nr_lnngdl
+        - nr_lnng_oorspr
+        - nr_lnngdl_oorspr
+        - bedr_schldrst_lnngdl
+        - bedr_schldrst_oorspr
+        - per_bkng
+        - batch_id
+        - etl_source_file
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-bo-loan-management-original-loan-part-table
+    - transform-bo-loan-management-original-loan-part-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: bo_loan_management_original_loan_part_raw
+      manifest_path: bo_loan_management_original_loan_part/Dutch_Mortgages_Import_Bo_Leningbeheer_Oorspronkelijk_Leningdeel_Data/import-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Import_Bo_Leningbeheer_Oorspronkelijk_Leningdeel_Data
+      source_job_name: transform-bo-loan-management-original-loan-part-reports
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - nr_lnng
+      - nr_lnngdl
+      - nr_lnng_oorspr
+      - nr_lnngdl_oorspr
+      - bedr_schldrst_lnngdl
+      - bedr_schldrst_oorspr
+      - per_bkng
+      - batch_id
+      - etl_source_file
+      input:
+        delimiter: ','
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-bo-loan-management-original-loan-part-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_bo_loan_management_original_loan_part_view.sql.jinja2
+      run_mode: on-change

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.magneton_user_terms_and_conditions CASCADE;
+
+CREATE VIEW public.magneton_user_terms_and_conditions AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    --updated,
+    user_account_id,
+    owner,
+    tnc_id,
+    --locale,
+    type,
+    --version,
+    country,
+    country_source,
+    --created_at,
+    partner,
+    etl_updated
+FROM etl_reporting.magneton_user_terms_and_conditions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_user_terms_and_conditions OWNER TO {{ default_owner }};

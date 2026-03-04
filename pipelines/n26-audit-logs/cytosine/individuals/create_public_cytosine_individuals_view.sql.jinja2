@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.cytosine_individuals CASCADE;
+
+CREATE VIEW public.cytosine_individuals AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    --email,
+    --phone_number,
+    --legal_entity,
+    --tnc_country,
+    --legal_address_street,
+    --legal_address_house_number,
+    --legal_address_city,
+    --legal_address_postal_code,
+    --legal_address_country,
+    --legal_address_additional_information,
+    etl_updated
+FROM etl_reporting.cytosine_individuals
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cytosine_individuals OWNER TO {{ default_owner }};

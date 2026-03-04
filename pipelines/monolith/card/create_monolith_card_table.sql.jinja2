@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    id                                      VARCHAR(128),
+    user_id                                 VARCHAR(128),
+    created                                 BIGINT,
+    updated                                 BIGINT,
+    publicToken                             VARCHAR(20),
+    status                                  INT,
+    cardActivated                           BIGINT,
+    cardType                                VARCHAR(255),
+    pinDefined                              BIGINT,
+    exceetActualDeliveryDate                BIGINT,
+    exceetExpressCardDelivery               BOOLEAN,
+    exceetCardStatus                        INT,
+    exceetExpectedDeliveryDate              BIGINT,
+    exceetExpressCardDeliveryEmailSent      BOOLEAN,
+    exceetExpressCardDeliveryTrackingId     VARCHAR(200),
+    cardProduct                             VARCHAR(128),
+    replacedCard_id                         VARCHAR(128),
+    cardDesign                              VARCHAR(128),
+    account_id                              VARCHAR(128),
+    orderId                                 VARCHAR(128),
+    batch_id                                VARCHAR(36) NOT NULL,
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

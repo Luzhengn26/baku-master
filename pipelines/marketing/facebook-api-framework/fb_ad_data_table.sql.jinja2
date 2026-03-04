@@ -1,0 +1,40 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    ad_id                                                   VARCHAR(64),
+    country                                                 VARCHAR(64),
+    date                                                    VARCHAR(128),
+    cost                                                    VARCHAR(128),
+    reach                                                   VARCHAR(128),
+    impressions                                             VARCHAR(64),
+    frequency                                               VARCHAR(64),
+    clicks                                                  VARCHAR(64),
+    unique_clicks                                           VARCHAR(64),
+    quality_ranking                                         VARCHAR(256),
+    canvas_avg_view_time                                    VARCHAR(64),
+    video_p25_watched_actions                               VARCHAR(64),
+    video_p50_watched_actions                               VARCHAR(64),
+    video_p100_watched_actions                              VARCHAR(64),
+    campaign_id                                             VARCHAR(64),
+    campaign_name                                           VARCHAR(256),
+    adset_id                                                VARCHAR(64),
+    adset_name                                              VARCHAR(256),
+    ad_name                                                 VARCHAR(256),
+    account_id                                              VARCHAR(64),
+    batch_id                                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                                         VARCHAR(256),
+    etl_updated                                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

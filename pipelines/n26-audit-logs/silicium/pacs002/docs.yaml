@@ -1,0 +1,83 @@
+name: silicium_pacs002
+description: Table contains information about pacs002 transactions from RSF reports.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Generated unique UUID
+- name: created
+  description: Created timestamp
+- name: updated
+  description: Updated timestamp
+- name: msg_id
+  description: Unique id assigned by the instructing party.
+- name: cre_dt_tm
+  description: Date and time at which the message was created.
+- name: instd_agt
+  description: Agent that is instructed by the previous party in the chain to carry
+    out the (set of) instruction(s).
+- name: orgnl_msg_id
+  description: Unique id assigned by the original instructing party.
+- name: orgnl_msg_nm_id
+  description: Specifies the original message name identifier to which the message
+    refers.
+- name: orgnl_ctrl_sum
+  description: Total of all individual amounts included in the original message, irrespective
+    of currencies.
+- name: orgnl_nb_of_txs
+  description: Number of individual transactions contained in the original message.
+- name: grp_sts
+  description: Status of a group of transactions.
+- name: sts_id
+  description: Unique id assigned by an instructing party for an instructed party.
+- name: orgnl_instr_id
+  description: Unique id assigned by the original instructing party for the original
+    instructed party
+- name: orgnl_end_to_end_id
+  description: Unique id assigned by the original initiating party.
+- name: orgnl_tx_id
+  description: Unique id assigned by the original first instructing agent.
+- name: tx_sts
+  description: Transaction status.
+- name: tx_prtry
+  description: Transaction propietary.
+- name: tx_cd
+  description: Transaction code.
+- name: accptnc_dt_tm
+  description: Acceptance Date Time.
+- name: intr_bk_sttlm_amt
+  description: Total Interbank Settlement Amount.
+- name: intr_bk_sttlm_ccy
+  description: Interbank Settlement currency.
+- name: intr_bk_sttlm_dt
+  description: Interbank Settlement Date.
+- name: dbtr_agt
+  description: Debtor BIC.
+- name: cdtr_agt
+  description: Creditor BIC.
+- name: report_id
+  description: Report Id.
+- name: reconciliation_status
+  description: ''
+- name: reconciliation_sentinel
+  description: ''
+- name: reconciliation_description
+  description: ''
+- name: tx_type
+  description: ''
+- name: tx_direction
+  description: ''
+- name: tx_settlement
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,163 @@
+name: Carbonium_Seizure_Reason_Semi_Audit_Log
+owner:
+tags:
+- Import
+- N26_Semi_Audit_Log
+- RDBMS
+- Carbonium
+- Deprecated
+description: Extract semi audit logs from Carbonium and filter data from the "seizure_reason"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: carbonium_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: seizure_reason
+        source_columns:
+        - id
+        - value
+        - created
+        - updated
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: updated
+        fetch_column_type: timestamptz
+        source_latency_interval_seconds: 600
+        default_fetch_start: '''2010-01-01 00:00:00+00'''
+        terminate_long_running_transactions: true
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+        partition_keys: []
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-postgresql-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Carbonium_Seizure_Reason_Semi_Audit_Log
+      source_job_name:
+      - extract-postgresql-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 100
+      max_records_per_batch: 5000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - id
+        - value
+        - created
+        - updated
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - id
+        - value
+        - created
+        - updated
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_carbonium_seizure_reason_table.sql.jinja2
+      - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_name: carbonium_seizure_reason_semi_audit_log
+        view_name: carbonium_seizure_reason
+        source_primary_keys:
+        - id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: carbonium_seizure_reason_semi_audit_log
+      manifest_path: rdbms/Carbonium_Seizure_Reason_Semi_Audit_Log/import-to-redshift/manifest
+      source_pipeline_name: Carbonium_Seizure_Reason_Semi_Audit_Log
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - value
+      - created
+      - updated
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_carbonium_seizure_reason_view.sql.jinja2
+      run_mode: on-change

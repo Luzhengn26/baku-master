@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.platinum_dispute CASCADE;
+
+CREATE VIEW public.platinum_dispute AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    stripe_id,
+    amount,
+    currency,
+    charge_id,
+    status,
+    started,
+    --dispute_info,
+    created,
+    updated,
+    --reason,
+    etl_updated
+FROM etl_reporting.platinum_dispute
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.platinum_dispute OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.platinum_dispute TO {{ reader }};
+{%- endfor %}

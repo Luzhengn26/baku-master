@@ -1,0 +1,32 @@
+name: Redshift_Sys_Mv_Refresh_History
+schedule: "0 */12 * * *"
+tags:
+  - Maintenance
+description: Pipeline persist Redshift system tables.
+regions:
+  - fra
+
+resources:
+  cpu: 460m
+  memory: 214Mi
+jobs:
+  create-svl-query-queue-info-history:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_sys_mv_refresh_history_hist.sql.jinja2
+        - create_sys_mv_refresh_history_all.sql.jinja2
+
+  insert-svl-query-queue-info-history:
+    job_type: RunSqlJob
+    depends_on: [create-svl-query-queue-info-history]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - insert_sys_mv_refresh_history_hist.sql.jinja2

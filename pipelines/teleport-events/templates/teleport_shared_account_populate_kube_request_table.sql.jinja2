@@ -1,0 +1,71 @@
+-- data for 'kube.request' events, should match table name
+INSERT INTO ods.teleport_kube_request (
+    eventName,
+    eventTimestamp,
+    event_index,
+    session_id,
+    created_at_date,
+
+    access_requests,
+    cluster_name,
+    code,
+    addr_remote,
+    ei,
+    event,
+    namespace,
+    kubernetes_cluster,
+    kubernetes_groups,
+    login,
+    proto,
+    request_path,
+    resource_api_group,
+    resource_kind,
+    resource_namespace,
+    response_code,
+    server_host_name,
+    sid,
+    time,
+    uid,
+    "user",
+    user_kind,
+    verb,
+    created_at
+)
+SELECT
+    'INSERT' AS eventName,
+    "timestamp"::BIGINT AS eventTimestamp,
+    json_message.ei::BIGINT AS event_index,
+    TRIM(json_message.sid::VARCHAR) AS session_id,
+    json_message.time::DATE AS created_at_date,
+    REPLACE(REPLACE(TRIM(JSON_SERIALIZE(json_message.access_requests)::VARCHAR), '[', ''), ']', '') AS access_requests,
+    TRIM(json_message.cluster_name::VARCHAR) AS cluster_name,
+    TRIM(json_message.code::VARCHAR) AS code,
+    TRIM(json_message."addr.remote"::VARCHAR) AS addr_remote,
+    json_message.ei::BIGINT AS ei,
+    TRIM(json_message.event::VARCHAR) AS event,
+    TRIM(json_message.namespace::VARCHAR) AS namespace,
+    TRIM(json_message.kubernetes_cluster::VARCHAR) AS kubernetes_cluster,
+    TRIM(json_message.kubernetes_groups::VARCHAR) AS kubernetes_groups,
+    TRIM(json_message.login::VARCHAR) AS login,
+    TRIM(json_message.proto::VARCHAR) AS proto,
+    TRIM(json_message.request_path::VARCHAR) AS request_path,
+    TRIM(json_message.resource_api_group::VARCHAR) AS resource_api_group,
+    TRIM(json_message.resource_kind::VARCHAR) AS resource_kind,
+    TRIM(json_message.resource_namespace::VARCHAR) AS resource_namespace,
+    json_message.response_code::BIGINT AS response_code,
+    TRIM(json_message.server_host_name::VARCHAR) AS server_host_name,
+    TRIM(json_message.sid::VARCHAR) AS sid,
+    json_message.time::TIMESTAMP AS time,
+    TRIM(json_message.uid::VARCHAR) AS uid,
+    TRIM(json_message.user::VARCHAR) AS "user",
+    json_message.user_kind::BIGINT AS user_kind,
+    TRIM(json_message.verb::VARCHAR) AS verb,
+    json_message.time::BIGINT AS created_at
+FROM (
+    SELECT
+        itm.id AS id, -- noqa: AL09
+        itm.timestamp AS "timestamp",
+        itm.message AS json_message
+    FROM {{ landing_table_schema|default('ods', true) }}.{{ landing_table_name }} AS arr, arr.logevents AS itm -- array unnesting
+) AS sq
+WHERE json_message.event = 'kube.request';

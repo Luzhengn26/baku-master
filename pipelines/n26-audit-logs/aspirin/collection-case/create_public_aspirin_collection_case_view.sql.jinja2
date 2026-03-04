@@ -1,0 +1,52 @@
+DROP VIEW IF EXISTS public.aspirin_collection_case CASCADE;
+
+CREATE VIEW public.aspirin_collection_case AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --account_iban,
+    account_number,
+    account_type,
+    account_id,
+    user_id,
+    card_order_date,
+    card_activation_date,
+    reason,
+    currency,
+    total_amount_due,
+    interest_rate,
+    --merchant_name,
+    contract_date_account,
+    contract_date_product,
+    arrears_start_date,
+    termination_date,
+    --gender,
+    --last_name,
+    --first_name,
+    --birth_date,
+    --mobile_phone_number,
+    --email_address,
+    insolvency_status,
+    --mobile_phone,
+    --mobile_last_used_at,
+    subscription,
+    --legal_street,
+    --legal_country,
+    --legal_zip,
+    --legal_city,
+    --shipping_street,
+    --shipping_country,
+    --shipping_zip,
+    --shipping_city,
+    --passport_street,
+    --passport_country,
+    --passport_zip,
+    --passport_city,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.aspirin_collection_case
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.aspirin_collection_case OWNER TO {{ default_owner }};

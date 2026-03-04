@@ -1,0 +1,7 @@
+INSERT INTO {{ dest_table_schema|default('ods', true) }}.{{ dest_table_name }}
+SELECT source.*
+FROM {{ source_table_schema|default('ods', true) }}.{{ source_table_name }} AS source
+LEFT JOIN {{ dest_table_schema|default('ods', true) }}.{{ dest_table_name }} AS dest USING ({{ primary_keys | join(', ') }})
+WHERE dest.{{ primary_keys | first }} IS NULL;
+
+TRUNCATE {{ source_table_schema|default('ods', true) }}.{{ source_table_name }};

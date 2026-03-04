@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS etl_reporting.u_reward_transaction CASCADE;
+
+CREATE VIEW etl_reporting.u_reward_transaction  AS
+SELECT
+    urt.id,
+    urt.trace_id,
+    urt.user_id,
+    cmd_user.user_created,
+    urt.account_id,
+    urt.reward_id,
+    urt.reward_type,
+    (urt.amount*100)::BIGINT AS amount_cents,
+    urt.currency,
+    urt.created_at AS created,
+    urt.updated_at AS updated,
+    urt.etl_updated
+FROM etl_reporting.uranium_reward_transaction AS urt
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON urt.user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_reward_transaction OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_reward_transaction TO {{ reader }};
+{%- endfor %}

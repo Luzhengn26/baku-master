@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.cc_credit_offer CASCADE;
+CREATE VIEW public.cc_credit_offer AS
+SELECT
+    id,
+    created,
+    updated,
+    credit_draft_id,
+    is_success,
+    provider,
+    duration,
+    loan_cents,
+    loan_asked_cents,
+    rate,
+    effective_rate,
+    interest_cents,
+    insurance_fee_cents,
+    instalment_amount_cents,
+    more_info_needed,
+    total_payout_cents,
+    total_to_repay_cents,
+    last_instalment_amount_cents,
+    status,
+    -- provider_approved,
+    selected,
+    provider_custom_1,
+    provider_custom_2,
+    commission_fee
+FROM etl_reporting.cc_credit_offer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cc_credit_offer OWNER TO data_admin;
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cc_credit_offer TO {{ reader }};
+{%- endfor %}

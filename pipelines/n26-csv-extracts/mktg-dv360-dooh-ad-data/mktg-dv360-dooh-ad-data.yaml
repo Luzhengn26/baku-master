@@ -1,0 +1,209 @@
+name: Import_Mktg_Dv360_Dooh_Ad_Data_Data
+schedule: "0 */12 * * *"
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_dv360_dooh_ad_data
+description: Import delimiter separated files for table mktg_dv360_dooh_ad_data from s3:/n26-etl/@data_services/fargo/marketing_data_upload/dwh_dv360_dooh/*.csv
+regions:
+  - fra
+
+resources:
+  cpu: 1350m
+  memory: 232Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_mktg_dv360_dooh_ad_data_table.sql.jinja2
+        - create_etl_reporting_mktg_dv360_dooh_ad_data_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: mktg_dv360_dooh_ad_data_raw
+        view_schema: etl_reporting
+        view_name: mktg_dv360_dooh_ad_data
+        sortkeys: auto
+        diststyle: AUTO
+
+  extract-data:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/marketing_data_upload/dwh_dv360_dooh/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-data
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_Dv360_Dooh_Ad_Data_Data
+      source_job_name:
+        - extract-data
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - "date"
+          - advertiser
+          - advertiser_id
+          - campaign
+          - campaign_id
+          - insertion_order
+          - insertion_order_id
+          - line_item
+          - line_item_id
+          - creative
+          - creative_id
+          - creative_type
+          - creative_source
+          - advertiser_currency
+          - country
+          - region
+          - region_id
+          - city
+          - city_id
+          - publisher_impressions
+          - cpm
+          - cost
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - "date"
+          - advertiser
+          - advertiser_id
+          - campaign
+          - campaign_id
+          - insertion_order
+          - insertion_order_id
+          - line_item
+          - line_item_id
+          - creative
+          - creative_id
+          - creative_type
+          - creative_source
+          - advertiser_currency
+          - country
+          - region
+          - region_id
+          - city
+          - city_id
+          - publisher_impressions
+          - cpm
+          - cost
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: mktg_dv360_dooh_ad_data_raw
+      manifest_path: Import_Mktg_Dv360_Dooh_Ad_Data_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_Dv360_Dooh_Ad_Data_Data
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - "date"
+        - advertiser
+        - advertiser_id
+        - campaign
+        - campaign_id
+        - insertion_order
+        - insertion_order_id
+        - line_item
+        - line_item_id
+        - creative
+        - creative_id
+        - creative_type
+        - creative_source
+        - advertiser_currency
+        - country
+        - region
+        - region_id
+        - city
+        - city_id
+        - publisher_impressions
+        - cpm
+        - cost
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_mktg_dv360_dooh_ad_data_view.sql.jinja2

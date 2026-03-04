@@ -1,0 +1,144 @@
+name: Tonbeller_CL_CVST_Import
+schedule: "15 3 * * *"
+tags:
+  - Reschedule
+  - Import
+  - MySQL
+  - Tonbeller
+description: Extract the Tonbeller CVST table from the Tonbeller DMS Replica and copy it to Redshift.
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 237Mi
+jobs:
+  create-cl-cvst-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_etl_reporting_tonbeller_view.sql.jinja2
+        - templates/cl_cvst.sql.jinja2
+      template_variables:
+        table_name: tonbeller_cl_cvst_raw
+        view_name: tonbeller_cl_cvst
+
+  extract-cl-cvst:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+      - create-cl-cvst-table
+    source:
+      type: db
+      service_name: tonbellerdms-cl-db
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: N26_KYC_CL
+        source_table_name: CVST
+        source_columns:
+        - LFD_NR
+        - TYP
+        - ZUSTAENDIG
+        - KOMMENTAR
+        - WV_TEXT
+        - WV_VONDAT
+        - WV_BISDATTIME
+        - ERFASSER
+        - ERFDATTIME
+        - HISTVON
+        - HISTBIS
+        - INSTITUTSNR
+        - VFA_LFD_NR
+        - ALG_KUERZEL
+        - INST_LFD_NR
+        - INST_GEPRUEFT_JN
+        - INST_ANWEND_KZ
+        - GEBUEHREN
+        - USERHAG
+        - PRUEFER
+        - PRFDATTIME
+        - VFT_KUERZEL
+        - VIERAP_JN
+        - AUFWAND
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600 # 10 minutes
+        lock_source_table: true
+        default_fetch_start: "'2010-01-01 00:00:00'"
+      output:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+
+  import-cl-cvst-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - extract-cl-cvst
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: tonbeller_cl_cvst_raw
+      manifest_path: rdbms/Tonbeller_CL_CVST_Import/manifest
+      source_pipeline_name: Tonbeller_CL_CVST_Import
+      source_job_name: extract-cl-cvst
+      max_files_per_batch: 1000
+      copy_args:
+        - TIMEFORMAT AS 'auto'
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+      copy_columns:
+        - lfd_nr
+        - typ
+        - zustaendig
+        - kommentar
+        - wv_text
+        - wv_vondat
+        - wv_bisdattime
+        - erfasser
+        - erfdattime
+        - histvon
+        - histbis
+        - institutsnr
+        - vfa_lfd_nr
+        - alg_kuerzel
+        - inst_lfd_nr
+        - inst_geprueft_jn
+        - inst_anwend_kz
+        - gebuehren
+        - userhag
+        - pruefer
+        - prfdattime
+        - vft_kuerzel
+        - vierap_jn
+        - aufwand
+        - created_etl
+        - updated_etl
+        - batch_id
+      input:
+        format: csv
+        delimiter: "	"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

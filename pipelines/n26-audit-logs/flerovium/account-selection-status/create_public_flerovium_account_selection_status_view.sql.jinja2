@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.flerovium_account_selection_status CASCADE;
+
+CREATE VIEW public.flerovium_account_selection_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    name,
+    created,
+    etl_updated
+FROM etl_reporting.flerovium_account_selection_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.flerovium_account_selection_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.flerovium_account_selection_status TO {{ reader }};
+{%- endfor %}

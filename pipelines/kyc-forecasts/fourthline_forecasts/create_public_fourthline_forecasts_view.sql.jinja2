@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.fourthline_forecasts CASCADE;
+CREATE OR REPLACE VIEW public.fourthline_forecasts AS
+WITH recent AS (
+    SELECT SUBSTRING(etl_source_file, 13, 10) AS date_of_upload
+    FROM etl_reporting.fourthline_forecasts
+)
+SELECT
+    forecast_submission,
+    provider,
+    date,
+    weekday,
+    aut,
+    deu,
+    esp,
+    fra,
+    gbr,
+    ita,
+    others,
+    other_europe,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.fourthline_forecasts
+WHERE SUBSTRING(etl_source_file, 13, 10) = (SELECT MAX(recent.date_of_upload) FROM recent)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fourthline_forecasts OWNER TO {{ default_owner }};

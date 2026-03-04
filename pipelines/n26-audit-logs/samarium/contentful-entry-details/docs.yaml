@@ -1,0 +1,38 @@
+name: samarium_contentful_entry_details
+description: Included metadata on the elements in the Secure Inbox contentful template
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: title
+  description: Title of the Contentful Entry
+- name: payload
+  description: Description of the payload content types
+- name: contentful_updated_at
+  description: timestamp for when the contentful entry is created
+- name: contentful_created_at
+  description: timestamp for when the contentful entry is updated
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a table
+- name: locale
+  description: Locale of the entry
+- name: attachments
+  description: Incudes ids of attachments for the entry (returns empty list in case
+    there are no attachments)
+- name: name
+  description: Name of the entry
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

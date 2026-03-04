@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.phosphate_offloading_parameter CASCADE;
+
+CREATE VIEW public.phosphate_offloading_parameter AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    target_amount,
+    target_currency,
+    constraints,
+    active_from,
+    active_until,
+    etl_updated
+FROM etl_reporting.phosphate_offloading_parameter
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.phosphate_offloading_parameter OWNER TO {{ default_owner }};

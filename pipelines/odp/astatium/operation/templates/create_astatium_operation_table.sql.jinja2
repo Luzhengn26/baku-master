@@ -1,0 +1,85 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    audit_rev_timestamp                      TIMESTAMPTZ,
+    audit_operation                          VARCHAR(32),
+
+    id                                       VARCHAR(64),
+    partition_timestamp                      TIMESTAMPTZ,
+    card_id                                  VARCHAR(64),
+    account_id                               VARCHAR(64),
+    card_user_id                             VARCHAR(64),
+    story_id                                 VARCHAR(64),
+    story_first_operation_timestamp          TIMESTAMPTZ,
+    deduplication_key                        VARCHAR(256),
+    matching_key                             VARCHAR(256),
+    transaction_type                         VARCHAR(256),
+    transaction_category                     VARCHAR(256),
+    entry_mode                               VARCHAR(256),
+    response_code                            VARCHAR(256),
+    wallet                                   VARCHAR(256),
+    original_amount                          NUMERIC(16, 2),
+    original_currency                        VARCHAR(256),
+    booking_amount                           NUMERIC(16, 2),
+    booking_currency                         VARCHAR(256),
+    exchange_rate                            NUMERIC(16, 2),
+    network                                  VARCHAR(256),
+    mcc                                      VARCHAR(256),
+    merchant_name                            VARCHAR(256),
+    merchant_country                         VARCHAR(256),
+    merchant_city                            VARCHAR(256),
+    arn                                      VARCHAR(256),
+    terminal_id                              VARCHAR(256),
+    finality                                 VARCHAR(256),
+    approval_code                            VARCHAR(256),
+    fees                                     VARCHAR(256),
+    signed_hold_impact                       NUMERIC(16, 2),
+    signed_settlement_impact                 NUMERIC(16, 2),
+    transaction_initiated_timestamp          TIMESTAMPTZ,
+    transaction_initiated_timestamp_network  TIMESTAMPTZ,
+    transaction_initiated_timestamp_merchant TIMESTAMP,
+    settlement_date                          DATE,
+    created                                  TIMESTAMPTZ,
+    updated                                  TIMESTAMPTZ,
+    retrieval_reference_number               VARCHAR(256),
+    banknet_reference                        VARCHAR(256),
+    ecommerce_category                       VARCHAR(256),
+    rejection_reason                         VARCHAR(256),
+    processing_type                          VARCHAR(256),
+    additional_information                   VARCHAR(1024),
+    sca_status                               VARCHAR(256),
+    cashback_amount                          NUMERIC(16, 2),
+    cashback_currency                        VARCHAR(256),
+    match_status                             VARCHAR(256),
+    terminal_authentication_capability       VARCHAR(256),
+    card_holder_authentication_method        VARCHAR(256),
+    online_indicator                         VARCHAR(256),
+    fraud_score                              INTEGER,
+    fraud_score_reason_code                  VARCHAR(256),
+    authentication_external_id               VARCHAR(256),
+    authorization_record_id                  VARCHAR(256),
+    acquiring_institution_id                 VARCHAR(256),
+    transaction_condition                    VARCHAR(256),
+    acquirer_country                         VARCHAR(256),
+    lifecycle_id                             VARCHAR(256),
+    etl_batch_id        TEXT,
+    etl_updated         TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }}, {{ source_event_ts_column }})
+) PARTITION BY RANGE ({{ source_event_ts_column }});
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_audit_operation_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(audit_operation);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_user_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(card_user_id);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

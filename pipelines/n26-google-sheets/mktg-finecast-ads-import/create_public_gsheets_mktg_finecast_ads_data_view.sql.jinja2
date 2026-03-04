@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_finecast_ads_data CASCADE;
+
+CREATE VIEW public.gsheets_mktg_finecast_ads_data AS
+SELECT
+    provider,
+    campaign_tag,
+    date,
+    insertion_order_id,
+    insertion_order_name,
+    line_item_name,
+    line_item_id,
+    creative_name,
+    creative_id,
+    impressions,
+    clicks,
+    video_starts,
+    video_25_pcts,
+    video_50_pcts,
+    video_75_pcts,
+    video_completions,
+    video_completion_rate,
+    revenue_buying_currency,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_finecast_ads_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_finecast_ads_data OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_finecast_ads_data TO {{ reader }};
+{% endfor %}

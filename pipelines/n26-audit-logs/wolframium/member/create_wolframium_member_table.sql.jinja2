@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    audit_event_id      BIGINT,
+    audit_rev_timestamp TIMESTAMP WITH TIME ZONE,
+    audit_tbl_schema    TEXT ENCODE RUNLENGTH,
+    audit_tbl_name      TEXT ENCODE RUNLENGTH,
+    audit_operation     VARCHAR(4) ENCODE BYTEDICT,
+
+    id                     VARCHAR(64),
+    created                TIMESTAMP WITHOUT TIME ZONE,
+    updated                TIMESTAMP WITHOUT TIME ZONE,
+    space_id               VARCHAR(64),
+    user_id                VARCHAR(64),
+    status                 VARCHAR(128),
+    role                   VARCHAR(128),
+    owner_esign_flow_id    VARCHAR(64),
+    is_hidden_from_balance BOOLEAN,
+    batch_id            TEXT,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY (audit_rev_timestamp);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

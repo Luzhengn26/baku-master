@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.potassium_account_accruals_log CASCADE;
+
+CREATE VIEW public.potassium_account_accruals_log AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+    id,
+    created,
+    updated,
+    account_id,
+    product_id,
+    balance,
+    balance_type,
+    interest_rate,
+    overdraft_limit,
+    accrual_type,
+    accrual_amount,
+    value_date,
+    issued_on,
+    balance_calculated_at,
+    accrual_status,
+    overridden_amount,
+    overridden_accrual_id,
+    last_for_period,
+    applied_interest_rates,
+    etl_updated
+FROM etl_reporting.potassium_account_accruals_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.potassium_account_accruals_log OWNER TO {{ default_owner }};

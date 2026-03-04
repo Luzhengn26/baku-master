@@ -1,0 +1,26 @@
+name: ODP_Vacuum_Analyze
+schedule: "0 0 * * *"
+tags:
+  - Maintenance
+  - ODP
+description: Run VACUUM and Analyze on Aurora ODP.
+active_deadline_seconds: 43200  # 12 hours
+pipeline_lock_time_minutes: 719
+allow_parallel_pipelines: false
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 149Mi
+jobs:
+  run-vacuum-analyze:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_master
+    params:
+      run_mode: always
+      transaction_scope: no_transaction
+      sql_template_paths:
+        - templates/vacuum_analyze.sql.jinja2

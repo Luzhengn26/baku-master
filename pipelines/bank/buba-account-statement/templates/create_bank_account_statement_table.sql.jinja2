@@ -1,0 +1,44 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    party_bic                        VARCHAR(32),
+    national_sorting_code            VARCHAR(32),
+    currency_code                    VARCHAR(8),
+    account_type                     VARCHAR(8),
+    party_address                    VARCHAR(256),
+    city                             VARCHAR(32),
+    date                             TIMESTAMP WITHOUT TIME ZONE,
+    cash_account_number              VARCHAR(32),
+    business_date                    TIMESTAMP WITHOUT TIME ZONE,
+    cash_posting_type                SMALLINT,
+    settlement_timestamp             TIMESTAMP WITH TIME ZONE,
+    cash_transfer_id                 BIGINT,
+    tx_count                         INTEGER,
+    reference                        VARCHAR(64),
+    end_to_end_identification        VARCHAR(64),
+    counterparty_country_code        VARCHAR(4),
+    counterparty_party_bic           VARCHAR(32),
+    counterparty_account_bic         VARCHAR(32),
+    counterparty_account_service     VARCHAR(16),
+    debit                            DECIMAL(38,10) DEFAULT NULL,
+    credit                           DECIMAL(38,10) DEFAULT NULL,
+    previous_balance_amount          DECIMAL(38,10),
+    new_balance_amount               DECIMAL(38,10),
+    eod_bal                          DECIMAL(38,10),
+    batch_id                         VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                  VARCHAR(256),
+    etl_updated                      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

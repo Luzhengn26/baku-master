@@ -1,0 +1,189 @@
+name: Salesforce_Debugging
+schedule: 55 11 * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "debugging" object.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 300m
+  memory: 171Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_debugging_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_debugging
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_name: salesforce_debugging
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: MasterRecordId
+          alias: master_record_id
+        - name: Name
+          alias: name
+        - name: LastName
+          alias: last_name
+        - name: xoxo
+          alias: gossip_girl
+        - name: SystemModstamp
+          alias: system_modstamp
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  extract-salesforce-table:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: account
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2020-01-01T00:00:00+00:00'
+        source_columns:
+        - Id
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      parallel_files: 10
+      source_pipeline_name: Salesforce_Debugging
+      source_job_name:
+      - extract-salesforce-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - row_data.Id
+        - row_data.IsDeleted
+        - row_data.MasterRecordId
+        - row_data.Name
+        - row_data.LastName
+        - row_data.xoxo
+        - row_data.SystemModstamp
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_debugging_landing
+      manifest_path: salesforce/Salesforce_Debugging/import-to-redshift/manifest
+      source_pipeline_name: Salesforce_Debugging
+      source_job_name: transform-raw-to-csv
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - IsDeleted
+      - MasterRecordId
+      - Name
+      - LastName
+      - xoxo
+      - SystemModstamp
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_debugging
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp

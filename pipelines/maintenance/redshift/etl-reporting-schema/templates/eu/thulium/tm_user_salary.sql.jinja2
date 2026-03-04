@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.tm_user_salary CASCADE;
+
+CREATE VIEW etl_reporting.tm_user_salary  AS
+SELECT
+    tm.audit_rev_timestamp,
+    tm.audit_operation,
+
+    tm.user_id,
+    tm.year,
+    tm.month,
+    tm.has_salary,
+    tm.created,
+    tm.updated,
+
+    tm.etl_updated
+FROM etl_reporting.thulium_user_salary AS tm
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.tm_user_salary OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.tm_user_salary TO {{ reader }};
+{%- endfor %}

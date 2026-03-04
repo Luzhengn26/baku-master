@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.malachite_mambu_workday_gl_mapping CASCADE;
+
+CREATE VIEW public.malachite_mambu_workday_gl_mapping AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    mapping_id,
+    diamant_code,
+    mambu_gl_code,
+    wd_gl_code,
+    wd_name,
+    wd_account_type,
+    spend_category_id,
+    revenue_category_id,
+    product_category_id,
+    cost_center_id,
+    segment_id,
+    project_id,
+    account_type_id,
+    transaction_detail_id,
+    taxability_worktag_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.malachite_mambu_workday_gl_mapping
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.malachite_mambu_workday_gl_mapping OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.malachite_mambu_workday_gl_mapping TO {{ reader }};
+{%- endfor %}

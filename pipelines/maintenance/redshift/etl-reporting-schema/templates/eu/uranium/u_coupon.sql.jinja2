@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.u_coupon CASCADE;
+
+CREATE VIEW etl_reporting.u_coupon  AS
+SELECT
+    uc.id,
+    TIMESTAMP 'epoch' + uc.created_at / 1000.0 * INTERVAL '1 second' AS created,
+    uc.updated_at AS updated,
+    uc.code,
+    uc.campaign_id,
+    uc.counter,
+    uc.max_counter,
+    uc.owner_user_id,
+    cmd_user.user_created AS owner_user_created,
+    uc.is_external
+FROM etl_reporting.uranium_coupon AS uc
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON uc.owner_user_id = cmd_user.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.u_coupon OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.u_coupon TO {{ reader }};
+{%- endfor %}

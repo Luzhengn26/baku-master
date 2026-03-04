@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.limonene_lookalike_user_consent CASCADE;
+
+CREATE VIEW public.limonene_lookalike_user_consent AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    consent_status,
+    created_at,
+    updated_at,
+    etl_updated
+FROM etl_reporting.limonene_lookalike_user_consent
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.limonene_lookalike_user_consent OWNER TO {{ default_owner }};

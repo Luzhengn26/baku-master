@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.bureaucratium_report_evidence CASCADE;
+
+CREATE VIEW public.bureaucratium_report_evidence AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    --raw_report_event_id,
+    received_on,
+    processed_on,
+    reported_on,
+    status,
+    message,
+    provider,
+    --request_raw,
+    --response_raw,
+    updated,
+    created,
+    --year_month,
+    operation,
+    type,
+    etl_updated
+FROM etl_reporting.bureaucratium_report_evidence
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bureaucratium_report_evidence OWNER TO {{ default_owner }};

@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                      BIGINT NOT NULL,
+    job_id                  BIGINT,
+    opening_id              VARCHAR,
+    opened_at               TIMESTAMP WITHOUT TIME ZONE,
+    closed_at               TIMESTAMP WITHOUT TIME ZONE,
+    hired_application_id    BIGINT,
+    close_reason            VARCHAR(255),
+    created_at              TIMESTAMP WITHOUT TIME ZONE,
+    updated_at              TIMESTAMP WITHOUT TIME ZONE,
+    target_start_date       DATE,
+    batch_id                TEXT,
+    etl_updated             TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

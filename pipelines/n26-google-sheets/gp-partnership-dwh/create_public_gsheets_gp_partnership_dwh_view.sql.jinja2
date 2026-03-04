@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.gsheets_gp_partnership_dwh CASCADE;
+
+CREATE VIEW public.gsheets_gp_partnership_dwh AS
+SELECT
+    status,
+    partnership_id,
+    partner_name,
+    partner_short_name,
+    objective,
+    product,
+    negotiation_stage,
+    lead,
+    category,
+    type,
+    mechanic,
+    offer,
+    comments,
+    partnership_start_date,
+    partnership_end_date,
+    transaction_start_date,
+    transaction_end_date,
+    country_list,
+    product_list,
+    merchant_list,
+    u_campaign,
+    partnership_campaign_name,
+    utm_campaign,
+    utm_term,
+    etl_updated
+FROM etl_reporting.gsheets_gp_partnership_dwh
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_gp_partnership_dwh OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_gp_partnership_dwh TO {{ reader }};
+{% endfor %}

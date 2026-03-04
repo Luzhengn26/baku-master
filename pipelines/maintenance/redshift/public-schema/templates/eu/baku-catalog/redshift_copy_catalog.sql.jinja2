@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.redshift_copy_catalog CASCADE;
+
+CREATE VIEW public.redshift_copy_catalog AS
+SELECT
+    etl_updated,
+    pipeline_name,
+    pipeline_id,
+    job_name,
+    job_id,
+    destination_table,
+    manifest_url,
+    created,
+    updated,
+    copy_status,
+    copy_id,
+    confirmed_at,
+    num_records_copied
+FROM etl_reporting.redshift_copy_catalog
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.redshift_copy_catalog OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.redshift_copy_catalog TO {{ reader }};
+{%- endfor %}

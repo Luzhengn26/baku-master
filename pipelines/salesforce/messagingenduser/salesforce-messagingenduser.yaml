@@ -1,0 +1,300 @@
+name: Salesforce_Messagingenduser
+schedule: 8 * * * *
+owner: sinisa.markovic@n26.com
+tags:
+- Import
+- Salesforce
+description: Extract data from Salesforce "messagingenduser" object.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1
+  memory: 1Gb
+jobs:
+  extract-salesforce-table:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: messagingenduser
+        batch_size: 100000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Salesforce_Messagingenduser
+      source_job_name:
+      - extract-salesforce-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      parallel_files: 10
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - row_data.Id
+        - row_data.OwnerId
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.MessagingChannelId
+        - row_data.MessageType
+        - row_data.MessagingPlatformKey
+        - row_data.Locale
+        - row_data.ProfilePictureUrl
+        - row_data.HasInitialResponseSent
+        - row_data.AccountId
+        - row_data.ContactId
+        - row_data.IsoCountryCode
+        - row_data.MessagingConsentStatus
+        - row_data.IsFullyOptedIn
+        - row_data.Employee__c
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_messagingenduser_table.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_messagingenduser
+        table_name_suffixes:
+        - landing
+        - current
+        - history
+        view_schema: etl_reporting
+        view_name: salesforce_messagingenduser
+        view_aliases:
+        - name: Id
+          alias: id
+          description: 'Messaging User ID'
+        - name: OwnerId
+          alias: owner_id
+          description: 'Owner ID'
+        - name: IsDeleted
+          alias: is_deleted
+          description: 'Deleted'
+        - name: Name
+          alias: name
+          description: 'Messaging User Name'
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+          description: 'Currency ISO Code'
+        - name: CreatedDate
+          alias: created_date
+          description: 'Created Date'
+        - name: CreatedById
+          alias: created_by_id
+          description: 'Created By ID'
+        - name: LastModifiedDate
+          alias: last_modified_date
+          description: 'Last Modified Date'
+        - name: LastModifiedById
+          alias: last_modified_by_id
+          description: 'Last Modified By ID'
+        - name: SystemModstamp
+          alias: system_modstamp
+          description: 'System Modstamp'
+        - name: LastViewedDate
+          alias: last_viewed_date
+          description: 'Last Viewed Date'
+        - name: LastReferencedDate
+          alias: last_referenced_date
+          description: 'Last Referenced Date'
+        - name: MessagingChannelId
+          alias: messaging_channel_id
+          description: 'Messaging Channel ID'
+        - name: MessageType
+          alias: message_type
+          description: 'Message Type'
+        - name: MessagingPlatformKey
+          alias: messaging_platform_key
+          description: 'Messaging Platform Key'
+        - name: Locale
+          alias: locale
+          description: 'Locale'
+        - name: ProfilePictureUrl
+          alias: profile_picture_url
+          description: 'Profile Picture URL'
+        - name: HasInitialResponseSent
+          alias: has_initial_response_sent
+          description: 'Has Initial Response Been Sent'
+        - name: AccountId
+          alias: account_id
+          description: 'Account ID'
+        - name: ContactId
+          alias: contact_id
+          description: 'Contact ID'
+        - name: IsoCountryCode
+          alias: iso_country_code
+          description: 'ISO Country Code'
+        - name: MessagingConsentStatus
+          alias: messaging_consent_status
+          description: 'Messaging Consent Status'
+        - name: IsFullyOptedIn
+          alias: is_fully_opted_in
+          description: 'Opted In'
+        - name: Employee__c
+          alias: employee_c
+          description: 'Employee'
+        - name: batch_id
+          alias: batch_id
+          description: Baku Batch ID
+        - name: etl_updated
+          alias: etl_updated
+          description: Baku Updated Timestamp
+        sortkeys:
+        - Id
+        distkey: Id
+        source_primary_keys:
+        - Id
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_messagingenduser_landing
+      manifest_path: salesforce/Salesforce_Messagingenduser/import-to-redshift/manifest
+      source_pipeline_name: Salesforce_Messagingenduser
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 5000
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - OwnerId
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastViewedDate
+      - LastReferencedDate
+      - MessagingChannelId
+      - MessageType
+      - MessagingPlatformKey
+      - Locale
+      - ProfilePictureUrl
+      - HasInitialResponseSent
+      - AccountId
+      - ContactId
+      - IsoCountryCode
+      - MessagingConsentStatus
+      - IsFullyOptedIn
+      - Employee__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: \t
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  merge-and-potentially-archive:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_messagingenduser
+        primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_salesforce_messagingenduser_view.sql.jinja2

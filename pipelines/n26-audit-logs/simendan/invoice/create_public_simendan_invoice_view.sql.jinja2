@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.simendan_invoice CASCADE;
+
+CREATE VIEW public.simendan_invoice AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    amount,
+    user_id,
+    external_id,
+    created,
+    updated,
+    period_start,
+    --pdf_link,
+    etl_updated
+FROM etl_reporting.simendan_invoice
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_invoice OWNER TO {{ default_owner }};

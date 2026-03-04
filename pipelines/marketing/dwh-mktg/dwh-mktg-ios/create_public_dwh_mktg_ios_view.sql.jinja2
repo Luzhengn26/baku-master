@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.dwh_mktg_ios CASCADE;
+CREATE VIEW public.dwh_mktg_ios AS
+SELECT
+    date_dd,
+    campaign_name,
+    campaign_id,
+    country,
+    ad_group_name,
+    ad_group_id,
+    cost_without_vat_nn,
+    impressions_nn,
+    taps_nn,
+    installs_nn,
+    new_downloads_nn,
+    redownloads_nn,
+    ttr_nn,
+    cr_nn,
+    avg_cpa_nn,
+    avg_cpt_nn,
+    created_dd,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.dwh_mktg_ios
+WHERE etl_updated = (SELECT MAX(etl_updated) FROM etl_reporting.dwh_mktg_ios )
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_mktg_ios OWNER TO data_admin;
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.dwh_mktg_ios TO {{ reader }};
+{% endfor %}

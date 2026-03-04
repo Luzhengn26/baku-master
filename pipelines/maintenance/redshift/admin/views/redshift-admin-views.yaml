@@ -1,0 +1,67 @@
+name: Redshift_Admin_Views
+schedule: "22 2 * * *"
+tags:
+  - Reschedule
+  - Maintenance
+description: Create admin views in Redshift (source https://github.com/awslabs/amazon-redshift-utils/tree/master/src/AdminViews).
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 152Mi
+jobs:
+  create-schemas:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/v_check_data_distribution.sql
+        - templates/v_check_transaction_locks.sql
+        - templates/v_check_wlm_query_time.sql
+        - templates/v_check_wlm_query_trend_daily.sql
+        - templates/v_check_wlm_query_trend_hourly.sql
+        - templates/v_connection_summary.sql
+        - templates/v_constraint_dependency.sql
+        - templates/v_extended_table_info.sql
+        - templates/v_find_dropuser_objs.sql
+        - templates/v_fragmentation_info.sql
+        - templates/v_generate_cancel_query.sql
+        - templates/v_generate_cursor_query.sql
+        - templates/v_generate_database_ddl.sql
+        - templates/v_generate_external_tbl_ddl.sql
+        - templates/v_generate_group_ddl.sql
+        - templates/v_generate_schema_ddl.sql
+        - templates/v_generate_tbl_ddl.sql
+        - templates/v_generate_terminate_session.sql
+        - templates/v_generate_udf_ddl.sql
+        - templates/v_generate_unload_copy_cmd.sql
+        - templates/v_generate_user_grant_revoke_ddl.sql
+        - templates/v_generate_user_object_permissions.sql
+        - templates/v_generate_view_ddl.sql
+        - templates/v_get_blocking_locks.sql
+        - templates/v_get_cluster_restart_ts.sql
+        - templates/v_get_obj_priv_by_user.sql
+        - templates/v_get_schema_priv_by_user.sql
+        - templates/v_get_stored_proc_params.sql
+        - templates/v_get_tbl_priv_by_group.sql
+        - templates/v_get_tbl_priv_by_user.sql
+        - templates/v_get_tbl_reads_and_writes.sql
+        - templates/v_get_tbl_scan_frequency.sql
+        - templates/v_get_users_in_group.sql
+        - templates/v_get_vacuum_details.sql
+        - templates/v_get_view_priv_by_user.sql
+        - templates/v_my_last_copy_errors.sql
+        - templates/v_my_last_query_summary.sql
+        - templates/v_object_dependency.sql
+        - templates/v_open_session.sql
+        - templates/v_query_type_duration_summary.sql
+        - templates/v_session_leakage_by_cnt.sql
+        - templates/v_space_used_per_tbl.sql
+        - templates/v_vacuum_summary.sql
+        - templates/v_view_dependency.sql
+        - templates/v_wlm_queue_state.sql
+        - templates/v_view_table_column_dependency.sql

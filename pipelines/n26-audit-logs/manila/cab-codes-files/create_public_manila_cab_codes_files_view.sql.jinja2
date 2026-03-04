@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.manila_cab_codes_files CASCADE;
+
+CREATE VIEW public.manila_cab_codes_files AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    date_of_reference,
+    raw_filepath,
+    file_type,
+    raw_file_hash,
+    etl_updated
+FROM etl_reporting.manila_cab_codes_files
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.manila_cab_codes_files OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.manila_cab_codes_files TO {{ reader }};
+{%- endfor %}

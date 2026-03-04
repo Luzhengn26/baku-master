@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.wolframium_space_user CASCADE;
+
+CREATE VIEW public.wolframium_space_user AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    created,
+    updated,
+    is_tnc_notified,
+    --display_name,
+    is_protected_account_user,
+    product_configuration,
+    last_seen_space_creation_tnc_version,
+    --free_trial_start_date,
+    --free_trial_end_date,
+    --tnc_country,
+    --free_trial_product_configuration,
+    etl_updated
+FROM etl_reporting.wolframium_space_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wolframium_space_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.wolframium_space_user TO {{ reader }};
+{%- endfor %}

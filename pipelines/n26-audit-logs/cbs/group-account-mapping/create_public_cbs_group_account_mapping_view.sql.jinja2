@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.cbs_group_account_mapping CASCADE;
+
+CREATE VIEW public.cbs_group_account_mapping AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    group_id,
+    account_id,
+    user_id,
+    status,
+    legal_entity,
+    created,
+    updated,
+    retries
+FROM etl_reporting.cbs_group_account_mapping
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_group_account_mapping OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_group_account_mapping TO {{ reader }};
+{%- endfor %}

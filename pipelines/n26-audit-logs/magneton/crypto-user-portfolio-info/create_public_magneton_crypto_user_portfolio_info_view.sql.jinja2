@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.magneton_crypto_user_portfolio_info CASCADE;
+
+CREATE VIEW public.magneton_crypto_user_portfolio_info AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    crypto_user_account_id,
+    asset_id,
+    updated_date,
+    created,
+    updated,
+    fiat_amount,
+    asset_amount,
+    etl_updated
+FROM etl_reporting.magneton_crypto_user_portfolio_info
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_crypto_user_portfolio_info OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_crypto_user_portfolio_info TO {{ reader }};
+{%- endfor %}

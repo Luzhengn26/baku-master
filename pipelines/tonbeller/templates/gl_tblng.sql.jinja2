@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    sprache                         VARCHAR(256),
+    bez                             VARCHAR(256),
+    iso_lng                         VARCHAR(256),
+    iso_country                     VARCHAR(256),
+    iso_variant                     VARCHAR(256),
+    win_codepage                    VARCHAR(256),
+    active                          VARCHAR(256),
+    siron_yes                       VARCHAR(256),
+    siron_no                        VARCHAR(256),
+    ras_data_lng                    VARCHAR(256),
+    erfasser                        VARCHAR(256),
+    erfdattime                      VARCHAR(256),
+    loescher                        VARCHAR(256),
+    hist_kz                         VARCHAR(256),
+    histvon                         VARCHAR(256),
+    histbis                         VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (HISTBIS);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

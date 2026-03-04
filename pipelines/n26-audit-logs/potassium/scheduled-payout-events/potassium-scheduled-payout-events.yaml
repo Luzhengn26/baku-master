@@ -1,0 +1,188 @@
+name: Potassium_Scheduled_Payout_Events
+schedule: 5-59/35 * * * *
+owner:
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Potassium
+description: Extract audit logs from Potassium and filter data from the "scheduled_payout_events" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1370m
+  memory: 459Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name:
+      - Potassium_Audit_Log_Dml_Shard_0
+      - Potassium_Audit_Log_Dml_Shard_1
+      - Potassium_Audit_Log_Dml_Shard_2
+      - Potassium_Audit_Log_Dml_Shard_3
+      - Potassium_Audit_Log_Dml_Shard_4
+      - Potassium_Audit_Log_Dml_Shard_5
+      - Potassium_Audit_Log_Dml_Shard_6
+      - Potassium_Audit_Log_Dml_Shard_7
+      - Potassium_Audit_Log_Dml_Shard_8
+      - Potassium_Audit_Log_Dml_Shard_9
+      - Potassium_Audit_Log_Dml_Shard_10
+      - Potassium_Audit_Log_Dml_Shard_11
+      - Potassium_Audit_Log_Dml_Shard_12
+      - Potassium_Audit_Log_Dml_Shard_13
+      - Potassium_Audit_Log_Dml_Shard_14
+      - Potassium_Audit_Log_Dml_Shard_15
+      - Potassium_Audit_Log_Dml_Shard_16
+      - Potassium_Audit_Log_Dml_Shard_17
+      - Potassium_Audit_Log_Dml_Shard_18
+      - Potassium_Audit_Log_Dml_Shard_19
+      - Potassium_Audit_Log_Dml_Shard_20
+      - Potassium_Audit_Log_Dml_Shard_21
+      - Potassium_Audit_Log_Dml_Shard_22
+      - Potassium_Audit_Log_Dml_Shard_23
+      - Potassium_Audit_Log_Dml_Shard_24
+      - Potassium_Audit_Log_Dml_Shard_25
+      - Potassium_Audit_Log_Dml_Shard_26
+      - Potassium_Audit_Log_Dml_Shard_27
+      - Potassium_Audit_Log_Dml_Shard_28
+      - Potassium_Audit_Log_Dml_Shard_29
+      - Potassium_Audit_Log_Dml_Shard_30
+      - Potassium_Audit_Log_Dml_Shard_31
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)scheduled_payout_events(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.account_id
+        - row_data.reversal_payout_for_id
+        - row_data.payout_type
+        - row_data.accrual_period_from
+        - row_data.accrual_period_to
+        - row_data.scheduled_on
+        - row_data.calculated_on
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_potassium_scheduled_payout_events_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: potassium_scheduled_payout_events_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: potassium_scheduled_payout_events
+        sortkeys: auto
+        diststyle: AUTO
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: potassium_scheduled_payout_events_audit_log
+      manifest_path: rdbms/Potassium_Scheduled_Payout_Events/import-to-redshift/manifest
+      source_pipeline_name: Potassium_Scheduled_Payout_Events
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - account_id
+      - reversal_payout_for_id
+      - payout_type
+      - accrual_period_from
+      - accrual_period_to
+      - scheduled_on
+      - calculated_on
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_potassium_scheduled_payout_events_view.sql.jinja2
+      run_mode: on-change

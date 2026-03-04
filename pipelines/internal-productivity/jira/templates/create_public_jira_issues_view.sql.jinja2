@@ -1,0 +1,52 @@
+DROP VIEW IF EXISTS public.jira_issues CASCADE;
+CREATE OR REPLACE VIEW public.jira_issues AS
+WITH latest_state AS (
+    SELECT
+        issue_project_id,
+        MAX(snapshot_time) AS snapshot_time
+    FROM etl_reporting.jira_issues_raw
+    GROUP BY 1
+)
+SELECT
+    t.snapshot_time,
+    t.issue_project_id,
+    t.issue_id,
+    t.issue_name,
+    t.issue_type,
+    t.key,
+    t.labels,
+    t.priority,
+    t.reporter,
+    t.created_at,
+    t.current_assignee,
+    t.current_status,
+    t.epic_id,
+    t.last_status_update,
+    t.last_update,
+    t.duedate,
+    t.timeestimate,
+    t.timeoriginalestimate,
+    t.fix_versions,
+    t.affected_versions,
+    t.story_points,
+    t.team,
+    t.incident_group,
+    t.incident_service,
+    t.cust_req_type,
+    t.sre_support_group,
+    t.sprint,
+    TO_TIMESTAMP(REPLACE(t.incident_start, 'T', ' '), 'YYYY-MM-DD HH24:MI:SS') AS incident_start,
+    TO_TIMESTAMP(REPLACE(t.incident_end, 'T', ' '), 'YYYY-MM-DD HH24:MI:SS') AS incident_end,
+    t.incident_severity,
+    t.incident_time_tracking,
+    t.incident_postmortem_completed
+FROM etl_reporting.jira_issues_raw AS t
+INNER JOIN latest_state
+    USING (issue_project_id, snapshot_time)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.jira_issues OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.jira_issues TO {{ reader }};
+{%- endfor %}

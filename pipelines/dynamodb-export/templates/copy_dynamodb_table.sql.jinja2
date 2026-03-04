@@ -1,0 +1,5 @@
+COPY {{ table_schema|default('ods', true) }}.{{ table_name }}
+FROM 'dynamodb://{{ dynamodb_table_name }}'
+IAM_ROLE '{{ iam_role }}'
+READRATIO {{ readratio|default(20, true) }}
+TRIMBLANKS TRUNCATECOLUMNS;

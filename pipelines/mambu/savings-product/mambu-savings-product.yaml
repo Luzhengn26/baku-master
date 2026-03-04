@@ -1,0 +1,194 @@
+name: Mambu_Savings_Product_Import
+schedule: 40 8,16 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu savingsproduct table from Mambu DMS Replica and copy
+  it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 490m
+  memory: 211Mi
+jobs:
+  create-savings-product-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - savings_product.sql.jinja2
+      template_variables:
+        table_name: mmbr_savings_product_raw
+        etl_reporting_view_name: mmbr_savings_product
+        sortkeys: none
+        diststyle: ALL
+  extract-savings-product:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-savings-product-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: savingsproduct
+        source_columns:
+        - ENCODEDKEY
+        - CAST(ACTIVATED AS UNSIGNED)
+        - CAST(COLLECTINTERESTWHENLOCKED AS UNSIGNED)
+        - CREATIONDATE
+        - DEFAULTMATURITYPERIOD
+        - DEFAULTOPENINGBALANCE
+        - DESCRIPTION
+        - CAST(FORGROUPS AS UNSIGNED)
+        - CAST(FORINDIVIDUALS AS UNSIGNED)
+        - CAST(FORALLBRANCHES AS UNSIGNED)
+        - ID
+        - INTERESTCALCULATIONBALANCE
+        - INTERESTPAYMENTPOINT
+        - INTERESTPAYMENTDATES
+        - INTERESTRATESETTINGSKEY
+        - CAST(INTERESTPAIDINTOACCOUNT AS UNSIGNED)
+        - LASTMODIFIEDDATE
+        - MATURITYPERIODUNIT
+        - MAXMATURITYPERIOD
+        - MAXOPENINGBALANCE
+        - MAXWIDTHDRAWLAMOUNT
+        - MINMATURITYPERIOD
+        - MINOPENINGBALANCE
+        - NAME
+        - PRODUCTTYPE
+        - RECOMMENDEDDEPOSITAMOUNT
+        - MINOVERDRAFTINTERESTRATE
+        - MAXOVERDRAFTINTERESTRATE
+        - MAXOVERDRAFTLIMIT
+        - CAST(ALLOWOVERDRAFT AS UNSIGNED)
+        - CAST(ALLOWARBITRARYFEES AS UNSIGNED)
+        - IDGENERATORTYPE
+        - IDPATTERN
+        - ACCOUNTINGMETHOD
+        - DORMANCYPERIODDAYS
+        - OVERDRAFTDAYSINYEAR
+        - CAST(WITHHOLDINGTAXENABLED AS UNSIGNED)
+        - OVERDRAFTINTERESTRATESETTINGSKEY
+        - LINEOFCREDITREQUIREMENT
+        - INTERESTACCRUEDACCOUNTINGMETHOD
+        - INTERESTDAYSINYEAR
+        - CAST(ALLOWOFFSET AS UNSIGNED)
+        - MAXIMUMBALANCE
+        - CAST(ALLOWTECHNICALOVERDRAFT AS UNSIGNED)
+        - OVERDRAFTINTERESTCALCULATIONBALANCE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 10000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-savings-product-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-savings-product
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_savings_product_raw
+      manifest_path: rdbms/Mambu_Savings_Product_Import/manifest
+      source_pipeline_name: Mambu_Savings_Product_Import
+      source_job_name: extract-savings-product
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - activated
+      - collect_interest_when_locked
+      - creation_date
+      - default_maturity_period
+      - default_opening_balance
+      - description
+      - for_groups
+      - for_individuals
+      - for_all_branches
+      - id
+      - interest_calculation_balance
+      - interest_payment_point
+      - interest_payment_dates
+      - interest_rate_settings_key
+      - interest_paid_into_account
+      - last_modified_date
+      - maturity_period_unit
+      - max_maturity_period
+      - max_opening_balance
+      - max_withdrawal_amount
+      - min_maturity_period
+      - min_opening_balance
+      - name
+      - product_type
+      - recommended_deposit_amount
+      - min_overdraft_interest_rate
+      - max_overdraft_interest_rate
+      - max_overdraft_limit
+      - allow_overdraft
+      - allow_arbitrary_fees
+      - id_generator_type
+      - id_pattern
+      - accounting_method
+      - dormancy_period_days
+      - overdraft_days_in_year
+      - withholding_tax_enabled
+      - overdraft_interest_rate_settings_key
+      - line_of_credit_requirement
+      - interest_accrued_accounting_method
+      - interest_days_in_year
+      - allow_offset
+      - maximum_balance
+      - allow_technical_overdraft
+      - overdraft_interest_calculation_balance
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-savings-product-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_savings_product_view.sql.jinja2
+      run_mode: on-change

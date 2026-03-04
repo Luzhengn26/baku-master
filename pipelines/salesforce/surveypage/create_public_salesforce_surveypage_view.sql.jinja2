@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.salesforce_surveypage CASCADE;
+
+CREATE VIEW public.salesforce_surveypage AS
+SELECT
+    id,
+    is_deleted,
+    name,
+    currency_iso_code,
+    created_date,
+    created_by_id,
+    last_modified_date,
+    last_modified_by_id,
+    system_modstamp,
+    survey_version_id,
+    developer_name,
+    batch_id,
+    etl_updated
+FROM etl_reporting.salesforce_surveypage
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.salesforce_surveypage OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.salesforce_surveypage TO {{ reader }};
+{%- endfor %}

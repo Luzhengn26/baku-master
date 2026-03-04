@@ -1,0 +1,43 @@
+name: clearinghouse_sepa_bulk
+description: Table with bulk files sent/received from/to SEPA clearer
+columns:
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: file_id
+  description: Foreign key to sepa file table
+- name: message_name_id
+  description: SEPA type of the operations contained on the bulk(e.g pacs.008).
+- name: number_of_operations
+  description: Amount of operations contained on the bulk
+- name: total_amount
+  description: Amount of money (euro) contained on the bulk
+- name: created_date_time
+  description: Bulk creation date and time.
+- name: instructing_agent
+  description: Instructing party limited to BICFI to identify a bank, AnyBIC to identify
+    a CSM or Name to indicate the CSM when it has no BIC.
+- name: instructed_agent
+  description: Instructed party limited to BICFI to identify a bank, AnyBIC to identify
+    a CSM or Name to indicate the CSM when it has no BIC.
+- name: reconciliation_status
+  description: Status regarding the reconciliation of the bulk (e.g. NOT_RECONCILED
+    or SUCCESSFULLY_RECONCILED)
+- name: status
+  description: Status regarding the interaction with the Clearer (e.g RECEIVED, SENT
+    or CONFIRMED_BY_EBICS)
+- name: created
+  description: Timestamp for when the row was inserted in the table.
+- name: updated
+  description: Timestamp for the last time the row was modified.
+- name: reference
+  description: Id to univocally reference the bulk.
+- name: batch_ref
+  description: Used for accounting reconciliation to identify a bulk/batch message
+    that is sent/received from an external clearer
+- name: batch_event_status
+  description: Used to track whether this entry has been published for accounting
+    reconciliation
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

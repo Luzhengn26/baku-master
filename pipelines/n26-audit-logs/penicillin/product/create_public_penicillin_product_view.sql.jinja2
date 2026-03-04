@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.penicillin_product CASCADE;
+
+CREATE VIEW public.penicillin_product AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    name,
+    etl_updated
+FROM etl_reporting.penicillin_product
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.penicillin_product OWNER TO {{ default_owner }};

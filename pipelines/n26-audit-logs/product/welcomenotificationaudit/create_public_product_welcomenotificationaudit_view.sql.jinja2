@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.product_welcomenotificationaudit CASCADE;
+
+CREATE VIEW public.product_welcomenotificationaudit AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    user_product_id,
+    template_id,
+    -- content,
+
+    etl_updated
+FROM etl_reporting.product_welcomenotificationaudit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_welcomenotificationaudit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.product_welcomenotificationaudit TO {{ reader }};
+{%- endfor %}

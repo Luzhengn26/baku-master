@@ -1,0 +1,67 @@
+-- Create service reader role
+CREATE ROLE {{ service }}_reader;
+
+-- Create service writer user (as an extension of the reader)
+CREATE USER {{ service }}_writer WITH PASSWORD '{{ env_var__schema_writer_password }}'
+IN ROLE {{ service }}_reader;
+
+-- Allow the service to connect
+GRANT CONNECT ON DATABASE {{ database_name }} TO {{ service }}_reader;
+
+-- Allow master user to create objects owned by service writer
+GRANT {{ service }}_writer TO {{ env_var__master_user }};
+
+-- Create the service schema
+CREATE SCHEMA {{ service }} AUTHORIZATION {{ service }}_writer;
+CREATE SCHEMA {{ service }}_private AUTHORIZATION {{ service }}_writer;
+CREATE SCHEMA {{ service }}_public AUTHORIZATION {{ service }}_writer;
+
+-- Remove public access to the schema
+REVOKE ALL ON SCHEMA {{ service }} FROM PUBLIC;
+REVOKE ALL ON SCHEMA {{ service }}_private FROM PUBLIC;
+
+ALTER DEFAULT PRIVILEGES
+FOR USER {{ service }}_writer
+IN SCHEMA {{ service }}
+REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
+ALTER DEFAULT PRIVILEGES
+FOR USER {{ service }}_writer
+IN SCHEMA {{ service }}_private
+REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
+-- Make the schema readable
+GRANT USAGE ON SCHEMA {{ service }}_private TO {{ service }}_reader;
+GRANT USAGE ON SCHEMA {{ service }}_public TO {{ service }}_reader;
+
+ALTER DEFAULT PRIVILEGES
+FOR USER {{ service }}_writer
+IN SCHEMA {{ service }}_private
+GRANT SELECT ON TABLES TO {{ service }}_reader;
+
+ALTER DEFAULT PRIVILEGES
+FOR USER {{ service }}_writer
+IN SCHEMA {{ service }}_public
+GRANT SELECT ON TABLES TO {{ service }}_reader;
+
+-- Grant the service access to the admin schema
+GRANT USAGE ON SCHEMA {{ admin_schema_name }}
+TO {{ service }}_writer;
+
+-- This can be automated via event-triggers
+GRANT EXECUTE ON FUNCTION {{ admin_schema_name }}.create_etl_updated_trigger_on_table(text)
+TO {{ service }}_writer;
+
+-- Grant access to schema used by pg_partman
+GRANT ALL ON SCHEMA partman TO {{ service }}_writer;
+
+-- Grant access to select, insert on config tables in schema partman to create partitions
+GRANT SELECT, INSERT ON TABLE partman.part_config TO {{ service }}_writer;
+GRANT SELECT, INSERT ON TABLE partman.part_config_sub TO {{ service }}_writer;
+
+-- Grant similar PRIVILEGES as public schema to {{ service }}_public
+GRANT USAGE ON SCHEMA {{ service }}_public TO PUBLIC;
+ALTER DEFAULT PRIVILEGES
+FOR USER {{ service }}_writer
+IN SCHEMA {{ service }}_public
+GRANT SELECT ON TABLES TO PUBLIC;

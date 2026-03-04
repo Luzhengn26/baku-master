@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.mercury_legal_entity_type CASCADE;
+
+CREATE VIEW public.mercury_legal_entity_type AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    name,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.mercury_legal_entity_type
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mercury_legal_entity_type OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mercury_legal_entity_type TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mercury_legal_entity_type
+ORDER BY 1 LIMIT 0;

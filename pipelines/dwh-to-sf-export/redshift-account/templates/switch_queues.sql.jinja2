@@ -1,0 +1,6 @@
+-- Replace final table with temporary table.
+ALTER TABLE salesforce_exports.{{ queue_name }} RENAME TO {{ queue_name }}_drop;
+ALTER TABLE salesforce_exports.{{ tmp_queue_name }} RENAME TO {{ queue_name }};
+DROP TABLE salesforce_exports.{{ queue_name }}_drop;
+
+ANALYZE salesforce_exports.{{ queue_name }};

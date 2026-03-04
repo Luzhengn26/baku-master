@@ -1,0 +1,33 @@
+name: peppermint_questionnaire
+description: Table that keeps information about AML questionnaire
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, UUID of the questionnaire
+- name: market
+  description: Market to which the questionnaire is applicable (ITA | DEU | ESP |
+    FRA)
+- name: version
+  description: Version of the questionnaire
+- name: active_from
+  description: Timestamp from since the questionaire is active
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when was the row updated
+- name: kind
+  description: Kind of questionnaire, which is a combination of use case and market
+    (e.g. reverification_ITA or onboarding_FRA)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

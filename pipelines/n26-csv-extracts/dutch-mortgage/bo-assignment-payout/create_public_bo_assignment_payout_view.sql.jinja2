@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.bo_assignment_payout CASCADE;
+
+CREATE VIEW public.bo_assignment_payout AS
+SELECT
+    aantl_bijlgn_uitbet,
+    bedr_uitbet_bk,
+    ind_verwrkt,
+    kd_aard_pers,
+    kd_bet_knmrk_drdn,
+    kd_srt_bw_ondrpnd,
+    --nr_bnk_gro_begnstgde,
+    nr_lnng,
+    nr_lnngdl_uitbet,
+    nr_trmn_nta,
+    vlgnr_opdrcht,
+    vlgnr_uitbet_bk,
+    vlgnr_uitbet_bk_oms,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.bo_assignment_payout
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_assignment_payout OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_assignment_payout TO {{ reader }};
+{%- endfor %}

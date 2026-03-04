@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    snapshot_time                   TIMESTAMP,
+    issue_project_id                INT,
+    issue_id                        INT,
+    issue_name                      VARCHAR(256),
+    issue_type                      VARCHAR(256),
+    key                             VARCHAR(256),
+    labels                          VARCHAR(512),
+    priority                        VARCHAR(256),
+    reporter                        VARCHAR(256),
+    created_at                      TIMESTAMPTZ,
+    current_assignee                VARCHAR(256),
+    current_status                  VARCHAR(256),
+    epic_id                         VARCHAR(256),
+    last_status_update              TIMESTAMPTZ,
+    last_update                     TIMESTAMPTZ,
+    duedate                         VARCHAR(256),
+    timeestimate                    INT,
+    timeoriginalestimate            INT,
+    fix_versions                    VARCHAR(256),
+    affected_versions               VARCHAR(1024),
+    story_points                    NUMERIC,
+    team                            VARCHAR(256),
+    incident_start                  VARCHAR(256),
+    incident_end                    VARCHAR(256),
+    incident_group                  VARCHAR(256),
+    incident_service                VARCHAR(256),
+    cust_req_type                   VARCHAR(256),
+    sre_support_group               VARCHAR(256),
+    sprint                          VARCHAR(4096),
+    incident_severity               VARCHAR(8),
+    incident_time_tracking          VARCHAR(128),
+    incident_postmortem_completed   VARCHAR(8),
+    batch_id                        VARCHAR(64)
+)
+DISTKEY (issue_id)
+COMPOUND SORTKEY (issue_project_id, issue_id);
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO data_admin;

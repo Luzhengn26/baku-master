@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.customer_user_risk_classification CASCADE;
+
+CREATE VIEW public.customer_user_risk_classification AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    eligible,
+    --score,
+    --risk_classification,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.customer_user_risk_classification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_user_risk_classification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.customer_user_risk_classification TO {{ reader }};
+{%- endfor %}

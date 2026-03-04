@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.mmbr_role CASCADE;
+CREATE OR REPLACE VIEW public.mmbr_role AS
+WITH current_state AS (
+    SELECT
+        encoded_key,
+        MAX(updated_etl) AS updated_etl
+    FROM etl_reporting.mmbr_role_raw
+    GROUP BY encoded_key
+)
+SELECT
+    a.etl_updated,
+    a.encoded_key,
+    a.id,
+    a.name,
+    a.permissions_encoded_key_oid,
+    a.is_administrator,
+    a.is_teller,
+    a.is_credit_officer,
+    a.access_rights,
+    a.notes,
+    a.creation_date,
+    a.last_modified_date,
+    a.is_support,
+    a.created_etl,
+    a.updated_etl,
+    a.batch_id
+FROM etl_reporting.mmbr_role_raw AS a
+INNER JOIN current_state
+    USING (encoded_key, updated_etl)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mmbr_role OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mmbr_role TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS etl_reporting.cn_account_closure CASCADE;
+
+CREATE VIEW etl_reporting.cn_account_closure  AS
+SELECT
+    cn.audit_rev_timestamp,
+    cn.audit_operation,
+
+    cn.id,
+    cn.account_id,
+    cn.status,
+    cn.created,
+    cn.updated,
+
+    cn.etl_updated
+FROM etl_reporting.copernicium_account_closure AS cn
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cn_account_closure OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.cn_account_closure TO {{ reader }};
+{%- endfor %}

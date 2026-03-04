@@ -1,0 +1,231 @@
+name: Manage_Redshift_Consumer_User_Groups
+schedule: "0 * * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+  - Permissions
+  - type:security
+  - team:datagovernance
+  - jira:dam
+description: Manage User Groups on Redshift Consumer Clusters
+allow_parallel_pipelines: false
+regions:
+  - fra
+resources:
+  cpu: 500m
+  memory: 213Mi
+jobs:
+  manage-redshift-bizops-user-groups:
+    job_type: RedshiftManageGroupsJob
+    depends_on: []
+    database:
+      service_name: redshift_bizops
+    params:
+      dry_run: False
+      consumer_cluster: True
+      groups-users:
+        admins:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        n26_users:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        metabase:
+          - mb_bizops_pseudonymized_reader
+          - mb_cs_perf_management_pii_reader
+          - mb_opex_team_level_3
+          - mb_chatbot_pii_reader
+          - mb_reg_reporting_spain
+          - mba_bizops__credit_dunning_and_collection
+          - mb_internal_operations_pii_reader
+          - mba_bizops__banking_ops_team_leads
+          - mba_bizops__buba_pii_reader
+          - mb_fin_control_recon_senior_manager
+          - mba_bizops__banking_ops_payment
+          - mba_bizops__arn_reader
+          - mb__bizops__public__reader
+          - mb__bizops__acquire_pii_curator__reader
+          - mb__bizops__engagement_pii_curator__reader
+          - mb__bizops__memberships_pii_curator__reader
+          - mb__bizops__lendings_and_savings_pii_curator__reader
+          - mb__bizops__investments_pii_curator__reader
+          - mb__bizops__payments_pii_curator__reader
+          - mb__bizops__cards_and_wallets_pii_curator__reader
+          - mb__bizops__core_systems_pii_curator__reader
+          - mb__bizops__assistance_pii_curator__reader
+          - mb__bizops__customer_identity_pii_curator__reader
+          - mb__bizops__customer_risk_pii_curator__reader
+          - mb__bizops__platform_ai_enablement_pii_curator__reader
+  manage-redshift-product-user-groups:
+    job_type: RedshiftManageGroupsJob
+    depends_on: []
+    database:
+      service_name: redshift_product
+    params:
+      dry_run: False
+      consumer_cluster: True
+      groups-users:
+        admins:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        n26_users:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        metabase:
+          - mb_product_pseudonymized_reader
+          - mba_platform__pm_pii_reader
+          - mb_prod_identity
+          - mba_product__recon_and_vendor_ops
+          - mb_product_shared_comm
+          - mba_product__cards_team
+          - mb_product_france_gm_so
+          - mba_product__allianz_support_eng
+          - mb_reconciliation_pii_reader
+          - mb__product__public__reader
+
+  manage-redshift-fincrime-user-groups:
+    job_type: RedshiftManageGroupsJob
+    depends_on: []
+    database:
+      service_name: redshift_fincrime
+    params:
+      dry_run: False
+      consumer_cluster: True
+      groups-users:
+        admins:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        n26_users:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        metabase:
+          - mba_fincrime__afc_bank
+          - mba_fincrime__pt_global_fraud_prevention
+          - mba_fincrime__trust_and_safety
+          - mb_fincrime_fincrime_pii_reader
+          - mb_fincrime_ita_mlro
+          - mba_fincrime__oi
+          - mb_fincrime_reg_reporting_spain
+          - mb_fincrime_afc_ops
+          - mba_fincrime__afc_amr
+          - mb_fin_cs_l2
+        services:
+          - fluorine_service_reader
+
+  manage-redshift-generic-user-groups:
+    job_type: RedshiftManageGroupsJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_generic
+    params:
+      dry_run: False
+      consumer_cluster: True
+      groups-users:
+        admins:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        n26_users:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        metabase:
+          - mb_main_ita_mlro_reader
+          - mba_main__greenhouse_reader
+          - mb_main_platform_engineering_default
+          - mb_critical_treasury_controlling
+          - mb_main_pseudonymized_reader
+          - mba_critical__risk_manager_retail_credit
+          - mb__main__public__reader
+        metabase_external:
+          - mb__generic__concentrix_reporting__reader
+          - mb__generic__concentrix_investigator_ind__reader
+          - mb__generic__concentrix_investigator_rou__reader
+          - mb__generic__tcs_investigator__reader
+          - mb__generic__tcs_ecc_reports__reader
+          - mb__generic__teleperformance_ecc_reports__reader
+          - mb__generic__webhelp_ecc_reports__reader
+
+  manage-redshift-marketing-user-groups:
+    job_type: RedshiftManageGroupsJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_marketing
+    params:
+      dry_run: False
+      consumer_cluster: True
+      groups-users:
+        admins:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        n26_users:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        metabase:
+          - mba_marketing__referral_code_reader
+          - mb_marketing_pseudonymized_reader
+
+  manage-redshift-statsig-user-groups:
+    job_type: RedshiftManageGroupsJob
+    depends_on: [ ]
+    database:
+      service_name: redshift_statsig
+    params:
+      dry_run: False
+      consumer_cluster: True
+      groups-users:
+        admins:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+        n26_users:
+          - baku_service
+          - data_admin
+          - lorenzo_bonaiuti_admin
+          - mikhail_smirnov_admin
+          - oleh_bodunov_admin
+          - vanik_karslian_admin
+          - statsig_writer
+        statsig:
+          - statsig_writer

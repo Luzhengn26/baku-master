@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS etl_reporting.sf_n26_transfer_request CASCADE;
+
+CREATE VIEW etl_reporting.sf_n26_transfer_request AS
+SELECT
+    'This object is deprecated and will be removed on 2022-12-31. Please change your scripts to point to etl_reporting.salesforce_n26_transfer_request__c. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    created_by_id,
+    created_date,
+    id,
+    intent_c AS intent,
+    is_deleted,
+    language_c AS language,
+    last_modified_by_id,
+    last_modified_date,
+    live_chat_transcript_c AS live_chat_transcript,
+    market_c AS market,
+    name,
+    owner_id,
+    skill_c AS skill,
+    status_c AS status,
+    system_modstamp AS systemmodstamp,
+    transfer_from_c AS transfer_from,
+    transfer_to_c AS transfer_to,
+    assigned_transfer_time_c AS assigned_transfer_time,
+    etl_updated
+FROM etl_reporting.salesforce_n26_transfer_request__c
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_n26_transfer_request OWNER TO {{ default_owner }};

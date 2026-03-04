@@ -1,0 +1,22 @@
+name: Debugging_Demo
+schedule: continuous
+tags:
+  - Demo
+description: Debugging Demo Pipeline
+regions:
+  - fra
+resources:
+  cpu: 4
+  memory: 5Gb
+jobs:
+  debugging-demo-job:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: baku_db
+    params:
+      sql_template_paths:
+        - debugging_demo.sql.jinja2
+      template_variables:
+        variable_demo: hello-world
+      run_mode: always

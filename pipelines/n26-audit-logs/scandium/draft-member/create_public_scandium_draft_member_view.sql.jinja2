@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.scandium_draft_member CASCADE;
+
+CREATE VIEW public.scandium_draft_member AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    country,
+    product_type,
+    action,
+    --questionnaire_payload,
+    precondition_satisfied,
+    event_sent,
+    updated,
+    user_id,
+    --all_fulfilled_patched,
+    --user_selection_payload,
+    --contract_flow_id,
+    --membership_version,
+    --contracts_payload,
+    --order_id,
+    --trial,
+    --billing_term_frequency,
+    --billing_term_discount,
+    --account_purpose,
+    --membership_tier,
+    etl_updated
+FROM etl_reporting.scandium_draft_member
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.scandium_draft_member OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.scandium_draft_member TO {{ reader }};
+{%- endfor %}

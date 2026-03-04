@@ -1,0 +1,107 @@
+/* Inspired by: https://github.com/aws-samples/amazon-redshift-cost-attribution/blob/main/source/redshift_views/redshift_query_summary_vw.sql
+Derived from version 1.01
+Columns:         db_user_id                   - ID of the user who executed the query
+                 db_username                  - Username of the user who executed the query
+                 query_type                   - A value that indicates the type of query being executed
+                 is_superuser                 - A value that indicates whether the user is a superuser
+                 label                        - Contains either the name of the file or the query group used to run the query or can be repurposed to define the application name or job name
+                 query_id                     - ID of the Amazon Redshift Spectrum query. The query_id column can be used to join other system tables and views
+                 database_name                - The name of the database the user was connected to when the query was issued
+                 query_text                   - Actual query text for the query
+                 start_date_utc               - Date in UTC (in ISO format, such as YYYY-MM-DD) that the query started executing
+                 end_date_utc                 - Date in UTC (in ISO format, such as YYYY-MM-DD) that the query finished executing
+                 start_time_utc               - Time in UTC that the query started executing
+                 end_time_utc                 - Time in UTC that the query finished executing
+                 alerts                       - A value that that might indicate performance issues on the query
+                 aborted                      - A value that indicates if a query was aborted or canceled, this column contains 1. Otherwise, the column contains 0 (query ran to completion and returned results to the client)
+                 used_concurrency_scaling     - A value that indicates whether the query ran on the concurrency scaling cluster, this column contains 1. Otherwise, the column contains 0 (query ran on the main cluster)
+                 used_result_caching          - A value that indicates whether the query used result caching this column contains 1. Otherwise, the column contains 0 (result cache was not used)
+                 query_execution_time_secs    - Elapsed execution time for a query (in seconds). Execution time doesn’t include time spent waiting in a queue
+                 query_blocks_read_mb         - Number of 1 MB blocks read by the query
+                 query_temp_blocks_to_disk_mb - The amount of disk space used by a query to write intermediate results, in MB
+                 actual_spectrum_scan_size_mb - The amount of data, in MB, scanned by Amazon Redshift Spectrum in Amazon S3
+                 rated_spectrum_scan_size_mb  - The amount of data, in MB, scanned by Amazon Redshift Spectrum in Amazon S3 that is set at 10MB minimum per query and used for the Spectrum billing
+                 query_cpu_time_secs          - CPU time used by the query, in seconds
+                 query_cpu_usage_percent      - The percentage of CPU time used by the query
+                 query_queue_time_secs        - The amount of time in seconds that the query was queued
+                 nested_loop_join_row_count   - The number of rows in a nested loop join
+                 service_class                - ID for the WLM query queue (service class) defined in the WLM configuration
+                 queue_name                   - The name of the service class. Not applicable if the query used result caching
+                 service_class_category       - Category for the WLM query queue (service class) defined in the WLM configuration
+                 query_slot_count             - Number of WLM query slots used by the query
+*/
+
+INSERT INTO admin.redshift_query_summary
+SELECT
+    sq.userid AS db_user_id,
+    pu.usename AS db_username,
+    CASE
+        WHEN pu.usename LIKE '%admin%' THEN 'admin'
+        WHEN pu.usename LIKE '%etl%' OR pu.usename LIKE '%elt%' THEN 'data_pipeline'
+        WHEN pu.usename LIKE '%report%' OR pu.usename LIKE '%dashboard%' THEN 'reporting'
+        ELSE 'user'
+    END AS query_type,
+    CASE WHEN pu.usesuper = TRUE THEN 'Y' ELSE 'N' END AS is_superuser,
+    /* label contains either the name of the file or the query group used to run the query or can be repurposed to define the application name or job name */
+    TRIM(sq.label) AS label,
+    sq.query AS query_id,
+    TRIM(sq.database) AS database_name,
+    TRIM(sq.querytxt) AS query_text,
+    CAST(sq.starttime AS date) AS start_date_utc,
+    CAST(sq.endtime AS date) AS end_date_utc,
+    sq.starttime AS start_time_utc,
+    sq.endtime AS end_time_utc,
+    COALESCE(alrt.num_events, 0) AS alerts,
+    sq.aborted,
+    CASE WHEN sq.concurrency_scaling_status = 1 THEN 1 ELSE 0 END AS used_concurrency_scaling,
+    CASE WHEN sl.source_query IS NULL THEN 0 ELSE 1 END AS used_result_caching,
+    CAST(sl.elapsed * 0.000001 AS decimal(26,6)) AS query_execution_time_secs,
+    COALESCE(sqms.query_blocks_read, 0) AS query_blocks_read_mb,
+    COALESCE(sqms.query_temp_blocks_to_disk, 0) AS query_temp_blocks_to_disk_mb,
+    COALESCE(ssv.spectrum_scan_size_mb, 0) AS actual_spectrum_scan_size_mb,
+    /* Spectrum price is charged at 10MB minimum per query
+        https://aws.amazon.com/redshift/pricing/#Redshift_Spectrum_pricing
+    */
+    CASE
+        WHEN ssv.spectrum_scan_size_mb IS NULL THEN 0
+        WHEN ssv.spectrum_scan_size_mb < 10 THEN 10
+        ELSE ssv.spectrum_scan_size_mb
+    END AS rated_spectrum_scan_size_mb,
+    CAST(COALESCE(sqms.query_cpu_time, 0) AS decimal(26,6)) AS query_cpu_time_secs,
+    COALESCE(sqms.query_cpu_usage_percent, 0) AS query_cpu_usage_percent,
+    CAST(COALESCE(sqms.query_queue_time, 0) AS decimal(26,6)) AS query_queue_time_secs,
+    COALESCE(sqms.nested_loop_join_row_count, 0) AS nested_loop_join_row_count,
+    swq.service_class,
+    CASE WHEN sq.concurrency_scaling_status = 1 THEN 'burst' ELSE RTRIM(swsc.name) END AS queue_name,
+    CASE
+        WHEN sq.concurrency_scaling_status = 1 THEN 'Concurrency Scaling'
+        WHEN swq.service_class BETWEEN 1 AND 4 THEN 'System'
+        WHEN swq.service_class = 5 THEN 'Superuser'
+        WHEN swq.service_class BETWEEN 6 AND 13 THEN 'Manual WLM queues'
+        WHEN swq.service_class = 14 THEN 'SQA'
+        WHEN swq.service_class = 15 THEN 'Redshift Maintenance'
+        WHEN swq.service_class BETWEEN 100 AND 107 THEN 'Auto WLM'
+    END AS service_class_category,
+    swq.slot_count AS query_slot_count,
+    sq.starttime AS event_timestamp_utc,
+    CAST(sq.starttime AS date) AS event_date_utc
+FROM pg_catalog.stl_query AS sq
+INNER JOIN pg_catalog.pg_user AS pu ON (sq.userid = pu.usesysid)
+INNER JOIN pg_catalog.svl_qlog AS sl ON (sq.userid = sl.userid AND sq.query = sl.query)
+LEFT OUTER JOIN pg_catalog.svl_query_metrics_summary AS sqms ON (sq.userid = sqms.userid AND sq.query = sqms.query)
+LEFT OUTER JOIN pg_catalog.stl_wlm_query AS swq ON (sq.userid = swq.userid AND sq.query = swq.query)
+LEFT OUTER JOIN pg_catalog.stv_wlm_service_class_config AS swsc ON (swq.service_class = swsc.service_class)
+LEFT OUTER JOIN admin.spectrum_scan_summary AS ssv ON (sq.userid = ssv.db_user_id AND sq.query = ssv.query_id AND CAST(sq.starttime AS date) = ssv.event_date_utc)
+LEFT OUTER JOIN (
+    SELECT
+        sae.query,
+        CAST(1 AS integer) AS num_events
+    FROM pg_catalog.stl_alert_event_log AS sae
+    GROUP BY sae.query
+) AS alrt ON (sq.query = alrt.query)
+WHERE
+    sq.userid != 1                               /* exclude rdsdb user */
+    AND sq.aborted = 0                           /* exlcude aborted or cancelled query */
+    AND sq.starttime > (
+        SELECT MAX(event_timestamp_utc) FROM admin.redshift_query_summary
+    );

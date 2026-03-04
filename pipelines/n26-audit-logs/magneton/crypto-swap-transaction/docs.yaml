@@ -1,0 +1,66 @@
+name: magneton_crypto_swap_transaction
+description: This table contains the crypto swap transactions made by n26 users.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: identifier of the crypto swap transaction
+- name: created
+  description: Timestamp the row was created in the database, column managed by DBA
+    team
+- name: created_at
+  description: Timestamp the row was created in the database, column managed by Magneton
+    team
+- name: created_by
+  description: Who created the row, the customer or the system
+- name: updated
+  description: Timestamp of when the row was last updated, column managed by DBA team
+- name: updated_at
+  description: Timestamp of when the row was last updated, column managed by Magneton
+    team
+- name: updated_by
+  description: Who updated the row, the customer or the system
+- name: year_month
+  description: ''
+- name: partner_offer_id
+  description: Id of the offer on the partner side
+- name: status
+  description: Status of the swap transaction
+- name: account_id
+  description: N26 crypto user account id
+- name: source_asset_id
+  description: Id of the source asset
+- name: target_asset_id
+  description: Id of the target asset
+- name: source_asset_amount
+  description: Amount of the source asset
+- name: target_asset_amount
+  description: Amount of the target asset
+- name: currency
+  description: Currency of the transaction's fee
+- name: target_asset_price
+  description: The current price of the target asset of the offer
+- name: fee_amount
+  description: Amount of the fee
+- name: fee_percentage
+  description: Percentage of the fee
+- name: tax_amount
+  description: Amount of the tax
+- name: error_type
+  description: Type of the error
+- name: error_log
+  description: Log of the error
+- name: is_recovery_attempted
+  description: Whether the recovery was attempted or not
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

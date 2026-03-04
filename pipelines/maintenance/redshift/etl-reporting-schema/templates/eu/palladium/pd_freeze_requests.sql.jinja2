@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.pd_freeze_requests CASCADE;
+
+CREATE VIEW etl_reporting.pd_freeze_requests  AS
+SELECT
+    pd.audit_rev_timestamp,
+    pd.audit_operation,
+
+    pd.id,
+    pd.external_id,
+    pd.user_id,
+    pd.total_freeze_amount,
+    pd.pending_freeze_amount,
+    pd.status,
+    pd.created,
+    pd.updated,
+    pd.reference_text,
+
+    pd.etl_updated
+FROM etl_reporting.palladium_freeze_requests AS pd
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pd_freeze_requests OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pd_freeze_requests TO {{ reader }};
+{%- endfor %}

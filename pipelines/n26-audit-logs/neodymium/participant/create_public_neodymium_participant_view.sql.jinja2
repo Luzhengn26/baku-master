@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.neodymium_participant CASCADE;
+
+CREATE VIEW public.neodymium_participant AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --id,
+    --address,
+    created,
+    updated,
+    type,
+    --name,
+    is_paying,
+    customer_id,
+    --birth_date,
+    --iban,
+    garnishment_id,
+    --address_id,
+    --garnishment_entity_type,
+    etl_updated
+FROM etl_reporting.neodymium_participant
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_participant OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.neodymium_participant TO {{ reader }};
+{%- endfor %}

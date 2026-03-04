@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public_depr.carbonium_account_v2 CASCADE;
+
+CREATE VIEW public_depr.carbonium_account_v2 AS
+SELECT
+    batch_id,
+    etl_updated,
+    id,
+    type,
+    legal_entity,
+    currency,
+    status,
+    created,
+    updated,
+    role,
+    closed_at,
+    profile_id,
+    opened_at,
+    product_id,
+    is_internal
+FROM etl_reporting_depr.carbonium_account_v2
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.carbonium_account_v2 OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.carbonium_account_v2 TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public_depr.carbonium_account
+ORDER BY 1 LIMIT 0;

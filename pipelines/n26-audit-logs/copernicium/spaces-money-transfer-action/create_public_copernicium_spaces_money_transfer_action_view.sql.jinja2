@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.copernicium_spaces_money_transfer_action CASCADE;
+
+CREATE VIEW public.copernicium_spaces_money_transfer_action AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    rule_id,
+    source_space_id,
+    destination_space_id,
+    CAST(amount * 100 AS INTEGER) AS amount_cents,
+    created,
+    --reference_text,
+    --destination_account_id,
+    --source_account_id,
+    updated,
+    --currency,
+    --amount,
+    etl_updated
+
+FROM etl_reporting.copernicium_spaces_money_transfer_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.copernicium_spaces_money_transfer_action OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.copernicium_spaces_money_transfer_action TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.taurine_message CASCADE;
+
+CREATE VIEW public.taurine_message AS
+SELECT
+    etl_updated,
+    created,
+    updated,
+    type,
+    status,
+    message_id,
+    ach_reference_id,
+    rejection_reason
+FROM etl_reporting.taurine_message
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.taurine_message OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.taurine_message TO {{ reader }};
+{%- endfor %}

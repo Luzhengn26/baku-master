@@ -1,0 +1,92 @@
+-- noqa: disable=all
+/*
+    Function to set etl_updated timestamp to indicate time of last insert or update
+*/
+CREATE OR REPLACE FUNCTION etl_admin.set_etl_updated()
+    RETURNS trigger
+    AS $$
+BEGIN
+    NEW.etl_updated := clock_timestamp();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql
+VOLATILE;
+
+
+/*
+    Function that runs SQL to add etl_admin.set_etl_updated trigger to a table
+*/
+CREATE FUNCTION etl_admin.create_etl_updated_trigger_on_table(
+    schema_qualified_tablename text
+) RETURNS void AS $$
+DECLARE
+    schema_name text;
+    table_name text;
+    q_txt text;
+BEGIN
+    SELECT
+        (parse_ident(schema_qualified_tablename))[1],
+        (parse_ident(schema_qualified_tablename))[2]
+    INTO schema_name, table_name;
+    EXECUTE format(
+        $SQL$
+            DROP TRIGGER IF EXISTS zzzz_etl_admin__set_etl_updated ON %I.%I;
+        $SQL$,
+        schema_name, table_name);
+    q_txt := format(
+        $SQL$
+            CREATE TRIGGER zzzz_etl_admin__set_etl_updated
+            BEFORE INSERT OR UPDATE ON %I.%I
+            FOR EACH ROW
+            EXECUTE PROCEDURE etl_admin.set_etl_updated();
+        $SQL$,
+        schema_name, table_name);
+    RAISE NOTICE '%', q_txt;
+    EXECUTE q_txt;
+END;
+$$ LANGUAGE plpgsql;
+
+REVOKE ALL ON FUNCTION etl_admin.create_etl_updated_trigger_on_table(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION etl_admin.create_etl_updated_trigger_on_table(text) TO {{ default_owner }};
+
+/*
+    Event trigger function that performs table configuration on new tables
+    For now the only configuration is adding the etl_updated trigger
+*/
+CREATE FUNCTION etl_admin.configure_table() RETURNS event_trigger AS $$
+DECLARE
+    rec RECORD;
+    schema_name text;
+    table_name text;
+    is_partitioned boolean;
+BEGIN
+    FOR rec IN SELECT * FROM pg_event_trigger_ddl_commands() LOOP
+        IF rec.command_tag = 'CREATE TABLE' AND upper(rec.object_type) = 'TABLE' THEN
+            SELECT
+                (parse_ident(rec.object_identity))[1],
+                (parse_ident(rec.object_identity))[2]
+            INTO schema_name, table_name;
+            EXECUTE format(
+                $SQL$
+                    SELECT cl.relkind = 'p' FROM pg_class cl
+                    WHERE cl.oid = %L::regclass
+                $SQL$, rec.object_identity
+            ) INTO is_partitioned;
+            IF  NOT is_partitioned
+                AND schema_name NOT IN (
+                    'partman', 'etl_admin', 'auditing', 'auditing_partitions'
+                )
+                AND left(schema_name, 3) != 'pg_'
+            THEN
+                PERFORM etl_admin.create_etl_updated_trigger_on_table(rec.object_identity);
+            END IF;
+        END IF;
+    END LOOP;
+END
+$$ LANGUAGE plpgsql;
+
+
+CREATE EVENT TRIGGER configure_table_ddl_command_end_trigger ON DDL_COMMAND_END
+    EXECUTE PROCEDURE etl_admin.configure_table();
+
+-- noqa: enable=all

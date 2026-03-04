@@ -1,0 +1,33 @@
+name: mercury_request_for_info_event_history
+description: Contains all the event history of the rfi cases of mercury.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: rfi_id
+  description: Reference Key for the request_for_info table
+- name: type
+  description: Type of the Event
+- name: source
+  description: Source of the Event
+- name: metadata
+  description: Command of the Event History
+- name: event
+  description: Domain Event that triggered the Event History
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a a table
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

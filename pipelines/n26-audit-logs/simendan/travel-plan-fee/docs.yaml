@@ -1,0 +1,39 @@
+name: simendan_travel_plan_fee
+description: This table stores information about fees for travel eSim plans.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID to identify a fee
+- name: account_id
+  description: Account used for billing upfront
+- name: user_id
+  description: N26 user ID
+- name: plan_id
+  description: ''
+- name: amount
+  description: Amount of the fee
+- name: reference_text
+  description: Reference text for the fee
+- name: executed_at
+  description: When the fee was charged
+- name: created
+  description: Timestamp for when a travel_plan_fee was created (db technical field)
+- name: updated
+  description: Timestamp for when a travel_plan_fee was updated (db technical field)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: status
+  description: Status of the fee e.g. SUCCEEDED
+- name: travel_plan_id
+  description: Unique ID to indentify a plan attached to a travel esim
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

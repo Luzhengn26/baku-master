@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.mo_collateral_investment_portfolio CASCADE;
+
+CREATE VIEW public.mo_collateral_investment_portfolio AS
+SELECT
+    security_identifier,
+    loannumber,
+    applicationindexnumber,
+    loanpart_numberexternal,
+    startdate,
+    targetvalue_fundingcapital,
+    initialdepositdeductedfromloan,
+    contractnumber,
+    duration,
+    onceonlydepositcustomer,
+    namefordocuments,
+    name_investmentmanager,
+    --currentaccountiban,
+    enddate,
+    periodicdepositamount,
+    productname_long,
+    etl_updated
+FROM etl_reporting.mo_collateral_investment_portfolio
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mo_collateral_investment_portfolio OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mo_collateral_investment_portfolio TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.cobalt_users CASCADE;
+
+CREATE VIEW public.cobalt_users AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    account_id,
+    is_visible_as_contact,
+    status,
+    created,
+    updated,
+    --last_time_visibility_nudged,
+    JSON_EXTRACT_PATH_TEXT(details_metadata, 'activeFeatures') AS active_features,
+    --visible_on,
+    etl_updated
+FROM etl_reporting.cobalt_users
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cobalt_users OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.cobalt_users TO {{ reader }};
+{%- endfor %}

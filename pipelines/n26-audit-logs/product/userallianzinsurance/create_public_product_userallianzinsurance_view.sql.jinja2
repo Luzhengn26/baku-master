@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.product_userallianzinsurance CASCADE;
+
+CREATE VIEW public.product_userallianzinsurance AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    -- user_membership_id,
+    -- subscription_id,
+    variant_id,
+    created,
+    updated,
+    status,
+
+    etl_updated
+FROM etl_reporting.product_userallianzinsurance
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_userallianzinsurance OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.product_userallianzinsurance TO {{ reader }};
+{%- endfor %}

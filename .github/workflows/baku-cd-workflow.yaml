@@ -1,0 +1,100 @@
+name: Baku CD Workflow
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  cd-pipeline:
+    if: github.ref == 'refs/heads/master'
+    runs-on:
+      group: "Default"
+    env:
+      SERVICE: baku
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: "Checkout Baku ${{ github.ref }} ( ${{ github.sha }} )"
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          submodules: 'true'
+
+      # Login to Artifactory, retrieve Vault credentialss
+      - name: N26 Workflow setup
+        id: setup
+        uses: n26/github-actions-catalog/composite-workflow-setup@v9.0.3
+        with:
+          vault-token: ${{ secrets.VAULT_TOKEN }}
+
+      # Determine what component has changed
+      - name: Check for changes in src/
+        id: check_changes
+        run: |
+          echo "Checking for changes in 'src/'..."
+          if [ "${{ github.event_name }}" = "push" ]; then
+            # For push events
+            CHANGED_FILES=$(git diff --name-only ${{ github.event.before }} ${{ github.sha }})
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            # For pull request events
+            git fetch origin ${{ github.base_ref }} --depth=1
+            CHANGED_FILES=$(git diff --name-only FETCH_HEAD ${{ github.sha }})
+          else
+            echo "Event not supported."
+            exit 1
+          fi
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+          echo "api_changed=false" >> $GITHUB_OUTPUT
+          echo "scheduler_changed=false" >> $GITHUB_OUTPUT
+          # Check what has changed exactly
+          if echo "$CHANGED_FILES" | grep -Eq '^src/(api|automation)/'; then
+            echo "api_changed=true" >> $GITHUB_OUTPUT
+            echo "Baku API has changed"
+          fi
+
+          if echo "$CHANGED_FILES" | grep -q '^src/baku/scheduler/'; then
+            echo "scheduler_changed=true" >> $GITHUB_OUTPUT
+            echo "Scheduler has changed"
+          fi
+
+          # Check if there are changes to configs, requirements or Dockerfile
+          if echo "$CHANGED_FILES" | grep -Eq '^(configs/|src/baku|requirements/|Dockerfile)'; then
+            echo "scheduler_changed=true" >> $GITHUB_OUTPUT
+            echo "api_changed=true" >> $GITHUB_OUTPUT
+            echo "Both Baku components need to be redeployed"
+          fi
+
+      - name: Build Docker Image
+        if: github.ref == 'refs/heads/master'
+        id: docker-build
+        env:
+          N26_PIP_INDEX_URL: ${{ steps.setup.outputs.PIP_EXTRA_INDEX_URL }}
+        run: |
+            echo "Building docker image ..."
+            bash "./docker_build.sh"
+
+      - name: Publish Docker image to Artifactory
+        if: github.ref == 'refs/heads/master'
+        id: docker-push
+        run: |
+          echo "Publishing docker image ..."
+          bash "./docker_push.sh"
+
+      - name: Trigger Baku API ArgoCD deploy
+        uses: n26/action-trigger-deploy@v1.7.0
+        if: steps.check_changes.outputs.api_changed == 'true'
+        with:
+          service-name: baku-api
+          verbose: true
+          promote-to: live
+
+      - name: Trigger Baku Scheduler ArgoCD deploy
+        uses: n26/action-trigger-deploy@v1.7.0
+        if: steps.check_changes.outputs.scheduler_changed == 'true'
+        with:
+          service-name: baku-scheduler
+          verbose: true
+          promote-to: live

@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS private.es_internal_credit_score CASCADE;
+
+CREATE VIEW private.es_internal_credit_score  AS
+SELECT
+    es.audit_rev_timestamp,
+    es.audit_operation,
+
+    es.user_id,
+    es.created,
+    es.updated,
+    es.score,
+    es.purpose::VARCHAR(256),
+    es.credit_bureau_score_date,
+
+    es.etl_updated
+FROM private.einsteinium_internal_credit_score AS es
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE private.es_internal_credit_score OWNER TO {{ default_owner }};

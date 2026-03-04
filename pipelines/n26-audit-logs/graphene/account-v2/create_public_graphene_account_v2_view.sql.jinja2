@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.graphene_account_v2 CASCADE;
+
+CREATE VIEW public.graphene_account_v2 AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    --id,
+    --created,
+    --updated,
+    --opened_at,
+    --closed_at,
+    --type,
+    --legal_entity,
+    --currency,
+    --status,
+    --role,
+    --purpose,
+    --is_legal,
+    --account_type_classification,
+    etl_updated
+FROM etl_reporting.graphene_account_v2
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.graphene_account_v2 OWNER TO {{ default_owner }};

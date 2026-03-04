@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.kalium_digital_identity CASCADE;
+
+CREATE VIEW public.kalium_digital_identity AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    natural_person_id,
+    legal_entity,
+    tnc_country,
+    etl_updated
+FROM etl_reporting.kalium_digital_identity
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_digital_identity OWNER TO {{ default_owner }};

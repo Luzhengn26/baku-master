@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.carbonium_member_action CASCADE;
+
+CREATE VIEW public.carbonium_member_action AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    account_id,
+    user_id,
+    action,
+    updated,
+    etl_updated
+FROM etl_reporting.carbonium_member_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.carbonium_member_action OWNER TO {{ default_owner }};

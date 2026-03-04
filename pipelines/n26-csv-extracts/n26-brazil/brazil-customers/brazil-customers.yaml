@@ -1,0 +1,172 @@
+name: Import_Brazil_Customers_Data
+schedule: "20 3 * * *"
+owner: hanna.churay@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - Brazil_customers
+  - redeploy
+description: Import delimiter separated files for brazil_customers
+regions:
+  - fra
+resources:
+  cpu: 480m
+  memory: 210Mi
+jobs:
+  create-brazil-customers-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../../csv_extracts_current_status_latest_file.sql.jinja2
+        - create_brazil_customers_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: brazil_customers_raw
+        view_schema: etl_reporting
+        view_name: brazil_customers
+        view_readers:
+          - zurich_service_writer
+        sortkeys: ['user_id', 'reporting_date']
+        distkey: user_id
+
+  extract-brazil-customers-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_n26_brazil_import_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/customers_brazil/customers_brazil_\\d{8}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-brazil-customers-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-brazil-customers-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Brazil_Customers_Data
+      source_job_name:
+        - extract-brazil-customers-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - reporting_date
+          - user_id
+          - account_type
+          - user_creation_date
+          - first_name
+          - last_name
+          - country_iso_2
+          - country_iso_3
+          - post_code
+          - city
+          - street
+          - house_number
+          - birth_date
+          - etl_updated_br
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - reporting_date
+          - user_id
+          - account_type
+          - user_creation_date
+          - first_name
+          - last_name
+          - country_iso_2
+          - country_iso_3
+          - post_code
+          - city
+          - street
+          - house_number
+          - birth_date
+          - etl_updated_br
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-brazil-customers-table
+      - transform-brazil-customers-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: brazil_customers_raw
+      manifest_path: brazil_customers/Import_Brazil_Customers_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Brazil_Customers_Data
+      source_job_name: transform-brazil-customers-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - reporting_date
+        - user_id
+        - account_type
+        - user_creation_date
+        - first_name
+        - last_name
+        - country_iso_2
+        - country_iso_3
+        - post_code
+        - city
+        - street
+        - house_number
+        - birth_date
+        - etl_updated_br
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        quotechar: '"'

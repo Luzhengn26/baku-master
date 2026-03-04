@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS etl_reporting.nd_comment CASCADE;
+
+CREATE VIEW etl_reporting.nd_comment AS
+SELECT
+    etl_updated,
+    id,
+    created,
+    author,
+    statement,
+    garnishment_id
+FROM etl_reporting.neodymium_comment
+WITH NO SCHEMA BINDING;
+
+
+ALTER TABLE etl_reporting.nd_comment OWNER TO {{ default_owner }};

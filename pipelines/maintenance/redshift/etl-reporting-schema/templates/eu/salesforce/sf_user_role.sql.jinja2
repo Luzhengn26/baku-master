@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS etl_reporting.sf_user_role CASCADE;
+
+CREATE VIEW etl_reporting.sf_user_role AS
+SELECT
+    'This object is deprecated. Please change your scripts to point to etl_reporting.salesforce_userrole. For more information refer to confluence page: https://number26-jira.atlassian.net/wiki/spaces/DATA/pages/2854289632/Salesforce+pipeline+migration+from+Baku+1+to+Baku+2' AS deprecation_warning,
+    etl_updated::timestamp,
+    system_modstamp::timestamp AS systemmodstamp,
+    id,
+    name,
+    may_forecast_manager_share,
+    parent_role_id,
+    last_modified_by_id,
+    last_modified_date::timestamp
+FROM etl_reporting.salesforce_userrole
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.sf_user_role OWNER TO {{ default_owner }};

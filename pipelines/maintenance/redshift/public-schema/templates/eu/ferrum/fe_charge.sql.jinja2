@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.fe_charge CASCADE;
+
+CREATE VIEW public.fe_charge  AS
+SELECT
+    fe.audit_rev_timestamp,
+    fe.audit_operation,
+
+    fe.charge_id::VARCHAR(64),
+    fe.fee_id,
+    fe.scheduled_date::TIMESTAMP,
+    fe.charge_status::VARCHAR(128),
+    fe.created::TIMESTAMP,
+    fe.updated::TIMESTAMP,
+    fe.charge_date::TIMESTAMP,
+    fe.transaction_date::TIMESTAMP,
+
+    fe.etl_updated
+FROM etl_reporting.ferrum_charge AS fe
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fe_charge OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.fe_charge TO {{ reader }};
+{%- endfor %}

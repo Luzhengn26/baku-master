@@ -1,0 +1,175 @@
+name: tourmaline_outgoing_payment
+description: 'The Outgoing Payment Table provides information about payments processed
+  within the foreign currency processing flow. Payments in this table undergo a lifecycle
+  represented by the `outgoing_payment_status` table, with two main terminal states:
+  Completed and Failed. For further details, please refer to the [documentation](https://docs.google.com/document/d/1NomLXJfkDXC3w6bvI2iu7JeiK6h9eC4LwXXa4EYmF5s/edit#heading=h.bwhcx0io1r3g).'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier for the payment record.
+- name: first_day_of_the_month
+  description: The date representing the first day of the month the payment was created,
+    specifically used for partitioning.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp the row was updated in the database
+- name: status_id
+  description: The identifier representing the internal domain status of the payment.
+- name: source_currency_id
+  description: The identifier of the source currency for the payment.
+- name: target_currency_id
+  description: The identifier of the target/destination currency for the payment.
+- name: failure_reason_id
+  description: The identifier representing the reason for payment failure, if applicable.
+- name: initiator_user_id
+  description: The identifier of the user who initiated the payment.
+- name: external_quote_id
+  description: The identifier for an external quote resource associated with the payment.
+- name: external_payment_id
+  description: The external payment resource identifier for the payment which is used
+    to correlate with the partner.
+- name: onboarding_id
+  description: BIC of the clearing agent
+- name: internal_payment_id
+  description: The internal payment identifier for the payment which correlates with
+    the sopranium internal payment id.
+- name: fee_id
+  description: The identifier representing any associated fees for the payment correlates
+    with the gravitonium charge, if applicable.
+- name: cover_payment_id
+  description: The identifier for a cover payment instructed by sillicium correlating
+    with silicium_outgoing_payment_id, if applicable.
+- name: debtor_account_id
+  description: The debtor_account_id associated with the payment.
+- name: source_amount
+  description: The total amount in the source currency including total_fee plus conversion_amount.
+- name: conversion_amount
+  description: The net amount of the base currency converted to the target currency.
+- name: target_amount
+  description: The amount in the target currency.
+- name: total_fee
+  description: The total fee associated with the payment.
+- name: internal_fee
+  description: The internal fee/n26 revenue associated with the payment.
+- name: external_fee
+  description: The external/partner fee associated with the payment.
+- name: creation_date
+  description: The date when the payment was created.
+- name: beneficiary
+  description: The beneficiary of the payment.
+- name: estimated_delivery_timestamp
+  description: The estimated delivery timestamp for the payment.
+- name: external_exchange_rate
+  description: The exchange rate provided by the partner for currency conversion.
+- name: quote_expiration_timestamp
+  description: The timestamp representing the quote expiration.
+- name: debtor_first_name
+  description: The first name of the debtor.
+- name: debtor_last_name
+  description: The last name of the debtor.
+- name: debtor_date_of_birth
+  description: The date of birth of the debtor.
+- name: debtor_address_house_number
+  description: The house number in the debtor's address.
+- name: debtor_address_street
+  description: The street in the debtor's address.
+- name: debtor_address_line
+  description: Additional address information.
+- name: debtor_address_city
+  description: The city in the debtor's address.
+- name: debtor_address_zipcode
+  description: The ZIP code in the debtor's address.
+- name: debtor_address_country
+  description: The country in the debtor's address.
+- name: reference_text
+  description: Any reference text associated with the payment.
+- name: transfer_details
+  description: Details related to the payment transfer.
+- name: internal_payment_reversal_id
+  description: ''
+- name: created_at
+  description: The date and time when the payment was created according to application
+    logic.
+- name: updated_at
+  description: The date and time when the payment was last updated according to application
+    logic.
+- name: cover_payment_creditor_iban
+  description: The IBAN of the creditor associated with the cover payment, if applicable.
+- name: cover_payment_creditor_bic
+  description: The BIC of the creditor associated with the cover payment, if applicable.
+- name: cover_payment_creditor_full_name
+  description: The full name of the creditor associated with the cover payment, if
+    applicable.
+- name: internal_payment_account_id
+  description: The identifier of the internal technical account related to the payment.
+    Only displays data up until August 2024, please use internal_account_id for data
+    after that.
+- name: internal_payment_user_id
+  description: The identifier of the user linked to the internal technical account.
+    Only displays data up until August 2024, please use internal_account_user_id for
+    data after that.
+- name: external_payment_failure_reason_id
+  description: The identifier of the failure reason for the payment obtained from
+    the partner.
+- name: internal_account_id
+  description: The identifier of the product internal account. Only displays data
+    from August 2024 onwards, please use internal_payment_account_id for data before
+    that.
+- name: internal_account_user_id
+  description: The identifier of the user linked to the product internal account.
+    Only displays data from August 2024 onwards, please use internal_payment_user_id
+    for data before that.
+- name: external_payment_status_id
+  description: The identifier of the current status of the payment obtained from the
+    partner.
+- name: external_payment_status_occurred_at
+  description: The time at which the current status of the payment was obtained from
+    the partner. Only displays data from August 2024 onwards, please use external_payment_updated_at
+    for data before that.
+- name: previous_external_payment_status_id
+  description: The identifier of the previous status of the payment before the payment
+    was updated to the current status.
+- name: compliance_denial_reasons
+  description: The list of reasons for which the compliance was denied for the payment.
+- name: external_payment_order_failure_reason_message
+  description: The message returned by the partner when the payment order fails.
+- name: external_succeeded_at
+  description: The timestamp of the time the payment was completely succeeded in the
+    partner side. Only displays data up until August 2024, please use external_payment_succeeded_at
+    for data after that.
+- name: external_returned_at
+  description: The timestamp of the time the payment was returned to the customer
+    in the partner side. Only displays data up until August 2024, please use external_payment_returned_at
+    for data after that.
+- name: external_payment_created_at
+  description: The timestamp of the time the payment was created in the partner side.
+- name: external_payment_updated_at
+  description: The timestamp of the last time the payment was updated in the partner
+    side. Only displays data from August 2024 onwards, please use external_payment_status_occurred_at
+    for data before that.
+- name: external_payment_succeeded_at
+  description: The timestamp of the time the payment was completely succeeded in the
+    partner side. Only displays data from August 2024 onwards, please use external_succeeded_at
+    for data before that.
+- name: external_payment_returned_at
+  description: The timestamp of the time the payment was returned to the customer
+    in the partner side. Only displays data from August 2024 onwards, please use external_returned_at
+    for data before that.
+- name: initiator_account_purpose_id
+  description: The identifier of the account purpose of the initiator.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

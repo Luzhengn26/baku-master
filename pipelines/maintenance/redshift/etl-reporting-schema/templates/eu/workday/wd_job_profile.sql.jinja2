@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS etl_reporting.wd_job_profile CASCADE;
+
+CREATE VIEW etl_reporting.wd_job_profile AS
+SELECT
+    job_profile AS job_code,
+    job_code AS job_profile,
+    compensation_grade,
+    pay_rate_type,
+    etl_updated AS fetched_at,
+    null AS original_response_bigint,
+    etl_updated
+FROM etl_reporting.workday_job_profile
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.wd_job_profile OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.wd_job_profile TO {{ reader }};
+{%- endfor %}

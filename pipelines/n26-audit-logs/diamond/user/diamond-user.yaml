@@ -1,0 +1,164 @@
+name: Diamond_User
+schedule: 8-59/10 * * * *
+owner: savings@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Diamond
+description: Extract audit logs from Diamond and filter data from the "user" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 460m
+  memory: 237Mi
+jobs:
+  create-table-20250324112050:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_diamond_user_20250324112050_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: diamond_user_20250324112050_audit_log
+        view_schema: etl_reporting
+        view_name: diamond_user
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20250324112050:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Diamond_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)user(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.user_opened_at
+        - row_data.tnc_country
+        - row_data.tier
+        - row_data.purpose
+        - row_data.created
+        - row_data.updated
+        - row_data.purpose_updated_at
+        - row_data.tier_updated_at
+        - row_data.terminated
+        - row_data.bizum_status
+        - row_data.bizum_status_updated_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250324112050:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250324112050
+    - transform-raw-to-csv-20250324112050
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: diamond_user_20250324112050_audit_log
+      manifest_path: rdbms/Diamond_User/import-to-redshift-20250324112050/manifest
+      source_pipeline_name: Diamond_User
+      source_job_name: transform-raw-to-csv-20250324112050
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - user_opened_at
+      - tnc_country
+      - tier
+      - purpose
+      - created
+      - updated
+      - purpose_updated_at
+      - tier_updated_at
+      - terminated
+      - bizum_status
+      - bizum_status_updated_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250324112050:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250324112050
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_diamond_user_view.sql.jinja2

@@ -1,0 +1,52 @@
+/*
+    Quick and dirty materialization. This was originally materialized in DBT.
+ */
+
+DROP TABLE IF EXISTS public.cbs_booking_legacy_materialized_tmp;
+
+CREATE TABLE public.cbs_booking_legacy_materialized_tmp
+DISTKEY (transaction_id)
+SORTKEY (transaction_id, action_id) AS
+SELECT
+    CURRENT_TIMESTAMP AS refresh_timestamp,
+    'This view is deprecated. Start migrating to public.cbs_* views, such as public.cbs_booking.' AS deprication_notice,
+    transaction_id,
+    action_id,
+    type,
+    amount_cents,
+    note,
+    initiated_ts,
+    processed_ts,
+    failed_ts,
+    accrual_status,
+    accrual_date,
+    created,
+    error_message,
+    error_code,
+    user_account_number_sha2,
+    channel_id,
+    mambu_transaction_id,
+    user_id,
+    user_created,
+    credit_account_number_sha2,
+    credit_channel_id,
+    credit_booking_date,
+    gl_from,
+    gl_to,
+    updated,
+    currency,
+    legal_entity,
+    account_id,
+    etl_updated
+FROM public.cbs_booking_legacy;
+COMMIT;
+
+ALTER TABLE public.cbs_booking_legacy_materialized RENAME TO cbs_booking_legacy_materialized_delete;
+ALTER TABLE public.cbs_booking_legacy_materialized_tmp RENAME TO cbs_booking_legacy_materialized;
+DROP TABLE public.cbs_booking_legacy_materialized_delete;
+
+ALTER TABLE public.cbs_booking_legacy_materialized OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_booking_legacy_materialized TO {{ reader }};
+{%- endfor %}

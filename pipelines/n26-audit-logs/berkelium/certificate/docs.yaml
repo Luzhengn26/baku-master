@@ -1,0 +1,50 @@
+name: berkelium_certificate
+description: table_berkelium_certificate
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID of the TPP certificate.
+- name: created
+  description: 'when the entry is created in the database (note: not when the certificate
+    is onboarded).'
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: subject_organization
+  description: Organization name of TPP (as specified on the certificate).
+- name: subject_name
+  description: Name of TPP (as specified on the certificate).
+- name: issuer_organization
+  description: Organization name of certificate authority (as specified on the certificate).
+- name: issuer_name
+  description: Name of certificate authority (as specified on the certificate).
+- name: fingerprint256
+  description: Certificate fingerprint.
+- name: valid_from_date
+  description: Date the certificate is valid from.
+- name: valid_until_date
+  description: Date the certificate is valid until (i.e. expiry date).
+- name: roles
+  description: TPP role(s) granted by the certificate (AISP, PISP or CBPII).
+- name: status
+  description: Status of the certificate (0-VALID, 1-INVALID, 2-REVOKED, 3-DELETED).
+- name: content
+  description: Content of the certificate.
+- name: authority_key_id
+  description: Key ID of the certificate authority (can join berkelium_ca_certificate
+    on authority_key_id = key_id).
+- name: organization_id
+  description: ID of the organization.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

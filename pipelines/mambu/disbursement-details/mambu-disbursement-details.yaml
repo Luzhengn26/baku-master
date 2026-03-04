@@ -1,0 +1,104 @@
+name: Mambu_Disbursement_Details_Import
+schedule: 5 8,16 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu disbursementdetails table from Mambu DMS Replica and
+  copy it to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 237Mi
+jobs:
+  create-disbursementdetails-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - disbursement_details.sql.jinja2
+      template_variables:
+        table_name: mmbr_disbursement_details_raw
+        sortkeys: none
+        diststyle: ALL
+  extract-disbursementdetails:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-disbursementdetails-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: disbursementdetails
+        source_columns:
+        - ENCODEDKEY
+        - TRANSACTIONDETAILSKEY
+        - EXPECTEDDISBURSEMENTDATE
+        - DISBURSEMENTDATE
+        - FIRSTREPAYMENTDATE
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 100000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-disbursementdetails-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-disbursementdetails
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_disbursement_details_raw
+      manifest_path: rdbms/Mambu_Disbursement_Details_Import/manifest
+      source_pipeline_name: Mambu_Disbursement_Details_Import
+      source_job_name: extract-disbursementdetails
+      max_files_per_batch: 1000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - transaction_details_key
+      - expected_disbursement_date
+      - disbursement_date
+      - first_repayment_date
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP

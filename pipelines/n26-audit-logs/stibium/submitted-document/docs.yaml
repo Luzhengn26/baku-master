@@ -1,0 +1,43 @@
+name: stibium_submitted_document
+description: Information regarding the documents used to initiate Fourthline KYC.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: verification_id
+  description: Same as id in stibium_verification and stibium_safened_message. Identifies
+    unique KYC attempts.
+- name: type
+  description: Document type and selfie
+- name: document_number
+  description: Number of the submitted document
+- name: kyc_name
+  description: Customer name from the kyc process
+- name: issue_date
+  description: Issue date of the submitted document
+- name: expiration_date
+  description: Expiration date of the submitted document
+- name: version
+  description: Stibium version number
+- name: created
+  description: Timestamp the row was created in the database. Please keep in mind
+    this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: is_primary
+  description: Indicates whether the document is the primary document or not.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

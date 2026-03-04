@@ -1,0 +1,61 @@
+name: strontium_loan
+description: Table that contains the information of any given loan in Strontium (might
+  not be all the information, since Mambu is the source of truth)
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely. It also matches
+    the id of the loan in CBS / Mambu.
+- name: user_id
+  description: User id of the owner of the loan.
+- name: status
+  description: Current status of the loan in strontium
+- name: next_instalment_charge_date
+  description: Date of the first instalment of the loan
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: not_check_repayment_until_date
+  description: Date of when to check again the loan for possible instalments
+- name: completed_date
+  description: Date when the loan moved to COMPLETED
+- name: deduplication_id
+  description: Deduplication id used by consumer to ensure that the loan is created
+    only once
+- name: disbursement_date
+  description: Date of disbursement of the loan (moved to DISBURSED and money sent
+    to customer)
+- name: amount
+  description: Amount requested for the loan
+- name: product_id
+  description: ''
+- name: number_of_instalments
+  description: ''
+- name: effective_interest_rate
+  description: ''
+- name: nominal_interest_rate
+  description: ''
+- name: encoded_key
+  description: ''
+- name: transaction_link_id
+  description: ''
+- name: account_id
+  description: ''
+- name: contract_flow_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

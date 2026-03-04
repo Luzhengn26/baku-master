@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    space_id,
+    user_id,
+    status,
+    role,
+    owner_esign_flow_id,
+    is_hidden_from_balance,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

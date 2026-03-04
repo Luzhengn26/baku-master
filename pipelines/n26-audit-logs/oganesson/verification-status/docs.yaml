@@ -1,0 +1,27 @@
+name: oganesson_verification_status
+description: Lookup table containing the possible verification statuses for VoP (Verification
+  of Payee) processes. Defines the current state of beneficiary verification.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key identifier for the verification status
+- name: status_name
+  description: Descriptive name of the verification status (CONSENT_NOT_REQUIRED,
+    PENDING_CONSENT, CONSENT_GIVEN, CONSENT_GIVEN_WITH_VERIFIED_BENEFICIARY_NAME)
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

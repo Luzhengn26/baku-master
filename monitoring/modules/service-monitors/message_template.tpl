@@ -1,0 +1,5 @@
+Please check:
+- [Github repo](https://github.com/n26/${service})
+- [Datadog Dashboard (${region})](https://n26${domain}.datadoghq.com/dashboard/lists?q=${service})
+- [Opensearch service errors (${environment}-${region})]: https://opensearch-${environment}-${region}.${extra_address}tech26.${region_tld}/_dashboards/app/discover?_g=(refreshInterval:(pause:!t,value:0),time:(from:now-1h,to:now))&_a=(columns:!(service,level,thread,logger,message),filters:!(),index:service,interval:auto,query:(language:kuery,query:'service:+${service}+AND+level:ERROR+AND+NOT+%22software.amazon.awssdk.services.kinesis.model.ProvisionedThroughputExceededException%22'),sort:!('@timestamp',desc))&
+- [Opensearch http logs (${environment}-${region})]: https://opensearch-${environment}-${region}.${extra_address}tech26.${region_tld}/_dashboards/app/discover/3407e1a0-d09f-11e9-8295-fb8e1fd8041e?_g=(refreshInterval:(pause:!t,value:0),time:(from:now-30m,to:now))&_a=(columns:!(service,http.response.status_code,query,latency),filters:!(),index:'2b40bec0-ce5b-11e9-8c61-37d25e6ae2b9',interval:auto,query:(language:kuery,query:'service:+${service}'),sort:!('@timestamp',desc))&

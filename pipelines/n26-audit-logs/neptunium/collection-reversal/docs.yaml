@@ -1,0 +1,96 @@
+name: neptunium_collection_reversal
+description: This table contains all the requests for SEPA Direct Debit Collection
+  Reversals
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: created
+  description: Date and time of when the row was created in the database. Please mind,
+    that this is really only the database creation time, so not necessarily the timestamp
+    you are looking for.
+- name: updated
+  description: Date and time of when the row was last updated.
+- name: operation_id
+  description: Reference ID of an incoming operation
+- name: sepa_reversal_id
+  description: SEPA reversal id
+- name: original_sepa_transaction_id
+  description: SEPA transaction id of the original collection
+- name: original_settlement_date
+  description: Settlement date of the original collection
+- name: reason
+  description: Reversal reason ('DUPLICATE_PAYMENT', 'REQUESTED_BY_DEBTOR', 'REQUESTED_BY_PAYMENT_PROVIDER')
+- name: status
+  description: Status of the reversal ('ReversalReceived', 'ReversalDone', 'OnReversalAccountCheckPassed')
+- name: transaction_id
+  description: Transaction id
+- name: reference_text
+  description: Notes about the collection request
+- name: amount
+  description: Amount of the collection in euro
+- name: original_creditor_name
+  description: Name of the original creditor
+- name: original_creditor_iban
+  description: IBAN of the original creditor
+- name: original_creditor_bic
+  description: BIC of the original creditor
+- name: original_creditor_id
+  description: Id of the original creditor
+- name: original_debtor_name
+  description: Name of the original debtor
+- name: original_debtor_iban
+  description: IBAN of the original debtor
+- name: original_debtor_bic
+  description: BIC of the original debtor
+- name: account_audit_id
+  description: Internal user account id
+- name: settlement_date
+  description: Settlement date of the reversal
+- name: user_id
+  description: N26 user Id
+- name: account_id
+  description: ''
+- name: mandate_id
+  description: Id of the mandate
+- name: batch_ref
+  description: ''
+- name: rejection_reason
+  description: Reversal rejection reason
+- name: original_collection_id
+  description: Transaction id for the original collection
+- name: clearer_created
+  description: Date and time of when the operation was created by the clearer.
+- name: account_currency
+  description: Currency of the N26 user account
+- name: account_status
+  description: Status of the N26 user account
+- name: account_role
+  description: Role of the N26 user account
+- name: redirected_user_id
+  description: User id to which the reversal was redirected to
+- name: redirected_account_role
+  description: Role of the account to which the reversal was redirected to
+- name: redirected_account_id
+  description: Id of the account to which the reversal was redirected to
+- name: redirected_account_currency
+  description: Currency of the account to which the reversal was redirected to
+- name: redirected_account_status
+  description: Status of the account to which the reversal was redirected to
+- name: redirected_debtor_iban
+  description: Debtor IBAN to which the reversal was redirected to
+- name: member_ids
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

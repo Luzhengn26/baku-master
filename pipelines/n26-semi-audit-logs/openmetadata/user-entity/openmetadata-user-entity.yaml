@@ -1,0 +1,194 @@
+name: Openmetadata_User_Entity_SAL
+schedule: 40 12 * * *
+owner:
+tags:
+  - Import
+  - N26_Semi_Audit_Log
+  - RDBMS
+  - Openmetadata
+description: Extract semi audit logs from Openmetadata and filter data from the "user_entity" table.
+allow_parallel_pipelines: false
+regions:
+  - fra
+
+resources:
+  cpu: 510m
+  memory: 259Mi
+jobs:
+  extract-postgresql-table:
+    job_type: ExtractPostgreSQLTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: openmetadata_db
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      input:
+        data_level: level_3
+        source_schema_name: public
+        source_table_name: user_entity
+        source_columns:
+          - id
+          - name
+          - email
+          - deactivated
+          - json
+          - updatedat
+          - updatedby
+          - deleted
+          - namehash
+          - isbot
+        source_where_conditions: []
+        batch_size: 100000
+        fetch_column: updatedat
+        fetch_column_type: bigint
+        source_latency_interval_seconds: 600
+        default_fetch_start: "0000000000001"
+        terminate_long_running_transactions: false
+        cancel_excluded_users: []
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        partition_keys: []
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-postgresql-table]
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Openmetadata_User_Entity_SAL
+      source_job_name:
+        - extract-postgresql-table
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - id
+          - name
+          - email
+          - deactivated
+          - json
+          - updatedat
+          - updatedby
+          - deleted
+          - namehash
+          - isbot
+      output:
+        format: csv
+        fields:
+          - id
+          - name
+          - email
+          - deactivated
+          - json
+          - updatedat
+          - updatedby
+          - deleted
+          - namehash
+          - isbot
+          - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_openmetadata_user_entity_table.sql.jinja2
+        - ../../semi_audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: openmetadata_user_entity_semi_audit_log
+        view_schema: etl_reporting
+        view_name: openmetadata_user_entity
+        source_primary_keys: ['id']
+        sort_column: updatedat
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_openmetadata_user_entity_view.sql.jinja2
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: openmetadata_user_entity_semi_audit_log
+      manifest_path: rdbms/Openmetadata_User_Entity_SAL/import-to-redshift/manifest
+      source_pipeline_name: Openmetadata_User_Entity_SAL
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - id
+        - name
+        - email
+        - deactivated
+        - json
+        - updatedat
+        - updatedby
+        - deleted
+        - namehash
+        - isbot
+        - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

@@ -1,0 +1,43 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    eventName                          VARCHAR(8) DEFAULT NULL,
+    eventTimestamp                     BIGINT DEFAULT NULL,
+    -- DynamoDB Partition key and Sort key
+    event_index                        BIGINT,
+    session_id                         VARCHAR(128),
+    created_at_date                    DATE,
+    -- NewImage/OldImage items
+    addr_remote                        VARCHAR(128),
+    cluster_name                       VARCHAR(128),
+    ei                                 BIGINT,
+    code                               VARCHAR(16),
+    login                              VARCHAR(32),
+    server_id                          VARCHAR(128),
+    initial_command                    VARCHAR(512),
+    server_hostname                    VARCHAR(128),
+    sid                                VARCHAR(128) DEFAULT NULL,
+    uid                                VARCHAR(128),
+    size                               VARCHAR(16),
+    proto                              VARCHAR(16),
+    namespace                          VARCHAR(128),
+    session_recording                  VARCHAR(128),
+    time                               TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    event                              VARCHAR(128),
+    username                           VARCHAR(128),
+    kubernetes_cluster                 VARCHAR(128),
+    kubernetes_container_image         VARCHAR(256),
+    kubernetes_container_name          VARCHAR(128),
+    kubernetes_groups                  VARCHAR(2048),
+    kubernetes_node_name               VARCHAR(128),
+    kubernetes_pod_name                VARCHAR(128),
+    kubernetes_pod_namespace           VARCHAR(128),
+    kubernetes_users                   VARCHAR(2048),
+    access_requests                    VARCHAR(2048),
+    server_labels                      VARCHAR(4096),
+    event_type                         VARCHAR(16),
+    event_namespace                    VARCHAR(32),
+    created_at                         BIGINT,
+    batch_id                           VARCHAR(36) DEFAULT NULL,
+    etl_updated                        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

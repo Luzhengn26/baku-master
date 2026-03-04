@@ -1,0 +1,50 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    shift_startdate_local_id           INTEGER   NOT NULL,
+    schedule_date_id                   INTEGER   NOT NULL,
+    person_id                          INTEGER   NOT NULL,
+    interval_id                        INTEGER   NOT NULL,
+    activity_starttime                 TIMESTAMP NOT NULL,
+    scenario_id                        INTEGER   NOT NULL,
+    activity_id                        INTEGER,
+    absence_id                         INTEGER,
+    activity_startdate_id              INTEGER,
+    activity_enddate_id                INTEGER,
+    activity_endtime                   TIMESTAMP,
+    shift_startdate_id                 INTEGER,
+    shift_starttime                    TIMESTAMP,
+    shift_enddate_id                   INTEGER,
+    shift_endtime                      TIMESTAMP,
+    shift_startinterval_id             INTEGER,
+    shift_endinterval_id               INTEGER,
+    shift_category_id                  INTEGER,
+    shift_length_id                    INTEGER,
+    scheduled_time_m                   INTEGER,
+    scheduled_time_absence_m           INTEGER,
+    scheduled_time_activity_m          INTEGER,
+    scheduled_contract_time_m          INTEGER,
+    scheduled_contract_time_activity_m INTEGER,
+    scheduled_contract_time_absence_m  INTEGER,
+    scheduled_work_time_m              INTEGER,
+    scheduled_work_time_activity_m     INTEGER,
+    scheduled_work_time_absence_m      INTEGER,
+    scheduled_over_time_m              INTEGER,
+    scheduled_ready_time_m             INTEGER,
+    scheduled_paid_time_m              INTEGER,
+    scheduled_paid_time_activity_m     INTEGER,
+    scheduled_paid_time_absence_m      INTEGER,
+    business_unit_id                   INTEGER,
+    datasource_id                      INTEGER,
+    insert_date                        TIMESTAMP,
+    update_date                        TIMESTAMP,
+    datasource_update_date             TIMESTAMP,
+    overtime_id                        INTEGER,
+    planned_overtime_m                 INTEGER,
+
+    batch_id                           TEXT,
+    etl_updated                        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (activity_starttime)
+SORTKEY (activity_starttime, person_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

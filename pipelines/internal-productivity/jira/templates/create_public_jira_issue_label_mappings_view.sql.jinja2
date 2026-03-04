@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.jira_issue_label_mappings CASCADE;
+CREATE OR REPLACE VIEW public.jira_issue_label_mappings AS
+WITH latest_state AS (
+    SELECT
+        issue_project_id,
+        MAX(snapshot_time) AS snapshot_time
+    FROM etl_reporting.jira_issue_label_mappings_raw
+    GROUP BY 1
+)
+SELECT
+    t.snapshot_time,
+    t.issue_project_id,
+    t.issue_id,
+    t.label
+FROM etl_reporting.jira_issue_label_mappings_raw AS t
+INNER JOIN latest_state
+    USING (issue_project_id, snapshot_time)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.jira_issue_label_mappings OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.jira_issue_label_mappings TO {{ reader }};
+{%- endfor %}

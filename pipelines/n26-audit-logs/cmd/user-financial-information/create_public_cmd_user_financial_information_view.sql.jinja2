@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.customer_user_financial_information CASCADE;
+
+CREATE VIEW public.customer_user_financial_information AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    --asset_size,
+    --monthly_revenue,
+    --income_source,
+    --employment_status,
+    --income_range,
+    is_tax_resident,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.customer_user_financial_information
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_user_financial_information OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.customer_user_financial_information TO {{ reader }};
+{%- endfor %}

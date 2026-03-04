@@ -1,0 +1,33 @@
+CREATE TABLE IF NOT EXISTS ods.{{ table_name }} (
+    eigenesironsyntax               VARCHAR(256),
+    operator                        VARCHAR(256),
+    wertvon                         VARCHAR(256),
+    wertbis                         VARCHAR(256),
+    feld                            VARCHAR(256),
+    fk_institutsnr                  VARCHAR(256),
+    fk_indizid                      NUMERIC(32, 16),
+    fk_institutsnr02                VARCHAR(256),
+    fk_katnr                        NUMERIC(32, 16),
+    kommentar                       VARCHAR(2048),
+    operator_ka                     VARCHAR(256),
+    wertvon_ka                      VARCHAR(256),
+    wertbis_ka                      VARCHAR(256),
+    operator_kt                     VARCHAR(256),
+    wertvon_kt                      VARCHAR(256),
+    wertbis_kt                      VARCHAR(256),
+    sironbed                        VARCHAR(2048),
+    histvon                         VARCHAR(256),
+    histbis                         VARCHAR(256),
+    fk_geprueft_jn                  VARCHAR(256),
+    fk_geprueft_jn02                VARCHAR(256),
+    anwend_kz                       VARCHAR(256),
+    nurneue_jn                      VARCHAR(256),
+    created_etl                     TIMESTAMP WITH TIME ZONE,
+    updated_etl                     TIMESTAMP WITH TIME ZONE,
+    batch_id                        TEXT,
+    etl_updated                     TIMESTAMP DEFAULT SYSDATE ENCODE RUNLENGTH
+)
+DISTSTYLE AUTO
+COMPOUND SORTKEY (HISTBIS);
+
+ALTER TABLE ods.{{ table_name }} OWNER TO {{ default_owner }};

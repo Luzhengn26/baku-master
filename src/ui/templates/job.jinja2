@@ -1,0 +1,101 @@
+{% extends "base.jinja2" %}
+
+{% block title %}
+{{ pipeline_name }} / {{ job_name }}
+{% endblock %}
+
+{% block head %}
+{% if job_data.files %}
+<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='lib/google-code-prettify/prettify.css') }}">
+<script type="text/javascript" src="{{ url_for('static', filename='lib/google-code-prettify/prettify.js') }}"></script>
+<script type="text/javascript" src="{{ url_for('static', filename='lib/google-code-prettify/lang-sql.js') }}"></script>
+<script type="text/javascript">
+window.addEventListener('load', (event) => {
+    PR.prettyPrint();
+})
+</script>
+{% endif %}
+{% endblock %}
+
+{% block nav %}
+<span class="title">
+<a href="{{ url_for('pipeline_page', pipeline_name=pipeline_name) }}">{{ pipeline_name }}</a>
+ / {{ job_name }}
+</span>
+{% endblock %}
+
+{% block content %}
+
+<div class="row">
+    <div class="column">
+        <h4>{{ job_data.job_type }}</h4>
+    </div>
+</div>
+
+<div class="row">
+    {% for description, data in [('Previous', 'previous_jobs'), ('Parallel', 'parallel_jobs'), ('Next', 'next_jobs')] %}
+    <div class="column column-33">
+    {{ description }}:
+    {% if job_data[data] %}
+        {% set delimiter = joiner('| ') %}
+        {% for dep in job_data[data] %}
+        {{ delimiter() }}<a href="{{ url_for('job_page', pipeline_name=pipeline_name, job_name=dep) }}">{{ dep }}</a>
+        {% endfor %}
+    {% else %}
+        -
+    {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<br />
+
+<div class="row">
+    <div class="column column-100">
+        <table class="job-parameters">
+            <colgroup>
+                <col style="width:20%">
+                <col style="width:80%">
+            </colgroup>
+            <tr>
+                <th>Parameter</th>
+                <th>Value</th>
+            </tr>
+            {% for key, value in job_data.job_params.items() %}
+            <tr>
+                <td>{{ key }}</td>
+                <td>
+                    {% if value is string %}
+                    <span class="val">{{ value }}</span>
+                    {% elif value is mapping %}
+                    <ul>
+                        {% for key, value in value.items() %}
+                        <li>{{ key }}: <span class="val">{{ value }}</span></li>
+                        {% endfor %}
+                    </ul>
+                    {% elif value is iterable %}
+                    <ul>
+                        {% for item in value %}
+                        <li><span class="val">{{ item }}</span></li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <span class="val">{{ value }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+{% for file in job_data.files %}
+<div class="row">
+    <div class="column column-100">
+        <p><b>{{ file.name }}</b></p>
+        <pre><code class="prettyprint lang-{{ file.language }}">{{ file.content }}</code></pre>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.chromium_unclean_merchant CASCADE;
+
+CREATE VIEW public.chromium_unclean_merchant AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    name_hash,
+    country,
+    mcc,
+    transaction_type,
+    clean_merchant,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.chromium_unclean_merchant
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.chromium_unclean_merchant OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.chromium_unclean_merchant TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,29 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    forecast_submission VARCHAR(256) ENCODE ZSTD NOT NULL,
+    provider            VARCHAR(256) ENCODE ZSTD,
+    date                DATE ENCODE RUNLENGTH,
+    weekday             VARCHAR(256) ENCODE ZSTD,
+    deu                 INT,
+    eng                 INT,
+    esp                 INT,
+    fra                 INT,
+    ita                 INT,
+    batch_id            VARCHAR(256) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file     VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

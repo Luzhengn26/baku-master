@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+    <meta charset="utf-8">
+    <head>
+        <title>[{{ region }}] Baku / {% block title %}{% endblock %}</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='lib/milligram/milligram.css') }}" type="text/css" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" type="text/css" />
+        <link rel="stylesheet" href="{{ url_for('static', filename='baku.css') }}" type="text/css" />
+        <script src="{{ url_for('static', filename='baku.js') }}"></script>
+        {% if GOOGLE_CLIENT_ID is defined %}
+        <script src="https://apis.google.com/js/platform.js" async defer></script>
+        <meta name="google-signin-client_id" content="{{ GOOGLE_CLIENT_ID }}">
+        {% endif %}
+        {% block head %}{% endblock %}
+    </head>
+    <body>
+        <div class="container">
+            <div class="row">
+                <div id="header" class="column column-20">
+                    <h4>
+                        <img src="{{ url_for('static', filename='N26_Logo_Black.svg') }}" class="logo" />
+                        <span class="title">
+                            <a href="{{ url_for('catalog_page') }}">
+                                Baku
+                            </a>
+                        </span>
+                    </h4>
+                </div>
+                <div id="signout" class="column column-80" style="text-align: right;">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('logout') }}" class="button button-clear logout">
+                      Sign out {{ current_user.email }}
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="row">
+                <div class="column column-100">
+                    <h3>{% block nav %}{% endblock %}<h3>
+                </div>
+            </div>
+            <div class="row">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}{% for cat, msg in messages %}
+                        <blockquote>{{ msg }}</blockquote>
+                    {% endfor %}{% endif %}
+                {% endwith %}
+            </div>
+            {% block content %}{% endblock %}
+        </div>
+    </body>
+</html>

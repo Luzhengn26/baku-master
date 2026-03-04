@@ -1,0 +1,41 @@
+DROP VIEW IF EXISTS public.metabase_metabase_field CASCADE;
+
+CREATE VIEW public.metabase_metabase_field AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    created_at,
+    updated_at,
+    name,
+    base_type,
+    semantic_type,
+    active,
+    description,
+    preview_display,
+    position,
+    table_id,
+    parent_id,
+    display_name,
+    visibility_type,
+    fk_target_field_id,
+    last_analyzed,
+    points_of_interest,
+    caveats,
+    fingerprint,
+    fingerprint_version,
+    database_type,
+    has_field_values,
+    settings,
+    database_position,
+    custom_position,
+    effective_type,
+    coercion_strategy,
+    nfc_path
+FROM etl_reporting.metabase_metabase_field
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_metabase_field OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_metabase_field TO {{ reader }};
+{%- endfor %}

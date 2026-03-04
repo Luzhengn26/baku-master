@@ -1,0 +1,31 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    snapshot_time       TIMESTAMP NOT NULL,
+    growth_plan_version VARCHAR(256) ENCODE ZSTD NOT NULL,
+    country             VARCHAR(256) ENCODE ZSTD NOT NULL,
+    metric              VARCHAR(256) ENCODE ZSTD NOT NULL,
+    expense_type        VARCHAR(256) ENCODE ZSTD NOT NULL,
+    channel_category    VARCHAR(256) ENCODE ZSTD NOT NULL,
+    channel             VARCHAR(256) ENCODE ZSTD NOT NULL,
+    platform            VARCHAR(256) ENCODE ZSTD NOT NULL,
+    service             VARCHAR(256) ENCODE ZSTD NOT NULL,
+    month               DATE ENCODE RUNLENGTH NOT NULL,
+    value               NUMERIC(32,16) ENCODE ZSTD NOT NULL,
+    batch_id            VARCHAR(256) NOT NULL,
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    CONSTRAINT gs_mktg_growth_goals_sheet_pkey PRIMARY KEY (growth_plan_version, country, metric, expense_type, channel_category, channel, platform, service, month)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

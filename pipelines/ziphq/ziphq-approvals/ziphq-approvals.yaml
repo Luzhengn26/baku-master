@@ -1,0 +1,188 @@
+name: Ziphq_Approvals
+schedule: "0 15 * * 6"
+tags:
+- Ziphq
+description: >-
+  Extract Approvals from the Zip Hq's API. Due to the nature of the API we're always
+  doing a full extract and exposing only the latest snapthost through the etl_reporting view's logic.
+regions:
+  - fra
+active_deadline_seconds: 7200
+pipeline_lock_time_minutes: 120
+resources:
+  cpu: 100m
+  memory: 235Mi
+jobs:
+  extract-ziphq-api:
+    job_type: ExtractZiphqJob
+    depends_on: []
+    source:
+      type: service
+      service_name: ziphq
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        endpoint: approvals
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        data_level: level_3
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: [extract-ziphq-api]
+    source:
+      type: service
+      service_name: baku_s3_api
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Ziphq_Approvals
+      source_job_name:
+      - extract-ziphq-api
+      source_schema: api
+      destination_schema: api
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      parallel_files: 1
+      data_level: level_3
+      input:
+        source_type: csv
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        encoding: utf8
+        nullchar: ""
+        include_source: true
+        fields:
+        - row_data
+      output:
+        format: csv
+        header: true
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        encoding: utf8
+        nullchar: ""
+        compression: gzip
+        fields:
+        - row_data.id
+        - row_data.type
+        - row_data.updated_at
+        - row_data.complete_time
+        - row_data.node_type
+        - row_data.due_date
+        - row_data.status
+        - row_data.start_time
+        - row_data.assignee
+        - row_data.request
+        - row_data.tasks
+        - row_data.total_pause_time_seconds
+        - row_data.sla_hours
+        - row_data.config_type
+        - row_data.name
+        - row_data.display_status
+        - batch_id
+        - etl_source_file
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_ziphq_approvals_table.sql.jinja2
+      - ../ziphq_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_approvals
+        view_schema: etl_reporting
+        view_name: ziphq_approvals
+        sortkeys: ['etl_updated']
+        diststyle: AUTO
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ziphq_approvals_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ziphq_approvals
+      manifest_path: api/Ziphq_Approvals/import-to-redshift/manifest
+      source_pipeline_name: Ziphq_Approvals
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 200
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - EMPTYASNULL
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - id
+      - type
+      - updated_at
+      - complete_time
+      - node_type
+      - due_date
+      - status
+      - start_time
+      - assignee
+      - request
+      - tasks
+      - total_pause_time_seconds
+      - sla_hours
+      - config_type
+      - name
+      - display_status
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  remove-historical-data-snapshots:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../remove_historical_data_snapshots.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ziphq_approvals
+        snapshots_to_keep: 3

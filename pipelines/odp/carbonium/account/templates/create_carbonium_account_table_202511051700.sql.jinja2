@@ -1,0 +1,39 @@
+-- noqa: disable=all
+
+CREATE TABLE IF NOT EXISTS {{ table_schema }}.{{ table_name }} (
+    id                              VARCHAR(64),
+    type                            VARCHAR(128),
+    legal_entity                    VARCHAR(128),
+    currency                        VARCHAR(128),
+    status                          VARCHAR(128),
+    created                         TIMESTAMPTZ,
+    updated                         TIMESTAMPTZ,
+    role                            VARCHAR(128),
+    closed_at                       TIMESTAMPTZ,
+    opened_at                       TIMESTAMPTZ,
+    profile_id                      VARCHAR(128),
+    previous_states                 TEXT,
+    closure_type                    VARCHAR(128),
+    ledger_key                      VARCHAR(128),
+    product_id                      VARCHAR(256),
+    is_internal                     BOOLEAN DEFAULT false,
+    technical_overdraft_account_id  VARCHAR(64),
+    parent_account_id               VARCHAR(64),
+    etl_batch_id                    TEXT,
+    etl_updated                     TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+
+    CONSTRAINT {{ table_schema }}_{{ table_name }}_pkey      PRIMARY KEY ({{ source_pkeys|join(', ') }})
+);
+
+ALTER TABLE {{ table_schema }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_role_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(role);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_updated_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_updated);
+
+CREATE INDEX IF NOT EXISTS {{ table_schema }}__{{ table_name }}_etl_batch_id_idx
+    ON {{ table_schema }}.{{ table_name }} USING btree(etl_batch_id);
+
+-- noqa: enable=all

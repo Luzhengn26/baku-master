@@ -1,0 +1,9 @@
+DROP VIEW IF EXISTS public.table_two_view;
+
+CREATE VIEW public.table_two_view AS
+SELECT
+    emp_id,
+    salary_code,
+    etl_source_file,
+    etl_updated
+FROM public.table_two;

@@ -1,0 +1,262 @@
+name: Import_Ecb_Mfi_Interest_Rate_Statistics
+schedule: "0 6 * * 1"
+owner: margarita.kaginian@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - ECB
+description: Import ECB MFI Interest Rate Statistics (MIR) ECB dataset.
+default_active_state: true
+regions:
+  - fra
+
+resources:
+  cpu: 1660m
+  memory: 299Mi
+jobs:
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_ecb_mfi_interest_rate_statistics_table.sql.jinja2
+        - ../create_ecb_latest_state_view.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ecb_mfi_interest_rate_statistics
+        view_schema: etl_reporting
+        view_name: ecb_mfi_interest_rate_statistics
+        sortkeys: ['etl_updated']
+        diststyle: AUTO
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: HTTPS
+      service_name: ""
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: "https://data-api.ecb.europa.eu/service/data/MIR?format=csvdata"
+        match_type: regex
+        match_mode: all
+      output:
+        data_level: level_3
+
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Ecb_Mfi_Interest_Rate_Statistics
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - key
+          - freq
+          - ref_area
+          - bs_rep_sector
+          - bs_item
+          - maturity_not_irate
+          - data_type_mir
+          - amount_cat
+          - bs_count_sector
+          - currency_trans
+          - ir_bus_cov
+          - time_period
+          - obs_value
+          - obs_status
+          - obs_conf
+          - obs_pre_break
+          - obs_com
+          - time_format
+          - breaks
+          - collection
+          - compiling_org
+          - diss_org
+          - dom_ser_ids
+          - publ_ecb
+          - publ_mu
+          - publ_public
+          - unit_index_base
+          - compilation
+          - coverage
+          - decimals
+          - nat_title
+          - source_agency
+          - title
+          - title_compl
+          - unit
+          - unit_mult
+      output:
+        compression: gzip
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        fields:
+          - key
+          - freq
+          - ref_area
+          - bs_rep_sector
+          - bs_item
+          - maturity_not_irate
+          - data_type_mir
+          - amount_cat
+          - bs_count_sector
+          - currency_trans
+          - ir_bus_cov
+          - time_period
+          - obs_value
+          - obs_status
+          - obs_conf
+          - obs_pre_break
+          - obs_com
+          - time_format
+          - breaks
+          - collection
+          - compiling_org
+          - diss_org
+          - dom_ser_ids
+          - publ_ecb
+          - publ_mu
+          - publ_public
+          - unit_index_base
+          - compilation
+          - coverage
+          - decimals
+          - nat_title
+          - source_agency
+          - title
+          - title_compl
+          - unit
+          - unit_mult
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: ecb_mfi_interest_rate_statistics
+      manifest_path: import_ecb_mfi_interest_rate_statistics/import_ecb_mfi_interest_rate_statistics/import-to-redshift/manifest
+      source_pipeline_name: Import_Ecb_Mfi_Interest_Rate_Statistics
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 100
+      max_records_per_batch: 100000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - key
+        - freq
+        - ref_area
+        - bs_rep_sector
+        - bs_item
+        - maturity_not_irate
+        - data_type_mir
+        - amount_cat
+        - bs_count_sector
+        - currency_trans
+        - ir_bus_cov
+        - time_period
+        - obs_value
+        - obs_status
+        - obs_conf
+        - obs_pre_break
+        - obs_com
+        - time_format
+        - breaks
+        - collection
+        - compiling_org
+        - diss_org
+        - dom_ser_ids
+        - publ_ecb
+        - publ_mu
+        - publ_public
+        - unit_index_base
+        - compilation
+        - coverage
+        - decimals
+        - nat_title
+        - source_agency
+        - title
+        - title_compl
+        - unit
+        - unit_mult
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_ecb_mfi_interest_rate_statistics_view.sql.jinja2
+
+  remove-historical-data-snapshots:
+    job_type: RunSqlJob
+    depends_on: [import-to-redshift]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - ../../remove_historical_data_snapshots.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: ecb_mfi_interest_rate_statistics
+        snapshots_to_keep: 3

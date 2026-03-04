@@ -1,0 +1,37 @@
+name: Test_Extract_DynamoDB_Table_To_S3
+description: Test pipeline extracting data from DynamoDB into S3
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - local
+
+jobs:
+  extract-dynamodb-table:
+    job_type: ExtractDynamoDBTableJob
+    depends_on: []
+    source:
+      type: db
+      service_name: dynamodb
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        data_level: level_3
+        table_name: test_extract_to_s3
+        exclusive_start_key:
+          created:
+            S: "1970-01-01 01:01:01.000000"
+          partition_key:
+            S: "0"
+        batch_size: 100
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        escapechar: "\\"
+        header: true
+        encoding: utf8
+        compression: gzip
+        partition_keys: []

@@ -1,0 +1,166 @@
+name: Import_Pr_Tracker_Data
+owner: marketing-analytics@n26.com
+tags:
+- Import
+- S3
+- Google_Sheets
+- pr_tracker
+- Trigger_Manually
+description: Extract google sheet data from sheet_id -> 17T65khBBjjJH-WuHH9zlA-iAjlpeMc0p-NBm-HyBVWY
+  and tab_name -> pr_tracker. For updates trigger the pipeline manually through automation.
+regions:
+- fra
+resources:
+  cpu: 400m
+  memory: 512Mi
+jobs:
+  extract-gsheets-data:
+    job_type: ExtractGoogleSheetsJob
+    depends_on: []
+    source:
+      type: service
+      service_name: google_sheets
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        report_type: google_sheets
+        timestamp_field_name: snapshot_time
+        sheet_id: 17T65khBBjjJH-WuHH9zlA-iAjlpeMc0p-NBm-HyBVWY
+        tab_name: pr_tracker
+        tab_columns:
+        - month
+        - week
+        - market
+        - date
+        - media_name
+        - headline
+        - reach
+        - media_type
+        - source
+        - quality
+        - campaign
+        - kn_one
+        - kn_two
+        - kn_three
+        - kn_four
+        - top_tier_media
+        - media_category
+        - sentiment
+        - product
+        - speaker
+        - backlink
+        - url
+        max_retry: 30
+        error_retry_timeout_in_seconds: 5
+        empty_retry_timeout_in_seconds: 10800
+      output:
+        format: csv
+        delimiter: ','
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_pr_tracker_table.sql.jinja2
+      - ../google_sheets_currrent_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_mktg_pr_tracker_raw
+        view_schema: etl_reporting
+        view_name: gsheets_mktg_pr_tracker
+        sortkeys: none
+        diststyle: ALL
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_gsheets_pr_tracker_view.sql.jinja2
+  import-gsheets-data-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-gsheets-data
+    - create-table
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: gsheets_mktg_pr_tracker_raw
+      manifest_path: extract-gsheets-data/level_3/manifest
+      source_pipeline_name: Import_Pr_Tracker_Data
+      source_job_name: extract-gsheets-data
+      max_files_per_batch: 10
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - snapshot_time
+      - month
+      - week
+      - market
+      - date
+      - media_name
+      - headline
+      - reach
+      - media_type
+      - source
+      - quality
+      - campaign
+      - kn_one
+      - kn_two
+      - kn_three
+      - kn_four
+      - top_tier_media
+      - media_category
+      - sentiment
+      - product
+      - speaker
+      - backlink
+      - url
+      - batch_id
+      input:
+        format: csv
+        header: false
+        delimiter: ','
+        quotechar: '"'
+        nullchar: ''
+        encoding: utf8
+        compression: gzip
+      output:
+        format: db
+  delete-old-snapshots:
+    depends_on:
+    - import-gsheets-data-to-redshift
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - ../google_sheets_delete_old_snapshots.sql.jinja2
+      run_mode: always
+      template_variables:
+        table_schema: ods
+        table_name: gsheets_mktg_pr_tracker_raw
+        snapshot_limit: 10

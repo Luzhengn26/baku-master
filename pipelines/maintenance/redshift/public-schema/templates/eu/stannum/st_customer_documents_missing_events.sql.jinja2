@@ -1,0 +1,21 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "etl_reporting_depr" schema and view is created against the same in "public" schema
+DROP VIEW IF EXISTS public.st_customer_documents_missing_events CASCADE;
+
+CREATE VIEW public.st_customer_documents_missing_events AS
+SELECT
+    id,
+    document_name,
+    customer_id,
+    event_time,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting_depr.st_customer_documents_missing_events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.st_customer_documents_missing_events OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.st_customer_documents_missing_events TO {{ reader }};
+{%- endfor %}

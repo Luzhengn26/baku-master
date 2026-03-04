@@ -1,0 +1,31 @@
+DROP VIEW IF EXISTS public.metabase_metabase_database CASCADE;
+
+CREATE VIEW public.metabase_metabase_database AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    created_at,
+    updated_at,
+    name,
+    description,
+    engine,
+    is_sample,
+    is_full_sync,
+    points_of_interest,
+    caveats,
+    metadata_sync_schedule,
+    cache_field_values_schedule,
+    timezone,
+    is_on_demand,
+    uploads_schema_name,
+    uploads_enabled,
+    uploads_table_prefix,
+    is_attached_dwh
+FROM etl_reporting.metabase_metabase_database
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_metabase_database OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_metabase_database TO {{ reader }};
+{%- endfor %}

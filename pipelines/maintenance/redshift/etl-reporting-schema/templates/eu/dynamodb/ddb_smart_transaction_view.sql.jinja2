@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS etl_reporting.ddb_smart_transaction CASCADE;
+
+CREATE VIEW etl_reporting.ddb_smart_transaction AS (
+    SELECT
+        'WARNING! This table is deprecated! Please, switch your queries to etl_reporting.n26_live_transaction.' AS _WARNING,
+        CASE
+            WHEN (ddb.eventname = 'REMOVE') THEN 1
+            ELSE 0
+        END AS removed,
+        ddb.id,
+        TIMESTAMP 'epoch' + ddb.createdTS / 1000.0 * INTERVAL '1 second' AS created,
+        TIMESTAMP 'epoch' + ddb.smartLastModifiedTS / 1000.0 * INTERVAL '1 second' AS smart_last_modified,
+        TIMESTAMP 'epoch' + ddb.visibleTS / 1000.0 * INTERVAL '1 second' AS visible_ts,
+        ddb.type,
+        ddb.user_id,
+        cmd_user.user_created::TIMESTAMP AS user_created,
+        ((ddb.amount::BIGINT * 100) - 2*(ddb.amount::BIGINT * 100)*COALESCE(ddb.negativeAmount, 0)) AS amount_cents,
+        ddb.systemCategory AS system_smart_category,
+        NULL AS user_smart_category,
+        ddb.transactionNature AS transaction_nature,
+        ddb.linkid AS link_id_bigint,
+        ddb.linker AS linker_bigint
+    FROM etl_reporting.n26_live_transaction AS ddb
+    LEFT JOIN etl_reporting.cmd_users AS cmd_user
+        ON ddb.user_id = cmd_user.id
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ddb_smart_transaction OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ddb_smart_transaction TO {{ reader }};
+{%- endfor %}

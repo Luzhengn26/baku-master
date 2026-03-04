@@ -1,0 +1,42 @@
+DROP VIEW IF EXISTS public.ch_direct_debit_cancellation_request_incoming CASCADE;
+
+CREATE VIEW public.ch_direct_debit_cancellation_request_incoming AS
+SELECT
+    id,
+    amount,
+    clearer_bic,
+    created,
+    creditor_bic,
+    currency,
+    debitor_bic,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    settlement_date,
+    submission_date_time,
+    assignment_id,
+    cancellation_id,
+    creditor_id,
+    mandate_id,
+    mandate_signature_date,
+    original_collection_date,
+    original_end_to_end_id,
+    original_instruction_id,
+    original_msg_id,
+    original_msg_name_id,
+    original_settlement_date,
+    original_transaction_id,
+    reason,
+    sequence_type,
+    updated,
+    expected_submission_date_time,
+    bulk_id,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_direct_debit_cancellation_request_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ch_direct_debit_cancellation_request_incoming OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ch_direct_debit_cancellation_request_incoming TO {{ reader }};
+{%- endfor %}

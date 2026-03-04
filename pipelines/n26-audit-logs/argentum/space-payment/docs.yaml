@@ -1,0 +1,73 @@
+name: argentum_space_payment
+description: Holds data of space payments created through the argentum service and
+  passing through Sopranium
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the payment uniquely.
+- name: created
+  description: Timestamp the row was created in the database.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: user_initiator_id
+  description: ''
+- name: user_initiator_name
+  description: ''
+- name: source_space_id
+  description: Unique identifier of the space from where the money is being transferred
+- name: source_space_account_id
+  description: ''
+- name: source_space_name
+  description: ''
+- name: source_space_members
+  description: ''
+- name: source_space_image_file_name
+  description: ''
+- name: destination_space_id
+  description: Unique identifier of the space to where the money is being transferred
+- name: destination_space_account_id
+  description: ''
+- name: destination_space_name
+  description: ''
+- name: destination_space_members
+  description: ''
+- name: destination_space_image_file_name
+  description: ''
+- name: amount
+  description: Amount of transaction in euro
+- name: reference_text
+  description: ''
+- name: is_custom_reference_text
+  description: ''
+- name: link_id
+  description: Identifier linking the payment with other related payments
+- name: source_tx_id
+  description: Identifier linking the payment with it's source transaction. Only relevant
+    for payback from spaces, linking payback to the initial payment made from main
+    account.
+- name: status
+  description: Status of the payment execution (CREATED, SUCCEEDED, FAILED)
+- name: status_failure_reason
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: destination_account_id
+  description: Unique identifier of the account to where the money is being transferred
+- name: failure_reason
+  description: Information of why the payment failed, only available if status is
+    FAILED
+- name: initiator_user_id
+  description: Unique identifier of a user who initiated the payment.
+- name: source_account_id
+  description: Unique identifier of the account from where the money is being transferred
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

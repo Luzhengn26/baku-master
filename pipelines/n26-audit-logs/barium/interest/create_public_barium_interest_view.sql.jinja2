@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.barium_interest CASCADE;
+
+CREATE VIEW public.barium_interest AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    source_id,
+    user_id,
+    account_id,
+    amount,
+    currency_code,
+    interest_rate,
+    interest_source,
+    period_start,
+    period_end,
+    issued_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.barium_interest
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.barium_interest OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.barium_interest TO {{ reader }};
+{%- endfor %}

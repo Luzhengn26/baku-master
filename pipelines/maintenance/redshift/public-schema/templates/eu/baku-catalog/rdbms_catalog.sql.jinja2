@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.rdbms_catalog CASCADE;
+
+CREATE VIEW public.rdbms_catalog AS
+SELECT
+    etl_updated,
+    pipeline_name,
+    pipeline_id,
+    job_name,
+    job_id,
+    schema_name,
+    table_name,
+    fetch_start,
+    fetch_end,
+    fetch_type,
+    num_records,
+    metadata,
+    created,
+    updated,
+    source_latency
+FROM etl_reporting.rdbms_catalog
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.rdbms_catalog OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.rdbms_catalog TO {{ reader }};
+{%- endfor %}

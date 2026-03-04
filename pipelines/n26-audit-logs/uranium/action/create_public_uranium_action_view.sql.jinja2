@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS public.uranium_action CASCADE;
+
+CREATE VIEW public.uranium_action AS
+SELECT
+    id,
+    name,
+    description,
+    active,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_action OWNER TO {{ default_owner }};

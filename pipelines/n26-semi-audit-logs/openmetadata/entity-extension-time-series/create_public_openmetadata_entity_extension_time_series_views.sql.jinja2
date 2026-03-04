@@ -1,0 +1,98 @@
+DROP VIEW IF EXISTS public.openmetadata_entity_extension_time_series_web_analytics_event_data;
+
+CREATE VIEW public.openmetadata_entity_extension_time_series_web_analytics_event_data AS
+SELECT
+    extension,
+    jsonschema,
+    json,
+    "timestamp",
+    entityfqnhash,
+    event_id,
+    event_data,
+    event_type
+FROM etl_reporting.openmetadata_entity_extension_time_series_web_analytics_event_data
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.openmetadata_entity_extension_time_series_web_analytics_event_data OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS public.openmetadata_entity_extension_time_series_kpi_result;
+
+CREATE VIEW public.openmetadata_entity_extension_time_series_kpi_result AS
+SELECT
+    extension,
+    jsonschema,
+    json,
+    "timestamp",
+    entityfqnhash,
+    kpi_fqn,
+    target_result
+FROM etl_reporting.openmetadata_entity_extension_time_series_kpi_result
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.openmetadata_entity_extension_time_series_kpi_result OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS public.openmetadata_entity_extension_time_series_event_publisher_job;
+
+CREATE VIEW public.openmetadata_entity_extension_time_series_event_publisher_job AS
+SELECT
+    extension,
+    jsonschema,
+    json,
+    "timestamp",
+    entityfqnhash,
+    id,
+    status,
+    stats,
+    end_time,
+    failure,
+    run_mode,
+    entities,
+    batch_size,
+    start_time,
+    started_by,
+    publisher_type,
+    recreate_index,
+    search_index_mapping_language
+FROM etl_reporting.openmetadata_entity_extension_time_series_event_publisher_job
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.openmetadata_entity_extension_time_series_event_publisher_job OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS public.openmetadata_entity_extension_time_series_ingestion_pipeline_status;
+
+CREATE VIEW public.openmetadata_entity_extension_time_series_ingestion_pipeline_status AS
+SELECT
+    extension,
+    jsonschema,
+    json,
+    "timestamp",
+    entityfqnhash,
+    run_id,
+    status,
+    start_date,
+    end_date,
+    pipeline_state
+FROM etl_reporting.openmetadata_entity_extension_time_series_ingestion_pipeline_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.openmetadata_entity_extension_time_series_ingestion_pipeline_status OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS public.openmetadata_entity_extension_time_series_pipeline_status;
+
+CREATE VIEW public.openmetadata_entity_extension_time_series_pipeline_status AS
+SELECT
+    extension,
+    jsonschema,
+    json,
+    "timestamp",
+    entityfqnhash,
+    task_status,
+    execution_status
+FROM etl_reporting.openmetadata_entity_extension_time_series_pipeline_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.openmetadata_entity_extension_time_series_pipeline_status OWNER TO {{ default_owner }};

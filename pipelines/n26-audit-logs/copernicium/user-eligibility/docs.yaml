@@ -1,0 +1,31 @@
+name: copernicium_user_eligibility
+description: This table stores users eligibility for round up and income sorter.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: user_id
+  description: Customer's user_id
+- name: round_up
+  description: True or false of round up eligibility
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated.
+- name: income_sorter
+  description: True or false of income sorter eligibility
+- name: rules_for_spaces
+  description: True or false of Spaces rules eligibility
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

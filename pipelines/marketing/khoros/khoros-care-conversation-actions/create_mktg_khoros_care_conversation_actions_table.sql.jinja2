@@ -1,0 +1,92 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    conversation_id                     BIGINT,
+    created_date                        TIMESTAMPTZ,
+    source                              VARCHAR(16),
+    source_tags                         VARCHAR(512),
+    conversation_link                   VARCHAR(128),
+    action_performed                    VARCHAR(32),
+    action_performed_date               TIMESTAMPTZ,
+    acting_agent                        VARCHAR(64),
+    acting_agent_email                  VARCHAR(64),
+    acting_agent_id                     VARCHAR(64),
+    acting_agent_team                   VARCHAR(32),
+    status_pre_action                   VARCHAR(64),
+    status_post_action                  VARCHAR(64),
+    workqueue_pre_action                VARCHAR(64),
+    workqueue_post_action               VARCHAR(64),
+    assignee_pre_action                 VARCHAR(64),
+    assignee_pre_action_email           VARCHAR(64),
+    assignee_pre_action_id              VARCHAR(64),
+    assignee_pre_action_team            VARCHAR(32),
+    assignee_post_action                VARCHAR(64),
+    assignee_post_action_email          VARCHAR(64),
+    assignee_post_action_id             VARCHAR(64),
+    assignee_post_action_team           VARCHAR(32),
+    status_current                      VARCHAR(32),
+    workqueue_current                   VARCHAR(64),
+    assignee_current                    VARCHAR(64),
+    assignee_current_email              VARCHAR(64),
+    assignee_current_id                 VARCHAR(64),
+    assignee_current_team               VARCHAR(32),
+    batch_id                            VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                     VARCHAR(256),
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+SELECT
+    conversation_id,
+    created_date,
+    source,
+    source_tags,
+    conversation_link,
+    action_performed,
+    action_performed_date,
+    acting_agent,
+    acting_agent_email,
+    acting_agent_id,
+    acting_agent_team,
+    status_pre_action,
+    status_post_action,
+    workqueue_pre_action,
+    workqueue_post_action,
+    assignee_pre_action,
+    assignee_pre_action_email,
+    assignee_pre_action_id,
+    assignee_pre_action_team,
+    assignee_post_action,
+    assignee_post_action_email,
+    assignee_post_action_id,
+    assignee_post_action_team,
+    status_current,
+    workqueue_current,
+    assignee_current,
+    assignee_current_email,
+    assignee_current_id,
+    assignee_current_team,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 38, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_from_dt,
+    TIMESTAMP 'epoch' + (SUBSTRING(etl_source_file, 52, 13)::NUMERIC)/1000 * INTERVAL'1 seconds' AS khoros_report_to_dt,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,16 @@
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH last_update AS (
+    SELECT {{ source_primary_keys | join(', ') }}, MAX({{ ordering_column }}) AS latest_update
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY {{ source_primary_keys | join(', ') }}
+)
+SELECT t.*
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN last_update
+    USING ({{ source_primary_keys | join(', ') }})
+WHERE t.{{ ordering_column }} = last_update.latest_update OR last_update.latest_update IS NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

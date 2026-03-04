@@ -1,0 +1,36 @@
+### :dependabot: Baku API
+{% if generator_type == 'audit_logs' %}
+Endpoint: _[https://tz2-baku-live.tech26.de/docs#/Automations/audit_logs_automation_v2_audit_logs_post](https://tz2-baku-live.tech26.de/docs#/Automations/audit_logs_automation_v2_audit_logs_post)_ :robot:
+{% endif %}
+{% if generator_type == 'salesforce' %}
+Endpoint: _[https://tz2-baku-live.tech26.de/docs#/Automations/salesforce_automation_v2_salesforce_post](https://tz2-baku-live.tech26.de/docs#/Automations/salesforce_automation_v2_salesforce_post)_ :robot:
+{% endif %}
+
+{% if pci_warning -%}
+:warning:
+**This PR may contain references to PCI data, please be cautious.
+Avoid importing PCI data into the DWH and NEVER expose these kind of information publicly.**
+{%- endif %}
+
+### :gem: Summary
+Pipeline Name: {{ pipeline_name }}
+:bust_in_silhouette: Requested by: {{ requester_email }}
+{% if owner -%}
+:bust_in_silhouette: Owner: {{ owner }}
+{%- endif %}
+
+{% if not pipeline_name.endswith('_Audit_Log_Dml') -%}
+### :butterfly: Tasks To Complete
+- [ ] Update `docs.yaml` with the description of the new data asset and its columns. :memo: .
+- [ ] Review columns in the public view definition. **Must exclude PII** :waxing_gibbous_moon: .
+{%- endif -%}
+
+_**Important**: Make sure the commit message has a prefix with the related Jira ticket :bookmark: ._
+
+### :chart_with_downwards_trend: Monitoring
+{% if generator_type == 'audit_logs' %}
+[Metabase 195-baku-pipeline-monitoring-audit-log-imports](https://metabase-main.tech26.de/dashboard/195-baku-pipeline-monitoring-audit-log-imports?pipeline_name={{ pipeline_name }})
+{% endif %}
+{% if generator_type == 'salesforce' %}
+[Metabase Baku Pipeline Monitoring - Salesforce Imports](https://metabase-main.tech26.de/dashboard/240-baku-pipeline-monitoring-salesforce-imports?pipeline_name={{ pipeline_name }})
+{% endif %}

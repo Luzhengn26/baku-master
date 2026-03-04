@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.mktg_mmm_version13output;
+
+CREATE VIEW public.mktg_mmm_version13output AS
+SELECT
+    row_num,
+    country,
+    model_version,
+    inference_date,
+    date,
+    category,
+    sub_category,
+    channel,
+    placement,
+    funnel_step,
+    campaign_cluster,
+    inventory_type,
+    cluster_type,
+    mmm_suc,
+    mmm_sessions,
+    mmm_kycc,
+    cost,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.mktg_mmm_version13output
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_mmm_version13output OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_mmm_version13output TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.mktg_mmm_version13output
+ORDER BY 1 LIMIT 0;

@@ -1,0 +1,27 @@
+name: polonium_user_preferences
+description: This table contains information on ordering of spaces and sections in
+  financial home of N26 users.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: user_id
+  description: UUID of the N26 user for which the sections and spaces order is saved.
+- name: financial_home_order
+  description: Saved order of sections and spaces of the user used to reorder the
+    financial home of the user.
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when was the row updated
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

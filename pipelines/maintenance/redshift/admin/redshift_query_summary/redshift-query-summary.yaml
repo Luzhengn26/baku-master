@@ -1,0 +1,69 @@
+name: Redshift_Query_Summary
+schedule: "0 */2 * * *"
+owner: dataengineering-dwh@n26.com
+tags:
+  - Maintenance
+description: Materializes query results for the Redshift Query Overview dashboard. Inspired by https://aws.amazon.com/blogs/big-data/how-to-attribute-amazon-redshift-costs-to-your-end-users/
+environments:
+  - live
+regions:
+  - fra
+
+resources:
+  cpu: 510m
+  memory: 213Mi
+jobs:
+  create-redshift-spectrum-scan-summary-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create-redshift-spectrum-scan-summary.sql.jinja2
+
+  create-redshift-query-summary-table:
+    job_type: RunSqlJob
+    depends_on:
+    - create-redshift-spectrum-scan-summary-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create-redshift-query-summary-table.sql.jinja2
+
+  create-redshift-query-attribution-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-redshift-query-summary-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create-redshift-attribution-cost-view.sql.jinja2
+
+  load-redshift-spectrum-scan-summary-table:
+    job_type: RunSqlJob
+    depends_on:
+    - create-redshift-query-attribution-view
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - load-redshift-spectrum-scan-summary.sql.jinja2
+
+
+  load-redshift-query-summary-table:
+    job_type: RunSqlJob
+    depends_on:
+    - load-redshift-spectrum-scan-summary-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - load-redshift-query-summary-table.sql.jinja2

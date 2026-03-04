@@ -1,0 +1,50 @@
+DROP VIEW IF EXISTS public_depr.mktg_ltv_predictions CASCADE;
+CREATE OR REPLACE VIEW public_depr.mktg_ltv_predictions AS
+WITH a AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY user_created, model_name, model_version
+            ORDER BY etl_updated DESC
+        ) AS last_model_run
+    FROM
+        etl_reporting_depr.mktg_ltv_predictions
+),
+
+b AS (
+    SELECT
+        *,
+        PERCENT_RANK() OVER (
+            PARTITION BY model_name, model_version, DATE_TRUNC('month', user_created)
+            ORDER BY profit_forecast
+        ) AS profit_forecast_rank
+    FROM
+        a
+    WHERE
+        last_model_run = 1
+)
+
+SELECT
+    user_created,
+    user_id,
+    kyc_month,
+    profit_forecast,
+    profit_forecast_rank,
+    sub_model,
+    inference_date,
+    model_name,
+    datediff,
+    model_version,
+    last_model_run,
+    part_of_training,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM b
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_ltv_predictions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public_depr.mktg_ltv_predictions TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.cbs_overdraft_fee_partial_refund CASCADE;
+
+CREATE VIEW public.cbs_overdraft_fee_partial_refund AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    SHA2(
+        REGEXP_REPLACE(
+            REGEXP_REPLACE(
+                account_number,
+                '[[:blank:],[:space:],[:cntrl:],+]+',
+                ''
+            ),
+            '^[0]',
+            '49'
+        )
+        || (SELECT hash_salt FROM etl_reporting.sha256_hash_salt LIMIT 1),
+        256
+    )::VARCHAR(256) AS account_number_sha2,
+    quarter,
+    amount,
+    status,
+    created,
+    updated,
+    report_id,
+    note
+FROM etl_reporting.cbs_overdraft_fee_partial_refund
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_overdraft_fee_partial_refund OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_overdraft_fee_partial_refund TO {{ reader }};
+{%- endfor %}

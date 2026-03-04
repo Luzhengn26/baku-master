@@ -1,0 +1,40 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    id                                       VARCHAR(256),
+    created                                  BIGINT,
+    updated                                  BIGINT,
+    creditor_bic                             VARCHAR(256),
+    creditor_iban                            VARCHAR(256),
+    creditor_name                            VARCHAR(256),
+    currency                                 VARCHAR(256),
+    reference_text                           VARCHAR(512),
+    submission_date_time                     BIGINT,
+    original_end_to_end_id                   VARCHAR(256),
+    status_request_id                        VARCHAR(256),
+    original_instruction_id                  VARCHAR(256),
+    original_intr_bk_sttlm_amount            DECIMAL(19,2),
+    original_msg_id                          VARCHAR(256),
+    original_msg_name_id                     VARCHAR(256),
+    original_transaction_id                  VARCHAR(256),
+    original_intr_bk_sttlm_date              DATE,
+    expected_submission_date_time            BIGINT,
+    bulk_id                                  VARCHAR(256),
+    case_id                                  VARCHAR(256),
+    cancellation_id                          VARCHAR(256),
+    debtor_country                           VARCHAR(256),
+    debtor_address_line_1                    VARCHAR(256),
+    debtor_address_line_2                    VARCHAR(256),
+    original_category_purpose_code           VARCHAR(256),
+    original_msg_type                        VARCHAR(256),
+    attempt                                  INT,
+    debtor_bic                               VARCHAR(256),
+    debtor_iban                              VARCHAR(256),
+    debtor_name                              VARCHAR(256),
+
+    batch_id                          VARCHAR(36) NOT NULL,
+    etl_updated                       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (id)
+SORTKEY AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

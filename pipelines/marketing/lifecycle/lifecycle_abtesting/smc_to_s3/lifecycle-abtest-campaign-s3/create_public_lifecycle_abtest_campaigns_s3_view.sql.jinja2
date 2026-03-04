@@ -1,0 +1,67 @@
+DROP VIEW IF EXISTS public_depr.mktg_lifecycle_abtest_campaigns_s3 CASCADE;
+CREATE OR REPLACE VIEW public_depr.mktg_lifecycle_abtest_campaigns_s3 AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting_depr.mktg_lifecycle_abtest_campaigns_s3
+    GROUP BY etl_source_file
+),
+abtest_campaigns AS (
+    SELECT
+        UserID__pc AS user_id, --noqa: L027
+        RTRIM(LEFT(t.etl_source_file, CHARINDEX('[AB', t.etl_source_file)), '[') AS campaign_id,
+        TO_DATE(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[D\;\\d{8}'), '[D;', 2), 'YYYYMMDD') AS date,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[C\;[a-zA-Z0-9_]*'), '[C;', 2), '') AS category,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[SC\;[a-zA-Z0-9_]*'), '[SC;', 2), '') AS subcategory,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[N\;[a-zA-Z0-9_]*'), '[N;', 2), '') AS name,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[AB\;[a-zA-Z0-9_]*'), '[AB;', 2), '') AS abtest,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[CH\;[a-zA-Z0-9_]*'), '[CH;', 2), '') AS channel,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[F\;[a-zA-Z0-9_]*'), '[F;', 2), '') AS feature,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[PA\;[a-zA-Z0-9_]*'), '[PA;', 2), '') AS partner,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[INC\;[a-zA-Z0-9_]*'), '[INC;', 2), '') AS incentive,
+        NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.etl_source_file, '\\[KPI\;[a-zA-Z0-9_]*'), '[KPI;', 2), '') AS kpi,
+        t.batch_id,
+        t.etl_source_file,
+        t.etl_updated
+    FROM etl_reporting_depr.mktg_lifecycle_abtest_campaigns_s3 AS t
+    INNER JOIN latest_state USING (etl_source_file, etl_updated)
+)
+SELECT
+    user_id,
+    campaign_id,
+    CASE
+        WHEN
+            DATEDIFF(DAY, LAG(date, 1) OVER (
+                PARTITION BY user_id
+                ORDER BY date
+            ), date) <= 7 --noqa: L010
+            THEN 1
+        ELSE 0
+    END AS overlap_flg,
+    date,
+    category,
+    subcategory,
+    name,
+    abtest,
+    channel,
+    feature,
+    partner,
+    incentive,
+    kpi,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM abtest_campaigns
+WHERE
+    TRUE
+    AND date IS NOT NULL
+    AND category IS NOT NULL
+    AND subcategory IS NOT NULL
+    AND name IS NOT NULL
+    AND abtest IS NOT NULL
+    AND channel IS NOT NULL
+    AND LEN(user_id) > 20 -- removes personcontactID that populated the UserID__pc column, that were usually 18 characters-long.
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_lifecycle_abtest_campaigns_s3 OWNER TO {{ default_owner }};

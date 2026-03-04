@@ -1,0 +1,101 @@
+name: aspirin_collection_case
+description: Holds collection cases that are to be handed over to collection agency.
+  Most of the data is sourced from other N26 tables.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key.
+- name: account_iban
+  description: Account IBAN which is being sent to collection.
+- name: account_number
+  description: Account number which is being sent to collection.
+- name: account_type
+  description: Account type.
+- name: account_id
+  description: Unique identifier for the account.
+- name: user_id
+  description: Unique identifier for the user.
+- name: card_order_date
+  description: Date when the card was ordered.
+- name: card_activation_date
+  description: Date when the card was activated.
+- name: reason
+  description: Product type for which this collection case was created, EX OD, TOD,
+    TBIL etc.
+- name: currency
+  description: Account currency.
+- name: total_amount_due
+  description: Total amount due.
+- name: interest_rate
+  description: Interest rate associated with product if any.
+- name: merchant_name
+  description: Name of the merchant associated with the transaction for TBIL.
+- name: contract_date_account
+  description: Date of account creation.
+- name: contract_date_product
+  description: Date of product contract creation.
+- name: arrears_start_date
+  description: Date when arrears started.
+- name: termination_date
+  description: Date and time of account termination.
+- name: gender
+  description: Gender of the account holder.
+- name: last_name
+  description: Last name of the account holder.
+- name: first_name
+  description: First name of the account holder.
+- name: birth_date
+  description: Birth date of the account holder.
+- name: mobile_phone_number
+  description: Mobile phone number of the account holder.
+- name: email_address
+  description: Email address of the account holder.
+- name: insolvency_status
+  description: Status of insolvency for the account.
+- name: mobile_phone
+  description: Mobile phone details of the account holder.
+- name: mobile_last_used_at
+  description: Date when the mobile phone was last used.
+- name: subscription
+  description: Subscription details for the account.
+- name: legal_street
+  description: Street address of the legal residence.
+- name: legal_country
+  description: Country of the legal residence.
+- name: legal_zip
+  description: ZIP code of the legal residence.
+- name: legal_city
+  description: City of the legal residence.
+- name: shipping_street
+  description: Street address of the shipping residence.
+- name: shipping_country
+  description: Country of the shipping residence.
+- name: shipping_zip
+  description: ZIP code of the shipping residence.
+- name: shipping_city
+  description: City of the shipping residence.
+- name: passport_street
+  description: Street address of the passport residence.
+- name: passport_country
+  description: Country of the passport residence.
+- name: passport_zip
+  description: ZIP code of the passport residence.
+- name: passport_city
+  description: City of the passport residence.
+- name: created
+  description: Creation timestamp set by the database.
+- name: updated
+  description: Last update timestamp set by the database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

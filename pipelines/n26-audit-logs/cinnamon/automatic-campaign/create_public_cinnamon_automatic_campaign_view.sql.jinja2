@@ -1,0 +1,35 @@
+DROP VIEW IF EXISTS public.cinnamon_automatic_campaign CASCADE;
+
+CREATE VIEW public.cinnamon_automatic_campaign AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    description,
+    campaign_start,
+    campaign_end,
+    enrollment,
+    enrollment_start,
+    enrollment_end,
+    eligibility,
+    recognizer_type,
+    recognizer_config,
+    rewarder_type,
+    rewarder_config,
+    created,
+    updated,
+    reward_duration,
+    automatic_campaign_id,
+    etl_updated
+FROM etl_reporting.cinnamon_automatic_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_automatic_campaign OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cinnamon_automatic_campaign TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.cinnamon_automatic_campaign
+ORDER BY 1 LIMIT 0;

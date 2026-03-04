@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.wdf_product CASCADE;
+CREATE VIEW public.wdf_product AS
+SELECT
+    raw_.product_id,
+    raw_.product_name,
+    raw_.availability_date,
+    raw_.active,
+    raw_.dimension_type_code,
+    raw_.dimension_type_name,
+    raw_.level_01_product_id,
+    raw_.level_01_product_name,
+    raw_.level_02_product_id,
+    raw_.level_02_product_name,
+    raw_.level_03_product_id,
+    raw_.level_03_product_name,
+    raw_.level_04_product_id,
+    raw_.level_04_product_name,
+    raw_.level_05_product_id,
+    raw_.level_05_product_name,
+    raw_.batch_id,
+    raw_.etl_source_file,
+    raw_.etl_updated
+FROM etl_reporting.wdf_product_raw AS raw_
+INNER JOIN (
+    SELECT
+        wdf_product_raw.product_id,
+        max(wdf_product_raw.etl_source_file) AS etl_source_file
+    FROM etl_reporting.wdf_product_raw
+    GROUP BY wdf_product_raw.product_id
+) AS b
+    ON
+        raw_.product_id = b.product_id
+        AND raw_.etl_source_file = b.etl_source_file
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wdf_product OWNER TO data_admin;

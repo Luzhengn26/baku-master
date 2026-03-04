@@ -1,0 +1,45 @@
+name: acetate_asset
+description: This table contains all assets available in investments platform.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique ID of the asset
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: code
+  description: Code to identify the asset (ISIN for equities, TICKER for crypto)
+- name: internal_trading_status
+  description: ''
+- name: partner_trading_status
+  description: ''
+- name: metadata_updated
+  description: Timestamp of when the metadata was updated
+- name: name
+  description: Name of the asset to show to the user
+- name: ticker
+  description: Ticker of the asset
+- name: wkn
+  description: WKN of the asset
+- name: icon_key
+  description: Key of the asset icon in s3
+- name: type
+  description: Type of the asset
+- name: external_id
+  description: Id of the asset in external providers (Upvest/Bitpanda)
+- name: issuer
+  description: Issuer of the asset
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.metabase_core_user CASCADE;
+
+CREATE VIEW public.metabase_core_user AS
+SELECT
+    etl_updated,
+    source_instance,
+    id,
+    email,
+    first_name,
+    last_name,
+    date_joined,
+    last_login,
+    is_superuser,
+    is_active,
+    reset_triggered,
+    is_qbnewb,
+    login_attributes,
+    updated_at,
+    sso_source,
+    locale,
+    is_datasetnewb,
+    settings,
+    type,
+    entity_id,
+    deactivated_at
+FROM etl_reporting.metabase_core_user
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.metabase_core_user OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.metabase_core_user TO {{ reader }};
+{%- endfor %}

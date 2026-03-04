@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.simendan_sim_swap CASCADE;
+
+CREATE VIEW public.simendan_sim_swap AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    esim_id,
+    user_id,
+    requested_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_sim_swap
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_sim_swap OWNER TO {{ default_owner }};

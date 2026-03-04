@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public_depr.mktg_tv_post_logs CASCADE;
+
+CREATE VIEW public_depr.mktg_tv_post_logs AS
+SELECT
+    country,
+    region,
+    channel,
+    expense_type,
+    campaign_date,
+    campaign_time,
+    campaign_duration,
+    cost_with_vat,
+    total_cost_with_vat,
+    campaign_name,
+    impression,
+    reach,
+    total_reach,
+    grp,
+    total_grp,
+    etl_updated
+FROM etl_reporting_depr.gsheets_mktg_tv_post_logs
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.mktg_tv_post_logs OWNER TO {{ default_owner }};

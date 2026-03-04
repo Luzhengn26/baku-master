@@ -1,0 +1,40 @@
+DROP VIEW IF EXISTS public.berlin_conversation_events CASCADE;
+
+CREATE VIEW public.berlin_conversation_events AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    year_month,
+    id,
+    created,
+    updated,
+    event_created,
+    model_id,
+    purpose,
+    locale,
+    conversation_id,
+    is_bot_action,
+    user_id,
+    action_name,
+    action_policy,
+    action_confidence,
+    intent_name,
+    intent_confidence,
+    intent_ranking,
+    entities,
+    --message_text,
+    --message_buttons,
+    --message_custom,
+    etl_updated
+FROM etl_reporting.berlin_conversation_events
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.berlin_conversation_events OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.berlin_conversation_events TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.berlin_conversation_events
+ORDER BY 1 LIMIT 0;

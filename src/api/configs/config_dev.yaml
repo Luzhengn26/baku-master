@@ -1,0 +1,22 @@
+service_name: baku_api
+
+environment: dev
+region: fra
+aws_region: eu-central-1
+domain: dev-tech26.de
+db_host_addr: postgres-{environment}-{region}-rds.{domain}
+
+elk_addr: devstash.service.consul:5091
+log_dir: /var/log/baku
+log_level: INFO
+
+services:
+  baku_db:
+    type: db
+    host: postgres-10.{domain}
+    dbname: baku
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: BAKU_DB_USER
+        password_key: BAKU_DB_PASSWORD

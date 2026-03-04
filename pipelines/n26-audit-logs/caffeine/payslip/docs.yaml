@@ -1,0 +1,48 @@
+name: caffeine_payslip
+description: Holds the specific information of the transaction provided by the CASH26
+  partner. In this case, Viafintech.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update).
+- name: id
+  description: Payslip id given by the partner
+- name: transaction_id
+  description: Transaction ID, joinable to the ID field in caffeine_transaction
+- name: barcode
+  description: Barcode to be scanned by customer
+- name: expires_at
+  description: Date in which the payslip expires
+- name: invalidated_at
+  description: Date in which the payslip has been invalidated
+- name: created
+  description: Row creation timestamp
+- name: updated
+  description: Timestamp of when the row was updated last
+- name: barcode_type
+  description: Barcode type
+- name: store_city
+  description: City of the store where the payslip has been paid
+- name: store_country
+  description: Country of the store where the payslip has been paid
+- name: store_name
+  description: Name of the store where the payslip has been paid
+- name: store_zipcode
+  description: Zipcode/postcode of the store where the payslip has been paid
+- name: store_street_and_no
+  description: Street name and number of the store where the payslip has been paid
+- name: store_latitude
+  description: Store latitude where the payslip has been paid
+- name: store_longitude
+  description: Store longitude where the payslip has been paid
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

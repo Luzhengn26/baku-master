@@ -1,0 +1,168 @@
+name: Import_Mktg_MMM_S3_Mirror
+owner: marketing-analytics@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - mktg_mmm_s3_input_mirror
+description: Import delimiter separated files for mktg_mmm_s3_input_mirror table from objective platform s3 bucket
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-mktg-mmm-s3-input-mirror-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - ../csv_extracts_current_status.sql.jinja2
+        - create_mktg_mmm_s3_input_mirror_table.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: mktg_mmm_s3_input_mirror_raw
+        view_schema: etl_reporting_depr
+        view_name: mktg_mmm_s3_input_mirror
+        sortkeys: none
+        diststyle: ALL
+
+  extract-mktg-mmm-s3-input-mirror-table:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: objective_platform_mmm_live_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/data_upload/mktg_mmm_daily_\\d{4}-\\d{2}-\\d{2}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-mktg-mmm-s3-input-mirror-table:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-mktg-mmm-s3-input-mirror-table
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Mktg_MMM_S3_Mirror
+      source_job_name:
+        - extract-mktg-mmm-s3-input-mirror-table
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+        fields:
+          - market
+          - date
+          - channel
+          - platform
+          - product
+          - campaign_type
+          - campaign_name
+          - metric
+          - value
+      output:
+        compression: gzip
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        fields:
+          - market
+          - date
+          - channel
+          - platform
+          - product
+          - campaign_type
+          - campaign_name
+          - metric
+          - value
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-mktg-mmm-s3-input-mirror-table
+      - transform-mktg-mmm-s3-input-mirror-table
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: mktg_mmm_s3_input_mirror_raw
+      manifest_path: mktg_mmm_s3_input_mirror/Import_Mktg_MMM_S3_Mirror/import-to-redshift/manifest
+      source_pipeline_name: Import_Mktg_MMM_S3_Mirror
+      source_job_name: transform-mktg-mmm-s3-input-mirror-table
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - DATEFORMAT AS 'auto'
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - market
+        - date
+        - channel
+        - platform
+        - product
+        - campaign_type
+        - campaign_name
+        - metric
+        - value
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'
+        compression: GZIP
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-mktg-mmm-s3-input-mirror-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_mktg_mmm_s3_input_mirror_view.sql.jinja2

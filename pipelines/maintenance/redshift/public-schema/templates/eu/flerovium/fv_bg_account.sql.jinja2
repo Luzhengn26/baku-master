@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.fv_bg_account CASCADE;
+
+CREATE VIEW public.fv_bg_account  AS
+SELECT
+    fv.audit_rev_timestamp,
+    fv.audit_operation,
+
+    fv.bg_account_id,
+    fv.n26_account_id,
+    fv.created,
+    fv.updated,
+
+    fv.etl_updated
+FROM etl_reporting.flerovium_bg_account AS fv
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.fv_bg_account OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.fv_bg_account TO {{ reader }};
+{%- endfor %}

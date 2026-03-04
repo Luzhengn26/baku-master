@@ -1,0 +1,56 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date                             DATE,
+    site_id                          VARCHAR(256),
+    site                             VARCHAR(256),
+    advertiser_id                    VARCHAR(256),
+    advertiser                       VARCHAR(256),
+    campaign_id                      VARCHAR(256),
+    campaign                         VARCHAR(256),
+    campaign_start                   DATE,
+    campaign_end                     DATE,
+    placement_id                     VARCHAR(256),
+    placement                        VARCHAR(256),
+    ad_id                            VARCHAR(256),
+    ad                               VARCHAR(256),
+    creative_id                      VARCHAR(256),
+    creative                         VARCHAR(256),
+    creative_type                    VARCHAR(256),
+    dv360_partner_id                 VARCHAR(256),
+    dv360_partner                    VARCHAR(256),
+    dv360_advertiser_id              VARCHAR(256),
+    dv360_advertiser                 VARCHAR(256),
+    dv360_insertion_order_id         VARCHAR(256),
+    dv360_insertion_order            VARCHAR(256),
+    dv360_line_item_id               VARCHAR(256),
+    dv360_line_item                  VARCHAR(256),
+    platform_type                    VARCHAR(256),
+    media_type                       VARCHAR(256),
+    dv360_cost                       NUMERIC(38, 19),
+    impressions                      INTEGER,
+    clicks                           INTEGER,
+    video_views                      INTEGER,
+    video_skips                      INTEGER,
+    video_completions                INTEGER,
+    video_first_quartile_completions INTEGER,
+    video_midpoints                  INTEGER,
+    video_third_quartile_completions INTEGER,
+    video_average_view_time          NUMERIC(38, 19),
+    batch_id                         VARCHAR(256),
+    etl_updated                      TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file                  VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

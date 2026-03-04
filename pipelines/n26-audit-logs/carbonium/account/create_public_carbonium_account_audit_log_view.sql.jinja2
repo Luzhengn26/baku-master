@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.carbonium_account_audit_log CASCADE;
+
+CREATE VIEW public.carbonium_account_audit_log AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    type,
+    legal_entity,
+    currency,
+    status,
+    created,
+    updated,
+    role,
+    closed_at,
+    opened_at,
+    profile_id,
+    product_id,
+    previous_states,
+    closure_type,
+    ledger_key,
+    is_internal,
+    technical_overdraft_account_id,
+    business_id,
+    parent_account_id,
+    etl_updated
+FROM etl_reporting.carbonium_account_audit_log
+WITH NO SCHEMA BINDING;
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.carbonium_account_audit_log
+ORDER BY 1 LIMIT 0;

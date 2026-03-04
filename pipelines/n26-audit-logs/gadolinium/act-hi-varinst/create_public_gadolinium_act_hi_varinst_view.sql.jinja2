@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS public.gadolinium_act_hi_varinst CASCADE;
+
+CREATE VIEW public.gadolinium_act_hi_varinst AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    created,
+    updated,
+    id,
+    name,
+    proc_inst_id,
+    long,
+    --text2_,
+    task_id_,
+    double_,
+    proc_def_key_,
+    proc_def_id_,
+    proc_inst_id_,
+    case_inst_id_,
+    execution_id_,
+    case_def_id_,
+    removal_time_,
+    tenant_id_,
+    id_,
+    root_proc_inst_id_,
+    act_inst_id_,
+    bytearray_id_,
+    create_time_,
+    state_,
+    rev_,
+    case_def_key_,
+    long_,
+    case_execution_id_,
+    var_type_,
+    --text_,
+    name_,
+    etl_updated
+FROM etl_reporting.gadolinium_act_hi_varinst
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gadolinium_act_hi_varinst OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gadolinium_act_hi_varinst TO {{ reader }};
+{%- endfor %}

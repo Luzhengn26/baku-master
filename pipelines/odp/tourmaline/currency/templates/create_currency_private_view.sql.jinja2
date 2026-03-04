@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS {{ private_schema }}.{{ view_name }} CASCADE;
+
+CREATE VIEW {{ private_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    country_code,
+    code,
+    name,
+    etl_batch_id,
+    etl_updated
+FROM {{ table_schema }}.{{ table_name }}
+WHERE
+    audit_operation != 'D'
+    AND audit_rev_timestamp > (
+        SELECT MAX(audit_rev_timestamp)
+        FROM {{ table_schema }}.{{ table_name }}_truncate
+    );

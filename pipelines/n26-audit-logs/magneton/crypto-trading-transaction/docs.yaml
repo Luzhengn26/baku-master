@@ -1,0 +1,66 @@
+name: magneton_crypto_trading_transaction
+description: This table has all crypto transactions done by crypto users. It uses
+  the column `crypto_user_account_id` to relate with rows in table `magneton_crypto_trading_transaction`.
+  > Check [state diagram](https://github.com/n26/magneton/blob/master/docs/service/crypto-transactions-explained.md)
+  for more details. > Make sure to filter by `transaction_status` = `CHARGED` to get
+  the successfully completed transactions.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key of the table
+- name: crypto_user_account_id
+  description: Crypto user account id. Primary key of table magneton_crypto_user_account
+- name: offer_id
+  description: ''
+- name: transaction_status
+  description: Current status of the trading operation
+- name: transaction_type
+  description: buy | sell
+- name: currency
+  description: Unit of the fiat money. E.g EUR
+- name: fiat_amount
+  description: Amount of fiat money spent or received during buy or sell operation
+- name: asset_code
+  description: Short name of the crypto asset. E.g. BTC for Bitcoin, ETH for Ethereum
+- name: asset_price
+  description: '...'
+- name: asset_amount
+  description: Amount of crypto coin (asset) bought or sold during buy or sell operation
+- name: user_percentage_fee
+  description: Percentage of the fee included on the buy or sell operation
+- name: fee_amount
+  description: Amount of fiat money taken as fee for buy or sell operation
+- name: fee_settlement_amount
+  description: '...'
+- name: fee_transaction_id
+  description: '...'
+- name: transaction_created
+  description: ''
+- name: transaction_updated
+  description: ''
+- name: failure_notes
+  description: Details about cause of failed end status.
+- name: changed_by
+  description: A free text to fill when manually changed. E.g. opsUser, oncall-engineer,
+    a JIRA ticket, etc.
+- name: created
+  description: Timestamp the row was created in the database
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: settled
+  description: ''
+- name: origin_type
+  description: This column still needs a description
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

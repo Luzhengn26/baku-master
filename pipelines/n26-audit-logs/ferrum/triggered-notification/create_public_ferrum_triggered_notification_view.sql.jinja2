@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.ferrum_triggered_notification CASCADE;
+
+CREATE VIEW public.ferrum_triggered_notification AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    charge_id,
+    trigger_type,
+    charge_due_date,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.ferrum_triggered_notification
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ferrum_triggered_notification OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ferrum_triggered_notification TO {{ reader }};
+{%- endfor %}

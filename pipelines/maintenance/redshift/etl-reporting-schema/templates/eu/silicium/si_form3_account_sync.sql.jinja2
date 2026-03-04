@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.si_form3_account_sync CASCADE;
+
+CREATE VIEW etl_reporting.si_form3_account_sync  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.n26_account_id,
+    si.created::TIMESTAMP WITHOUT TIME ZONE,
+    si.updated::TIMESTAMP WITHOUT TIME ZONE,
+    si.form3_account_id::VARCHAR(64),
+    si.iban::VARCHAR(256),
+    si.sync_status::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_form3_account_sync AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.si_form3_account_sync OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.si_form3_account_sync TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    nr_lnng                      BIGINT,
+    per_bkng                     TIMESTAMP WITHOUT TIME ZONE,
+    sldo_achtrstnd               DECIMAL(19, 4),
+    sm_bte_achtrstnd             DECIMAL(19, 4),
+    wrde_aantl_mnd_achtr         DECIMAL(26, 16),
+    ind_brfstp_achtrstnd         VARCHAR(2),
+    wrde_aantl_mnd_achtr_bsl     DECIMAL(26, 16),
+    batch_id                     VARCHAR(256) NOT NULL,
+    etl_updated                  TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file              VARCHAR(256)
+)
+DISTSTYLE AUTO
+SORTKEY (etl_updated);
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

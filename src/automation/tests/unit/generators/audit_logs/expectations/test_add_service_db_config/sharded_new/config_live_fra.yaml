@@ -1,0 +1,52 @@
+services:
+  fakedb_db:
+    type: db
+    host: fakedb-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: fakedb
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: FAKEDB_DB_USER
+        password_key: FAKEDB_DB_PASSWORD
+
+  shardeddb_db_shard_0:
+    type: db
+    host: shardeddb0001-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: shardeddb00
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDEDDB_DB_USER
+        password_key: SHARDEDDB_DB_PASSWORD
+  shardeddb_db_shard_1:
+    type: db
+    host: shardeddb0001-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: shardeddb01
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDEDDB_DB_USER
+        password_key: SHARDEDDB_DB_PASSWORD
+  shardeddb_db_shard_2:
+    type: db
+    host: shardeddb0203-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: shardeddb02
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDEDDB_DB_USER
+        password_key: SHARDEDDB_DB_PASSWORD
+  shardeddb_db_shard_3:
+    type: db
+    host: shardeddb0203-{environment}-{region}-rds.{domain}
+    port: 5432
+    dbname: shardeddb03
+    driver: PostgreSQL
+    secret:
+      keys_mapping:
+        user_key: SHARDEDDB_DB_USER
+        password_key: SHARDEDDB_DB_PASSWORD

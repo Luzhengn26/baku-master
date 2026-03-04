@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS etl_reporting.la_arrears_exception CASCADE;
+
+CREATE VIEW etl_reporting.la_arrears_exception  AS
+SELECT
+    la.audit_rev_timestamp,
+    la.audit_operation,
+
+    la.arrears_exception_id,
+    la.created,
+    la.updated,
+    la.user_id::VARCHAR(64),
+    cmd_user.user_created,
+    la.reason::VARCHAR(256),
+    la.active,
+
+    la.etl_updated
+FROM etl_reporting.lanthanum_arrears_exception AS la
+LEFT JOIN etl_reporting.cmd_users AS cmd_user
+    ON la.user_id = cmd_user.id
+
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.la_arrears_exception OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.la_arrears_exception TO {{ reader }};
+{%- endfor %}

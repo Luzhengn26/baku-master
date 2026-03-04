@@ -1,0 +1,15 @@
+INSERT INTO sys.svl_statementtext_hist
+SELECT DISTINCT
+    ss.userid,
+    ss.xid,
+    ss.pid,
+    ss.label,
+    ss.starttime,
+    ss.endtime,
+    ss.sequence,
+    ss.type,
+    ss.text
+FROM svl_statementtext AS ss
+LEFT JOIN sys.svl_statementtext_hist AS h
+    USING(xid, sequence, starttime)
+WHERE h.userid IS NULL;

@@ -1,0 +1,171 @@
+name: Silver_Alerts
+schedule: 27-59/30 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Silver
+description: Extract audit logs from Silver and filter data from the "alerts" table.
+  Panama_score may result in NaN, therefore we're manually changing the datatype in
+  the DDL to varchar
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 212Mi
+jobs:
+  create-table-20251014141044:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_silver_alerts_20251014141044_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: silver_alerts_20251014141044_audit_log
+        view_schema: etl_reporting
+        view_name: silver_alerts
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20251014141044:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Silver_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)alerts(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.scoring_id
+        - row_data.user_id
+        - row_data.hit_date
+        - row_data.scenario_name
+        - row_data.panama_score
+        - row_data.type
+        - row_data.is_user_in_control_group
+        - row_data.scenario_threshold
+        - row_data.disqualified_reason
+        - row_data.cooldown
+        - row_data.cooldown_siron
+        - row_data.cooldown_suc2
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251014141044:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251014141044
+    - transform-raw-to-csv-20251014141044
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: silver_alerts_20251014141044_audit_log
+      manifest_path: rdbms/Silver_Alerts/import-to-redshift-20251014141044/manifest
+      source_pipeline_name: Silver_Alerts
+      source_job_name: transform-raw-to-csv-20251014141044
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - scoring_id
+      - user_id
+      - hit_date
+      - scenario_name
+      - panama_score
+      - type
+      - is_user_in_control_group
+      - scenario_threshold
+      - disqualified_reason
+      - cooldown
+      - cooldown_siron
+      - cooldown_suc2
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20251014141044:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251014141044
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_silver_alerts_view.sql.jinja2

@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.gt_fee CASCADE;
+
+CREATE VIEW etl_reporting.gt_fee  AS
+SELECT
+    gt.audit_rev_timestamp,
+    gt.audit_operation,
+
+    gt.fee_id,
+    gt.name_key::VARCHAR(256),
+    gt.description_key::VARCHAR(256),
+    gt.booking_code::VARCHAR(256),
+    gt.created,
+    gt.updated,
+
+    gt.etl_updated
+FROM etl_reporting.gravitonium_fee AS gt
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.gt_fee OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.gt_fee TO {{ reader }};
+{%- endfor %}

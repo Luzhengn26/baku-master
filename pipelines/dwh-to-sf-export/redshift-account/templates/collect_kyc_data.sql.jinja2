@@ -1,0 +1,86 @@
+/*
+    KYC data queries
+*/
+
+INSERT INTO salesforce_exports.tmp_{{ table_name }} (
+    user_id,
+    kycType__pc,
+    kyc_initiated__pc,
+    kycCompletedDateTime__pc,
+    KYC_ID_Type__pc,
+    KYC_fail_reason__pc,
+    kyc_status__pc
+)
+
+WITH km_base AS (
+    SELECT
+        kp.provider,
+        kp.status,
+        kp.status_reason,
+        kp.initiated,
+        kp.completed,
+        sf_batch.user_id,
+        d.document_type,
+        row_number() OVER (PARTITION BY sf_batch.user_id ORDER BY kp.initiated DESC) AS rn
+    FROM salesforce_exports.tmp_{{ batch_table }} AS sf_batch
+    LEFT JOIN etl_reporting.kalium_processes AS kp ON sf_batch.user_id = kp.user_id AND kp.type = 'KYC'
+    LEFT JOIN etl_reporting.customer_kycdocument AS d ON d.kyc_process_id = kp.id
+),
+fourthline_base AS (
+    SELECT
+        sf_batch.user_id,
+        sm.status_code,
+        sm.description,
+        row_number() OVER (PARTITION BY sf_batch.user_id ORDER BY v.verification_started DESC) AS rn_sb
+    FROM salesforce_exports.tmp_{{ batch_table }} AS sf_batch
+    INNER JOIN etl_reporting.stibium_client AS c
+        ON sf_batch.user_id = c.user_id
+    INNER JOIN etl_reporting.stibium_verification AS v
+        ON c.id = v.client_id
+    INNER JOIN etl_reporting.stibium_safened_message AS sm
+        ON v.id = sm.verification_id
+),
+idnow_base AS (
+    SELECT
+        sf_batch.user_id,
+        ir.failed_reason,
+        ir.result,
+        row_number() OVER (PARTITION BY sf_batch.user_id ORDER BY ir.ts_started DESC) AS rn_id
+    FROM salesforce_exports.tmp_{{ batch_table }} AS sf_batch
+    INNER JOIN etl_reporting.idnow_videokycprocess AS vk
+        ON sf_batch.user_id = vk.user_id
+    LEFT JOIN etl_reporting.idnow_identity_request AS ir
+        ON vk.idnow_token = ir.token
+)
+
+SELECT
+    kb.user_id,
+    coalesce(kb.provider, '#N/A') AS kycType__pc,
+    coalesce(replace(date_trunc('second', kb.initiated)::TIMESTAMP::TEXT, ' ', 'T') || 'Z', '#N/A') AS kyc_initiated__pc,
+    CASE
+        WHEN kb.completed IS NULL THEN '#N/A'
+        ELSE replace(date_trunc('second', kb.completed)::TIMESTAMP::TEXT, ' ', 'T') || 'Z'
+    END AS kycCompletedDateTime__pc,
+    coalesce(CASE
+        WHEN kb.document_type ILIKE '%pass%' THEN 'PASSPORT'
+        WHEN kb.document_type ILIKE '%id%' OR kb.document_type ILIKE '%ausweis%' THEN 'IDCARD'
+        ELSE 'OTHER'
+    END, '#N/A') AS KYC_ID_Type__pc,
+    coalesce(CASE
+        WHEN kb.completed IS NOT NULL THEN '#N/A'
+        WHEN
+            kb.provider = 'IDNOW'
+            AND kb.initiated IS NOT NULL THEN left(coalesce(ib.failed_reason, ib.result), 45)
+        WHEN
+            kb.provider = 'SAFENED'
+            AND kb.initiated IS NOT NULL THEN left(fb.status_code::TEXT || ': ' || fb.description, 45)
+    END,
+    left(kb.status_reason, 45),
+    '#N/A') AS KYC_fail_reason__pc,
+    coalesce(kb.status, '#N/A') AS kyc_status__pc
+FROM km_base AS kb
+LEFT JOIN fourthline_base AS fb ON kb.user_id = fb.user_id AND fb.rn_sb = 1
+LEFT JOIN idnow_base AS ib ON kb.user_id = ib.user_id AND ib.rn_id = 1
+WHERE kb.rn = 1;
+
+ANALYZE salesforce_exports.tmp_{{ table_name }};

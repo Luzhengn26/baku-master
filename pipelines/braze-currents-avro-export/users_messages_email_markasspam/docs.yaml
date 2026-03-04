@@ -1,0 +1,56 @@
+name: braze_users_messages_email_markasspam
+description: "This event occurs when the end-user hits the \u201Cspam\u201D button\
+  \ on the email. Note that this does not represent the fact the email went into the\
+  \ spam folder as Braze does not track this."
+columns:
+- name: id
+  description: (required, string) Globally unique ID for this event
+- name: user_id
+  description: (required, string) Braze user ID of the user who performed this event
+- name: dispatch_id
+  description: (optional, string) ID of the dispatch this message belongs to
+- name: external_user_id
+  description: (optional, string) External ID of the user
+- name: time
+  description: (required, int) UNIX timestamp at which the event happened
+- name: timezone
+  description: (optional, string) Time zone of the user
+- name: campaign_id
+  description: (optional, string) API ID of the campaign this event belongs to
+- name: campaign_name
+  description: (optional, string) Name of the campaign
+- name: message_variation_id
+  description: (optional, string) API ID of the message variation this user received
+- name: message_variation_name
+  description: (optional, string) Name of the message variation
+- name: email_address
+  description: (required, string) Email address of the user
+- name: canvas_id
+  description: (optional, string) API ID of the Canvas this event belongs to
+- name: canvas_name
+  description: (optional, string) Name of the Canvas
+- name: canvas_variation_id
+  description: (optional, string) API ID of the Canvas variation this event belongs
+    to
+- name: canvas_variation_name
+  description: (optional, string) Name of the Canvas variation this user received
+- name: canvas_step_id
+  description: (optional, string) API ID of the Canvas step this event belongs to
+- name: canvas_step_name
+  description: (optional, string) Name of the Canvas step
+- name: send_id
+  description: (optional, string) Message send ID this message belongs to
+- name: user_agent
+  description: (optional, string) User agent on which the spam report occurred
+- name: ip_pool
+  description: (optional, string) IP pool from which the email send was made
+- name: esp
+  description: (optional, string) ESP related to the event (Sparkpost or Sendgrid)
+- name: from_domain
+  description: (optional, string) Sending domain for the email
+- name: app_group_id
+  description: (optional, string) API ID of the app group this user belongs to
+- name: batch_id
+  description: Unique ID of the batch processed by Baku to update the table
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

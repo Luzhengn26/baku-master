@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.neodymium_participant_audit_log CASCADE;
+
+CREATE VIEW public.neodymium_participant_audit_log AS
+SELECT
+    audit_event_id,
+    audit_rev_timestamp,
+    audit_tbl_schema,
+    audit_tbl_name,
+    audit_operation,
+
+    --id,
+    --address,
+    created,
+    updated,
+    type,
+    --name,
+    is_paying,
+    customer_id,
+    --birth_date,
+    --iban,
+    garnishment_id,
+    --address_id,
+    --garnishment_entity_type,
+    etl_updated
+FROM etl_reporting.neodymium_participant_audit_log
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.neodymium_participant_audit_log OWNER TO {{ default_owner }};

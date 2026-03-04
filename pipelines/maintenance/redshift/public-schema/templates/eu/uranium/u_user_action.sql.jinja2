@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.u_user_action CASCADE;
+
+CREATE VIEW public.u_user_action  AS
+SELECT
+    'WARNING! This table is deprecated! Please, switch your queries to public.uranium_useraction.' AS _WARNING,
+    id,
+    created,
+    updated,
+    user_id,
+    user_created,
+    action_id,
+    status,
+    rule_id
+FROM etl_reporting.u_user_action
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.u_user_action OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.u_user_action TO {{ reader }};
+{%- endfor %}

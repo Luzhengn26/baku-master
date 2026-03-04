@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public_depr.adrenaline_user_answer CASCADE;
+
+CREATE VIEW public_depr.adrenaline_user_answer AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    account_purpose,
+    income_source,
+    industry,
+    up_to_date,
+    created,
+    updated,
+    answered_on
+FROM etl_reporting_depr.adrenaline_user_answer
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public_depr.adrenaline_user_answer OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public_depr.adrenaline_user_answer TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,180 @@
+name: Zurich_Dbt_Log_Stats
+schedule: 15 * * * *
+owner: jesse.scherwitz@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Zurich
+description: Extract audit logs from Zurich and filter data from the "dbt_log_stats"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 540m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Zurich_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)dbt_log_stats(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.code
+        - row_data.execution
+        - row_data.execution_time
+        - row_data.stat_line
+        - row_data.error
+        - row_data.passed
+        - row_data.skipped
+        - row_data.total
+        - row_data.warn
+        - row_data.invocation_id
+        - row_data.log_level
+        - row_data.log_version
+        - row_data.msg
+        - row_data.pid
+        - row_data.thread_name
+        - row_data.log_ts
+        - row_data.log_type
+        - row_data.log_id
+        - row_data.updated
+        - row_data.created
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_zurich_dbt_log_stats_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: zurich_dbt_log_stats_audit_log
+        view_schema: etl_reporting
+        view_name: zurich_dbt_log_stats
+        source_primary_keys:
+        - invocation_id
+        - log_ts
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: invocation_id
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_zurich_dbt_log_stats_view.sql.jinja2
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table
+    - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: zurich_dbt_log_stats_audit_log
+      manifest_path: rdbms/Zurich_Dbt_Log_Stats/import-to-redshift/manifest
+      source_pipeline_name: Zurich_Dbt_Log_Stats
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - code
+      - execution
+      - execution_time
+      - stat_line
+      - error
+      - passed
+      - skipped
+      - total
+      - warn
+      - invocation_id
+      - log_level
+      - log_version
+      - msg
+      - pid
+      - thread_name
+      - log_ts
+      - log_type
+      - log_id
+      - updated
+      - created
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

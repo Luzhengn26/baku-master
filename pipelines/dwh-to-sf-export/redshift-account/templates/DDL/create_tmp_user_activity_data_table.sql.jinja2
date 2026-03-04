@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS salesforce_exports.tmp_{{ tmp_user_activity_data_table }} (
+    user_id                               TEXT NOT NULL,
+    LastTransaction__pc                   TEXT NOT NULL,
+    no_transactions_30days__pc            INTEGER NOT NULL,
+    amount_transactions_30days__pc        NUMERIC NOT NULL,
+    avg_balance_30days__pc                NUMERIC NOT NULL,
+    Activity_Status__pc                   TEXT NOT NULL,
+    First_Load__pc                        TEXT NOT NULL
+)
+DISTSTYLE ALL;
+
+ALTER TABLE salesforce_exports.tmp_{{ tmp_user_activity_data_table }} OWNER TO {{ default_owner }};

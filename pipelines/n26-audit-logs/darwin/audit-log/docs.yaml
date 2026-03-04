@@ -1,0 +1,38 @@
+name: darwin_audit_log
+description: This is the table that stores Einstein/Dash26 logs.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: The log entry ID, unique for each audit log entry
+- name: created
+  description: When the row was created
+- name: recorded_at
+  description: When the audit log event was recorded in the system
+- name: type
+  description: What event was recorded e.g. CustomerMeta_customerMetadata or AMLRequest_task
+- name: subject
+  description: The email of the person who performed the action
+- name: object
+  description: Records the object that was acted upon, such as a user ID or other
+    identifier. Can be used to join to other tables.
+- name: action
+  description: What action was performed by the subject
+- name: reason
+  description: Always null at time of writing, presumably reserved for future use
+- name: updated
+  description: When the row was last updated
+- name: source
+  description: A link to the source of the audit log entry
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

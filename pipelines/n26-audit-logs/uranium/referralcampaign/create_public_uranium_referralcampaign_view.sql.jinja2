@@ -1,0 +1,22 @@
+DROP VIEW IF EXISTS public.uranium_referral_campaign CASCADE;
+
+CREATE VIEW public.uranium_referral_campaign AS
+SELECT
+    id,
+    tnc_country,
+    referrer_reward_amount,
+    referee_reward_amount,
+    content_id,
+    valid_from,
+    valid_until,
+    campaign_type,
+    updated_at,
+    created_at,
+    updated,
+    created,
+    batch_id,
+    etl_updated
+FROM etl_reporting.uranium_referral_campaign
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.uranium_referral_campaign OWNER TO {{ default_owner }};

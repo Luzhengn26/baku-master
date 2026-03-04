@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.simendan_travel_purchase_order CASCADE;
+
+CREATE VIEW public.simendan_travel_purchase_order AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --user_id,
+    plan_id,
+    status,
+    order_type,
+    subscriber_id,
+    subscription_id,
+    product_offering_id,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.simendan_travel_purchase_order
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.simendan_travel_purchase_order OWNER TO {{ default_owner }};

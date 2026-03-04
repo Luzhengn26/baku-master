@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.flerovium_certification_status CASCADE;
+
+CREATE VIEW public.flerovium_certification_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    name,
+    created,
+    updated,
+
+    etl_updated
+FROM etl_reporting.flerovium_certification_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.flerovium_certification_status OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.flerovium_certification_status TO {{ reader }};
+{%- endfor %}

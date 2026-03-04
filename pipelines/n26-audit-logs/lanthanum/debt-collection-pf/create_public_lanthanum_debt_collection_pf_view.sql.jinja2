@@ -1,0 +1,65 @@
+DROP VIEW IF EXISTS public.lanthanum_debt_collection_pf CASCADE;
+
+CREATE VIEW public.lanthanum_debt_collection_pf AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    collection_id,
+    status,
+    merchant,
+    account_number,
+    account_type,
+    user_id,
+    card_order_date,
+    card_activation_date,
+    reason,
+    currency,
+    total_amount_due,
+    interest_rate,
+    contract_date_account,
+    contract_date_product,
+    arrears_start_date,
+    termination_date,
+    gender,
+    --last_name,
+    --first_name,
+    --birth_date,
+    --addr_street,
+    --addr_country,
+    --addr_zip,
+    --addr_city,
+    --mobile_phone_nr,
+    --email_address,
+    insolvency_status,
+    mobile_phone,
+    date_mobile,
+    subscription,
+    overdraft_fees,
+    cash26_fees,
+    ddr_fees,
+    express_card_reorder_fees,
+    fairuse_fees,
+    fxatm_fees,
+    n26_smart_fees,
+    n26_you_fees,
+    n26_metal_fees,
+    n26_business_smart_fees,
+    n26_business_you_fees,
+    n26_business_metal_fees,
+    flex_fees,
+    dunningnotifs_fees,
+    amount_overdraft_cancelled,
+    amount_miscellaneous,
+    created_at,
+    updated_at,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.lanthanum_debt_collection_pf
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lanthanum_debt_collection_pf OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lanthanum_debt_collection_pf TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,40 @@
+name: taxadiene_business_user_additional_information
+description: 'Table that contains additional business information for business users,
+  such as SIRET number, ATECO code, etc. As of May 2023, it will store the **SIRET
+  numbers** collected during the FR IBAN SIRET verification. For more details and
+  actual status, please see the corresponding Epic and Initiative: - FR IBAN SIRET
+  verification Epic: https://number26-jira.atlassian.net/browse/FCP-9161 - Taxadiene
+  initiative: https://number26-jira.atlassian.net/browse/FCP-9199'
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Timestamp that marks the beginning of the valid period.
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of audit operation of the row (e.g. I for Insert and U for Update).
+- name: id
+  description: Primary key for the table, UUID of the row
+- name: created
+  description: Timestamp when the row was created
+- name: updated
+  description: Timestamp when the row was updated
+- name: user_id
+  description: UUID of the N26 user
+- name: country
+  description: Country in which the user has this business info
+- name: info_key
+  description: Type of the business info, e.g. ATECO, SIRET, etc
+- name: info_value
+  description: Value of the business info, e.g. the actual SIRET number
+- name: upserted_at
+  description: Timestamp when the row was created or updated last time
+- name: latest_validation_status
+  description: The latest validation status of the business info
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

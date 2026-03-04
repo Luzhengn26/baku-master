@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.wolframium_deferred_job CASCADE;
+
+CREATE VIEW public.wolframium_deferred_job AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    status,
+    type,
+    --body,
+    attempt_count,
+    --user_id,
+    etl_updated
+FROM etl_reporting.wolframium_deferred_job
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wolframium_deferred_job OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.wolframium_deferred_job TO {{ reader }};
+{%- endfor %}

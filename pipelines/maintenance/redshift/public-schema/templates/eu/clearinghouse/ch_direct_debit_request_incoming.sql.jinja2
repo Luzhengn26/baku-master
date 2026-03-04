@@ -1,0 +1,37 @@
+DROP VIEW IF EXISTS public.ch_direct_debit_request_incoming CASCADE;
+
+CREATE VIEW public.ch_direct_debit_request_incoming AS
+SELECT
+    id,
+    amount * 100 AS amount_cents,
+    TIMESTAMP 'epoch' + created / 1000 * INTERVAL '1 second' AS created,
+    creditor_bic,
+    currency,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    instructing_agent,
+    external_local_instrument,
+    CAST(TIMESTAMP 'epoch' + settlement_date / 1000 * INTERVAL '1 second' AS DATE) AS settlement_date,
+    TIMESTAMP 'epoch' + submission_date_time / 1000 * INTERVAL '1 second' AS submission_date_time,
+    TIMESTAMP 'epoch' + cancelled / 1000 * INTERVAL '1 second' AS cancelled_date_time,
+    TIMESTAMP 'epoch' + collected / 1000 * INTERVAL '1 second' AS collected_date_time,
+    instruction_id,
+    mandate_id,
+    CAST(TIMESTAMP 'epoch' + mandate_signature_date / 1000 * INTERVAL '1 second' AS DATE) AS mandate_signature_date,
+    msg_id,
+    transaction_id,
+    sequence_type,
+    updated,
+    expected_submission_date_time,
+    bulk_id,
+    is_sent_to_dysprosium AS is_sent_to_neptunium,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_direct_debit_request_incoming
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ch_direct_debit_request_incoming OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ch_direct_debit_request_incoming TO {{ reader }};
+{%- endfor %}

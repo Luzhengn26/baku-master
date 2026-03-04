@@ -1,0 +1,33 @@
+DROP VIEW IF EXISTS public.ed_dataset_b;
+
+CREATE VIEW public.ed_dataset_b AS
+SELECT
+    -- b1,
+    -- b2,
+    -- b3,
+    -- b4,
+    -- b5,
+    -- b6,
+    -- b7,
+    -- b8,
+    -- b9,
+    -- b10,
+    -- b11,
+    -- b12,
+    -- b13,
+    -- b14,
+    -- b15,
+    etl_source_file,
+    etl_updated
+FROM {{ view_schema|default('etl_reporting', true) }}.ed_dataset_b
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ed_dataset_b OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ed_dataset_b TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.ed_dataset_b
+ORDER BY 1 LIMIT 0;

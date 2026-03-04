@@ -1,0 +1,23 @@
+name: mktg_gads_pmax_ad_data
+description: Data from Google Ads Performance Max report
+columns:
+- name: customer_id
+  description: ''
+- name: campaign_id
+  description: Google Ads Campaign ID
+- name: campaign_name
+  description: ''
+- name: day
+  description: date of the data from Google Ads
+- name: impressions
+  description: Amount of impressions.
+- name: clicks
+  description: Amount of clicks.
+- name: cost
+  description: Cost excluding VAT spent on Google.
+- name: conversions
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

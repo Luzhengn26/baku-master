@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS public.clearinghouse_credit_transfer_request_outgoing CASCADE;
+
+CREATE VIEW public.clearinghouse_credit_transfer_request_outgoing AS
+SELECT
+    id,
+    amount,
+    clearer_bic,
+    --created,
+    creditor_bic,
+    --creditor_iban,
+    --creditor_name,
+    currency,
+    debitor_bic,
+    --debitor_iban,
+    --debitor_name,
+    end_to_end_id,
+    file_cycle_number,
+    file_ref,
+    instructing_agent,
+    purpose_code,
+    --reference_text,
+    settlement_date,
+    submission_date_time,
+    instruction_id,
+    msg_id,
+    transaction_id,
+    updated,
+    expected_submission_date_time,
+    attempt,
+    bulk_id,
+    is_from_neptunium,
+    operation_id,
+    confirmation_date_time,
+    --debtor_country,
+    --debtor_address_line_1,
+    --debtor_address_line_2,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_credit_transfer_request_outgoing
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.clearinghouse_credit_transfer_request_outgoing OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.clearinghouse_credit_transfer_request_outgoing TO {{ reader }};
+{%- endfor %}

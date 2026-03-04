@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS sys_serverless.sys_query_text; -- noqa: disable=AM04
+
+CREATE VIEW sys_serverless.sys_query_text AS
+SELECT * FROM sys_bizops.sys_query_text
+UNION ALL
+SELECT * FROM sys_fincrime.sys_query_text
+UNION ALL
+SELECT * FROM sys_generic.sys_query_text
+UNION ALL
+SELECT * FROM sys_marketing.sys_query_text
+UNION ALL
+SELECT * FROM sys_product.sys_query_text
+UNION ALL
+SELECT * FROM sys_statsig.sys_query_text
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE sys_serverless.sys_query_text OWNER TO {{ default_owner }};

@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.ddb_transferwise_user CASCADE;
+
+CREATE VIEW etl_reporting.ddb_transferwise_user AS (
+    SELECT
+        ddb.etl_updated,
+        CASE
+            WHEN (ddb.eventname = 'REMOVE') THEN 1
+            ELSE 0
+        END AS removed,
+        ddb.user_id,
+        cmd_user.user_created::TIMESTAMP AS user_created,
+        TIMESTAMP 'epoch' + ddb.created_ts / 1000.0 * INTERVAL '1 second' AS created,
+        TIMESTAMP 'epoch' + ddb.updated_ts / 1000.0 * INTERVAL '1 second' AS updated,
+        ddb.account_type,
+        ddb.terms_accepted,
+        ddb.access_token,
+        ddb.refresh_token,
+        TIMESTAMP 'epoch' + ddb.expire_time / 1000.0 * INTERVAL '1 second' AS expire_time
+    FROM etl_reporting.n26_live_transferwise_user AS ddb
+    LEFT JOIN etl_reporting.cmd_users AS cmd_user
+        ON ddb.user_id = cmd_user.id
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ddb_transferwise_user OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ddb_transferwise_user TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,44 @@
+DROP VIEW IF EXISTS public.consumercredit_credit_draft CASCADE;
+
+CREATE VIEW public.consumercredit_credit_draft AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    loan_asked,
+    purpose_id,
+    offer_id,
+    repayment_day_of_month,
+    status,
+    --pdf_contract_url,
+    --pdf_contract_key,
+    loan_granted,
+    --rejected_reason,
+    --account_id,
+    created,
+    updated,
+    --created_at,
+    --updated_at,
+    cancelled_at,
+    completed_at,
+    disbursed_at,
+    rejected_at,
+    starting_payment_at,
+    --approved_at,
+    --contract_flow_id,
+    loan_id,
+    loan_max_limit,
+    etl_updated
+FROM etl_reporting.consumercredit_credit_draft
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.consumercredit_credit_draft OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.consumercredit_credit_draft TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.consumercredit_credit_draft
+ORDER BY 1 LIMIT 0;

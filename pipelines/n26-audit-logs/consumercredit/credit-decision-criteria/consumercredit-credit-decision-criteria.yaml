@@ -1,0 +1,157 @@
+name: Consumercredit_Credit_Decision_Criteria
+schedule: 6-59/30 * * * *
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Consumercredit
+description: Extract audit logs from Consumercredit and filter data from the "credit_decision_criteria"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 480m
+  memory: 237Mi
+jobs:
+  transform-raw-to-csv-20240507150000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Consumercredit_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)credit_decision_criteria(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.year_month
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.decision_id
+        - row_data.criteria
+        - row_data.check_passed
+        - row_data.raw_value
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20240507150000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_consumercredit_credit_decision_criteria_20240507150000_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: consumercredit_credit_decision_criteria_20240507150000_audit_log
+        view_schema: etl_reporting
+        view_name: consumercredit_credit_decision_criteria
+        source_primary_keys:
+        - year_month
+        - id
+        sortkeys:
+        - year_month
+        - audit_rev_timestamp
+        distkey: year_month
+  create-public-view-20240507150000:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20240507150000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_consumercredit_credit_decision_criteria_view.sql.jinja2
+  import-to-redshift-20240507150000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240507150000
+    - transform-raw-to-csv-20240507150000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: consumercredit_credit_decision_criteria_20240507150000_audit_log
+      manifest_path: rdbms/Consumercredit_Credit_Decision_Criteria/import-to-redshift-20240507150000/manifest
+      source_pipeline_name: Consumercredit_Credit_Decision_Criteria
+      source_job_name: transform-raw-to-csv-20240507150000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - year_month
+      - id
+      - created
+      - updated
+      - decision_id
+      - criteria
+      - check_passed
+      - raw_value
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

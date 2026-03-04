@@ -1,0 +1,179 @@
+name: Hafnium_Campaign
+schedule: 40 0 * * *
+owner: georg.ziniakov@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Hafnium
+description: Extract audit logs from Hafnium and filter data from the "campaign" table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 330m
+  memory: 213Mi
+jobs:
+  transform-raw-to-csv-20230126153030:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Hafnium_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)campaign(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.created_at
+        - row_data.name
+        - row_data.created_by
+        - row_data.template_id
+        - row_data.status
+        - row_data.file_id
+        - row_data.file_name
+        - row_data.row_count
+        - row_data.feedback_count
+        - row_data.errors_count
+        - row_data.error_report_file_id
+        - row_data.is_archived
+        - row_data.started_by
+        - row_data.started_at
+        - row_data.last_feedback_at
+        - row_data.completed_at
+        - row_data.updated_by
+        - row_data.updated_at
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  create-table-20230126153030:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_hafnium_campaign_20230126153030_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: hafnium_campaign_20230126153030_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: hafnium_campaign
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  import-to-redshift-20230126153030:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230126153030
+    - transform-raw-to-csv-20230126153030
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: hafnium_campaign_20230126153030_audit_log
+      manifest_path: rdbms/Hafnium_Campaign/import-to-redshift-20230126153030/manifest
+      source_pipeline_name: Hafnium_Campaign
+      source_job_name: transform-raw-to-csv-20230126153030
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - created_at
+      - name
+      - created_by
+      - template_id
+      - status
+      - file_id
+      - file_name
+      - row_count
+      - feedback_count
+      - errors_count
+      - error_report_file_id
+      - is_archived
+      - started_by
+      - started_at
+      - last_feedback_at
+      - completed_at
+      - updated_by
+      - updated_at
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20230126153030:
+    depends_on:
+    - create-table-20230126153030
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_hafnium_campaign_view.sql.jinja2
+      run_mode: on-change

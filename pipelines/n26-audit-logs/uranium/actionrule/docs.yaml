@@ -1,0 +1,33 @@
+name: uranium_actionrule
+description: This table connects coupon code rule_id and action_id.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: rule_id
+  description: Rule ID. If N26 must take action for the coupon codes (cashback, welcome
+    bonus, free premium account giveaway) then that campaign has this "rule ID". Each
+    rule ID has action ID that explains what N26 must do after users redeemed codes.
+- name: action_id
+  description: Action ID. If N26 must take action for the coupon codes (cashback,
+    welcome bonus, free premium account giveaway) then that campaign has "rule ID".
+    And each rule ID has action ID that explains what N26 must do after users redeemed
+    codes.
+- name: created
+  description: Timestamp the row was created in the database. Please mind, that this
+    is really only the database creation time, so not necessarily the timestamp you
+    are looking for.
+- name: updated
+  description: Timestamp of when the row was last updated. This timestamp is a unixtime
+    in milliseconds.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.magneton_dividend_virtual_cash_balance_decrease CASCADE;
+
+CREATE VIEW public.magneton_dividend_virtual_cash_balance_decrease AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    operation_id,
+    year_month,
+    created,
+    updated,
+    transaction_id,
+    created_at,
+    etl_updated
+FROM etl_reporting.magneton_dividend_virtual_cash_balance_decrease
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_dividend_virtual_cash_balance_decrease OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_dividend_virtual_cash_balance_decrease TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,2280 @@
+name: Salesforce_Back_Office_Ticket__C
+schedule: 2-59/15 * * * *
+tags:
+- Import
+- Salesforce
+description: Extract Salesforce "back_office_ticket__c" object.
+allow_parallel_pipelines: false
+default_active_state: true
+active_deadline_seconds: 14400
+regions:
+- fra
+resources:
+  cpu: 500m
+  memory: 1000Mi
+jobs:
+  extract-salesforce-table-20230417190000:
+    job_type: ExtractSalesforceTableJob
+    depends_on: []
+    source:
+      type: service
+      service_name: salesforce_v2
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_table_name: back_office_ticket__c
+        batch_size: 500000
+        fetch_column: SystemModstamp
+        source_latency_interval_seconds: 600
+        default_fetch_start: '2010-01-01T00:00:00+00:00'
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  create-table-20250310091039:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_salesforce_back_office_ticket__c_20250310091039_table.sql.jinja2
+      - ../salesforce_121_views.sql.jinja2
+      - ../salesforce_table_comments.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: salesforce_back_office_ticket__c_20250310091039
+        source_primary_keys:
+        - Id
+        fetch_column: SystemModstamp
+        view_name: salesforce_back_office_ticket__c
+        view_schema: etl_reporting
+        view_aliases:
+        - name: batch_id
+          alias: batch_id
+        - name: etl_updated
+          alias: etl_updated
+        - name: Id
+          alias: id
+        - name: OwnerId
+          alias: owner_id
+        - name: IsDeleted
+          alias: is_deleted
+        - name: Name
+          alias: name
+        - name: CurrencyIsoCode
+          alias: currency_iso_code
+        - name: RecordTypeId
+          alias: record_type_id
+        - name: CreatedDate
+          alias: created_date
+        - name: CreatedById
+          alias: created_by_id
+        - name: LastModifiedDate
+          alias: last_modified_date
+        - name: LastModifiedById
+          alias: last_modified_by_id
+        - name: SystemModstamp
+          alias: system_modstamp
+        - name: LastActivityDate
+          alias: last_activity_date
+        - name: LastViewedDate
+          alias: last_viewed_date
+        - name: LastReferencedDate
+          alias: last_referenced_date
+        - name: Case__c
+          alias: case_c
+        - name: Dash26_URL__c
+          alias: dash26_url_c
+        - name: Account_Number__c
+          alias: account_number_c
+        - name: Status__c
+          alias: status_c
+        - name: Customer_Name__c
+          alias: customer_name_c
+        - name: Refund_Requested__c
+          alias: refund_requested_c
+        - name: Fee_Consent__c
+          alias: fee_consent_c
+        - name: DateOfEvent__c
+          alias: date_of_event_c
+        - name: First_Response_DateTime__c
+          alias: first_response_date_time_c
+        - name: Resolution_DateTime__c
+          alias: resolution_date_time_c
+        - name: Requested_By__c
+          alias: requested_by_c
+        - name: Change_Type__c
+          alias: change_type_c
+        - name: Description__c
+          alias: description_c
+        - name: Post_Office_Date__c
+          alias: post_office_date_c
+        - name: Team__c
+          alias: team_c
+        - name: Chargeback_Type__c
+          alias: chargeback_type_c
+        - name: Authorized_AA_Date__c
+          alias: authorized_aa_date_c
+        - name: Repayment_Request__c
+          alias: repayment_request_c
+        - name: Created_DateTime__c
+          alias: created_date_time_c
+        - name: BO_First_Response_Status__c
+          alias: bo_first_response_status_c
+        - name: BO_Resolution_Status__c
+          alias: bo_resolution_status_c
+        - name: Pause_Start_DateTime__c
+          alias: pause_start_date_time_c
+        - name: Pause_Time_Hours__c
+          alias: pause_time_hours_c
+        - name: SYS_Pending_Start_DateTime__c
+          alias: sys_pending_start_date_time_c
+        - name: SYS_Pending_Time_Hours__c
+          alias: sys_pending_time_hours_c
+        - name: BO_Priority_Formula__c
+          alias: bo_priority_formula_c
+        - name: Transaction_Ids__c
+          alias: transaction_ids_c
+        - name: Created_By_Id__c
+          alias: created_by_id_c
+        - name: Total_Issue_Lifetime_Hours__c
+          alias: total_issue_lifetime_hours_c
+        - name: Resolution_Time_Hours__c
+          alias: resolution_time_hours_c
+        - name: Work_Time__c
+          alias: work_time_c
+        - name: First_Response_Time_Hours__c
+          alias: first_response_time_hours_c
+        - name: Subject__c
+          alias: subject_c
+        - name: AR_Response_Code__c
+          alias: ar_response_code_c
+        - name: Creditor_Id__c
+          alias: creditor_id_c
+        - name: Mandate_Reference__c
+          alias: mandate_reference_c
+        - name: Complaint_Reason__c
+          alias: complaint_reason_c
+        - name: Complaint_Sub_Reason__c
+          alias: complaint_sub_reason_c
+        - name: Complaint_Severity__c
+          alias: complaint_severity_c
+        - name: Related_Jira_Ticket__c
+          alias: related_jira_ticket_c
+        - name: Handed_to_Legal__c
+          alias: handed_to_legal_c
+        - name: AML_Cancellation_Status__c
+          alias: aml_cancellation_status_c
+        - name: Complaint_Result__c
+          alias: complaint_result_c
+        - name: Case_Owner_Id__c
+          alias: case_owner_id_c
+        - name: Record_Type_Name__c
+          alias: record_type_name_c
+        - name: Contact_Origin__c
+          alias: contact_origin_c
+        - name: Police_File_Number__c
+          alias: police_file_number_c
+        - name: Other_Banks_Involved__c
+          alias: other_banks_involved_c
+        - name: AML_Summary__c
+          alias: aml_summary_c
+        - name: Cause_of_Suspicion__c
+          alias: cause_of_suspicion_c
+        - name: AML_Components__c
+          alias: aml_components_c
+        - name: Resolution_Type__c
+          alias: resolution_type_c
+        - name: IBAN__c
+          alias: iban_c
+        - name: Amount__c
+          alias: amount_c
+        - name: Topic__c
+          alias: topic_c
+        - name: Credit_Reason__c
+          alias: credit_reason_c
+        - name: Revoked_Product__c
+          alias: revoked_product_c
+        - name: Payment_Reference__c
+          alias: payment_reference_c
+        - name: Proof_of_Payment_Reason__c
+          alias: proof_of_payment_reason_c
+        - name: Authorization_Date__c
+          alias: authorization_date_c
+        - name: Presentment_Date__c
+          alias: presentment_date_c
+        - name: Refund_Date__c
+          alias: refund_date_c
+        - name: Old_IBAN__c
+          alias: old_iban_c
+        - name: Confirmation_Type__c
+          alias: confirmation_type_c
+        - name: Justification__c
+          alias: justification_c
+        - name: Has_Balance__c
+          alias: has_balance_c
+        - name: Balance_Start_Date__c
+          alias: balance_start_date_c
+        - name: Balance_End_Date__c
+          alias: balance_end_date_c
+        - name: Responsibility__c
+          alias: responsibility_c
+        - name: Refund_Payout__c
+          alias: refund_payout_c
+        - name: Card_Blocked_Permanently__c
+          alias: card_blocked_permanently_c
+        - name: Chat_Only_Record_Type__c
+          alias: chat_only_record_type_c
+        - name: Created_By_Role__c
+          alias: created_by_role_c
+        - name: Ticket_Visibility__c
+          alias: ticket_visibility_c
+        - name: Contact__c
+          alias: contact_c
+        - name: Repayment_Reason__c
+          alias: repayment_reason_c
+        - name: Employment_Status__c
+          alias: employment_status_c
+        - name: Monthly_Income__c
+          alias: monthly_income_c
+        - name: Primary_Bank__c
+          alias: primary_bank_c
+        - name: Monthly_Payment__c
+          alias: monthly_payment_c
+        - name: Credit_Change_Type__c
+          alias: credit_change_type_c
+        - name: Language_Requested__c
+          alias: language_requested_c
+        - name: Misc_Type__c
+          alias: misc_type_c
+        - name: Is_Closed__c
+          alias: is_closed_c
+        - name: Complaint_Due_Date__c
+          alias: complaint_due_date_c
+        - name: Complaint_Priority_Formula__c
+          alias: complaint_priority_formula_c
+        - name: Card_Token__c
+          alias: card_token_c
+        - name: Flag_Reason__c
+          alias: flag_reason_c
+        - name: Safetyfirst_Reason__c
+          alias: safetyfirst_reason_c
+        - name: Confirmation_Received__c
+          alias: confirmation_received_c
+        - name: User_is_Creator__c
+          alias: user_is_creator_c
+        - name: Balance_Date__c
+          alias: balance_date_c
+        - name: Complaint_Description__c
+          alias: complaint_description_c
+        - name: Card_Reordered__c
+          alias: card_reordered_c
+        - name: Service_Level_Agreement__c
+          alias: service_level_agreement_c
+        - name: Complaint_Source__c
+          alias: complaint_source_c
+        - name: Claim_Reply_Email__c
+          alias: claim_reply_email_c
+        - name: N26Claim__c
+          alias: n26_claim_c
+        - name: Account__c
+          alias: account_c
+        - name: Third_Party_Letter__c
+          alias: third_party_letter_c
+        - name: AML_Record__c
+          alias: aml_record_c
+        - name: Created_By_Team__c
+          alias: created_by_team_c
+        - name: Assign_To__c
+          alias: assign_to_c
+        - name: Contact_Language__c
+          alias: contact_language_c
+        - name: Customer_Legal_Entity__c
+          alias: customer_legal_entity_c
+        - name: Einstein_Link__c
+          alias: einstein_link_c
+        - name: Adress__c
+          alias: adress_c
+        - name: AML_Cause_of_Suspicion__c
+          alias: aml_cause_of_suspicion_c
+        - name: AML_Misc_Type__c
+          alias: aml_misc_type_c
+        - name: ATO_Method__c
+          alias: ato_method_c
+        - name: ATO_Status__c
+          alias: ato_status_c
+        - name: ATO_confirmed__c
+          alias: ato_confirmed_c
+        - name: ATO_confirmed_reason__c
+          alias: ato_confirmed_reason_c
+        - name: Account_Holder__c
+          alias: account_holder_c
+        - name: Account_blocked__c
+          alias: account_blocked_c
+        - name: Actions_taken_by_AML__c
+          alias: actions_taken_by_aml_c
+        - name: Amount_Recovered__c
+          alias: amount_recovered_c
+        - name: Bank_Description__c
+          alias: bank_description_c
+        - name: Callback_Requested__c
+          alias: callback_requested_c
+        - name: Callback_on__c
+          alias: callback_on_c
+        - name: Component__c
+          alias: component_c
+        - name: Contact_Reason__c
+          alias: contact_reason_c
+        - name: Creation_Date__c
+          alias: creation_date_c
+        - name: Currency__c
+          alias: currency_c
+        - name: Customer_informaed_on_refund_decision__c
+          alias: customer_informaed_on_refund_decision_c
+        - name: DIM_PRL_Address__c
+          alias: dim_prl_address_c
+        - name: DT_Blocker_on_Account__c
+          alias: dt_blocker_on_account_c
+        - name: Date_KYC_Reset__c
+          alias: date_kyc_reset_c
+        - name: Date__c
+          alias: date_c
+        - name: Date_of_account_closure__c
+          alias: date_of_account_closure_c
+        - name: Document_Country__c
+          alias: document_country_c
+        - name: Document_Supported__c
+          alias: document_supported_c
+        - name: Document_Valid__c
+          alias: document_valid_c
+        - name: Email_changed_to__c
+          alias: email_changed_to_c
+        - name: Handed_to_Legal_test__c
+          alias: handed_to_legal_test_c
+        - name: Insurance_ID__c
+          alias: insurance_id_c
+        - name: KYC_Status__c
+          alias: kyc_status_c
+        - name: Kibana_Fraudster_Details__c
+          alias: kibana_fraudster_details_c
+        - name: Language__c
+          alias: language_c
+        - name: List_of_fraudulant_transactions__c
+          alias: list_of_fraudulant_transactions_c
+        - name: New_card_sent_to_confirmed_address__c
+          alias: new_card_sent_to_confirmed_address_c
+        - name: Next_Steps_Notes__c
+          alias: next_steps_notes_c
+        - name: Next_steps__c
+          alias: next_steps_c
+        - name: Notes__c
+          alias: notes_c
+        - name: Oldest_Unanswered__c
+          alias: oldest_unanswered_c
+        - name: Other__c
+          alias: other_c
+        - name: Outcome__c
+          alias: outcome_c
+        - name: Paid_Out_When__c
+          alias: paid_out_when_c
+        - name: Paid_Out__c
+          alias: paid_out_c
+        - name: Pairing_change_timestamp__c
+          alias: pairing_change_timestamp_c
+        - name: Payment_Suspension__c
+          alias: payment_suspension_c
+        - name: Payment_amount__c
+          alias: payment_amount_c
+        - name: Phone_number_changed_to__c
+          alias: phone_number_changed_to_c
+        - name: Phone_number_to_reach_customer__c
+          alias: phone_number_to_reach_customer_c
+        - name: Police_Report__c
+          alias: police_report_c#Police_Report__c
+        - name: Product__c
+          alias: product_c
+        - name: Reached__c
+          alias: reached_c
+        - name: Reason__c
+          alias: reason_c
+        - name: Reference_IBAN__c
+          alias: reference_iban_c
+        - name: Refund_Approved__c
+          alias: refund_approved_c
+        - name: Refund_to__c
+          alias: refund_to_c
+        - name: Takeover_timestamp__c
+          alias: takeover_timestamp_c
+        - name: Test_Field__c
+          alias: test_field_c
+        - name: Ticket_Detail__c
+          alias: ticket_detail_c
+        - name: Total_damage_for_customer__c
+          alias: total_damage_for_customer_c
+        - name: Transactions__c
+          alias: transactions_c
+        - name: User_ID__c
+          alias: user_id_c
+        - name: User_confirms_password_change__c
+          alias: user_confirms_password_change_c
+        - name: User_language_matches_Account_language__c
+          alias: user_language_matches_account_language_c
+        - name: What_did_the_customer_say__c
+          alias: what_did_the_customer_say_c
+        - name: Who_contacted_us__c
+          alias: who_contacted_us_c
+        - name: general_reason__c
+          alias: general_reason_c
+        - name: Channel_Source__c
+          alias: channel_source_c
+        - name: Complaint_Object__c
+          alias: complaint_object_c
+        - name: Complaint_Reason_Level_1__c
+          alias: complaint_reason_level_1_c
+        - name: Complaint_Reason_Level_2__c
+          alias: complaint_reason_level_2_c
+        - name: Cancellation_To_be_sent__c
+          alias: cancellation_to_be_sent_c
+        - name: ID_number_of_the_employee_handling_the_c__c
+          alias: id_number_of_the_employee_handling_the_c_c
+        - name: ID_number_of_the_employee_who_entered_th__c
+          alias: id_number_of_the_employee_who_entered_th_c
+        - name: JIRA_Ticket__c
+          alias: jira_ticket_c
+        - name: Membership_Account_Type__c
+          alias: membership_account_type_c
+        - name: Mobile_number__c
+          alias: mobile_number_c
+        - name: Number_of_complaints_Total__c
+          alias: number_of_complaints_total_c
+        - name: PSD_2_relevance__c
+          alias: psd_2_relevance_c
+        - name: Partner_ID__c
+          alias: partner_id_c
+        - name: Payout_option__c
+          alias: payout_option_c
+        - name: Personal_email_address_of_the_customer__c
+          alias: personal_email_address_of_the_customer_c
+        - name: Priority_Complaints__c
+          alias: priority_complaints_c
+        - name: Product_Cluster__c
+          alias: product_cluster_c
+        - name: Product_Partner__c
+          alias: product_partner_c
+        - name: Refund_Approval_date__c
+          alias: refund_approval_date_c
+        - name: Complaint_Reason_Level_0__c
+          alias: complaint_reason_level_0_c
+        - name: AlternativeIBAN__c
+          alias: alternative_iban_c
+        - name: Refund_booking_date__c
+          alias: refund_booking_date_c
+        - name: Refund_request_by_complainant__c
+          alias: refund_request_by_complainant_c
+        - name: ClientCategory__c
+          alias: client_category_c
+        - name: Responsibility_for_delay__c
+          alias: responsibility_for_delay_c
+        - name: Responsible_department__c
+          alias: responsible_department_c
+        - name: Result_type__c
+          alias: result_type_c
+        - name: Service_Product__c
+          alias: service_product_c
+        - name: Time_stamp_Complaint_entry_time__c
+          alias: time_stamp_complaint_entry_time_c
+        - name: CountryOfSender__c
+          alias: country_of_sender_c
+        - name: Time_stamp_Interim_reply__c
+          alias: time_stamp_interim_reply_c
+        - name: Time_stamp_Solution__c
+          alias: time_stamp_solution_c
+        - name: WpHG_relevance__c
+          alias: wp_hg_relevance_c
+        - name: Courtesy_Payout__c
+          alias: courtesy_payout_c
+        - name: Address__c
+          alias: address_c
+        - name: Customer_informed_of_refund_decision__c
+          alias: customer_informed_of_refund_decision_c
+        - name: Additional_Info__c
+          alias: additional_info_c
+        - name: Cancellation_Due_date__c
+          alias: cancellation_due_date_c
+        - name: Cancellation_Timeframe_Additional_Info__c
+          alias: cancellation_timeframe_additional_info_c
+        - name: Cancellation_Timeframe__c
+          alias: cancellation_timeframe_c
+        - name: Check_1_Answer_of_Customer__c
+          alias: check_1_answer_of_customer_c
+        - name: Check_2_Answer_of_Customer__c
+          alias: check_2_answer_of_customer_c
+        - name: Check_3_Answer_of_customer__c
+          alias: check_3_answer_of_customer_c
+        - name: Close_Monitoring_Timeframe__c
+          alias: close_monitoring_timeframe_c
+        - name: Close_Monitoring__c
+          alias: close_monitoring_c
+        - name: Coming_From__c
+          alias: coming_from_c
+        - name: Complaint_Acceptance__c
+          alias: complaint_acceptance_c
+        - name: Conclusion_box__c
+          alias: conclusion_box_c
+        - name: Contact_details__c
+          alias: contact_details_c
+        - name: Document_Type_Other__c
+          alias: document_type_other_c
+        - name: Document_Type__c
+          alias: document_type_c
+        - name: False_Positive__c
+          alias: false_positive_c
+        - name: Further_Details__c
+          alias: further_details_c
+        - name: HRC_Flag__c
+          alias: hrc_flag_c
+        - name: Payout_More_Information__c
+          alias: payout_more_information_c
+        - name: Payout_Option_Choice__c
+          alias: payout_option_choice_c
+        - name: Payout_Preapproved__c
+          alias: payout_preapproved_c
+        - name: Payout_allowed__c
+          alias: payout_allowed_c
+        - name: PeP__c
+          alias: pe_p_c
+        - name: Process_Tracking_Request_1__c
+          alias: process_tracking_request_1_c
+        - name: QA_completion_date__c
+          alias: qa_completion_date_c
+        - name: QA_details__c
+          alias: qa_details_c
+        - name: QA_performed_by_L1_L2_L3__c
+          alias: qa_performed_by_l1_l2_l3_c
+        - name: QA_performed_by__c
+          alias: qa_performed_by_c
+        - name: QA_rating__c
+          alias: qa_rating_c
+        - name: Quality_assurance__c
+          alias: quality_assurance_c
+        - name: RFI_Status__c
+          alias: rfi_status_c
+        - name: RFI__c
+          alias: rfi_c
+        - name: Refund_Approved_by__c
+          alias: refund_approved_by_c
+        - name: Refund_Booked_by__c
+          alias: refund_booked_by_c
+        - name: Reminder_1__c
+          alias: reminder_1_c
+        - name: Reminder_2__c
+          alias: reminder_2_c
+        - name: Rulebook_Applied__c
+          alias: rulebook_applied_c
+        - name: Rulebook_Rule_applied__c
+          alias: rulebook_rule_applied_c
+        - name: SAR_Text__c
+          alias: sar_text_c
+        - name: SAR__c
+          alias: sar_c
+        - name: SAR_country_of_filing__c
+          alias: sar_country_of_filing_c
+        - name: SAR_file_number__c
+          alias: sar_file_number_c
+        - name: Source_of_Origin__c
+          alias: source_of_origin_c
+        - name: Source_of_event__c
+          alias: source_of_event_c
+        - name: Transaction_Details_Number_of_Transact__c
+          alias: transaction_details_number_of_transact_c
+        - name: Transaction_Rules__c
+          alias: transaction_rules_c
+        - name: Transaction_Type__c
+          alias: transaction_type_c
+        - name: Transactions_Details__c
+          alias: transactions_details_c
+        - name: Urgency__c
+          alias: urgency_c
+        - name: AmountOwedByTheCustomer__c
+          alias: amount_owed_by_the_customer_c
+        - name: AmountOwedToTheCustomer__c
+          alias: amount_owed_to_the_customer_c
+        - name: AnswerRequestDateReceived__c
+          alias: answer_request_date_received_c
+        - name: BalanceOfAccount__c
+          alias: balance_of_account_c
+        - name: CancellationPriority__c
+          alias: cancellation_priority_c
+        - name: ClaimsReason__c
+          alias: claims_reason_c
+        - name: ClaimsSubreason__c
+          alias: claims_subreason_c
+        - name: OtherDepartments__c
+          alias: other_departments_c
+        - name: OutcomeText__c
+          alias: outcome_text_c
+        - name: SupportRequestCreationDate__c
+          alias: support_request_creation_date_c
+        - name: Support_Request_needed__c
+          alias: support_request_needed_c
+        - name: TypeOfRequest__c
+          alias: type_of_request_c
+        - name: AdditionalCifasInformation__c
+          alias: additional_cifas_information_c
+        - name: CifasID__c
+          alias: cifas_id_c
+        - name: IsCifasHit__c
+          alias: is_cifas_hit_c
+        - name: IsCifasReportRequired__c
+          alias: is_cifas_report_required_c
+        - name: RootCause__c
+          alias: root_cause_c
+        - name: Actions_Taken__c
+          alias: actions_taken_c
+        - name: CallbacApprovedByCustomer__c
+          alias: callbac_approved_by_customer_c
+        - name: CustomerRequest__c
+          alias: customer_request_c
+        - name: ECCCompanySite__c
+          alias: ecc_company_site_c
+        - name: EscalationReason__c
+          alias: escalation_reason_c
+        - name: Market__c
+          alias: market_c
+        - name: Reason_For_Delay__c
+          alias: reason_for_delay_c
+        - name: RelatedBOTicket__c
+          alias: related_bo_ticket_c
+        - name: Result__c
+          alias: result_c
+        - name: SecondLevelApproval__c
+          alias: second_level_approval_c
+        - name: TimeStampEscalationEntryTime__c
+          alias: time_stamp_escalation_entry_time_c
+        - name: Time_stamp_Duedate__c
+          alias: time_stamp_duedate_c
+        - name: AccCloseConfMethod__c
+          alias: acc_close_conf_method_c
+        - name: ReasonForRejection__c
+          alias: reason_for_rejection_c
+        - name: CountryTC__c
+          alias: country_tc_c
+        - name: CardExpDate__c
+          alias: card_exp_date_c
+        - name: CardNumber__c
+          alias: card_number_c
+        - name: CurrencyOfDispute__c
+          alias: currency_of_dispute_c
+        - name: Legal_Action__c
+          alias: legal_action_c
+        - name: AuthorisationCode__c
+          alias: authorisation_code_c
+        - name: Checked_And_Approved_By__c
+          alias: checked_and_approved_by_c
+        - name: Country_Of_Transaction__c
+          alias: country_of_transaction_c
+        - name: MerchantCategory__c
+          alias: merchant_category_c
+        - name: MerchantID__c
+          alias: merchant_id_c
+        - name: PTDate__c
+          alias: pt_date_c
+        - name: ReasonsForDelay__c
+          alias: reasons_for_delay_c
+        - name: Region_Of_Transaction__c
+          alias: region_of_transaction_c
+        - name: Responsibility_For_SWAT_Escalation__c
+          alias: responsibility_for_swat_escalation_c
+        - name: SourceOfTransaction__c
+          alias: source_of_transaction_c
+        - name: TxAmount__c
+          alias: tx_amount_c
+        - name: TypeOfFraud__c
+          alias: type_of_fraud_c
+        - name: AlternativeGDPRReason__c
+          alias: alternative_gdpr_reason_c
+        - name: GDPR_Article__c
+          alias: gdpr_article_c
+        - name: Complaint_Source_Level_1__c
+          alias: complaint_source_level_1_c
+        - name: Resubmission_Date__c
+          alias: resubmission_date_c
+        - name: DeadlineDateDefined__c
+          alias: deadline_date_defined_c
+        - name: MainCaseLanguage__c
+          alias: main_case_language_c
+        - name: Cancellation_Type_Email_Template__c
+          alias: cancellation_type_email_template_c
+        - name: CaseSubcategory__c
+          alias: case_subcategory_c
+        - name: DunningSubcategory__c
+          alias: dunning_subcategory_c
+        - name: AccBalanceDateOfDeath__c
+          alias: acc_balance_date_of_death_c
+        - name: BeneficiaryRole__c
+          alias: beneficiary_role_c
+        - name: DateOf1stInformation__c
+          alias: date_of1st_information_c
+        - name: DateOfDeath__c
+          alias: date_of_death_c
+        - name: DeathRegisterNumber__c
+          alias: death_register_number_c
+        - name: Escrow__c
+          alias: escrow_c
+        - name: InformationCause__c
+          alias: information_cause_c
+        - name: LegalEntity__c
+          alias: legal_entity_c
+        - name: MainContactAddress__c
+          alias: main_contact_address_c
+        - name: MainContactEmail__c
+          alias: main_contact_email_c
+        - name: MainContactName__c
+          alias: main_contact_name_c
+        - name: PensionClaims__c
+          alias: pension_claims_c
+        - name: PrimaryStatus__c
+          alias: primary_status_c
+        - name: TaxReporting__c
+          alias: tax_reporting_c
+        - name: Unbedenklichkeitsbescheinigung__c
+          alias: unbedenklichkeitsbescheinigung_c
+        - name: CustomerRights__c
+          alias: customer_rights_c
+        - name: DateOfAppointment__c
+          alias: date_of_appointment_c
+        - name: DateOfExpiration__c
+          alias: date_of_expiration_c
+        - name: FileNumber__c
+          alias: file_number_c
+        - name: GuardianAddress__c
+          alias: guardian_address_c
+        - name: GuardianEmailAddress__c
+          alias: guardian_email_address_c
+        - name: GuardianFaxNumber__c
+          alias: guardian_fax_number_c
+        - name: GuardianLegitimation__c
+          alias: guardian_legitimation_c
+        - name: GuardianName__c
+          alias: guardian_name_c
+        - name: GuardianPhoneNumber__c
+          alias: guardian_phone_number_c
+        - name: GuardianRights__c
+          alias: guardian_rights_c
+        - name: MembershipChangeType__c
+          alias: membership_change_type_c
+        - name: MembershipStartDate__c
+          alias: membership_start_date_c
+        - name: DisputeReason__c
+          alias: dispute_reason_c
+        - name: TransactionId__c
+          alias: transaction_id_c
+        - name: TransactionDispute__c
+          alias: transaction_dispute_c
+        - name: LocalIBANIdentifier__c
+          alias: local_iban_identifier_c
+        - name: Investigation_Reason__c
+          alias: investigation_reason_c
+        - name: ParentBackOfficeTicket__c
+          alias: parent_back_office_ticket_c
+        - name: LastEmailSent__c
+          alias: last_email_sent_c
+        - name: Snowball__c
+          alias: snowball_c
+        - name: Date_of_Seizure__c
+          alias: date_of_seizure_c
+        - name: Date_of_unseizure__c
+          alias: date_of_unseizure_c
+        - name: Type_of_Seizure__c
+          alias: type_of_seizure_c
+        - name: Other_Inquiries__c
+          alias: other_inquiries_c
+        - name: RFI_Case_Number__c
+          alias: rfi_case_number_c
+        - name: RFI_Due_Date_Time__c
+          alias: rfi_due_date_time_c
+        - name: RFI_Sent_Date_Time__c
+          alias: rfi_sent_date_time_c
+        - name: RFI_Type__c
+          alias: rfi_type_c
+        - name: New_Std_T_Cs_accepted_for_Downgrade__c
+          alias: new_std_t_cs_accepted_for_downgrade_c
+        - name: MLRO_Escalation__c
+          alias: mlro_escalation_c
+        - name: Account_and_Customer_Data__c
+          alias: account_and_customer_data_c
+        - name: Banking_Ops_Team__c
+          alias: banking_ops_team_c
+        - name: Card_Operations__c
+          alias: card_operations_c
+        - name: Claims__c
+          alias: claims_c
+        - name: Complaint_ReasonBOps__c
+          alias: complaint_reason_b_ops_c
+        - name: Complaint_SourceBOps__c
+          alias: complaint_source_b_ops_c
+        - name: CreditDunningCollections__c
+          alias: credit_dunning_collections_c
+        - name: Legal_Support_needed__c
+          alias: legal_support_needed_c
+        - name: OCC_Mail_Distribution__c
+          alias: occ_mail_distribution_c
+        - name: Payment_Operations__c
+          alias: payment_operations_c
+        - name: Recovery_of_funds__c
+          alias: recovery_of_funds_c
+        - name: Deadline__c
+          alias: deadline_c
+        - name: Legal_approval_name__c
+          alias: legal_approval_name_c
+        - name: Root_CauseBOps__c
+          alias: root_cause_b_ops_c
+        - name: Timestamp_Calculated_Due_Date__c
+          alias: timestamp_calculated_due_date_c
+        - name: Contact_First_Name__c
+          alias: contact_first_name_c
+        - name: Responsibility_For_Delay_2__c
+          alias: responsibility_for_delay_2_c
+        - name: Responsibility_For_Delay_3__c
+          alias: responsibility_for_delay_3_c
+        - name: Responsibility_for_Complaint_2__c
+          alias: responsibility_for_complaint_2_c
+        - name: Responsibility_for_Complaint_3__c
+          alias: responsibility_for_complaint_3_c
+        - name: Complaint_Language__c
+          alias: complaint_language_c
+        - name: Courtesy_Credit_Amount__c
+          alias: courtesy_credit_amount_c
+        - name: Incident_Tag__c
+          alias: incident_tag_c
+        - name: Responsibility_Complaint__c
+          alias: responsibility_complaint_c
+        - name: Damage__c
+          alias: damage_c
+        - name: Malicious_Device_Token__c
+          alias: malicious_device_token_c
+        - name: Method__c
+          alias: method_c
+        - name: Refund_Status__c
+          alias: refund_status_c
+        - name: Complaint_Inquiry__c
+          alias: complaint_inquiry_c
+        - name: Alternative_Account_holder_name__c
+          alias: alternative_account_holder_name_c
+        - name: Membership_product__c
+          alias: membership_product_c
+        - name: Reason_for_account_closure__c
+          alias: reason_for_account_closure_c
+        - name: Allianz_Loss_of_Insurance_sent_via_SI__c
+          alias: allianz_loss_of_insurance_sent_via_si_c
+        - name: Downgrade_Effective_Date__c
+          alias: downgrade_effective_date_c
+        - name: Reason_for_Downgrade__c
+          alias: reason_for_downgrade_c
+        - name: Escalation_Language__c
+          alias: escalation_language_c
+        - name: Standard_Waiting_List__c
+          alias: standard_waiting_list_c
+        - name: Issue_Start_Date__c
+          alias: issue_start_date_c
+        - name: Date_of_Malicious_Event__c
+          alias: date_of_malicious_event_c
+        - name: Ticket_Origin__c
+          alias: ticket_origin_c
+        - name: case_language__c
+          alias: case_language_c
+        - name: Former_Customer__c
+          alias: former_customer_c
+        - name: Complaint_Maturity__c
+          alias: complaint_maturity_c
+        - name: Case_Complexity__c
+          alias: case_complexity_c
+        - name: Is_Approved__c
+          alias: is_approved_c
+        - name: Pending_Approval__c
+          alias: pending_approval_c
+        - name: Dispute_Rejected_Reason__c
+          alias: dispute_rejected_reason_c
+        - name: MPTS_Chargeback_Rights__c
+          alias: mpts_chargeback_rights_c
+        - name: PoliceReport__c
+          alias: police_report_c#PoliceReport__c
+        - name: Rejection_Review_Status__c
+          alias: rejection_review_status_c
+        - name: Review_Completion_Date__c
+          alias: review_completion_date_c
+        - name: Review_Requested_Date__c
+          alias: review_requested_date_c
+        - name: Reviewer__c
+          alias: reviewer_c
+        - name: Reviewer_s_Comment__c
+          alias: reviewer_s_comment_c
+        - name: Sworn_Declaration__c
+          alias: sworn_declaration_c
+        - name: Number_of_Disputed_Tx__c
+          alias: number_of_disputed_tx_c
+        - name: Complaint_Symptom__c
+          alias: complaint_symptom_c
+        - name: Evaluator_Opinion__c
+          alias: evaluator_opinion_c
+        - name: Product_Banking_Services__c
+          alias: product_banking_services_c
+        - name: Recommendation_followed_by_N26__c
+          alias: recommendation_followed_by_n26_c
+        - name: Market_Complaint_Subject__c
+          alias: market_complaint_subject_c
+        - name: AFCO_Input__c
+          alias: afco_input_c
+        - name: AFC_Deadline__c
+          alias: afc_deadline_c
+        - name: Access_to_Paired_Device_or_Phone_Number__c
+          alias: access_to_paired_device_or_phone_number_c
+        - name: CardholderName__c
+          alias: cardholder_name_c
+        - name: Change_of_Nationality__c
+          alias: change_of_nationality_c
+        - name: Contact_Address_Line1__c
+          alias: contact_address_line1_c
+        - name: Contact_Address_Line2__c
+          alias: contact_address_line2_c
+        - name: Credit_Change_Type_Sub_topics__c
+          alias: credit_change_type_sub_topics_c
+        - name: CustomerAffidavit__c
+          alias: customer_affidavit_c
+        - name: Data_to_Updae__c
+          alias: data_to_updae_c
+        - name: Data_to_Update__c
+          alias: data_to_update_c
+        - name: Date_for_scheduled_reset__c
+          alias: date_for_scheduled_reset_c
+        - name: DisputeDescription__c
+          alias: dispute_description_c
+        - name: DocumentSyncTimestamp__c
+          alias: document_sync_timestamp_c
+        - name: Embargo__c
+          alias: embargo_c
+        - name: Fcst_Authentication_Completed__c
+          alias: fcst_authentication_completed_c
+        - name: HRC_Tag_ATO_BO_ticket_Number__c
+          alias: hrc_tag_ato_bo_ticket_number_c
+        - name: HRC_Tag_or_Open_ATO_Ticket__c
+          alias: hrc_tag_or_open_ato_ticket_c
+        - name: IBAN_Of_Customer__c
+          alias: iban_of_customer_c
+        - name: ID_Received__c
+          alias: id_received_c
+        - name: ID_in_Good_Condition__c
+          alias: id_in_good_condition_c
+        - name: ID_shared_on__c
+          alias: id_shared_on_c
+        - name: KYCO_Process__c
+          alias: kyco_process_c
+        - name: KYC_Reset_Agreed__c
+          alias: kyc_reset_agreed_c
+        - name: MaskedPAN__c
+          alias: masked_pan_c
+        - name: New_ID_Other__c
+          alias: new_id_other_c
+        - name: New_ID__c
+          alias: new_id_c
+        - name: New_ID_since_KYC__c
+          alias: new_id_since_kyc_c
+        - name: New_Nationality__c
+          alias: new_nationality_c
+        - name: No_AFC_involvement__c
+          alias: no_afc_involvement_c
+        - name: OS_App_Version__c
+          alias: os_app_version_c
+        - name: Payout_Type__c
+          alias: payout_type_c
+        - name: RPA_Evaluee_Required__c
+          alias: rpa_evaluee_required_c
+        - name: RecordTypeDeveloperName__c
+          alias: record_type_developer_name_c
+        - name: Reset_Scheduled__c
+          alias: reset_scheduled_c
+        - name: Status_Update_TimeStamp__c
+          alias: status_update_time_stamp_c
+        - name: TPV__c
+          alias: tpv_c
+        - name: Valid_ID__c
+          alias: valid_id_c
+        - name: Writen_Consent_Received__c
+          alias: writen_consent_received_c
+        - name: contactBranchName__c
+          alias: contact_branch_name_c
+        - name: Account_Type__c
+          alias: account_type_c
+        - name: Affected_Transaction_IDs_DTs__c
+          alias: affected_transaction_i_ds_d_ts_c
+        - name: Affected_Transaction_IDs_FTs__c
+          alias: affected_transaction_i_ds_f_ts_c
+        - name: Affected_Transaction_IDs_PTs__c
+          alias: affected_transaction_i_ds_p_ts_c
+        - name: Alternative_IBAN_collected_by_CS__c
+          alias: alternative_iban_collected_by_cs_c
+        - name: ApprovedDisputes__c
+          alias: approved_disputes_c
+        - name: Bank_Loss__c
+          alias: bank_loss_c
+        - name: Beneficiary_Name__c
+          alias: beneficiary_name_c
+        - name: DateofRequest__c
+          alias: dateof_request_c
+        - name: Debitor_IBAN__c
+          alias: debitor_iban_c
+        - name: Debitor_Name__c
+          alias: debitor_name_c
+        - name: Detection_Date__c
+          alias: detection_date_c
+        - name: DisputedAmountRollUpSum__c
+          alias: disputed_amount_roll_up_sum_c
+        - name: Explanation__c
+          alias: explanation_c
+        - name: Flag__c
+          alias: flag_c
+        - name: FraudulentDisputes__c
+          alias: fraudulent_disputes_c
+        - name: Internal_Credit_Account__c
+          alias: internal_credit_account_c
+        - name: Internal_Debit_Account__c
+          alias: internal_debit_account_c
+        - name: LastOwnedBy__c
+          alias: last_owned_by_c
+        - name: Loss_EUR__c
+          alias: loss_eur_c
+        - name: MFA__c
+          alias: mfa_c
+        - name: Main_Underlying_Cause__c
+          alias: main_underlying_cause_c
+        - name: Organisational_process__c
+          alias: organisational_process_c
+        - name: Related_to_a_new_product_process_NPP__c
+          alias: related_to_a_new_product_process_npp_c
+        - name: Risk_type__c
+          alias: risk_type_c
+        - name: StaleTicketRuleApplied__c
+          alias: stale_ticket_rule_applied_c
+        - name: Time_of_Malicious_Event__c
+          alias: time_of_malicious_event_c
+        - name: TxAmountRollUpSum__c
+          alias: tx_amount_roll_up_sum_c
+        - name: UnApprovedDisputes__c
+          alias: un_approved_disputes_c
+        - name: Is_Backfilled_to_Case__c
+          alias: is_backfilled_to_case_c
+        - name: Security_Incident__c
+          alias: security_incident_c
+        - name: ATO_mule_account__c
+          alias: ato_mule_account_c
+        - name: Customer_1__c
+          alias: customer_1_c
+        - name: Customer_2__c
+          alias: customer_2_c
+        - name: Dash_Account_Link__c
+          alias: dash_account_link_c
+        - name: Desired_Outcome__c
+          alias: desired_outcome_c
+        - name: Details_If_Scam_Type_is_Other__c
+          alias: details_if_scam_type_is_other_c
+        - name: Handed_to_Legal_test__c
+          alias: handed_to_legal_test_c#Handed_to_Legal_test__c
+        - name: Investigation_Notes__c
+          alias: investigation_notes_c
+        - name: Is_Backfilled_to_Case__c
+          alias: is_backfilled_to_case_c#Is_Backfilled_to_Case__c
+        - name: Level__c
+          alias: level_c
+        - name: N26_Account__c
+          alias: n26_account_c
+        - name: N26_impersonation__c
+          alias: n26_impersonation_c
+        - name: OwnedByMe__c
+          alias: owned_by_me_c
+        - name: OwnedByQueue__c
+          alias: owned_by_queue_c
+        - name: Phishing_link_reported__c
+          alias: phishing_link_reported_c
+        - name: Problem_Description__c
+          alias: problem_description_c
+        - name: Scam_type__c
+          alias: scam_type_c
+        - name: StaleTicketRuleDateTime__c
+          alias: stale_ticket_rule_date_time_c
+        - name: TAS_Portal_Ticket__c
+          alias: tas_portal_ticket_c
+        - name: TDRuleOutcomeCountManualReview__c
+          alias: td_rule_outcome_count_manual_review_c
+        - name: Test_Field__c
+          alias: test_field_c#Test_Field__c
+        - name: Ticket_Detail__c
+          alias: ticket_detail_c#Ticket_Detail__c
+        sortkeys:
+        - id
+        distkey: id
+        table_name_suffixes:
+        - landing
+        - history
+        - current
+  transform-raw-to-csv-20250310091039:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-salesforce-table-20230417190000
+    source:
+      service_name: baku_s3_streams
+      type: service
+    destination:
+      service_name: baku_s3_streams
+      type: service
+    params:
+      source_pipeline_name: Salesforce_Back_Office_Ticket__C
+      source_job_name:
+      - extract-salesforce-table-20230417190000
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - row_data
+        - batch_id
+      output:
+        header: true
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        compression: gzip
+        fields:
+        - row_data.Id
+        - row_data.OwnerId
+        - row_data.IsDeleted
+        - row_data.Name
+        - row_data.CurrencyIsoCode
+        - row_data.RecordTypeId
+        - row_data.CreatedDate
+        - row_data.CreatedById
+        - row_data.LastModifiedDate
+        - row_data.LastModifiedById
+        - row_data.SystemModstamp
+        - row_data.LastActivityDate
+        - row_data.LastViewedDate
+        - row_data.LastReferencedDate
+        - row_data.Case__c
+        - row_data.Dash26_URL__c
+        - row_data.Account_Number__c
+        - row_data.Status__c
+        - row_data.Customer_Name__c
+        - row_data.Refund_Requested__c
+        - row_data.Fee_Consent__c
+        - row_data.DateOfEvent__c
+        - row_data.First_Response_DateTime__c
+        - row_data.Resolution_DateTime__c
+        - row_data.Requested_By__c
+        - row_data.Change_Type__c
+        - row_data.Description__c
+        - row_data.Post_Office_Date__c
+        - row_data.Team__c
+        - row_data.Chargeback_Type__c
+        - row_data.Authorized_AA_Date__c
+        - row_data.Repayment_Request__c
+        - row_data.Created_DateTime__c
+        - row_data.BO_First_Response_Status__c
+        - row_data.BO_Resolution_Status__c
+        - row_data.Pause_Start_DateTime__c
+        - row_data.Pause_Time_Hours__c
+        - row_data.SYS_Pending_Start_DateTime__c
+        - row_data.SYS_Pending_Time_Hours__c
+        - row_data.BO_Priority_Formula__c
+        - row_data.Transaction_Ids__c
+        - row_data.Created_By_Id__c
+        - row_data.Total_Issue_Lifetime_Hours__c
+        - row_data.Resolution_Time_Hours__c
+        - row_data.Work_Time__c
+        - row_data.First_Response_Time_Hours__c
+        - row_data.Subject__c
+        - row_data.AR_Response_Code__c
+        - row_data.Creditor_Id__c
+        - row_data.Mandate_Reference__c
+        - row_data.Complaint_Reason__c
+        - row_data.Complaint_Sub_Reason__c
+        - row_data.Complaint_Severity__c
+        - row_data.Related_Jira_Ticket__c
+        - row_data.Handed_to_Legal__c
+        - row_data.AML_Cancellation_Status__c
+        - row_data.Complaint_Result__c
+        - row_data.Case_Owner_Id__c
+        - row_data.Record_Type_Name__c
+        - row_data.Contact_Origin__c
+        - row_data.Police_File_Number__c
+        - row_data.Other_Banks_Involved__c
+        - row_data.AML_Summary__c
+        - row_data.Cause_of_Suspicion__c
+        - row_data.AML_Components__c
+        - row_data.Resolution_Type__c
+        - row_data.IBAN__c
+        - row_data.Amount__c
+        - row_data.Topic__c
+        - row_data.Credit_Reason__c
+        - row_data.Revoked_Product__c
+        - row_data.Payment_Reference__c
+        - row_data.Proof_of_Payment_Reason__c
+        - row_data.Authorization_Date__c
+        - row_data.Presentment_Date__c
+        - row_data.Refund_Date__c
+        - row_data.Old_IBAN__c
+        - row_data.Confirmation_Type__c
+        - row_data.Justification__c
+        - row_data.Has_Balance__c
+        - row_data.Balance_Start_Date__c
+        - row_data.Balance_End_Date__c
+        - row_data.Responsibility__c
+        - row_data.Refund_Payout__c
+        - row_data.Card_Blocked_Permanently__c
+        - row_data.Chat_Only_Record_Type__c
+        - row_data.Created_By_Role__c
+        - row_data.Ticket_Visibility__c
+        - row_data.Contact__c
+        - row_data.Repayment_Reason__c
+        - row_data.Employment_Status__c
+        - row_data.Monthly_Income__c
+        - row_data.Primary_Bank__c
+        - row_data.Monthly_Payment__c
+        - row_data.Credit_Change_Type__c
+        - row_data.Language_Requested__c
+        - row_data.Misc_Type__c
+        - row_data.Is_Closed__c
+        - row_data.Complaint_Due_Date__c
+        - row_data.Complaint_Priority_Formula__c
+        - row_data.Card_Token__c
+        - row_data.Flag_Reason__c
+        - row_data.Safetyfirst_Reason__c
+        - row_data.Confirmation_Received__c
+        - row_data.User_is_Creator__c
+        - row_data.Balance_Date__c
+        - row_data.Complaint_Description__c
+        - row_data.Card_Reordered__c
+        - row_data.Service_Level_Agreement__c
+        - row_data.Complaint_Source__c
+        - row_data.Claim_Reply_Email__c
+        - row_data.N26Claim__c
+        - row_data.Account__c
+        - row_data.Third_Party_Letter__c
+        - row_data.AML_Record__c
+        - row_data.Created_By_Team__c
+        - row_data.Assign_To__c
+        - row_data.Contact_Language__c
+        - row_data.Customer_Legal_Entity__c
+        - row_data.Einstein_Link__c
+        - row_data.Adress__c
+        - row_data.AML_Cause_of_Suspicion__c
+        - row_data.AML_Misc_Type__c
+        - row_data.ATO_Method__c
+        - row_data.ATO_Status__c
+        - row_data.ATO_confirmed__c
+        - row_data.ATO_confirmed_reason__c
+        - row_data.Account_Holder__c
+        - row_data.Account_blocked__c
+        - row_data.Actions_taken_by_AML__c
+        - row_data.Amount_Recovered__c
+        - row_data.Bank_Description__c
+        - row_data.Callback_Requested__c
+        - row_data.Callback_on__c
+        - row_data.Component__c
+        - row_data.Contact_Reason__c
+        - row_data.Creation_Date__c
+        - row_data.Currency__c
+        - row_data.Customer_informaed_on_refund_decision__c
+        - row_data.DIM_PRL_Address__c
+        - row_data.DT_Blocker_on_Account__c
+        - row_data.Date_KYC_Reset__c
+        - row_data.Date__c
+        - row_data.Date_of_account_closure__c
+        - row_data.Document_Country__c
+        - row_data.Document_Supported__c
+        - row_data.Document_Valid__c
+        - row_data.Email_changed_to__c
+        - row_data.Handed_to_Legal_test__c
+        - row_data.N26_impersonation__c
+        - row_data.Insurance_ID__c
+        - row_data.KYC_Status__c
+        - row_data.Kibana_Fraudster_Details__c
+        - row_data.Language__c
+        - row_data.List_of_fraudulant_transactions__c
+        - row_data.New_card_sent_to_confirmed_address__c
+        - row_data.Next_Steps_Notes__c
+        - row_data.Next_steps__c
+        - row_data.Notes__c
+        - row_data.Oldest_Unanswered__c
+        - row_data.Other__c
+        - row_data.Outcome__c
+        - row_data.Paid_Out_When__c
+        - row_data.Paid_Out__c
+        - row_data.Pairing_change_timestamp__c
+        - row_data.Payment_Suspension__c
+        - row_data.Payment_amount__c
+        - row_data.Phone_number_changed_to__c
+        - row_data.Phone_number_to_reach_customer__c
+        - row_data.Police_Report__c
+        - row_data.Product__c
+        - row_data.Desired_Outcome__c
+        - row_data.Reached__c
+        - row_data.Reason__c
+        - row_data.Reference_IBAN__c
+        - row_data.Refund_Approved__c
+        - row_data.Refund_to__c
+        - row_data.Takeover_timestamp__c
+        - row_data.Test_Field__c
+        - row_data.Ticket_Detail__c
+        - row_data.Phishing_link_reported__c
+        - row_data.Scam_type__c
+        - row_data.Total_damage_for_customer__c
+        - row_data.Transactions__c
+        - row_data.User_ID__c
+        - row_data.User_confirms_password_change__c
+        - row_data.User_language_matches_Account_language__c
+        - row_data.What_did_the_customer_say__c
+        - row_data.Who_contacted_us__c
+        - row_data.general_reason__c
+        - row_data.Channel_Source__c
+        - row_data.Complaint_Object__c
+        - row_data.Complaint_Reason_Level_1__c
+        - row_data.Complaint_Reason_Level_2__c
+        - row_data.Cancellation_To_be_sent__c
+        - row_data.ID_number_of_the_employee_handling_the_c__c
+        - row_data.ID_number_of_the_employee_who_entered_th__c
+        - row_data.JIRA_Ticket__c
+        - row_data.Membership_Account_Type__c
+        - row_data.Mobile_number__c
+        - row_data.Number_of_complaints_Total__c
+        - row_data.PSD_2_relevance__c
+        - row_data.Partner_ID__c
+        - row_data.Payout_option__c
+        - row_data.Personal_email_address_of_the_customer__c
+        - row_data.Priority_Complaints__c
+        - row_data.Product_Cluster__c
+        - row_data.Product_Partner__c
+        - row_data.Refund_Approval_date__c
+        - row_data.Complaint_Reason_Level_0__c
+        - row_data.AlternativeIBAN__c
+        - row_data.Refund_booking_date__c
+        - row_data.Refund_request_by_complainant__c
+        - row_data.ClientCategory__c
+        - row_data.Responsibility_for_delay__c
+        - row_data.Responsible_department__c
+        - row_data.Result_type__c
+        - row_data.Service_Product__c
+        - row_data.Time_stamp_Complaint_entry_time__c
+        - row_data.CountryOfSender__c
+        - row_data.Time_stamp_Interim_reply__c
+        - row_data.Time_stamp_Solution__c
+        - row_data.WpHG_relevance__c
+        - row_data.Courtesy_Payout__c
+        - row_data.Address__c
+        - row_data.Customer_informed_of_refund_decision__c
+        - row_data.Additional_Info__c
+        - row_data.Cancellation_Due_date__c
+        - row_data.Cancellation_Timeframe_Additional_Info__c
+        - row_data.Cancellation_Timeframe__c
+        - row_data.Check_1_Answer_of_Customer__c
+        - row_data.Check_2_Answer_of_Customer__c
+        - row_data.Check_3_Answer_of_customer__c
+        - row_data.Close_Monitoring_Timeframe__c
+        - row_data.Close_Monitoring__c
+        - row_data.Coming_From__c
+        - row_data.Complaint_Acceptance__c
+        - row_data.Conclusion_box__c
+        - row_data.Contact_details__c
+        - row_data.Document_Type_Other__c
+        - row_data.Document_Type__c
+        - row_data.False_Positive__c
+        - row_data.Further_Details__c
+        - row_data.HRC_Flag__c
+        - row_data.Payout_More_Information__c
+        - row_data.Payout_Option_Choice__c
+        - row_data.Payout_Preapproved__c
+        - row_data.Payout_allowed__c
+        - row_data.PeP__c
+        - row_data.Process_Tracking_Request_1__c
+        - row_data.QA_completion_date__c
+        - row_data.QA_details__c
+        - row_data.QA_performed_by_L1_L2_L3__c
+        - row_data.QA_performed_by__c
+        - row_data.QA_rating__c
+        - row_data.Quality_assurance__c
+        - row_data.RFI_Status__c
+        - row_data.RFI__c
+        - row_data.Refund_Approved_by__c
+        - row_data.Refund_Booked_by__c
+        - row_data.Reminder_1__c
+        - row_data.Reminder_2__c
+        - row_data.Rulebook_Applied__c
+        - row_data.Rulebook_Rule_applied__c
+        - row_data.SAR_Text__c
+        - row_data.SAR__c
+        - row_data.SAR_country_of_filing__c
+        - row_data.SAR_file_number__c
+        - row_data.Source_of_Origin__c
+        - row_data.Source_of_event__c
+        - row_data.Transaction_Details_Number_of_Transact__c
+        - row_data.Transaction_Rules__c
+        - row_data.Transaction_Type__c
+        - row_data.Transactions_Details__c
+        - row_data.Urgency__c
+        - row_data.AmountOwedByTheCustomer__c
+        - row_data.AmountOwedToTheCustomer__c
+        - row_data.AnswerRequestDateReceived__c
+        - row_data.BalanceOfAccount__c
+        - row_data.CancellationPriority__c
+        - row_data.ClaimsReason__c
+        - row_data.ClaimsSubreason__c
+        - row_data.OtherDepartments__c
+        - row_data.OutcomeText__c
+        - row_data.SupportRequestCreationDate__c
+        - row_data.Support_Request_needed__c
+        - row_data.TypeOfRequest__c
+        - row_data.AdditionalCifasInformation__c
+        - row_data.CifasID__c
+        - row_data.IsCifasHit__c
+        - row_data.IsCifasReportRequired__c
+        - row_data.RootCause__c
+        - row_data.Actions_Taken__c
+        - row_data.CallbacApprovedByCustomer__c
+        - row_data.CustomerRequest__c
+        - row_data.ECCCompanySite__c
+        - row_data.EscalationReason__c
+        - row_data.Market__c
+        - row_data.Reason_For_Delay__c
+        - row_data.RelatedBOTicket__c
+        - row_data.Result__c
+        - row_data.SecondLevelApproval__c
+        - row_data.TimeStampEscalationEntryTime__c
+        - row_data.Time_stamp_Duedate__c
+        - row_data.AccCloseConfMethod__c
+        - row_data.ReasonForRejection__c
+        - row_data.CountryTC__c
+        - row_data.CardExpDate__c
+        - row_data.CardNumber__c
+        - row_data.CurrencyOfDispute__c
+        - row_data.Legal_Action__c
+        - row_data.AuthorisationCode__c
+        - row_data.Checked_And_Approved_By__c
+        - row_data.Country_Of_Transaction__c
+        - row_data.MerchantCategory__c
+        - row_data.MerchantID__c
+        - row_data.PTDate__c
+        - row_data.ReasonsForDelay__c
+        - row_data.Region_Of_Transaction__c
+        - row_data.Responsibility_For_SWAT_Escalation__c
+        - row_data.SourceOfTransaction__c
+        - row_data.TxAmount__c
+        - row_data.TypeOfFraud__c
+        - row_data.AlternativeGDPRReason__c
+        - row_data.GDPR_Article__c
+        - row_data.Complaint_Source_Level_1__c
+        - row_data.Resubmission_Date__c
+        - row_data.DeadlineDateDefined__c
+        - row_data.MainCaseLanguage__c
+        - row_data.Cancellation_Type_Email_Template__c
+        - row_data.CaseSubcategory__c
+        - row_data.DunningSubcategory__c
+        - row_data.AccBalanceDateOfDeath__c
+        - row_data.BeneficiaryRole__c
+        - row_data.DateOf1stInformation__c
+        - row_data.DateOfDeath__c
+        - row_data.DeathRegisterNumber__c
+        - row_data.Escrow__c
+        - row_data.InformationCause__c
+        - row_data.LegalEntity__c
+        - row_data.MainContactAddress__c
+        - row_data.MainContactEmail__c
+        - row_data.MainContactName__c
+        - row_data.PensionClaims__c
+        - row_data.PrimaryStatus__c
+        - row_data.TaxReporting__c
+        - row_data.Unbedenklichkeitsbescheinigung__c
+        - row_data.CustomerRights__c
+        - row_data.DateOfAppointment__c
+        - row_data.DateOfExpiration__c
+        - row_data.FileNumber__c
+        - row_data.GuardianAddress__c
+        - row_data.GuardianEmailAddress__c
+        - row_data.GuardianFaxNumber__c
+        - row_data.GuardianLegitimation__c
+        - row_data.GuardianName__c
+        - row_data.GuardianPhoneNumber__c
+        - row_data.GuardianRights__c
+        - row_data.MembershipChangeType__c
+        - row_data.MembershipStartDate__c
+        - row_data.DisputeReason__c
+        - row_data.TransactionId__c
+        - row_data.TransactionDispute__c
+        - row_data.LocalIBANIdentifier__c
+        - row_data.Investigation_Reason__c
+        - row_data.ParentBackOfficeTicket__c
+        - row_data.LastEmailSent__c
+        - row_data.Snowball__c
+        - row_data.Date_of_Seizure__c
+        - row_data.Date_of_unseizure__c
+        - row_data.Type_of_Seizure__c
+        - row_data.Other_Inquiries__c
+        - row_data.RFI_Case_Number__c
+        - row_data.RFI_Due_Date_Time__c
+        - row_data.RFI_Sent_Date_Time__c
+        - row_data.RFI_Type__c
+        - row_data.New_Std_T_Cs_accepted_for_Downgrade__c
+        - row_data.MLRO_Escalation__c
+        - row_data.Account_and_Customer_Data__c
+        - row_data.Banking_Ops_Team__c
+        - row_data.Card_Operations__c
+        - row_data.Claims__c
+        - row_data.Complaint_ReasonBOps__c
+        - row_data.Complaint_SourceBOps__c
+        - row_data.CreditDunningCollections__c
+        - row_data.Legal_Support_needed__c
+        - row_data.OCC_Mail_Distribution__c
+        - row_data.Payment_Operations__c
+        - row_data.Recovery_of_funds__c
+        - row_data.Deadline__c
+        - row_data.Legal_approval_name__c
+        - row_data.Root_CauseBOps__c
+        - row_data.Timestamp_Calculated_Due_Date__c
+        - row_data.Contact_First_Name__c
+        - row_data.Responsibility_For_Delay_2__c
+        - row_data.Responsibility_For_Delay_3__c
+        - row_data.Responsibility_for_Complaint_2__c
+        - row_data.Responsibility_for_Complaint_3__c
+        - row_data.Complaint_Language__c
+        - row_data.Courtesy_Credit_Amount__c
+        - row_data.Incident_Tag__c
+        - row_data.Responsibility_Complaint__c
+        - row_data.ApprovedDisputes__c
+        - row_data.Malicious_Device_Token__c
+        - row_data.Method__c
+        - row_data.Refund_Status__c
+        - row_data.Complaint_Inquiry__c
+        - row_data.Alternative_Account_holder_name__c
+        - row_data.Membership_product__c
+        - row_data.Alternative_IBAN_collected_by_CS__c
+        - row_data.Allianz_Loss_of_Insurance_sent_via_SI__c
+        - row_data.Downgrade_Effective_Date__c
+        - row_data.Reason_for_Downgrade__c
+        - row_data.Escalation_Language__c
+        - row_data.Standard_Waiting_List__c
+        - row_data.Issue_Start_Date__c
+        - row_data.Date_of_Malicious_Event__c
+        - row_data.Ticket_Origin__c
+        - row_data.case_language__c
+        - row_data.Former_Customer__c
+        - row_data.Complaint_Maturity__c
+        - row_data.Case_Complexity__c
+        - row_data.Is_Approved__c
+        - row_data.Pending_Approval__c
+        - row_data.Dispute_Rejected_Reason__c
+        - row_data.MPTS_Chargeback_Rights__c
+        - row_data.PoliceReport__c
+        - row_data.Rejection_Review_Status__c
+        - row_data.Review_Completion_Date__c
+        - row_data.Review_Requested_Date__c
+        - row_data.Reviewer__c
+        - row_data.Reviewer_s_Comment__c
+        - row_data.Sworn_Declaration__c
+        - row_data.Number_of_Disputed_Tx__c
+        - row_data.Complaint_Symptom__c
+        - row_data.Evaluator_Opinion__c
+        - row_data.Product_Banking_Services__c
+        - row_data.Recommendation_followed_by_N26__c
+        - row_data.Market_Complaint_Subject__c
+        - row_data.DocumentSyncTimestamp__c
+        - row_data.CardholderName__c
+        - row_data.CustomerAffidavit__c
+        - row_data.DisputeDescription__c
+        - row_data.MaskedPAN__c
+        - row_data.IBAN_Of_Customer__c
+        - row_data.Embargo__c
+        - row_data.OS_App_Version__c
+        - row_data.Status_Update_TimeStamp__c
+        - row_data.Credit_Change_Type_Sub_topics__c
+        - row_data.ID_Received__c
+        - row_data.No_AFC_involvement__c
+        - row_data.Payout_Type__c
+        - row_data.Writen_Consent_Received__c
+        - row_data.TPV__c
+        - row_data.Contact_Address_Line1__c
+        - row_data.Contact_Address_Line2__c
+        - row_data.contactBranchName__c
+        - row_data.Date_for_scheduled_reset__c
+        - row_data.KYCO_Process__c
+        - row_data.Reset_Scheduled__c
+        - row_data.Access_to_Paired_Device_or_Phone_Number__c
+        - row_data.Change_of_Nationality__c
+        - row_data.Data_to_Updae__c
+        - row_data.Data_to_Update__c
+        - row_data.HRC_Tag_ATO_BO_ticket_Number__c
+        - row_data.HRC_Tag_or_Open_ATO_Ticket__c
+        - row_data.ID_in_Good_Condition__c
+        - row_data.KYC_Reset_Agreed__c
+        - row_data.New_ID_since_KYC__c
+        - row_data.New_Nationality__c
+        - row_data.Valid_ID__c
+        - row_data.RPA_Evaluee_Required__c
+        - row_data.RecordTypeDeveloperName__c
+        - row_data.Fcst_Authentication_Completed__c
+        - row_data.ID_shared_on__c
+        - row_data.New_ID_Other__c
+        - row_data.New_ID__c
+        - row_data.AFC_Deadline__c
+        - row_data.AFCO_Input__c
+        - row_data.Bank_Loss__c
+        - row_data.Explanation__c
+        - row_data.Detection_Date__c
+        - row_data.Reason_for_account_closure__c
+        - row_data.Time_of_Malicious_Event__c
+        - row_data.Damage__c
+        - row_data.Affected_Transaction_IDs_DTs__c
+        - row_data.Affected_Transaction_IDs_FTs__c
+        - row_data.Affected_Transaction_IDs_PTs__c
+        - row_data.MFA__c
+        - row_data.DisputedAmountRollUpSum__c
+        - row_data.FraudulentDisputes__c
+        - row_data.TxAmountRollUpSum__c
+        - row_data.UnApprovedDisputes__c
+        - row_data.Flag__c
+        - row_data.StaleTicketRuleApplied__c
+        - row_data.Beneficiary_Name__c
+        - row_data.Debitor_IBAN__c
+        - row_data.Debitor_Name__c
+        - row_data.Internal_Credit_Account__c
+        - row_data.Internal_Debit_Account__c
+        - row_data.Loss_EUR__c
+        - row_data.Organisational_process__c
+        - row_data.Main_Underlying_Cause__c
+        - row_data.Related_to_a_new_product_process_NPP__c
+        - row_data.Risk_type__c
+        - row_data.DateofRequest__c
+        - row_data.LastOwnedBy__c
+        - row_data.Account_Type__c
+        - row_data.Is_Backfilled_to_Case__c
+        - row_data.ATO_mule_account__c
+        - row_data.Security_Incident__c
+        - row_data.Customer_1__c
+        - row_data.Customer_2__c
+        - row_data.N26_Account__c
+        - row_data.Dash_Account_Link__c
+        - row_data.Level__c
+        - row_data.OwnedByMe__c
+        - row_data.OwnedByQueue__c
+        - row_data.StaleTicketRuleDateTime__c
+        - row_data.TDRuleOutcomeCountManualReview__c
+        - row_data.Problem_Description__c
+        - row_data.Details_If_Scam_Type_is_Other__c
+        - row_data.Investigation_Notes__c
+        - row_data.TAS_Portal_Ticket__c
+        - batch_id
+        quoting: 0
+        encoding: utf8
+        escapechar: \
+        quotechar: '"'
+      parallel_files: 10
+  import-to-redshift-20250310091039:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250310091039
+    - transform-raw-to-csv-20250310091039
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: salesforce_back_office_ticket__c_20250310091039_landing
+      manifest_path: salesforce/Salesforce_Back_Office_Ticket__C/import-to-redshift-20250310091039/manifest
+      source_pipeline_name: Salesforce_Back_Office_Ticket__C
+      source_job_name: transform-raw-to-csv-20250310091039
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT 'YYYY-MM-DDTHH:MI:SS'
+      - TRUNCATECOLUMNS
+      copy_columns:
+      - Id
+      - OwnerId
+      - IsDeleted
+      - Name
+      - CurrencyIsoCode
+      - RecordTypeId
+      - CreatedDate
+      - CreatedById
+      - LastModifiedDate
+      - LastModifiedById
+      - SystemModstamp
+      - LastActivityDate
+      - LastViewedDate
+      - LastReferencedDate
+      - Case__c
+      - Dash26_URL__c
+      - Account_Number__c
+      - Status__c
+      - Customer_Name__c
+      - Refund_Requested__c
+      - Fee_Consent__c
+      - DateOfEvent__c
+      - First_Response_DateTime__c
+      - Resolution_DateTime__c
+      - Requested_By__c
+      - Change_Type__c
+      - Description__c
+      - Post_Office_Date__c
+      - Team__c
+      - Chargeback_Type__c
+      - Authorized_AA_Date__c
+      - Repayment_Request__c
+      - Created_DateTime__c
+      - BO_First_Response_Status__c
+      - BO_Resolution_Status__c
+      - Pause_Start_DateTime__c
+      - Pause_Time_Hours__c
+      - SYS_Pending_Start_DateTime__c
+      - SYS_Pending_Time_Hours__c
+      - BO_Priority_Formula__c
+      - Transaction_Ids__c
+      - Created_By_Id__c
+      - Total_Issue_Lifetime_Hours__c
+      - Resolution_Time_Hours__c
+      - Work_Time__c
+      - First_Response_Time_Hours__c
+      - Subject__c
+      - AR_Response_Code__c
+      - Creditor_Id__c
+      - Mandate_Reference__c
+      - Complaint_Reason__c
+      - Complaint_Sub_Reason__c
+      - Complaint_Severity__c
+      - Related_Jira_Ticket__c
+      - Handed_to_Legal__c
+      - AML_Cancellation_Status__c
+      - Complaint_Result__c
+      - Case_Owner_Id__c
+      - Record_Type_Name__c
+      - Contact_Origin__c
+      - Police_File_Number__c
+      - Other_Banks_Involved__c
+      - AML_Summary__c
+      - Cause_of_Suspicion__c
+      - AML_Components__c
+      - Resolution_Type__c
+      - IBAN__c
+      - Amount__c
+      - Topic__c
+      - Credit_Reason__c
+      - Revoked_Product__c
+      - Payment_Reference__c
+      - Proof_of_Payment_Reason__c
+      - Authorization_Date__c
+      - Presentment_Date__c
+      - Refund_Date__c
+      - Old_IBAN__c
+      - Confirmation_Type__c
+      - Justification__c
+      - Has_Balance__c
+      - Balance_Start_Date__c
+      - Balance_End_Date__c
+      - Responsibility__c
+      - Refund_Payout__c
+      - Card_Blocked_Permanently__c
+      - Chat_Only_Record_Type__c
+      - Created_By_Role__c
+      - Ticket_Visibility__c
+      - Contact__c
+      - Repayment_Reason__c
+      - Employment_Status__c
+      - Monthly_Income__c
+      - Primary_Bank__c
+      - Monthly_Payment__c
+      - Credit_Change_Type__c
+      - Language_Requested__c
+      - Misc_Type__c
+      - Is_Closed__c
+      - Complaint_Due_Date__c
+      - Complaint_Priority_Formula__c
+      - Card_Token__c
+      - Flag_Reason__c
+      - Safetyfirst_Reason__c
+      - Confirmation_Received__c
+      - User_is_Creator__c
+      - Balance_Date__c
+      - Complaint_Description__c
+      - Card_Reordered__c
+      - Service_Level_Agreement__c
+      - Complaint_Source__c
+      - Claim_Reply_Email__c
+      - N26Claim__c
+      - Account__c
+      - Third_Party_Letter__c
+      - AML_Record__c
+      - Created_By_Team__c
+      - Assign_To__c
+      - Contact_Language__c
+      - Customer_Legal_Entity__c
+      - Einstein_Link__c
+      - Adress__c
+      - AML_Cause_of_Suspicion__c
+      - AML_Misc_Type__c
+      - ATO_Method__c
+      - ATO_Status__c
+      - ATO_confirmed__c
+      - ATO_confirmed_reason__c
+      - Account_Holder__c
+      - Account_blocked__c
+      - Actions_taken_by_AML__c
+      - Amount_Recovered__c
+      - Bank_Description__c
+      - Callback_Requested__c
+      - Callback_on__c
+      - Component__c
+      - Contact_Reason__c
+      - Creation_Date__c
+      - Currency__c
+      - Customer_informaed_on_refund_decision__c
+      - DIM_PRL_Address__c
+      - DT_Blocker_on_Account__c
+      - Date_KYC_Reset__c
+      - Date__c
+      - Date_of_account_closure__c
+      - Document_Country__c
+      - Document_Supported__c
+      - Document_Valid__c
+      - Email_changed_to__c
+      - Handed_to_Legal_test__c
+      - N26_impersonation__c
+      - Insurance_ID__c
+      - KYC_Status__c
+      - Kibana_Fraudster_Details__c
+      - Language__c
+      - List_of_fraudulant_transactions__c
+      - New_card_sent_to_confirmed_address__c
+      - Next_Steps_Notes__c
+      - Next_steps__c
+      - Notes__c
+      - Oldest_Unanswered__c
+      - Other__c
+      - Outcome__c
+      - Paid_Out_When__c
+      - Paid_Out__c
+      - Pairing_change_timestamp__c
+      - Payment_Suspension__c
+      - Payment_amount__c
+      - Phone_number_changed_to__c
+      - Phone_number_to_reach_customer__c
+      - Police_Report__c
+      - Product__c
+      - Desired_Outcome__c
+      - Reached__c
+      - Reason__c
+      - Reference_IBAN__c
+      - Refund_Approved__c
+      - Refund_to__c
+      - Takeover_timestamp__c
+      - Test_Field__c
+      - Ticket_Detail__c
+      - Phishing_link_reported__c
+      - Scam_type__c
+      - Total_damage_for_customer__c
+      - Transactions__c
+      - User_ID__c
+      - User_confirms_password_change__c
+      - User_language_matches_Account_language__c
+      - What_did_the_customer_say__c
+      - Who_contacted_us__c
+      - general_reason__c
+      - Channel_Source__c
+      - Complaint_Object__c
+      - Complaint_Reason_Level_1__c
+      - Complaint_Reason_Level_2__c
+      - Cancellation_To_be_sent__c
+      - ID_number_of_the_employee_handling_the_c__c
+      - ID_number_of_the_employee_who_entered_th__c
+      - JIRA_Ticket__c
+      - Membership_Account_Type__c
+      - Mobile_number__c
+      - Number_of_complaints_Total__c
+      - PSD_2_relevance__c
+      - Partner_ID__c
+      - Payout_option__c
+      - Personal_email_address_of_the_customer__c
+      - Priority_Complaints__c
+      - Product_Cluster__c
+      - Product_Partner__c
+      - Refund_Approval_date__c
+      - Complaint_Reason_Level_0__c
+      - AlternativeIBAN__c
+      - Refund_booking_date__c
+      - Refund_request_by_complainant__c
+      - ClientCategory__c
+      - Responsibility_for_delay__c
+      - Responsible_department__c
+      - Result_type__c
+      - Service_Product__c
+      - Time_stamp_Complaint_entry_time__c
+      - CountryOfSender__c
+      - Time_stamp_Interim_reply__c
+      - Time_stamp_Solution__c
+      - WpHG_relevance__c
+      - Courtesy_Payout__c
+      - Address__c
+      - Customer_informed_of_refund_decision__c
+      - Additional_Info__c
+      - Cancellation_Due_date__c
+      - Cancellation_Timeframe_Additional_Info__c
+      - Cancellation_Timeframe__c
+      - Check_1_Answer_of_Customer__c
+      - Check_2_Answer_of_Customer__c
+      - Check_3_Answer_of_customer__c
+      - Close_Monitoring_Timeframe__c
+      - Close_Monitoring__c
+      - Coming_From__c
+      - Complaint_Acceptance__c
+      - Conclusion_box__c
+      - Contact_details__c
+      - Document_Type_Other__c
+      - Document_Type__c
+      - False_Positive__c
+      - Further_Details__c
+      - HRC_Flag__c
+      - Payout_More_Information__c
+      - Payout_Option_Choice__c
+      - Payout_Preapproved__c
+      - Payout_allowed__c
+      - PeP__c
+      - Process_Tracking_Request_1__c
+      - QA_completion_date__c
+      - QA_details__c
+      - QA_performed_by_L1_L2_L3__c
+      - QA_performed_by__c
+      - QA_rating__c
+      - Quality_assurance__c
+      - RFI_Status__c
+      - RFI__c
+      - Refund_Approved_by__c
+      - Refund_Booked_by__c
+      - Reminder_1__c
+      - Reminder_2__c
+      - Rulebook_Applied__c
+      - Rulebook_Rule_applied__c
+      - SAR_Text__c
+      - SAR__c
+      - SAR_country_of_filing__c
+      - SAR_file_number__c
+      - Source_of_Origin__c
+      - Source_of_event__c
+      - Transaction_Details_Number_of_Transact__c
+      - Transaction_Rules__c
+      - Transaction_Type__c
+      - Transactions_Details__c
+      - Urgency__c
+      - AmountOwedByTheCustomer__c
+      - AmountOwedToTheCustomer__c
+      - AnswerRequestDateReceived__c
+      - BalanceOfAccount__c
+      - CancellationPriority__c
+      - ClaimsReason__c
+      - ClaimsSubreason__c
+      - OtherDepartments__c
+      - OutcomeText__c
+      - SupportRequestCreationDate__c
+      - Support_Request_needed__c
+      - TypeOfRequest__c
+      - AdditionalCifasInformation__c
+      - CifasID__c
+      - IsCifasHit__c
+      - IsCifasReportRequired__c
+      - RootCause__c
+      - Actions_Taken__c
+      - CallbacApprovedByCustomer__c
+      - CustomerRequest__c
+      - ECCCompanySite__c
+      - EscalationReason__c
+      - Market__c
+      - Reason_For_Delay__c
+      - RelatedBOTicket__c
+      - Result__c
+      - SecondLevelApproval__c
+      - TimeStampEscalationEntryTime__c
+      - Time_stamp_Duedate__c
+      - AccCloseConfMethod__c
+      - ReasonForRejection__c
+      - CountryTC__c
+      - CardExpDate__c
+      - CardNumber__c
+      - CurrencyOfDispute__c
+      - Legal_Action__c
+      - AuthorisationCode__c
+      - Checked_And_Approved_By__c
+      - Country_Of_Transaction__c
+      - MerchantCategory__c
+      - MerchantID__c
+      - PTDate__c
+      - ReasonsForDelay__c
+      - Region_Of_Transaction__c
+      - Responsibility_For_SWAT_Escalation__c
+      - SourceOfTransaction__c
+      - TxAmount__c
+      - TypeOfFraud__c
+      - AlternativeGDPRReason__c
+      - GDPR_Article__c
+      - Complaint_Source_Level_1__c
+      - Resubmission_Date__c
+      - DeadlineDateDefined__c
+      - MainCaseLanguage__c
+      - Cancellation_Type_Email_Template__c
+      - CaseSubcategory__c
+      - DunningSubcategory__c
+      - AccBalanceDateOfDeath__c
+      - BeneficiaryRole__c
+      - DateOf1stInformation__c
+      - DateOfDeath__c
+      - DeathRegisterNumber__c
+      - Escrow__c
+      - InformationCause__c
+      - LegalEntity__c
+      - MainContactAddress__c
+      - MainContactEmail__c
+      - MainContactName__c
+      - PensionClaims__c
+      - PrimaryStatus__c
+      - TaxReporting__c
+      - Unbedenklichkeitsbescheinigung__c
+      - CustomerRights__c
+      - DateOfAppointment__c
+      - DateOfExpiration__c
+      - FileNumber__c
+      - GuardianAddress__c
+      - GuardianEmailAddress__c
+      - GuardianFaxNumber__c
+      - GuardianLegitimation__c
+      - GuardianName__c
+      - GuardianPhoneNumber__c
+      - GuardianRights__c
+      - MembershipChangeType__c
+      - MembershipStartDate__c
+      - DisputeReason__c
+      - TransactionId__c
+      - TransactionDispute__c
+      - LocalIBANIdentifier__c
+      - Investigation_Reason__c
+      - ParentBackOfficeTicket__c
+      - LastEmailSent__c
+      - Snowball__c
+      - Date_of_Seizure__c
+      - Date_of_unseizure__c
+      - Type_of_Seizure__c
+      - Other_Inquiries__c
+      - RFI_Case_Number__c
+      - RFI_Due_Date_Time__c
+      - RFI_Sent_Date_Time__c
+      - RFI_Type__c
+      - New_Std_T_Cs_accepted_for_Downgrade__c
+      - MLRO_Escalation__c
+      - Account_and_Customer_Data__c
+      - Banking_Ops_Team__c
+      - Card_Operations__c
+      - Claims__c
+      - Complaint_ReasonBOps__c
+      - Complaint_SourceBOps__c
+      - CreditDunningCollections__c
+      - Legal_Support_needed__c
+      - OCC_Mail_Distribution__c
+      - Payment_Operations__c
+      - Recovery_of_funds__c
+      - Deadline__c
+      - Legal_approval_name__c
+      - Root_CauseBOps__c
+      - Timestamp_Calculated_Due_Date__c
+      - Contact_First_Name__c
+      - Responsibility_For_Delay_2__c
+      - Responsibility_For_Delay_3__c
+      - Responsibility_for_Complaint_2__c
+      - Responsibility_for_Complaint_3__c
+      - Complaint_Language__c
+      - Courtesy_Credit_Amount__c
+      - Incident_Tag__c
+      - Responsibility_Complaint__c
+      - ApprovedDisputes__c
+      - Malicious_Device_Token__c
+      - Method__c
+      - Refund_Status__c
+      - Complaint_Inquiry__c
+      - Alternative_Account_holder_name__c
+      - Membership_product__c
+      - Alternative_IBAN_collected_by_CS__c
+      - Allianz_Loss_of_Insurance_sent_via_SI__c
+      - Downgrade_Effective_Date__c
+      - Reason_for_Downgrade__c
+      - Escalation_Language__c
+      - Standard_Waiting_List__c
+      - Issue_Start_Date__c
+      - Date_of_Malicious_Event__c
+      - Ticket_Origin__c
+      - case_language__c
+      - Former_Customer__c
+      - Complaint_Maturity__c
+      - Case_Complexity__c
+      - Is_Approved__c
+      - Pending_Approval__c
+      - Dispute_Rejected_Reason__c
+      - MPTS_Chargeback_Rights__c
+      - PoliceReport__c
+      - Rejection_Review_Status__c
+      - Review_Completion_Date__c
+      - Review_Requested_Date__c
+      - Reviewer__c
+      - Reviewer_s_Comment__c
+      - Sworn_Declaration__c
+      - Number_of_Disputed_Tx__c
+      - Complaint_Symptom__c
+      - Evaluator_Opinion__c
+      - Product_Banking_Services__c
+      - Recommendation_followed_by_N26__c
+      - Market_Complaint_Subject__c
+      - DocumentSyncTimestamp__c
+      - CardholderName__c
+      - CustomerAffidavit__c
+      - DisputeDescription__c
+      - MaskedPAN__c
+      - IBAN_Of_Customer__c
+      - Embargo__c
+      - OS_App_Version__c
+      - Status_Update_TimeStamp__c
+      - Credit_Change_Type_Sub_topics__c
+      - ID_Received__c
+      - No_AFC_involvement__c
+      - Payout_Type__c
+      - Writen_Consent_Received__c
+      - TPV__c
+      - Contact_Address_Line1__c
+      - Contact_Address_Line2__c
+      - contactBranchName__c
+      - Date_for_scheduled_reset__c
+      - KYCO_Process__c
+      - Reset_Scheduled__c
+      - Access_to_Paired_Device_or_Phone_Number__c
+      - Change_of_Nationality__c
+      - Data_to_Updae__c
+      - Data_to_Update__c
+      - HRC_Tag_ATO_BO_ticket_Number__c
+      - HRC_Tag_or_Open_ATO_Ticket__c
+      - ID_in_Good_Condition__c
+      - KYC_Reset_Agreed__c
+      - New_ID_since_KYC__c
+      - New_Nationality__c
+      - Valid_ID__c
+      - RPA_Evaluee_Required__c
+      - RecordTypeDeveloperName__c
+      - Fcst_Authentication_Completed__c
+      - ID_shared_on__c
+      - New_ID_Other__c
+      - New_ID__c
+      - AFC_Deadline__c
+      - AFCO_Input__c
+      - Bank_Loss__c
+      - Explanation__c
+      - Detection_Date__c
+      - Reason_for_account_closure__c
+      - Time_of_Malicious_Event__c
+      - Damage__c
+      - Affected_Transaction_IDs_DTs__c
+      - Affected_Transaction_IDs_FTs__c
+      - Affected_Transaction_IDs_PTs__c
+      - MFA__c
+      - DisputedAmountRollUpSum__c
+      - FraudulentDisputes__c
+      - TxAmountRollUpSum__c
+      - UnApprovedDisputes__c
+      - Flag__c
+      - StaleTicketRuleApplied__c
+      - Beneficiary_Name__c
+      - Debitor_IBAN__c
+      - Debitor_Name__c
+      - Internal_Credit_Account__c
+      - Internal_Debit_Account__c
+      - Loss_EUR__c
+      - Organisational_process__c
+      - Main_Underlying_Cause__c
+      - Related_to_a_new_product_process_NPP__c
+      - Risk_type__c
+      - DateofRequest__c
+      - LastOwnedBy__c
+      - Account_Type__c
+      - Is_Backfilled_to_Case__c
+      - ATO_mule_account__c
+      - Security_Incident__c
+      - Customer_1__c
+      - Customer_2__c
+      - N26_Account__c
+      - Dash_Account_Link__c
+      - Level__c
+      - OwnedByMe__c
+      - OwnedByQueue__c
+      - StaleTicketRuleDateTime__c
+      - TDRuleOutcomeCountManualReview__c
+      - Problem_Description__c
+      - Details_If_Scam_Type_is_Other__c
+      - Investigation_Notes__c
+      - TAS_Portal_Ticket__c
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+        nullchar: \\\\N
+  merge-and-potentially-archive-20250310091039:
+    job_type: RunSqlJob
+    depends_on:
+    - import-to-redshift-20250310091039
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+      - ../../merge_and_potentially_archive.sql.jinja2
+      - ../../truncate_landing_table.sql.jinja2
+      transaction_scope: sql_template
+      template_variables:
+        archive_historical_data: true
+        table_schema: ods
+        table_name: salesforce_back_office_ticket__c_20250310091039
+        primary_keys:
+        - id
+        fetch_column: systemmodstamp
+  create-public-view-20250310091039:
+    depends_on:
+    - create-table-20250310091039
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_salesforce_back_office_ticket__c_view.sql.jinja2
+      run_mode: on-change

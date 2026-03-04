@@ -1,0 +1,38 @@
+DROP VIEW IF EXISTS public.bo_loan_mutation_loan_part CASCADE;
+
+CREATE VIEW public.bo_loan_mutation_loan_part AS
+SELECT
+    vlgnr_opdrcht,
+    nr_lnng,
+    nr_lnngdl,
+    perc_akternte_afgsprkn,
+    perc_akternte_defntf,
+    aantl_mnd_rntevst_afgsprkn,
+    kd_vststl_rnteperc_afgsprkn,
+    kd_verrekwze_bte,
+    vlgnr_prod,
+    kd_bepl_tpopslg,
+    kd_aflswze_afgesprkn,
+    ind_bte_afkp_bestmd,
+    kd_srt_opdrcht_stat_lnngdl,
+    dtm_ref_rnte,
+    ind_behd_rnte,
+    lptd_lnngdl,
+    bedr_bte,
+    ind_bte_te_innen,
+    ind_bte_gebkt,
+    nr_vrwrde,
+    ind_hist_rnte_ontbrk,
+    kd_tpe_omzttng,
+    id_penaltyspecification,
+    batch_id,
+    etl_updated,
+    etl_source_file
+FROM etl_reporting.bo_loan_mutation_loan_part
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bo_loan_mutation_loan_part OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bo_loan_mutation_loan_part TO {{ reader }};
+{%- endfor %}

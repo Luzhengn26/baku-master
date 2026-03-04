@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.kalium_documents CASCADE;
+
+CREATE VIEW public.kalium_documents AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    kyc_process_id,
+    document_type,
+    document_country,
+    --document_number,
+    --personal_id_number,
+    etl_updated
+FROM etl_reporting.kalium_documents
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_documents OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.kalium_documents TO {{ reader }};
+{%- endfor %}

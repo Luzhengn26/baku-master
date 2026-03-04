@@ -1,0 +1,278 @@
+name: Import_Treasury_Portfolio_Data
+schedule: "1 5 * * *"
+owner: elmira.baimurinova@n26.com,nils.linow@n26.com
+tags:
+  - Import
+  - S3
+  - CSV
+  - SIENA
+  - Treasury
+  - Portfolio
+description: Import delimiter separated files for treasury_portfolio
+regions:
+  - fra
+resources:
+  cpu: 100m
+  memory: 252Mi
+jobs:
+  create-treasury-portfolio-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_etl_reporting_treasury_portfolio_view.sql.jinja2
+        - create_treasury_portfolio_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: treasury_portfolio_raw
+        view_schema: etl_reporting
+        view_name: treasury_portfolio
+        sortkeys: ['position_id']
+        distkey: position_id
+
+  extract-treasury-portfolio-reports:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: n26_siena_reports_export_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 10000
+      source_url:
+        file_template: ".*TreasuryExport\\d{4}-\\d{2}-\\d{2}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-treasury-portfolio-reports:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-treasury-portfolio-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Import_Treasury_Portfolio_Data
+      source_job_name:
+        - extract-treasury-portfolio-reports
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        source_type: csv
+        include_source: true
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        header: true
+        fields:
+          - Position ID
+          - Market Risk Index
+          - Secondary ID
+          - Issue Description
+          - Counterparty Name
+          - Counterparty ID
+          - Instrument Type
+          - Direction
+          - Seniority
+          - Currency
+          - Country
+          - Coupon Type
+          - Coupon Frequency
+          - Coupon Benchmark
+          - Coupon Margin in bps
+          - Coupon Reset Frequency
+          - Maturity
+          - Issue Amount
+          - Issue Date
+          - Initial Rating Moody
+          - Initial Rating SandP
+          - Initial Rating Fitch
+          - Initial Internal Rating
+          - Initial Internal Rating Date
+          - Business Day Calendar
+          - Business Day Count
+          - Business Day Convention
+          - Coupon Floor
+          - Principal Paydown at each payment date
+          - Amortisation Date
+          - Instrument
+          - Notional Amount
+          - Trade Date
+          - Settlement Date
+          - Purchase Price
+          - Yield at Purchase
+          - ASW Spread at Purchase
+          - ECB eligible
+          - Book Quote
+          - Posted Received Collateral
+          - Risk Weight Overwrite
+          - Business Model
+          - SPPI Pass
+          - Current Coupon
+          - Previous Coupon Date
+          - Next Coupon Date
+          - Next Coupon Reset Date
+          - Next Coupon
+          - Market Price
+          - Principal Payment Start Date
+          - Moody Rating
+          - Moody Rating Date
+          - Fitch Rating
+          - Fitch Rating Date
+          - SandP Rating
+          - SandP Rating Date
+          - Rating Type
+          - Internal Rating
+          - Internal Rating Date
+          - PD
+          - LGD
+          - Current ASW bps
+          - Current Outstanding Value
+          - Counterparty Group
+          - Traded Outside The Office Premises
+          - Late Trade
+          - ESG
+          - Call Date
+          - SCRA Cluster
+          - Senior Non Preferred Flag
+          - Siena Common Ref
+          - Name Firm
+          - Name Centre
+          - Trader
+          - batch_id
+          - etl_source_file
+
+  import-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-treasury-portfolio-table
+      - transform-treasury-portfolio-reports
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: treasury_portfolio_raw
+      manifest_path: treasury_portfolio/Import_Treasury_Portfolio_Data/import-to-redshift/manifest
+      source_pipeline_name: Import_Treasury_Portfolio_Data
+      source_job_name: transform-treasury-portfolio-reports
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+        - DATEFORMAT AS 'auto'
+      copy_columns:
+        - position_id
+        - market_risk_index
+        - secondary_id
+        - issue_description
+        - counterparty_name
+        - counterparty_id
+        - instrument_type
+        - direction
+        - seniority
+        - currency
+        - country
+        - coupon_type
+        - coupon_frequency
+        - coupon_benchmark
+        - coupon_margin_in_bps
+        - coupon_reset_frequency
+        - maturity
+        - issue_amount
+        - issue_date
+        - initial_rating_moody
+        - initial_rating_sandp
+        - initial_rating_fitch
+        - initial_internal_rating
+        - initial_internal_rating_date
+        - business_day_calendar
+        - business_day_count
+        - business_day_convention
+        - coupon_floor
+        - principal_paydown_at_each_payment_date
+        - amortisation_date
+        - instrument
+        - notional_amount
+        - trade_date
+        - settlement_date
+        - purchase_price
+        - yield_at_purchase
+        - asw_spread_at_purchase
+        - ecb_eligible
+        - book_quote
+        - posted_received_collateral
+        - risk_weight_overwrite
+        - business_model
+        - sppi_pass
+        - current_coupon
+        - previous_coupon_date
+        - next_coupon_date
+        - next_coupon_reset_date
+        - next_coupon
+        - market_price
+        - principal_payment_start_date
+        - moody_rating
+        - moody_rating_date
+        - fitch_rating
+        - fitch_rating_date
+        - sandp_rating
+        - sandp_rating_date
+        - rating_type
+        - internal_rating
+        - internal_rating_date
+        - pd
+        - lgd
+        - current_asw_bps
+        - current_outstanding_value
+        - counterparty_group
+        - traded_outside_office_premises
+        - late_trade
+        - esg
+        - call_date
+        - scra_cluster
+        - senior_non_preferred_flag
+        - siena_common_ref
+        - name_firm
+        - name_centre
+        - trader
+        - batch_id
+        - etl_source_file
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        quotechar: '"'

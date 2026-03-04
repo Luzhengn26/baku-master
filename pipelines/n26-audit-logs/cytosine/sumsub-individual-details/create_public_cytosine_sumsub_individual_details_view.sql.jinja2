@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS public.cytosine_sumsub_individual_details CASCADE;
+
+CREATE VIEW public.cytosine_sumsub_individual_details AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    individual_id,
+    created,
+    updated,
+    external_user_id,
+    applicant_id,
+    inspection_id,
+    etl_updated
+FROM etl_reporting.cytosine_sumsub_individual_details
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cytosine_sumsub_individual_details OWNER TO {{ default_owner }};

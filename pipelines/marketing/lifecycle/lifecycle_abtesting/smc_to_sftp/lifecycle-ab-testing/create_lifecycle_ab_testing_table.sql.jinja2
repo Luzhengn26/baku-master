@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    campaign_name      VARCHAR(1024),
+    treatment          VARCHAR(128),
+    user_id            VARCHAR(64) ENCODE RUNLENGTH,
+    user_created       TIMESTAMP,
+    date_campaign      DATE ENCODE DELTA,
+    date_import        DATE,
+    batch_id           VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file    VARCHAR(256),
+    etl_updated        TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.lr_card_aud CASCADE;
+
+CREATE VIEW public.lr_card_aud  AS
+SELECT
+    id,
+    rev_timestamp,
+    user_created,
+    public_token_sha2,
+    status,
+    exceet_express_card_delivery,
+    exceet_express_card_delivery_email_sent,
+    exceet_express_card_delivery_tracking_id_bigint,
+    exceet_express_card_delivery_mod,
+    exceet_express_card_delivery_email_sent_mod,
+    exceet_express_card_delivery_tracking_id_mod,
+    end_timestamp
+FROM public_depr.lr_card_aud
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.lr_card_aud OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.lr_card_aud TO {{ reader }};
+{%- endfor %}

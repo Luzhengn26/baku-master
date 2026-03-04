@@ -1,0 +1,17 @@
+DROP VIEW IF EXISTS {{ public_schema }}.{{ view_name }};
+
+CREATE VIEW {{ public_schema }}.{{ view_name }} AS
+SELECT
+    id,
+    created,
+    updated,
+    transaction_id,
+    transaction_display_timestamp,
+    user_id,
+    "tag",
+    search_tag,
+    type,
+    account_id,
+    shard_id,
+    etl_updated
+FROM {{ private_schema }}.{{ view_name }};

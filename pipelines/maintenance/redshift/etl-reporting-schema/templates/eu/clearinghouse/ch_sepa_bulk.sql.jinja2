@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS etl_reporting.ch_sepa_bulk CASCADE;
+
+CREATE VIEW etl_reporting.ch_sepa_bulk AS
+SELECT
+    id,
+    file_id,
+    message_name_id,
+    number_of_operations,
+    total_amount,
+    created_date_time,
+    instructing_agent,
+    instructed_agent,
+    reconciliation_status,
+    status,
+    created,
+    updated,
+    reference,
+    batch_ref,
+    batch_event_status,
+    batch_id,
+    etl_updated
+FROM etl_reporting.clearinghouse_sepa_bulk
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ch_sepa_bulk OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ch_direct_debit_request_incoming TO {{ reader }};
+{%- endfor %}

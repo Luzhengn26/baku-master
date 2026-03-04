@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.ad_card_account_limits CASCADE;
+
+CREATE VIEW public.ad_card_account_limits  AS
+SELECT
+    ad.audit_rev_timestamp,
+    ad.audit_operation,
+
+    ad.account_id,
+    ad.created,
+    ad.updated,
+    ad.account_status,
+    ad.account_role,
+    ad.account_currency,
+
+    ad.etl_updated
+FROM etl_reporting.adamantium_card_account_limits AS ad
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.ad_card_account_limits OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.ad_card_account_limits TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.cinnamon_reward CASCADE;
+
+CREATE VIEW public.cinnamon_reward AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    account_id,
+    user_id,
+    amount,
+    currency,
+    issued_at,
+    campaign_id,
+    reference_text,
+    link_id,
+    created,
+    updated,
+    cashback_file_process_execution_id,
+    campaign_id_type,
+    instalment,
+    etl_updated
+FROM etl_reporting.cinnamon_reward
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cinnamon_reward OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.cinnamon_reward TO {{ reader }};
+{%- endfor %}

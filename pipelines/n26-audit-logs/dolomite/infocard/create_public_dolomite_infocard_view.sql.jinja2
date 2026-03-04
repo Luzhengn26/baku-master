@@ -1,0 +1,19 @@
+DROP VIEW IF EXISTS public.dolomite_infocard CASCADE;
+
+CREATE VIEW public.dolomite_infocard AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    status,
+    published_at,
+    dismissed_at,
+    --created,
+    --updated,
+    type,
+    etl_updated
+FROM etl_reporting.dolomite_infocard
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dolomite_infocard OWNER TO {{ default_owner }};

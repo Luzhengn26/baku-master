@@ -1,0 +1,39 @@
+name: fluorine_documentation_entry
+description: Documentation entries within AFC investigations. Contains structured investigation documentation including alert details, KYC information, transaction analysis, OSINT findings and case conclusions created by agents during investigation workflows.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) of the documentation entry record
+- name: created
+  description: Timestamp when the documentation entry record was created
+- name: updated
+  description: Timestamp when the documentation entry record was last updated
+- name: investigation_id
+  description: UUID of the investigation to which this documentation entry belongs
+- name: agent_id
+  description: UUID of the N26 agent (AFC analyst) who created this documentation entry
+- name: agent_role
+  description: Role of the agent who created the entry (e.g., LEAD_AFC, L1_AFC, L2_AFC, SME, MLRO, ADMINISTRATOR)
+- name: type
+  description: Type of documentation entry (e.g., ALERT_DETAILS, TRIAGE, PAST_ALERTS, KYC, OSINT, TRANSACTIONS, ASSOCIATED_ACCOUNTS, OTHER_OBSERVATIONS, RFI, CASE_CONCLUSION, RULEBOOK_AND_ACTIONS, RELEVANT_INCOMING_TRANSACTION, RELEVANT_OUTGOING_TRANSACTION)
+- name: content
+  description: Text content of the documentation entry containing investigation findings, analysis and evidence
+- name: submitted
+  description: Timestamp when the documentation entry was submitted by the agent
+- name: additional_info
+  description: JSON field containing additional metadata and structured information related to the documentation entry (e.g., transaction IDs for transaction entries)
+- name: is_ai_generated_only
+  description: Boolean flag indicating whether this documentation entry was generated entirely by AI (Argus) without agent modifications
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

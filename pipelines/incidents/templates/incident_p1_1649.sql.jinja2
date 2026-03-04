@@ -1,0 +1,33 @@
+--Optional: re-create data for this incident from scratch if required.
+--DELETE FROM etl_reporting.{{ table_name }}
+--WHERE incident_id = '1649';
+
+-- Incrementally insert missing users into the dynamic table.
+INSERT INTO etl_reporting.{{ table_name }}
+  WITH affected_users AS (
+    SELECT DISTINCT
+      customer_user_id AS user_id
+    FROM si_payment p
+    JOIN si_pacs002 r on p.scheme_transaction_id=r.orgnl_tx_id
+    WHERE p.created > r.accptnc_dt_tm + INTERVAL '15 minutes'
+      AND p.created BETWEEN '2021-12-08 20:00:00' AND '2021-12-08 23:30:00'
+    UNION
+    SELECT DISTINCT
+      o.customer_user_id AS user_id
+    FROM si_outgoing_payment o
+    WHERE o.status IN ('PAYMENT_FAILED')
+      AND o.created BETWEEN '2021-12-08 20:00:00' AND '2021-12-08 23:30:00'
+      AND o.failure_reason_description IN ('Throwable Error', 'Form3 Request Error', 'Timeout error')
+)
+  SELECT
+    '2021-12-08' :: DATE AS incident_start,
+    '2021-12-08' :: DATE AS incident_end,
+    '1649' AS incident_id,
+    1 AS incident_type,
+    u.user_id,
+    'query' AS source,
+    CURRENT_TIMESTAMP AS etl_updated
+  FROM affected_users u
+  LEFT JOIN etl_reporting.{{ table_name }} i
+         ON i.user_id = u.user_id AND i.incident_id = '1649'
+  WHERE i.user_id IS NULL;

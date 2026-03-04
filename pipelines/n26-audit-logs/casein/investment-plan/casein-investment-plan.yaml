@@ -1,0 +1,174 @@
+name: Casein_Investment_Plan
+schedule: 28-59/30 * * * *
+owner: sujatha.hemmady@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Casein
+description: Extract audit logs from Casein and filter data from the "investment_plan"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 530m
+  memory: 238Mi
+jobs:
+  create-table-20250805093730:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_casein_investment_plan_audit_log_view.sql.jinja2
+      - create_casein_investment_plan_20250805093730_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: casein_investment_plan_20250805093730_audit_log
+        view_schema: etl_reporting
+        view_name: casein_investment_plan
+        historical_view_schema: etl_reporting
+        historical_view_name: casein_investment_plan_audit_log
+        source_primary_keys:
+        - id
+        sortkeys:
+        - id
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20250805093730:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Casein_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)investment_plan(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.account_id
+        - row_data.investment_type
+        - row_data.cash_amount
+        - row_data.currency
+        - row_data.frequency
+        - row_data.status
+        - row_data.execution_date
+        - row_data.user_id
+        - row_data.asset_id
+        - row_data.product_type
+        - row_data.amount
+        - row_data.amount_type
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20250805093730:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20250805093730
+    - transform-raw-to-csv-20250805093730
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: casein_investment_plan_20250805093730_audit_log
+      manifest_path: rdbms/Casein_Investment_Plan/import-to-redshift-20250805093730/manifest
+      source_pipeline_name: Casein_Investment_Plan
+      source_job_name: transform-raw-to-csv-20250805093730
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - account_id
+      - investment_type
+      - cash_amount
+      - currency
+      - frequency
+      - status
+      - execution_date
+      - user_id
+      - asset_id
+      - product_type
+      - amount
+      - amount_type
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20250805093730:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20250805093730
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_casein_investment_plan_view.sql.jinja2
+      - create_public_casein_investment_plan_audit_log_view.sql.jinja2

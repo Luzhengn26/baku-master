@@ -1,0 +1,123 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    ContactKey              VARCHAR(1024),
+    user_id                 VARCHAR(1024),
+    AppName                 VARCHAR(1024),
+    MessageName             VARCHAR(1024),
+    MessageID               VARCHAR(1024),
+    Campaigns               VARCHAR(1024),
+    DeviceID                VARCHAR(1024),
+    DateTimeSend            VARCHAR(1024),
+    MessageOpened           VARCHAR(1024),
+    OpenDate                TIMESTAMP,
+    TimeInApp               TIMESTAMP,
+    Platform                VARCHAR(1024),
+    PlatformVersion         VARCHAR(1024),
+    MessageStatus           VARCHAR(1024),
+    ServiceResponse         VARCHAR(1024),
+    GeofenceName            VARCHAR(1024),
+    Template                VARCHAR(1024),
+    Format                  VARCHAR(1024),
+    PageName                VARCHAR(1024),
+    PushJobID               VARCHAR(1024),
+    InboxMessageDownloaded  TIMESTAMP,
+    InboxMessageOpened      TIMESTAMP,
+    IosMediaUrl             VARCHAR(1024),
+    AndroidMediaUrl         VARCHAR(1024),
+    MediaAlt                VARCHAR(1024),
+    Device_CreatedDate      TIMESTAMP,
+    Device_ModifiedDate     TIMESTAMP,
+    Device_OptInDate        TIMESTAMP,
+    Device_OptInMethodID    VARCHAR(1024),
+    Device_OptInStatusID    VARCHAR(1024),
+    Device_OptOutDate       TIMESTAMP,
+    Device_OptOutMethodID   VARCHAR(1024),
+    Device_OptOutStatusID   VARCHAR(1024),
+    Device_Source           VARCHAR(1024),
+    Device_Status           VARCHAR(1024),
+    HardwareId              VARCHAR(1024),
+    batch_id            VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file     VARCHAR(256),
+    etl_updated         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+
+DROP VIEW IF EXISTS {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} CASCADE;
+CREATE VIEW {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY etl_source_file
+)
+SELECT
+    t.ContactKey,
+    t.user_id,
+    t.AppName,
+    t.MessageName,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[C\;[a-zA-Z0-9_]*'), '[C;', 2), '') AS category,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[SC\;[a-zA-Z0-9_]*'), '[SC;', 2), '') AS subcategory,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[N\;[a-zA-Z0-9_]*'), '[N;', 2), '') AS name,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[AB\;[a-zA-Z0-9_]*'), '[AB;', 2), '') AS abtest,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[CH\;[a-zA-Z0-9_]*'), '[CH;', 2), '') AS channel,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[F\;[a-zA-Z0-9_]*'), '[F;', 2), '') AS feature,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[PA\;[a-zA-Z0-9_]*'), '[PA;', 2), '') AS partner,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[INC\;[a-zA-Z0-9_]*'), '[INC;', 2), '') AS incentive,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[KPI\;[a-zA-Z0-9_]*'), '[KPI;', 2), '') AS kpi,
+    NULLIF(SPLIT_PART(REGEXP_SUBSTR(t.MessageName, '\\[NBA\;[a-zA-Z0-9_]*'), '[NBA;', 2), '') AS next_action,
+    t.MessageID,
+    t.Campaigns,
+    t.DeviceID,
+    t.DateTimeSend,
+    t.MessageOpened,
+    t.OpenDate,
+    t.TimeInApp,
+    t.Platform,
+    t.PlatformVersion,
+    t.MessageStatus,
+    t.ServiceResponse,
+    t.GeofenceName,
+    t.Template,
+    t.Format,
+    t.PageName,
+    t.PushJobID,
+    t.InboxMessageDownloaded,
+    t.InboxMessageOpened,
+    t.IosMediaUrl,
+    t.AndroidMediaUrl,
+    t.MediaAlt,
+    t.Device_CreatedDate,
+    t.Device_ModifiedDate,
+    t.Device_OptInDate,
+    t.Device_OptInMethodID,
+    t.Device_OptInStatusID,
+    t.Device_OptOutDate,
+    t.Device_OptOutMethodID,
+    t.Device_OptOutStatusID,
+    t.Device_Source,
+    t.Device_Status,
+    t.HardwareId,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN latest_state
+    USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ view_schema|default('etl_reporting', true) }}.{{ view_name }} OWNER TO {{ default_owner }};

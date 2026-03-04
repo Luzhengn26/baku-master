@@ -1,0 +1,41 @@
+name: aspirin_action_log
+description: Holds logs of actions taken in scope of dunning process.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key.
+- name: dunning_process_id
+  description: ID of the dunning process for which this action was performed. Foreign
+    key to dunning_process table
+- name: account_id
+  description: Account ID for which this action was performed.
+- name: task_id
+  description: ID of a task which was performed and resulted in log creation. Foreign
+    key to dunning_process_task_definition table.
+- name: created_at
+  description: Log creation timestamp. Set on application side.
+- name: task_type
+  description: Type of the task which was performed and resulted in log creation.
+- name: task_status
+  description: Status of task execution.
+- name: arrears_amount
+  description: Amount of arrears at the time of task execution.
+- name: arrears_currency
+  description: Currency of the arrears amount.
+- name: created
+  description: Creation timestamp set by database.
+- name: updated
+  description: Last update timestamp set by database.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

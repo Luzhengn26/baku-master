@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.miracle_customer_default CASCADE;
+
+CREATE VIEW public.miracle_customer_default AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    status,
+    activation_date,
+    triggered_by,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.miracle_customer_default
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.miracle_customer_default OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.miracle_customer_default TO {{ reader }};
+{%- endfor %}

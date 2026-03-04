@@ -1,0 +1,255 @@
+name: Dutch_Mortgages_Transaction_Monitoring
+schedule: 25 16 * * *
+tags:
+- Export
+- SFTP
+- Dutch_Mortgages
+description: Export Transaction_Monitoring_yyyymmdd.csv files to Redshift
+regions:
+- fra
+resources:
+  cpu: 100m
+  memory: 221Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../csv_extracts_current_status.sql.jinja2
+      - create_transaction_monitoring_table.sql.jinja2
+      template_variables:
+        table_name: transaction_monitoring_raw
+        view_name: transaction_monitoring
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: dutch_mortgages_sftp
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 100000
+      source_url:
+        file_template: .*Home/n26/IN/N26_Transaction_Monitoring_N26_\d{8}.csv$
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Dutch_Mortgages_Transaction_Monitoring
+      source_job_name:
+      - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ;
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        escapechar: "\\"
+        quoting: 0
+        source_type: csv
+        include_source: true
+        fields:
+        - nr_lnng
+        - reden_1
+        - reden_2
+        - reden_3
+        - reden_4
+        - reden_5
+        - reden_6
+        - reden_7
+        - reden_8
+        - reden_9
+        - bedrag_ontvangst
+        - iban_ontvangst
+        - valutadatum_ontvangst
+        - specificatie_ontvangst
+        - uitgefilterde_naam_spec
+        - naam_eerste_rekeninghouder
+        - naam_tweede_rekeninghouder
+        - straat_eerste_rekeninghouder
+        - huisnr_eerste_rekhouder
+        - postcode_eerste_rekeninghouder
+        - wplts_eerste_rekhouder
+        - iban_incasso
+        - ingangsdatum_lening
+        - hoofdsom_lening
+        - schuldrest_ultimo_vorige_maand
+        - achterstbdr_ultimo_vrg_maand
+        - betaalwijze_maandtermijnen
+        - ontv_als_perc_van_toetsink_jaar
+        - lti
+        - ltv
+        - nr_gldgvr
+        - nr_zklke_rltie
+        - nr_zklke_org
+        - nr_rel_bkng
+        - dtm_verwrk_bkng
+        - ind_match_voorl
+        - ind_match_naam
+        - reden1_perc
+        - reden2_bedr
+        - kd_aflswze_oms
+        - kd_rdn_afls_oms
+      output:
+        delimiter: ;
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        compression: gzip
+        header: true
+        fields:
+        - nr_lnng
+        - reden_1
+        - reden_2
+        - reden_3
+        - reden_4
+        - reden_5
+        - reden_6
+        - reden_7
+        - reden_8
+        - reden_9
+        - bedrag_ontvangst
+        - iban_ontvangst
+        - valutadatum_ontvangst
+        - specificatie_ontvangst
+        - uitgefilterde_naam_spec
+        - naam_eerste_rekeninghouder
+        - naam_tweede_rekeninghouder
+        - straat_eerste_rekeninghouder
+        - huisnr_eerste_rekhouder
+        - postcode_eerste_rekeninghouder
+        - wplts_eerste_rekhouder
+        - iban_incasso
+        - ingangsdatum_lening
+        - hoofdsom_lening
+        - schuldrest_ultimo_vorige_maand
+        - achterstbdr_ultimo_vrg_maand
+        - betaalwijze_maandtermijnen
+        - ontv_als_perc_van_toetsink_jaar
+        - lti
+        - ltv
+        - nr_gldgvr
+        - nr_zklke_rltie
+        - nr_zklke_org
+        - nr_rel_bkng
+        - dtm_verwrk_bkng
+        - ind_match_voorl
+        - ind_match_naam
+        - reden1_perc
+        - reden2_bedr
+        - kd_aflswze_oms
+        - kd_rdn_afls_oms
+        - batch_id
+        - etl_source_file
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-target-table
+    - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: transaction_monitoring_raw
+      manifest_path: import/Dutch_Mortgages_Transaction_Monitoring/import-files-to-redshift/manifest
+      source_pipeline_name: Dutch_Mortgages_Transaction_Monitoring
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'DD-MM-YYYY HH24:MI'
+      copy_columns:
+      - nr_lnng
+      - reden_1
+      - reden_2
+      - reden_3
+      - reden_4
+      - reden_5
+      - reden_6
+      - reden_7
+      - reden_8
+      - reden_9
+      - bedrag_ontvangst
+      - iban_ontvangst
+      - valutadatum_ontvangst
+      - specificatie_ontvangst
+      - uitgefilterde_naam_spec
+      - naam_eerste_rekeninghouder
+      - naam_tweede_rekeninghouder
+      - straat_eerste_rekeninghouder
+      - huisnr_eerste_rekhouder
+      - postcode_eerste_rekeninghouder
+      - wplts_eerste_rekhouder
+      - iban_incasso
+      - ingangsdatum_lening
+      - hoofdsom_lening
+      - schuldrest_ultimo_vorige_maand
+      - achterstbdr_ultimo_vrg_maand
+      - betaalwijze_maandtermijnen
+      - ontv_als_perc_van_toetsink_jaar
+      - lti
+      - ltv
+      - nr_gldgvr
+      - nr_zklke_rltie
+      - nr_zklke_org
+      - nr_rel_bkng
+      - dtm_verwrk_bkng
+      - ind_match_voorl
+      - ind_match_naam
+      - reden1_perc
+      - reden2_bedr
+      - kd_aflswze_oms
+      - kd_rdn_afls_oms
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: ;
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_transaction_monitoring_view.sql.jinja2
+      run_mode: on-change

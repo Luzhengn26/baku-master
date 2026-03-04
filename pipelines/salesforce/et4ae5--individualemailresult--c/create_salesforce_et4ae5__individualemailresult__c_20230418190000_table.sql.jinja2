@@ -1,0 +1,64 @@
+{% for suffix in table_name_suffixes|default([none], true) %}
+{% if suffix is not none %}
+{% set table_name = table_name ~ "_" ~ suffix %}
+{% endif %}
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    Id                                                 VARCHAR(400),
+    OwnerId                                            VARCHAR(72),
+    IsDeleted                                          BOOLEAN,
+    Name                                               VARCHAR(320),
+    CurrencyIsoCode                                    VARCHAR(12),
+    CreatedDate                                        TIMESTAMP WITH TIME ZONE,
+    CreatedById                                        VARCHAR(72),
+    LastModifiedDate                                   TIMESTAMP WITH TIME ZONE,
+    LastModifiedById                                   VARCHAR(72),
+    SystemModstamp                                     TIMESTAMP WITH TIME ZONE,
+    et4ae5__Clicked__c                                 BOOLEAN,
+    et4ae5__Contact_ID__c                              VARCHAR(5200),
+    et4ae5__Contact__c                                 VARCHAR(72),
+    et4ae5__DateBounced__c                             TIMESTAMP WITH TIME ZONE,
+    et4ae5__DateOpened__c                              TIMESTAMP WITH TIME ZONE,
+    et4ae5__DateSent__c                                TIMESTAMP WITH TIME ZONE,
+    et4ae5__DateUnsubscribed__c                        TIMESTAMP WITH TIME ZONE,
+    et4ae5__Email__c                                   VARCHAR(5200),
+    et4ae5__FromAddress__c                             VARCHAR(320),
+    et4ae5__FromName__c                                VARCHAR(1020),
+    et4ae5__HardBounce__c                              BOOLEAN,
+    et4ae5__Lead_ID__c                                 VARCHAR(5200),
+    et4ae5__Lead__c                                    VARCHAR(72),
+    et4ae5__MergeId__c                                 VARCHAR(200),
+    et4ae5__NumberOfTotalClicks__c                     FLOAT,
+    et4ae5__NumberOfUniqueClicks__c                    FLOAT,
+    et4ae5__Opened__c                                  BOOLEAN,
+    et4ae5__SendDefinition__c                          VARCHAR(400),
+    et4ae5__SoftBounce__c                              BOOLEAN,
+    et4ae5__SubjectLine__c                             VARCHAR(1020),
+    et4ae5__Tracking_As_Of__c                          TIMESTAMP WITH TIME ZONE,
+    et4ae5__TriggeredSendDefinition__c                 VARCHAR(400),
+    et4ae5__Email_Asset_ID__c                          VARCHAR(400),
+    et4ae5__Email_ID__c                                VARCHAR(400),
+    et4ae5__TriggeredSendDefinitionName__c             VARCHAR(5200),
+    et4ae5__CampaignMemberId__c                        VARCHAR(400),
+    ShadowId__c                                        VARCHAR(5200),
+    batch_id                            VARCHAR(36) NOT NULL,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if suffix == 'history' -%}
+SORTKEY({{ fetch_column }})
+{% elif sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};
+
+{% endfor %}

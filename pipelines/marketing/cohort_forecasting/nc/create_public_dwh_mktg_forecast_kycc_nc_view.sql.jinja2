@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.dwh_mktg_forecast_kycc_nc CASCADE;
+CREATE VIEW public.dwh_mktg_forecast_kycc_nc AS
+SELECT
+    country,
+    start_month,
+    end_month,
+    x,
+    conversion_diff_final,
+    conversion_final,
+    forecast_flg,
+    updated_at,
+    name,
+    step,
+    forecast_start_date,
+    upload_date,
+    last_model_run,
+    last_month_run,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM etl_reporting.dwh_mktg_forecast_kycc_nc
+WITH NO SCHEMA BINDING;
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dwh_mktg_forecast_kycc_nc TO {{ reader }};
+{%- endfor %}

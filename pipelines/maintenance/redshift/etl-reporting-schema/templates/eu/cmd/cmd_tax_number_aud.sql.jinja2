@@ -1,0 +1,55 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_tax_number_aud CASCADE;
+
+CREATE VIEW etl_reporting.cmd_tax_number_aud AS
+WITH combined_hist AS (
+    SELECT
+        ctn.id,
+        ctn.rev,
+        ctn.revtype,
+        ctn.number,
+        ctn.user_id,
+        ctn.country,
+        TIMESTAMP WITHOUT TIME ZONE  'epoch' + (rev.revtstmp::FLOAT / 1000) * INTERVAL '1 second' AS rev_timestamp,
+        ctn.etl_updated
+    FROM etl_reporting_depr.cmd_tax_number_aud AS ctn
+    INNER JOIN etl_reporting.cmd_rev_info AS rev
+        USING (rev)
+    WHERE
+        rev_timestamp >= '2018-04-26'
+        AND rev_timestamp < '2023-01-01'
+
+    UNION ALL
+
+    SELECT
+        id,
+        audit_event_id AS rev,
+        CASE
+            WHEN audit_operation = 'I' THEN 0
+            WHEN audit_operation = 'U' THEN 1
+            WHEN audit_operation = 'D' THEN 2
+        END AS revtype,
+        number,
+        user_id,
+        country,
+        audit_rev_timestamp AS rev_timestamp,
+        etl_updated
+    FROM etl_reporting.customer_taxnumber_audit_log
+    WHERE (
+        rev_timestamp < '2018-04-26'
+        OR rev_timestamp >= '2023-01-01'
+    )
+)
+SELECT
+    id,
+    rev,
+    revtype,
+    number,
+    user_id,
+    country,
+    rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(rev_timestamp) OVER(PARTITION BY user_id, country ORDER BY rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    etl_updated
+FROM combined_hist
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_tax_number_aud OWNER TO {{ default_owner }};

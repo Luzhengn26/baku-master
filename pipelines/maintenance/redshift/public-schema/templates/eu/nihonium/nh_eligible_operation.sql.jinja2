@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS public.nh_eligible_operation CASCADE;
+
+CREATE VIEW public.nh_eligible_operation  AS
+SELECT
+    nh.audit_rev_timestamp,
+    nh.audit_operation,
+
+    nh.id,
+    nh.user_id::VARCHAR(256),
+    nh.amount,
+    nh.currency,
+    nh.transaction_date,
+    NULL AS infocard_id,
+    nh.created,
+    nh.updated,
+    nh.deleted,
+
+    nh.etl_updated
+FROM etl_reporting.nihonium_eligible_operation AS nh
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.nh_eligible_operation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.nh_eligible_operation TO {{ reader }};
+{%- endfor %}

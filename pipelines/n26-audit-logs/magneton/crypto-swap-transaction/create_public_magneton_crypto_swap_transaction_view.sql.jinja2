@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.magneton_crypto_swap_transaction CASCADE;
+
+CREATE VIEW public.magneton_crypto_swap_transaction AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    created_at,
+    created_by,
+    updated,
+    updated_at,
+    updated_by,
+    --year_month,
+    partner_offer_id,
+    status,
+    account_id,
+    source_asset_id,
+    target_asset_id,
+    source_asset_amount,
+    target_asset_amount,
+    currency,
+    target_asset_price,
+    fee_amount,
+    fee_percentage,
+    tax_amount,
+    error_type,
+    error_log,
+    is_recovery_attempted,
+    etl_updated
+FROM etl_reporting.magneton_crypto_swap_transaction
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_crypto_swap_transaction OWNER TO {{ default_owner }};

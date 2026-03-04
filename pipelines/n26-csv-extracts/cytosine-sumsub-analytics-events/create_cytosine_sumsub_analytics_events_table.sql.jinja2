@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    ts                TIMESTAMPTZ,
+    applicant_id      VARCHAR(256),
+    event             VARCHAR(256),
+    language          VARCHAR(12),
+    level_name        VARCHAR(256),
+    document_country  VARCHAR(256),
+    id_doc_type       VARCHAR(256),
+    id_doc_subtype    VARCHAR(256),
+    image_id          VARCHAR(256),
+    image_upload_type VARCHAR(256),
+    batch_id          VARCHAR(36) NOT NULL,
+    etl_updated       TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file   VARCHAR(256)
+)
+DISTSTYLE AUTO
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

@@ -1,0 +1,25 @@
+CREATE TABLE sys.svl_query_metrics_summary_hist (
+    userid                      INTEGER ENCODE AZ64,
+    query                       INTEGER ENCODE AZ64,
+    service_class               INTEGER ENCODE AZ64,
+    query_cpu_time              BIGINT ENCODE AZ64,
+    query_blocks_read           BIGINT ENCODE AZ64,
+    query_execution_time        BIGINT ENCODE AZ64,
+    query_cpu_usage_percent     NUMERIC(38,2) ENCODE AZ64,
+    query_temp_blocks_to_disk   BIGINT ENCODE AZ64,
+    segment_execution_time      BIGINT ENCODE AZ64,
+    cpu_skew                    NUMERIC(38,2) ENCODE AZ64,
+    io_skew                     NUMERIC(38,2) ENCODE AZ64,
+    scan_row_count              BIGINT ENCODE AZ64,
+    join_row_count              BIGINT ENCODE AZ64,
+    nested_loop_join_row_count  BIGINT ENCODE AZ64,
+    return_row_count            BIGINT ENCODE AZ64,
+    spectrum_scan_row_count     BIGINT ENCODE AZ64,
+    spectrum_scan_size_mb       BIGINT ENCODE AZ64,
+    query_queue_time            BIGINT ENCODE AZ64,
+    service_class_name          VARCHAR(64) ENCODE LZO
+)
+DISTKEY (query)
+SORTKEY(query, userid, service_class_name);
+
+ALTER TABLE sys.svl_query_metrics_summary_hist OWNER TO {{ default_owner }};

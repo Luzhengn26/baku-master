@@ -1,0 +1,11 @@
+name: import_closures_remediation_accounts_data
+description: table including accounts that need a remediation report to italian tax agency
+columns:
+- name: unique_identifier
+  description: unique identifier of the customer, fixed prefix and iban
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH
+- name: etl_source_file
+  description: The source file path from which the data was imported.

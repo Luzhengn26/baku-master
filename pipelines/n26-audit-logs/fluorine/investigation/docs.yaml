@@ -1,0 +1,35 @@
+name: fluorine_investigation
+description: AFC (Anti-Financial Crime) investigations tracked in the Fluorine Investigation Module. Contains investigation records that document case analysis, evidence gathering, and compliance activities.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) of the investigation record
+- name: created
+  description: Timestamp when the investigation record was created
+- name: updated
+  description: Timestamp when the investigation record was last updated
+- name: case_id
+  description: Salesforce case identifier (deprecated)
+- name: case_number
+  description: Salesforce case number (deprecated)
+- name: alerts
+  description: Alerts associated with the investigation (deprecated)
+- name: version
+  description: Version number for optimistic locking and concurrency control (deprecated)
+- name: user_id
+  description: UUID of the customer under investigation
+- name: salesforce_case_id
+  description: Salesforce case identifier
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

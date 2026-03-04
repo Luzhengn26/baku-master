@@ -1,0 +1,36 @@
+name: aquamarine_outgoing_transaction_bulk
+description: This table represents Groups of transactions batches within a file. Contains
+  Bulk identifiers, type, settlement and operating date.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier.
+- name: created
+  description: Timestamp when the row was created.
+- name: updated
+  description: Timestamp when this row was last changed.
+- name: bulk_reference
+  description: Reference to the outgoing transaction bulk.
+- name: bulk_type
+  description: Type of the bulk.
+- name: outgoing_transaction_file_id
+  description: Identifier for the outgoing transaction file (FK to aquamarine.outgoing_transaction_file.id).
+- name: creation_date_time
+  description: Date and time of creation.
+- name: settlement_date
+  description: Date of settlement.
+- name: reconciliation_record_id
+  description: Identifier for the reconciliation record.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

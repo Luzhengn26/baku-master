@@ -1,0 +1,80 @@
+name: platinum_charge
+description: All Stripe topup transaction attempts, successful ones as well as intents.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: stripe_id
+  description: The payment ID as used by Stripe.
+- name: payment_intent_id
+  description: The payment ID associated with this transaction.
+- name: status
+  description: The current status of the payment.
+- name: amount
+  description: Amount of transaction in EUR. Be aware this is not cents as in most
+    our other tables
+- name: currency
+  description: Currency of the transaction
+- name: started
+  description: Timestamp for when this transaction was started
+- name: charge_info
+  description: ''
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a a table
+- name: user_id
+  description: Customer's user_id
+- name: transfer_reversal_id
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: ci__amount_refunded
+  description: Amount in cents refunded (can be less than the amount attribute on
+    the charge if a partial refund was issued).
+- name: ci__failure_code
+  description: Error code explaining reason for charge failure if available (see the
+    errors section for a list of codes).
+- name: ci__outcome__reason
+  description: "An enumerated value providing a more detailed explanation of the outcome\u2019\
+    s type. Charges blocked by Radar\u2019s default block rule have the value highest_risk_level."
+- name: ci__outcome__risk_level
+  description: The risk level in categories as computed by Stripe's risk scoring model
+- name: ci__outcome__risk_score
+  description: The risk level on a scale from 0 - 100 as computed by Stripe's risk
+    scoring model. All transactions with a score below 70 are accepted by us in Europe
+- name: ci__outcome__rule
+  description: The ID of the Radar rule that matched the payment, if applicable.
+- name: ci__outcome__type
+  description: Possible values are authorized, manual_review, issuer_declined, blocked,
+    and invalid.
+- name: ci__payment_method_details__card__brand
+  description: Brand of the card
+- name: ci__payment_method_details__card__country
+  description: Country code of the card which is used for topup
+- name: ci__payment_method_details__card__fingerprint
+  description: Hashed value of the fingerprint used for topup
+- name: ci__payment_method_details__card__funding
+  description: What card type was used for topup, can be prepaid, debit, credit or
+    unknown
+- name: ci__payment_method_details__card__last4
+  description: Last four digits of the card
+- name: ci__payment_method_details__card__three_d_secure__authenticated
+  description: Indicator whether transaction had to be 3DS authenticated
+- name: ci__payment_method_details__card__three_d_secure__succeeded
+  description: Indicator whether 3DS authentication succeeded
+- name: ci__payment_method_details__card__three_d_secure__version
+  description: The 3DS version which was used for this transaction
+- name: ci__payment_method_details__card__wallet
+  description: What kind of wallet was used
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

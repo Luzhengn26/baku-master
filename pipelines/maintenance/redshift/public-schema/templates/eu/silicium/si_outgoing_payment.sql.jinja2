@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS public.si_outgoing_payment CASCADE;
+
+CREATE VIEW public.si_outgoing_payment  AS
+SELECT
+    si.audit_rev_timestamp,
+    si.audit_operation,
+
+    si.id,
+    si.created,
+    si.updated,
+    si.status,
+    si.initiation_type,
+    si.amount,
+    si.currency::VARCHAR(256),
+    si.customer_user_id::VARCHAR(256),
+    si.customer_account_id::VARCHAR(256),
+    si.creditor_bic,
+    si.debtor_bic,
+    si.debtor_country::VARCHAR(256),
+    si.scheme_transaction_id,
+    si.external_id::VARCHAR(256),
+    si.failure_reason,
+    si.failure_reason_description,
+    si.reconciliation_status::VARCHAR(256),
+
+    si.etl_updated
+FROM etl_reporting.silicium_outgoing_payment AS si
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.si_outgoing_payment OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.si_outgoing_payment TO {{ reader }};
+{%- endfor %}

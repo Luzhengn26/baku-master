@@ -1,0 +1,207 @@
+name: Workday_Financials_Spend_Category
+schedule: 0 */8 * * *
+tags:
+- Reschedule
+- Import
+- S3
+- Workday Financials
+- CSV
+description: Import Workday Financials Spend Category files from S3 to DWH.
+regions:
+- fra
+resources:
+  cpu: 540m
+  memory: 264Mi
+jobs:
+  create-workday-financials-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../bank_current_status.sql.jinja2
+      - create_workday_financials_spend_category_table.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: wdf_spend_category_raw
+        view_name: wdf_spend_category
+        sortkeys: none
+        diststyle: AUTO
+  extract-workday-financials-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: workday_financials_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: .*/WD_DWH_Spend_Category_\d{14}.txt$
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+  transform-workday-financials-files:
+    job_type: TransformRawFileJob
+    depends_on:
+    - extract-workday-financials-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Workday_Financials_Spend_Category
+      source_job_name:
+      - extract-workday-financials-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      include_source: true
+      input:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ''
+        quotechar: '"'
+        source_type: rdbms
+        include_source: true
+        fields:
+        - spend_category_id
+        - spend_category_name
+        - active
+        - stock_items
+        - default_tax_applicability_code
+        - default_tax_applicability_name
+        - allocate_freight
+        - allocate_other_charges
+        - spend_category_is_tracked
+        - intangible
+        - lease
+        - mapped_spend_category_id
+        - mapped_spend_category_name
+        - requisition_fulfillment_source_id
+        - requisition_fulfillment_source_name
+        - level_01_spend_category_hierarchy_id
+        - level_01_spend_category_hierarchy_name
+        - level_02_spend_category_hierarchy_id
+        - level_02_spend_category_hierarchy_name
+        - level_03_spend_category_hierarchy_id
+        - level_03_spend_category_hierarchy_name
+        - level_04_spend_category_hierarchy_id
+        - level_04_spend_category_hierarchy_name
+      output:
+        delimiter: "\t"
+        encoding: utf8
+        format: csv
+        nullchar: \N
+        quotechar: '"'
+        quoting: 0
+        compression: gzip
+        header: true
+        fields:
+        - spend_category_id
+        - spend_category_name
+        - active
+        - stock_items
+        - default_tax_applicability_code
+        - default_tax_applicability_name
+        - allocate_freight
+        - allocate_other_charges
+        - spend_category_is_tracked
+        - intangible
+        - lease
+        - mapped_spend_category_id
+        - mapped_spend_category_name
+        - requisition_fulfillment_source_id
+        - requisition_fulfillment_source_name
+        - level_01_spend_category_hierarchy_id
+        - level_01_spend_category_hierarchy_name
+        - level_02_spend_category_hierarchy_id
+        - level_02_spend_category_hierarchy_name
+        - level_03_spend_category_hierarchy_id
+        - level_03_spend_category_hierarchy_name
+        - level_04_spend_category_hierarchy_id
+        - level_04_spend_category_hierarchy_name
+        - batch_id
+        - etl_source_file
+  import-workday-financials-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-workday-financials-table
+    - transform-workday-financials-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: wdf_spend_category_raw
+      manifest_path: workday-financials/Workday_Financials_Spend_Category/import-workday-financials-files-to-redshift/manifest
+      source_pipeline_name: Workday_Financials_Spend_Category
+      source_job_name: transform-workday-financials-files
+      max_files_per_batch: 100
+      max_records_per_batch: 1000000
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - spend_category_id
+      - spend_category_name
+      - active
+      - stock_items
+      - default_tax_applicability_code
+      - default_tax_applicability_name
+      - allocate_freight
+      - allocate_other_charges
+      - spend_category_is_tracked
+      - intangible
+      - lease
+      - mapped_spend_category_id
+      - mapped_spend_category_name
+      - requisition_fulfillment_source_id
+      - requisition_fulfillment_source_name
+      - level_01_spend_category_hierarchy_id
+      - level_01_spend_category_hierarchy_name
+      - level_02_spend_category_hierarchy_id
+      - level_02_spend_category_hierarchy_name
+      - level_03_spend_category_hierarchy_id
+      - level_03_spend_category_hierarchy_name
+      - level_04_spend_category_hierarchy_id
+      - level_04_spend_category_hierarchy_name
+      - batch_id
+      - etl_source_file
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-workday-financials-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_wdf_spend_category_view.sql.jinja2
+      run_mode: on-change

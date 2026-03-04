@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS etl_reporting.pa_impact CASCADE;
+
+CREATE VIEW etl_reporting.pa_impact AS
+SELECT
+    etl_updated::TIMESTAMP AS etl_updated,
+    id::VARCHAR(256) AS id,
+    TIMESTAMP 'epoch' + created*1.000/1000 * INTERVAL '1 second' AS created_timestamp,
+    created::BIGINT AS created,
+    account_id::VARCHAR(256) AS account_id,
+    type::VARCHAR(256) AS type,
+    (value*100)::BIGINT AS value_cents,
+    transaction_id::VARCHAR(256) AS transaction_id
+FROM etl_reporting.paccounts_impact
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.pa_impact OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.pa_impact TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS  sys.stl_ddltext_hist (
+    userid    integer       NOT NULL ENCODE AZ64,
+    xid       bigint        NOT NULL ENCODE AZ64,
+    pid       integer       NOT NULL ENCODE AZ64,
+    label     varchar(320)  NOT NULL,
+    starttime timestamp     NOT NULL ENCODE AZ64,
+    endtime   timestamp     NOT NULL ENCODE AZ64,
+    sequence  integer       NOT NULL ENCODE AZ64,
+    text      varchar(200)  NOT NULL
+)
+DISTKEY (xid)
+SORTKEY (userid, xid, starttime);

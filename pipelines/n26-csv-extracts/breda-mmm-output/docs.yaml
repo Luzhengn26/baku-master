@@ -1,0 +1,58 @@
+name: breda_mmm_output
+description: This table stores the output of Bredas predictions for MMM.
+columns:
+- name: country
+  description: "Country to which the MMM inference is related to \u2013 ISO 3-Digit\
+    \ Code"
+- name: model_version
+  description: MMM inference model version
+- name: inference_date
+  description: Date of the MMM inference
+- name: date
+  description: "Date to which the data pertains \u2013 calendar date"
+- name: category
+  description: "Output category of the MMM model \u2013 e.g. Media, Events, External\
+    \ Factors, and Baseline. For more details on each of these categories please refer\
+    \ to the MMM documentation linked in the table description."
+- name: sub_category
+  description: Specific values which offer more details on the non-Media MMM Output
+    such as Events and Seasonality factors.
+- name: channel
+  description: Channel to which the MMM inference is attributed to (according to our
+    Marketing Hierarchy Framework).
+- name: placement
+  description: "Platform the MMM inference is attributed to \u2013 e.g. Google Ads,\
+    \ Facebook, YouTube, etc."
+- name: funnel_step
+  description: "Funnel step to which the inventory can be associated with depending\
+    \ on the overall campaign cluster objective \u2013 e.g. Awareness, Consideration,\
+    \ or Conversion."
+- name: campaign_cluster
+  description: Overarching cluster of the inventory. Logic varies according to the
+    channel. For more details please refer to the MMM documentation linked in the
+    table description.
+- name: inventory_type
+  description: Category of the inventory displayed through the channels to which the
+    MMM inference is related to. For more details please refer to the MMM documentation
+    linked in the table description.
+- name: cluster_type
+  description: Category of the cluster according to the overarching campaign to which
+    the MMM inference is related to. For more details please refer to the MMM documentation
+    linked in the table description.
+- name: mmm_suc
+  description: MMM inference of the Sign-Up Completed attributable to the lowest granularity
+    available.
+- name: mmm_sessions
+  description: "(Not available) \u2013 MMM inference of the Sessions attributable\
+    \ to the lowest granularity available."
+- name: mmm_kycc
+  description: "(Not available) \u2013 MMM inference of the KYCc attributable to the\
+    \ lowest granularity available."
+- name: cost
+  description: Input cost at the lowest granular level
+- name: batch_id
+  description: Unique ID of the batch processed by Baku to update the table
+- name: etl_updated_at
+  description: Timestamp when the row was last updated in the DWH
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

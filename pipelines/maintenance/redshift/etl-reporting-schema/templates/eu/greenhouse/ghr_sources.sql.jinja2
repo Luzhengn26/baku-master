@@ -1,0 +1,18 @@
+DROP VIEW IF EXISTS etl_reporting.ghr_sources CASCADE;
+
+CREATE VIEW etl_reporting.ghr_sources AS
+SELECT
+    id,
+    organization_id,
+    name,
+    type,
+    created_at,
+    updated_at
+FROM etl_reporting.greenhouse_sources
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.ghr_sources OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.ghr_sources TO {{ reader }};
+{%- endfor %}

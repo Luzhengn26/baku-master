@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.wolframium_invitation CASCADE;
+
+CREATE VIEW public.wolframium_invitation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    owner_certification_id,
+    invitee_certification_id,
+    invitee_user_id,
+    space_id,
+    status,
+    --alias,
+    alias_type,
+    --inviter_provided_name,
+    --invitee_infocard_id,
+    --owner_esign_flow_id,
+    etl_updated
+FROM etl_reporting.wolframium_invitation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.wolframium_invitation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.wolframium_invitation TO {{ reader }};
+{%- endfor %}

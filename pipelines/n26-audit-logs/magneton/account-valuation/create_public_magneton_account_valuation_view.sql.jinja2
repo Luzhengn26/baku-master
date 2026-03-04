@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.magneton_account_valuation CASCADE;
+
+CREATE VIEW public.magneton_account_valuation AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    --year_month,
+    created,
+    updated,
+    valuation_date,
+    partner_account_id,
+    valuation_id,
+    instrument,
+    amount,
+    currency,
+    value,
+    etl_updated
+FROM etl_reporting.magneton_account_valuation
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_account_valuation OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.magneton_account_valuation TO {{ reader }};
+{%- endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.magneton_account_valuation
+ORDER BY 1 LIMIT 0;

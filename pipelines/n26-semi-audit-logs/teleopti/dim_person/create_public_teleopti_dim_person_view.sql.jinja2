@@ -1,0 +1,55 @@
+DROP VIEW IF EXISTS public.teleopti_dim_person CASCADE;
+
+CREATE VIEW public.teleopti_dim_person AS
+SELECT
+    person_id,
+    person_code,
+    valid_from_date,
+    valid_to_date,
+    valid_from_date_id,
+    valid_from_interval_id,
+    valid_to_date_id,
+    valid_to_interval_id,
+    person_period_code,
+    employment_number,
+    employment_type_code,
+    employment_type_name,
+    contract_code,
+    contract_name,
+    parttime_code,
+    parttime_percentage,
+    team_id,
+    team_code,
+    site_id,
+    site_code,
+    site_name,
+    business_unit_id,
+    business_unit_code,
+    business_unit_name,
+    skillset_id,
+    employment_start_date,
+    employment_end_date,
+    time_zone_id,
+    is_agent,
+    is_user,
+    datasource_id,
+    insert_date,
+    update_date,
+    datasource_update_date,
+    to_be_deleted,
+    windows_domain,
+    windows_username,
+    valid_to_date_id_maxdate,
+    valid_to_interval_id_maxdate,
+    valid_from_date_id_local,
+    valid_to_date_id_local,
+    valid_from_date_local,
+    valid_to_date_local,
+    etl_updated
+FROM etl_reporting.teleopti_dim_person
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.teleopti_dim_person OWNER TO {{ default_owner }};
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.teleopti_dim_person TO {{ reader }};
+{%- endfor %}

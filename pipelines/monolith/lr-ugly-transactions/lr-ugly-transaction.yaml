@@ -1,0 +1,34 @@
+name: Lr_Ugly_Transaction
+schedule: "*/5 * * * *"
+tags:
+  - Baku1
+  - LiveReplica
+  - Exclude_Optimisation
+description: Create materialized model upon lr_ugly_transaction
+allow_parallel_pipelines: False
+default_active_state: False
+regions:
+  - fra
+resources:
+  cpu: 470m
+  memory: 214Mi
+jobs:
+  create-lr-ugly-transaction:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_lr_ugly_transaction_table.sql.jinja2
+
+  update-lr-ugly-transaction:
+    job_type: RunSqlJob
+    depends_on: [create-lr-ugly-transaction]
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: always
+      sql_template_paths:
+        - update_lr_ugly_transaction.sql.jinja2

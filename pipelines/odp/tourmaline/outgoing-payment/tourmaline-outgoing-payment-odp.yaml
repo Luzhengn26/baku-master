@@ -1,0 +1,348 @@
+name: ODP_Tourmaline_Outgoing_Payment
+schedule: 10-59/15 * * * *
+owner:
+tags:
+  - Import
+  - RDBMS
+  - ODP
+  - N26_Audit_Log
+  - Tourmaline
+description: Extract audit logs from Tourmaline and filter data from the "outgoing_payment"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+  - fra
+environments:
+  - dev
+  - staging
+  - live
+resources:
+  cpu: 480m
+  memory: 261Mi
+jobs:
+  transform-raw-to-csv:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Tourmaline_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)outgoing_payment(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - row_data.id
+          - row_data.first_day_of_the_month
+          - row_data.created
+          - row_data.updated
+          - row_data.status_id
+          - row_data.source_currency_id
+          - row_data.target_currency_id
+          - row_data.failure_reason_id
+          - row_data.initiator_user_id
+          - row_data.external_quote_id
+          - row_data.external_payment_id
+          - row_data.onboarding_id
+          - row_data.internal_payment_id
+          - row_data.fee_id
+          - row_data.cover_payment_id
+          - row_data.debtor_account_id
+          - row_data.source_amount
+          - row_data.conversion_amount
+          - row_data.target_amount
+          - row_data.total_fee
+          - row_data.internal_fee
+          - row_data.external_fee
+          - row_data.creation_date
+          - row_data.beneficiary
+          - row_data.estimated_delivery_timestamp
+          - row_data.external_exchange_rate
+          - row_data.quote_expiration_timestamp
+          - row_data.debtor_first_name
+          - row_data.debtor_last_name
+          - row_data.debtor_date_of_birth
+          - row_data.debtor_address_house_number
+          - row_data.debtor_address_street
+          - row_data.debtor_address_line
+          - row_data.debtor_address_city
+          - row_data.debtor_address_zipcode
+          - row_data.debtor_address_country
+          - row_data.reference_text
+          - row_data.transfer_details
+          - row_data.internal_payment_reversal_id
+          - row_data.created_at
+          - row_data.updated_at
+          - row_data.cover_payment_creditor_iban
+          - row_data.cover_payment_creditor_bic
+          - row_data.cover_payment_creditor_full_name
+          - row_data.internal_payment_account_id
+          - row_data.internal_payment_user_id
+          - row_data.external_payment_failure_reason_id
+          - row_data.internal_account_id
+          - row_data.internal_account_user_id
+          - row_data.external_payment_status_id
+          - row_data.external_payment_status_occurred_at
+          - row_data.previous_external_payment_status_id
+          - row_data.compliance_denial_reasons
+          - batch_id
+        filters:
+          -  # operation != 'T'
+            field: operation
+            operator: ne
+            value: T
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  transform-raw-to-csv-truncates:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Tourmaline_Audit_Log_Dml
+      source_job_name:
+        - extract-postgresql-table
+      source_file_filter: (\_\_|public/)outgoing_payment(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 50
+      max_records_per_batch: 1000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: "\\N"
+        fields:
+          - event_id
+          - rev_timestamp
+          - tbl_schema
+          - tbl_name
+          - operation
+          - row_data
+          - batch_id
+      output:
+        format: csv
+        fields:
+          - rev_timestamp
+          - operation
+          - batch_id
+        filters:
+          -  # operation == 'T'
+            field: operation
+            operator: eq
+            value: T
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+
+  create-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: odp_tourmaline
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_tourmaline_outgoing_payment_table.sql.jinja2
+      template_variables:
+        table_schema: tourmaline
+        table_name: outgoing_payment
+        source_pkeys:
+          - id
+          - first_day_of_the_month
+        source_event_ts_column: created
+
+  create-table-partitions:
+    job_type: RunSqlJob
+    depends_on:
+      - create-table
+    database:
+      service_name: odp_tourmaline
+    params:
+      run_mode: once
+      sql_template_paths:
+        - ../../create_table_partitions.sql.jinja2
+      template_variables:
+        table_schema: tourmaline
+        table_name: outgoing_payment
+        partition_column: created
+        partition_premake: 6
+        partition_start: '2023-12-01'
+
+  create-views:
+    job_type: RunSqlJob
+    depends_on: [create-table]
+    database:
+      service_name: odp_tourmaline
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - templates/create_outgoing_payment_private_view.sql.jinja2
+        - templates/create_outgoing_payment_public_view.sql.jinja2
+      template_variables:
+        table_schema: tourmaline
+        table_name: outgoing_payment
+        private_schema: tourmaline_private
+        public_schema: tourmaline_public
+        view_name: outgoing_payment
+
+  import-to-odp:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - create-table-partitions
+      - transform-raw-to-csv
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: odp_tourmaline
+    params:
+      schema_name: tourmaline
+      table_name: outgoing_payment
+      source_pipeline_name: ODP_Tourmaline_Outgoing_Payment
+      source_job_name: transform-raw-to-csv
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      write_mode: merge
+      sort_column: audit_rev_timestamp
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - id
+        - first_day_of_the_month
+        - created
+        - updated
+        - status_id
+        - source_currency_id
+        - target_currency_id
+        - failure_reason_id
+        - initiator_user_id
+        - external_quote_id
+        - external_payment_id
+        - onboarding_id
+        - internal_payment_id
+        - fee_id
+        - cover_payment_id
+        - debtor_account_id
+        - source_amount
+        - conversion_amount
+        - target_amount
+        - total_fee
+        - internal_fee
+        - external_fee
+        - creation_date
+        - beneficiary
+        - estimated_delivery_timestamp
+        - external_exchange_rate
+        - quote_expiration_timestamp
+        - debtor_first_name
+        - debtor_last_name
+        - debtor_date_of_birth
+        - debtor_address_house_number
+        - debtor_address_street
+        - debtor_address_line
+        - debtor_address_city
+        - debtor_address_zipcode
+        - debtor_address_country
+        - reference_text
+        - transfer_details
+        - internal_payment_reversal_id
+        - created_at
+        - updated_at
+        - cover_payment_creditor_iban
+        - cover_payment_creditor_bic
+        - cover_payment_creditor_full_name
+        - internal_payment_account_id
+        - internal_payment_user_id
+        - external_payment_failure_reason_id
+        - internal_account_id
+        - internal_account_user_id
+        - external_payment_status_id
+        - external_payment_status_occurred_at
+        - previous_external_payment_status_id
+        - compliance_denial_reasons
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8
+
+  import-to-odp-truncates:
+    job_type: CopyFileToPostgresqlJob
+    depends_on:
+      - create-table
+      - transform-raw-to-csv-truncates
+    source:
+      type: service
+      service_name: baku_s3
+    destination:
+      service_name: odp_tourmaline
+    params:
+      schema_name: tourmaline
+      table_name: outgoing_payment_truncate
+      source_pipeline_name: ODP_Tourmaline_Outgoing_Payment
+      source_job_name: transform-raw-to-csv-truncates
+      max_records_per_batch: 300000
+      max_files_per_batch: 50
+      write_mode: append
+      copy_columns:
+        - audit_rev_timestamp
+        - audit_operation
+        - etl_batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: "\\N"
+        header: true
+        encoding: UTF8

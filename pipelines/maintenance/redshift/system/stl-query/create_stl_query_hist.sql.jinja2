@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS  sys.stl_query_hist (
+    userid                     integer        NOT NULL ENCODE AZ64,
+    query                      integer        NOT NULL ENCODE AZ64,
+    label                      varchar(320)   NOT NULL ENCODE ZSTD,
+    xid                        bigint         NOT NULL ENCODE AZ64,
+    pid                        integer        NOT NULL ENCODE AZ64,
+    database                   varchar(32)    NOT NULL ENCODE ZSTD,
+    querytxt                   varchar(4000)  NOT NULL ENCODE ZSTD,
+    starttime                  timestamp      NOT NULL ENCODE AZ64,
+    endtime                    timestamp      NOT NULL ENCODE AZ64,
+    aborted                    integer        NOT NULL ENCODE AZ64,
+    insert_pristine            integer        NOT NULL ENCODE AZ64,
+    concurrency_scaling_status integer        NOT NULL ENCODE AZ64,
+    metadata                   super                   ENCODE ZSTD
+)
+DISTKEY (query)
+SORTKEY (userid, query, starttime);

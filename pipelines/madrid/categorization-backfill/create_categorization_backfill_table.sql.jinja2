@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    transaction_id                      VARCHAR(256)      NOT NULL,
+    account_id                          VARCHAR(256)      NOT NULL,
+    transaction_type                    VARCHAR(256)      NOT NULL,
+    transaction_amount                  DECIMAL(16, 2)    NOT NULL,
+    payment_scheme                      VARCHAR(256),
+    mcc                                 INTEGER,
+    merchant_name                       VARCHAR(256),
+    partner_name                        VARCHAR(256),
+    reference_text                      VARCHAR(2048),
+    reference_to_original_operation     VARCHAR(256),
+    model_id                            VARCHAR(256)      NOT NULL,
+    category                            VARCHAR(256)      NOT NULL,
+    detailed_category                   VARCHAR(256)      NOT NULL,
+    category_probability                DECIMAL(16, 2)    NOT NULL,
+    display_timestamp                   TIMESTAMPTZ,
+    created                             TIMESTAMPTZ       NOT NULL,
+    backfill_created                    TIMESTAMPTZ       NOT NULL,
+
+    batch_id                            TEXT,
+    etl_updated                         TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (transaction_id)
+SORTKEY (etl_updated)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

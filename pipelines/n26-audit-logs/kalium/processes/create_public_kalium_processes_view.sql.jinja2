@@ -1,0 +1,36 @@
+DROP VIEW IF EXISTS public.kalium_processes CASCADE;
+
+CREATE VIEW public.kalium_processes AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    user_id,
+    provider,
+    provider_reference_id,
+    status,
+    status_reason,
+    initiated,
+    completed,
+    --zip_url,
+    --pdf_url,
+    primary_document,
+    secondary_document,
+    provider_completed,
+    type,
+    tnc_country,
+    legal_entity,
+    submitted_to_provider_at,
+    method,
+    cancelled_at,
+    risk_assessment_passed,
+    etl_updated
+FROM etl_reporting.kalium_processes
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.kalium_processes OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.kalium_processes TO {{ reader }};
+{%- endfor %}

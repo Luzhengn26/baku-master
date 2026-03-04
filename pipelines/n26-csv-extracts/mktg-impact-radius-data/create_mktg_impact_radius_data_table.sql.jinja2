@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date                 DATE,
+    ad_name              VARCHAR(1024),
+    ad_id                VARCHAR(256),
+    ad_type              VARCHAR(256),
+    landing_page         VARCHAR(1024),
+    partner_id           VARCHAR(256),
+    partner              VARCHAR(512),
+    impressions          NUMERIC(38, 19),
+    clicks               NUMERIC(38, 19),
+    calls                NUMERIC(38, 19),
+    actions              NUMERIC(38, 19),
+    revenue              NUMERIC(38, 19),
+    cpc_cost             VARCHAR(256),
+    actions_cost         NUMERIC(38, 19),
+    click_cost           NUMERIC(38, 19),
+    client_cost          NUMERIC(38, 19),
+    total_cost           NUMERIC(38, 19),
+    viewable_impressions NUMERIC(38, 19),
+    cpc                  VARCHAR(256),
+    batch_id             VARCHAR(36) NOT NULL,
+    etl_updated          TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL,
+    etl_source_file      VARCHAR(256)
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

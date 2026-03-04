@@ -1,0 +1,37 @@
+name: penicillin_status_report
+description: Table stores information about a status report of a T2 message
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Id of the transaction.
+- name: created
+  description: Timestamp of when the row was created
+- name: updated
+  description: Timestamp of when the row was last updated
+- name: original_uetr
+  description: Unique end to end transaction reference of the original transaction
+- name: status
+  description: Status of the status report
+- name: transaction_status
+  description: Status of the transaction
+- name: original_transaction_type
+  description: Type of the original transaction
+- name: original_transaction_id
+  description: Original transaction identification
+- name: original_instruction_id
+  description: Instruction identification of the original transaction
+- name: original_end_to_end_id
+  description: End to end identification of the original transaction
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

@@ -1,0 +1,39 @@
+name: neodymium_file_status
+description: Contains the sanitization information regarding the received document
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Primary key for the table, identifies the row uniquely.
+- name: status
+  description: Status of the file sanitisation process
+- name: source
+  description: Source of creation
+- name: storage_key
+  description: If sanitisation is successful this field will have the aws object key
+- name: fail_reason
+  description: Failure reason for file sanitisation
+- name: created
+  description: Timestamp for when row is added to table
+- name: updated
+  description: Timestamp for when row is updated in a table
+- name: created_by
+  description: ''
+- name: updated_by
+  description: ''
+- name: document_id
+  description: ''
+- name: source_reference
+  description: ''
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

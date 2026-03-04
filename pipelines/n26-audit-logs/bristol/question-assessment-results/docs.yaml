@@ -1,0 +1,51 @@
+name: bristol_question_assessment_results
+description: Question standards assessment results from Bristol. Contains the evaluation outcomes for each question against Bristol's quality standards. Each row represents a complete assessment showing which standards passed or failed. Join with question_features using assessment_id for detailed feature values.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier (UUID) for this assessment result. This is the assessment_id referenced in question_features table.
+- name: created
+  description: Timestamp when this assessment result was created in Bristol's database
+- name: updated
+  description: Timestamp when this assessment result was last updated in Bristol's database
+- name: instance
+  description: Metabase instance name (e.g., 'main', 'product', 'marketing'). Identifies which Metabase environment the question belongs to.
+- name: question_id
+  description: Metabase question ID. The unique identifier for the question within its Metabase instance.
+- name: runtime_pass
+  description: Boolean indicating whether the question's average runtime meets the standard. True if runtime is below threshold, False if above, NULL if no execution data available.
+- name: join_count_pass
+  description: Boolean indicating whether the question's JOIN count meets the standard. True if join count is at or below threshold, False if above, NULL if query not parsable or not SQL.
+- name: failure_rate_pass
+  description: Boolean indicating whether the question's average failure rate meets the standard. True if error rate is below threshold, False if above, NULL if no execution data available.
+- name: last_updated_pass
+  description: Boolean indicating whether the question was updated recently enough. True if updated within the time threshold, False if older, NULL if last_updated data unavailable.
+- name: deprecated_sources_pass
+  description: Boolean indicating whether the question avoids deprecated tables/views. True if no deprecated sources used, False if any deprecated sources found, NULL if query not parsable.
+- name: ownership_pass
+  description: Boolean indicating whether the question has at least one owner assigned. True if one or more owners exist, False if no owners, NULL if ownership data unavailable.
+- name: parsable_query_pass
+  description: Boolean indicating whether Bristol could parse the question's SQL query. True if parsable, False if unparsable SQL syntax.
+- name: checks_passed
+  description: Boolean indicating overall standards compliance. True only if ALL individual checks pass or are NULL. False if ANY check fails. Used to determine if question meets standards.
+- name: question_standards_version
+  description: Bristol version string (e.g., '1.0.0') indicating which standards criteria were used for this assessment. Matches Bristol package version from pyproject.toml. Used to track standards changes over time.
+- name: shadow_mode
+  description: Boolean flag indicating whether this was a test/shadow assessment. True for test runs that should not trigger production actions (archival, naming). False for production assessments.
+- name: assessed_at
+  description: Timestamp when this assessment was performed. Can differ from 'created' for backdated assessments (e.g., testing scenarios with shadow_mode=true).
+- name: archived
+  description: Boolean indicating whether the question has been archived in Metabase by Bristol. True if Bristol archived it due to consecutive failures, False otherwise. Note this reflects Bristol's action, not Metabase's current archived status.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

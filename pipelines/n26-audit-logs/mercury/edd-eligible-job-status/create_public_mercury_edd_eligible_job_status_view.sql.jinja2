@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.mercury_edd_eligible_job_status CASCADE;
+
+CREATE VIEW public.mercury_edd_eligible_job_status AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    job_date,
+    publish_elegible_user_count,
+    error_elegible_user_count,
+    eligible_user_count,
+    non_eligible_user_count,
+    legal_entity_type_id,
+    is_completed,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.mercury_edd_eligible_job_status
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mercury_edd_eligible_job_status OWNER TO {{ default_owner }};

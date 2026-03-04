@@ -1,0 +1,20 @@
+DROP VIEW IF EXISTS public.product_userinfocard CASCADE;
+
+CREATE VIEW public.product_userinfocard AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    user_id,
+    template_name,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.product_userinfocard
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_userinfocard OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.product_userinfocard TO {{ reader }};
+{%- endfor %}

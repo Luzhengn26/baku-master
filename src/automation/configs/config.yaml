@@ -1,0 +1,7 @@
+redshift_provisioned_groups_permission_pipeline_path: pipelines/maintenance/redshift/security/redshift-provisioned-manage-groups-tables-eu.yaml
+redshift_provisioned_users_permission_pipeline_path: pipelines/maintenance/redshift/security/redshift-provisioned-manage-users-tables-eu.yaml
+redshift_bizops_users_permission_pipeline_path: pipelines/maintenance/redshift/security/redshift-bizops-manage-users-tables-eu.yaml
+redshift_product_users_permission_pipeline_path: pipelines/maintenance/redshift/security/redshift-product-manage-users-tables-eu.yaml
+redshift_generic_users_permission_pipeline_path: pipelines/maintenance/redshift/security/redshift-generic-manage-users-tables-eu.yaml
+redshift_fincrime_users_permission_pipeline_path: pipelines/maintenance/redshift/security/redshift-fincrime-manage-users-tables-eu.yaml
+redshift_marketing_users_permission_pipeline_path: pipelines/maintenance/redshift/security/redshift-marketing-manage-users-tables-eu.yaml

@@ -1,0 +1,143 @@
+name: Marketing_Lifecycle_Abtest_Campaigns
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Marketing
+description: "Import ab test campaign files that were exported from SMC directly to S3 by the Lifecycle team and that follow the naming convention introduced in June 2022."
+regions:
+  - fra
+
+resources:
+  cpu: 100m
+  memory: 128Mi
+jobs:
+  create-target-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_lifecycle_abtest_campaigns_s3.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting_depr
+        table_name: mktg_lifecycle_abtest_campaigns_s3
+        sortkeys: ['userid__pc']
+        distkey: userid__pc
+
+  extract-source-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: marketing_cloud_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 200
+      source_url:
+        file_template: ".*export/adhoc_campaigns/.*.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-source-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Marketing_Lifecycle_Abtest_Campaigns
+      source_job_name:
+        - extract-source-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: true
+        nullchar: ""
+        quotechar: '"'
+        source_type: csv
+        include_source: true
+        fields:
+          - UserID__pc
+      output:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        nullchar: "\\N"
+        quotechar: '"'
+        quoting: 0 # csv.QUOTE_MINIMAL
+        compression: gzip
+        header: true
+        fields:
+          - UserID__pc
+          - batch_id
+          - etl_source_file
+
+  import-files-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-target-table
+      - transform-source-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting_depr
+      table_name: mktg_lifecycle_abtest_campaigns_s3
+      manifest_path: import/Marketing_Lifecycle_Abtest_Campaigns/import-files-to-redshift/manifest
+      source_pipeline_name: Marketing_Lifecycle_Abtest_Campaigns
+      source_job_name: transform-source-files
+      max_files_per_batch: 100
+      max_records_per_batch: 10000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+      copy_columns:
+        - UserID__pc
+        - batch_id
+        - etl_source_file
+      input:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+
+  create-public-view:
+    depends_on:
+    - create-target-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_lifecycle_abtest_campaigns_s3_view.sql.jinja2
+      - create_public_lifecycle_abtest_campaigns_s3_wrongnames_view.sql.jinja2
+      run_mode: on-change

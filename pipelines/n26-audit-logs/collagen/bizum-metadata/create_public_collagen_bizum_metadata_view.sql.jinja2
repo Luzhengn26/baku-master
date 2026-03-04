@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.collagen_bizum_metadata CASCADE;
+
+CREATE VIEW public.collagen_bizum_metadata AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    amount,
+    currency,
+    execution_date,
+    debtor_id,
+    debtor_account_id,
+    payment_id,
+    frequency,
+    rule_id,
+    start_date,
+    end_date,
+    rejection_reason,
+    visible_to_users,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.collagen_bizum_metadata
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.collagen_bizum_metadata OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.collagen_bizum_metadata TO {{ reader }};
+{%- endfor %}

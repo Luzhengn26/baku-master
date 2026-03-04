@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.berkelium_ca_certificate CASCADE;
+
+CREATE VIEW public.berkelium_ca_certificate AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    created,
+    updated,
+    subject_organization,
+    subject_name,
+    issuer_organization,
+    issuer_name,
+    key_id,
+    valid_from_date,
+    valid_until_date,
+    status,
+    content,
+    subject_country,
+
+    etl_updated
+FROM etl_reporting.berkelium_ca_certificate
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.berkelium_ca_certificate OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.berkelium_ca_certificate TO {{ reader }};
+{%- endfor %}

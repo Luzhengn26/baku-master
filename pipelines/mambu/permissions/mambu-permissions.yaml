@@ -1,0 +1,111 @@
+name: Mambu_Permissions_Import
+schedule: 35 8,16 * * *
+tags:
+- Reschedule
+- Import
+- MySQL
+- Mambu
+description: Extract the Mambu permissions table from Mambu DMS Replica and copy it
+  to Redshift.
+allow_parallel_pipelines: false
+default_active_state: false
+regions:
+- fra
+resources:
+  cpu: 260m
+  memory: 153Mi
+jobs:
+  create-permissions-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - permissions.sql.jinja2
+      template_variables:
+        table_name: mmbr_permissions_raw
+        sortkeys: none
+        diststyle: ALL
+  extract-permissions:
+    job_type: ExtractMySQLTableJob
+    depends_on:
+    - create-permissions-table
+    source:
+      type: db
+      service_name: mambu_n26_dms_replica
+    destination:
+      type: service
+      service_name: baku_s3
+    params:
+      input:
+        source_schema_name: number26
+        source_table_name: permissions
+        source_columns:
+        - ENCODEDKEY
+        - CAST(CANMANAGEALLBRANCHES AS UNSIGNED)
+        - CAST(CANMANAGEENTITIESASSIGNEDTOOTHEROFFICERS AS UNSIGNED)
+        - '`PERMISSIONS`'
+        - CREATED_ETL
+        - UPDATED_ETL
+        batch_size: 1000
+        fetch_column: UPDATED_ETL
+        fetch_column_type: timestamptz
+        source_latency_column: UPDATED_ETL
+        source_latency_interval_seconds: 600
+        lock_source_table: true
+        default_fetch_start: '''2010-01-01 00:00:00'''
+      output:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: utf8
+        compression: gzip
+        data_level: level_3
+  import-permissions-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - extract-permissions
+    source:
+      service_name: baku_s3
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: mmbr_permissions_raw
+      manifest_path: rdbms/Mambu_Permissions_Import/manifest
+      source_pipeline_name: Mambu_Permissions_Import
+      source_job_name: extract-permissions
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - EMPTYASNULL
+      - FILLRECORD
+      copy_columns:
+      - encoded_key
+      - can_manage_all_branches
+      - can_manage_entities_assigned_to_other_officers
+      - '"permissions"'
+      - created_etl
+      - updated_etl
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: false
+        encoding: UTF8
+        compression: GZIP
+  create-public-view:
+    depends_on:
+    - create-permissions-table
+    database:
+      service_name: redshift_dwh
+    job_type: RunSqlJob
+    params:
+      sql_template_paths:
+      - create_public_mmbr_permissions_view.sql.jinja2
+      run_mode: on-change

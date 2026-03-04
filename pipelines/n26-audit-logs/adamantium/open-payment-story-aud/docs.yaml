@@ -1,0 +1,41 @@
+name: adamantium_open_payment_story_aud
+description: Table that keeps trace of all changes in the main open payment story
+  table.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: N26 unique identifier for the open payment story aud, single id for
+    each row
+- name: link_id
+  description: UUID used to link transactions
+- name: created
+  description: timestamp where the record was created in the database
+- name: aurum_hold_id
+  description: id of the hold booked in aurum service
+- name: aurum_hold_amount
+  description: amount of the hold booked in aurum service
+- name: card_id
+  description: id of the card used for the transaction of this payment story
+- name: matching_key
+  description: matches transaction with a previous transaction
+- name: source_system
+  description: from which service the transaction took place, can be TPS or ADAMANTIUM
+- name: change
+  description: This column still needs a description
+- name: updated
+  description: timestamp where the record was last updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: secondary_matching_key
+  description: additional matching field
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

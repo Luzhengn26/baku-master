@@ -1,0 +1,43 @@
+name: chromium_brand
+description: Not updated anymore, refer to chromium_clean_merchant for recent data.
+  Store all n26 recognizable brands with their respective logos. This table _chromium_brand_
+  can be joined with _chromium_merchant_ through _chromium_merchant.brand_id = chromium_brand.id_
+  to get information about the clean name of the merchant _._ This table _chromium_brand_
+  can be joined with _chromium_match_rule_ through _chromium_match_rule.brand_id =
+  chromium_brand.id_ to get information about all match rules that will match to this
+  particular brand_._
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: identifier of the entry (merchant id)
+- name: name
+  description: also called clean merchant name, defines a brand name for which a transaction
+    took place, e.g. Edeka
+- name: logo_uri
+  description: logo uri for the brand in our public s3 bucket, will be used by the
+    apps to display the brand logo.
+- name: country
+  description: brand country
+- name: created
+  description: when the entry is created in the database
+- name: updated
+  description: when an entry is updated (if the entry is internally modified after
+    its creation)
+- name: status
+  description: if the brand is enabled, it will be displayed to the customer. if not,
+    the logo won't be displayed. merchants can request to take down their logos from
+    n26 app. in such cases, we are legally obliged to disable the brand's logo(s).
+    that is achieved with this field.
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

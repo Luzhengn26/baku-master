@@ -1,0 +1,25 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    date_id                INTEGER NOT NULL,
+    date_date              TIMESTAMP,
+    year                   INTEGER,
+    year_month             INTEGER,
+    month                  INTEGER,
+    month_name             VARCHAR(64),
+    month_resource_key     VARCHAR(256),
+    day_in_month           INTEGER,
+    weekday_number         INTEGER,
+    weekday_name           VARCHAR(64),
+    weekday_resource_key   VARCHAR(256),
+    week_number            INTEGER,
+    year_week              VARCHAR(24),
+    quarter                VARCHAR(24),
+    insert_date            TIMESTAMP,
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTKEY (date_id)
+SORTKEY (insert_date)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

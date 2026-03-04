@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.mktg_tv_totals CASCADE;
+
+CREATE VIEW public.mktg_tv_totals AS
+SELECT
+    country,
+    region,
+    channel,
+    expense_type,
+    campaign_date,
+    cost_with_vat,
+    total_cost_with_vat,
+    campaign_name,
+    impression,
+    total_impression,
+    reach,
+    total_reach,
+    grp,
+    total_grp,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_tv_totals
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_tv_totals OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.mktg_tv_totals TO {{ reader }};
+{% endfor %}

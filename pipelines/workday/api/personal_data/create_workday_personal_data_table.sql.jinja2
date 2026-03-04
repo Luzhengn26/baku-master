@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    worker                       VARCHAR(100),
+    employee_id                  VARCHAR(14) NOT NULL,
+    first_name                   VARCHAR(128),
+    middle_name                  VARCHAR(35),
+    last_name                    VARCHAR(38),
+    nationality                  VARCHAR(64),
+    birth_date                   DATE,
+    gender                       VARCHAR(15),
+    marital_status               VARCHAR(60),
+    home_address_city            VARCHAR(30),
+    home_address_state           VARCHAR(10),
+    home_address_region          VARCHAR(10),
+    home_address_country         VARCHAR(30),
+    home_email                   VARCHAR(64),
+    work_email                   VARCHAR(64),
+
+    batch_id                     VARCHAR(36),
+    etl_updated                  TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE KEY
+DISTKEY (employee_id)
+SORTKEY (employee_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

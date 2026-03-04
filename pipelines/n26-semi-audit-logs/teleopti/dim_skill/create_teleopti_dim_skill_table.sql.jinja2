@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    skill_id               INTEGER NOT NULL,
+    skill_code             VARCHAR(256),
+    skill_name             VARCHAR(256),
+    time_zone_id           INTEGER,
+    forecast_method_code   VARCHAR(256),
+    forecast_method_name   VARCHAR(256),
+    business_unit_id       INTEGER,
+    datasource_id          INTEGER,
+    insert_date            TIMESTAMP,
+    update_date            TIMESTAMP,
+    datasource_update_date TIMESTAMP,
+    is_deleted             BOOLEAN,
+
+    batch_id               TEXT,
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+
+)
+DISTKEY (skill_id)
+SORTKEY (skill_id)
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

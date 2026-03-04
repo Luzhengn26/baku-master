@@ -1,0 +1,50 @@
+DROP VIEW IF EXISTS public.gsheets_mktg_affiliate_dimensions CASCADE;
+
+CREATE VIEW public.gsheets_mktg_affiliate_dimensions AS
+SELECT
+    is_affiliate,
+    creator,
+    tag_type,
+    fields,
+    campaign_nickname,
+    campaign_name,
+    ad_group_or_set_name,
+    audience,
+    age,
+    sex,
+    country,
+    language,
+    funnel_step,
+    objective,
+    optimization_goal,
+    tactic,
+    device,
+    business_line,
+    product,
+    feature,
+    experiment,
+    landing_page,
+    placement_group,
+    placement,
+    platform_placement,
+    ad_type,
+    adcopy,
+    creative_name,
+    campaign_tag,
+    aggregated_key,
+    campaign_id,
+    affiliate_ad_id,
+    affiliate_landing_page_fallback,
+    etl_updated
+FROM etl_reporting.gsheets_mktg_affiliate_dimensions
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.gsheets_mktg_affiliate_dimensions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.gsheets_mktg_affiliate_dimensions TO {{ reader }};
+{% endfor %}
+
+-- DQ: querialibilty check
+SELECT 1 FROM public.gsheets_mktg_affiliate_dimensions
+ORDER BY 1 LIMIT 0;

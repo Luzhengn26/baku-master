@@ -1,0 +1,160 @@
+name: Phone_Number_Enriched_Import
+tags:
+  - Reschedule
+  - Import
+  - S3
+  - CSV
+  - Fincrime
+  - AML
+
+description: Import enriched phone number data
+regions:
+  - fra
+
+jobs:
+  create-phone-number-enrichment-table:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_phone_number_enriched.sql.jinja2
+      template_variables:
+        table_schema: etl_reporting
+        table_name: phone_number_enriched
+        sortkeys: ['date_of_entry']
+        distkey: user_id
+
+  extract-phone-number-enrichment-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: data_services_s3
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 500
+      source_url:
+        file_template: ".*/fargo/phone_number_enrichment/phone_number_enrichment_\\d{8}_\\d{2}.csv$"
+        match_type: regex
+        match_mode: all
+      input:
+        encoding: utf8
+      output:
+        encoding: utf8
+        data_level: level_3
+
+  transform-phone-number-enrichment-files:
+    job_type: TransformRawFileJob
+    depends_on:
+      - extract-phone-number-enrichment-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      source_pipeline_name: Phone_Number_Enriched_Import
+      source_job_name:
+        - extract-phone-number-enrichment-files
+      source_schema: csv/v1
+      destination_schema: csv/v1
+      max_files_per_batch: 100
+      max_records_per_batch: 100000
+      data_level: level_3
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        nullchar: ""
+        source_type: rdbms
+        include_source: true
+        fields:
+          - user_id
+          - phone_number
+          - user_created
+          - date_of_entry
+          - carrier
+          - geo
+          - country
+          - country_code
+      output:
+        format: csv
+        delimiter: ","
+        quotechar: '"'
+        encoding: utf8
+        compression: gzip
+        nullchar: "\\N"
+        fields:
+          - user_id
+          - phone_number
+          - user_created
+          - date_of_entry
+          - carrier
+          - geo
+          - country
+          - country_code
+          - etl_source_file
+          - batch_id
+
+  import-phone-number-enrichment-to-redshift:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+      - create-phone-number-enrichment-table
+      - transform-phone-number-enrichment-files
+    source:
+      type: service
+      service_name: baku_s3_csv
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: etl_reporting
+      table_name: phone_number_enriched
+      manifest_path: phone_number_enriched/Phone_Number_Enriched_Import/import-to-redshift/manifest
+      source_pipeline_name: Phone_Number_Enriched_Import
+      source_job_name: transform-phone-number-enrichment-files
+      max_files_per_batch: 100
+      max_records_per_batch: 20000000
+      copy_args:
+        - MANIFEST
+        - STATUPDATE ON
+        - COMPUPDATE OFF
+        - EMPTYASNULL
+        - FILLRECORD
+        - TIMEFORMAT AS 'auto'
+        - DATEFORMAT AS 'YYYY-MM-DD'
+      copy_columns:
+        - user_id
+        - phone_number
+        - user_created
+        - date_of_entry
+        - carrier
+        - geo
+        - country
+        - country_code
+        - etl_source_file
+        - batch_id
+      input:
+        delimiter: ","
+        encoding: utf8
+        format: csv
+        header: false
+        quotechar: '"'
+        compression: gzip
+
+  create-public-view:
+    job_type: RunSqlJob
+    depends_on:
+      - create-phone-number-enrichment-table
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+        - create_public_phone_number_enriched_view.sql.jinja2

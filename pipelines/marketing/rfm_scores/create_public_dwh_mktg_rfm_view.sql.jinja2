@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.dwh_mktg_rfm CASCADE;
+CREATE OR REPLACE VIEW public.dwh_mktg_rfm AS
+WITH a AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (PARTITION BY user_id, observation_end ORDER BY etl_updated DESC) AS last_model_run
+    FROM
+        etl_reporting.dwh_mktg_rfm
+)
+SELECT
+    user_id,
+    frequency,
+    recency,
+    t,
+    p_alive,
+    ftmau_month,
+    observation_end,
+    inference_date,
+    last_model_run,
+    batch_id,
+    etl_source_file,
+    etl_updated
+FROM
+    a
+WHERE last_model_run = 1
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_mktg_rfm OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dwh_mktg_rfm TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.product_blackproduct CASCADE;
+
+CREATE VIEW public.product_blackproduct AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    product_id,
+    valid_from,
+    valid_until,
+    country,
+    --n26_tc_pdf_url,
+    --products_price_list_pdf_url,
+    --n26_customer_support_phone,
+    created,
+    updated,
+    --additional_card_tc_pdf_url,
+    etl_updated
+FROM etl_reporting.product_blackproduct
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.product_blackproduct OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.product_blackproduct TO {{ reader }};
+{%- endfor %}

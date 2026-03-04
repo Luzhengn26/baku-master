@@ -1,0 +1,34 @@
+DROP VIEW IF EXISTS sys.stl_wlm_rule_action_all;
+
+CREATE VIEW sys.stl_wlm_rule_action_all AS
+SELECT
+    userid,
+    query,
+    service_class,
+    rule,
+    action,
+    recordtime,
+    action_value,
+    service_class_name
+FROM sys.stl_wlm_rule_action_hist
+
+UNION ALL
+
+SELECT
+    swra.userid,
+    swra.query,
+    swra.service_class,
+    swra.rule,
+    swra.action,
+    swra.recordtime,
+    swra.action_value,
+    swra.service_class_name
+FROM pg_catalog.stl_wlm_rule_action AS swra
+LEFT JOIN sys.stl_wlm_rule_action_hist AS hist
+    USING (query, rule, recordtime)
+WHERE hist.userid IS NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE sys.stl_wlm_rule_action_all OWNER TO  {{ default_owner }};
+
+GRANT SELECT ON sys.stl_wlm_rule_action_all TO GROUP admins;

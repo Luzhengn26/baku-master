@@ -1,0 +1,35 @@
+INSERT INTO siem.{{ table_name }}(
+  etl_updated,
+  actor,
+  event_name,
+  event_type,
+  tstamp,
+  source,
+  description,
+  to_export
+)
+SELECT
+  a.etl_updated,
+  user_key AS actor,
+  "type" AS event_name,
+  "type" AS event_type,
+  tstamp at time zone 'utc',
+  'Mambu DMS replica' AS source,
+  "type" AS description,
+  true AS to_export
+FROM etl_reporting.mmbr_activity_raw a
+WHERE a.etl_updated <= (
+    SELECT max(etl_updated) FROM (
+      SELECT etl_updated FROM etl_reporting.mmbr_activity_raw
+      WHERE etl_updated > (
+        SELECT COALESCE(max(etl_updated), '2010-01-01 00:00:00')
+        FROM siem.{{ table_name }}
+      )
+      ORDER BY etl_updated ASC
+      LIMIT {{ max_batch_size }}
+    )
+  )
+  AND a.etl_updated > (
+      SELECT COALESCE(max(etl_updated), '2010-01-01 00:00:00')
+      FROM siem.{{ table_name }}
+  );

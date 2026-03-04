@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('ods', true) }}.{{ table_name }} (
+    worker                                  VARCHAR(128),
+    company                                 VARCHAR(128),
+    division                                VARCHAR(128),
+    manager_effective_dated                 VARCHAR(128),
+    hire_date                               TIMESTAMP WITH TIME ZONE NOT NULL,
+    work_email                              VARCHAR(64),
+    manager_email                           VARCHAR(64),
+    course                                  VARCHAR(512),
+    item_due_date                           TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    learning_enrollment                     VARCHAR(4096),
+    completion_date                         TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    campaign_assigned                       VARCHAR(128),
+    assigned_on                             TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    campaign_record_status                  VARCHAR(128),
+    created_moment                          TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+    completion_status                       VARCHAR(128),
+    batch_id                                VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                         VARCHAR(256),
+    etl_updated                             TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+DISTSTYLE AUTO;
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO data_admin;

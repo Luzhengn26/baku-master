@@ -1,0 +1,27 @@
+DROP VIEW IF EXISTS public.bizops_vendor_cost;
+CREATE VIEW public.bizops_vendor_cost AS
+WITH latest_state AS (
+    SELECT
+        etl_source_file,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.bizops_vendor_cost
+    GROUP BY etl_source_file
+)
+SELECT
+    t.vendor_id,
+    t.vendor_name,
+    t.cost_center,
+    t.financial_period,
+    t.cost,
+    t.batch_id,
+    t.etl_source_file,
+    t.etl_updated
+FROM etl_reporting.bizops_vendor_cost AS t
+INNER JOIN latest_state USING (etl_source_file, etl_updated)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.bizops_vendor_cost OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.bizops_vendor_cost TO {{ reader }};
+{%- endfor %}

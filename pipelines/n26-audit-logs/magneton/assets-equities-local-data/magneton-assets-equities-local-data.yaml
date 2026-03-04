@@ -1,0 +1,173 @@
+name: Magneton_Assets_Equities_Local_Data
+schedule: 28-59/30 * * * *
+owner: jorge.gomez@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Magneton
+description: Extract audit logs from Magneton and filter data from the "assets_equities_local_data"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1060m
+  memory: 237Mi
+jobs:
+  create-table-20251105103103:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - ../../audit_log_current_status.sql.jinja2
+      - create_magneton_assets_equities_local_data_20251105103103_table.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: magneton_assets_equities_local_data_20251105103103_audit_log
+        view_schema: etl_reporting
+        view_name: magneton_assets_equities_local_data
+        source_primary_keys:
+        - isin
+        sortkeys:
+        - isin
+        - audit_rev_timestamp
+        distkey: isin
+  transform-raw-to-csv-20251105103103:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Magneton_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)assets_equities_local_data(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.isin
+        - row_data.created
+        - row_data.updated
+        - row_data.ticker
+        - row_data.market
+        - row_data.type
+        - row_data.payload
+        - row_data.name
+        - row_data.logo
+        - row_data.updated_at
+        - row_data.updated_status
+        - row_data.trading_volume
+        - row_data.is_active
+        - row_data.wkn
+        - row_data.is_fractional_trading
+        - row_data.is_enabled
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20251105103103:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20251105103103
+    - transform-raw-to-csv-20251105103103
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: magneton_assets_equities_local_data_20251105103103_audit_log
+      manifest_path: rdbms/Magneton_Assets_Equities_Local_Data/import-to-redshift-20251105103103/manifest
+      source_pipeline_name: Magneton_Assets_Equities_Local_Data
+      source_job_name: transform-raw-to-csv-20251105103103
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: warning
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - isin
+      - created
+      - updated
+      - ticker
+      - market
+      - type
+      - payload
+      - name
+      - logo
+      - updated_at
+      - updated_status
+      - trading_volume
+      - is_active
+      - wkn
+      - is_fractional_trading
+      - is_enabled
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        nullchar: \\N
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20251105103103:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20251105103103
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_magneton_assets_equities_local_data_view.sql.jinja2

@@ -1,0 +1,36 @@
+name: bismuth_user_budget_changelog
+description: Log of the changes done by the user on their monthly budget configuration,
+  such as its status (enabled/disabled) and its amount. Used only for Monthly wrap-up
+  feature.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: id
+  description: Unique identifier of the changelog entry
+- name: created
+  description: Timestamp when the record was created
+- name: user_id
+  description: Unique identifier of the user
+- name: monthly_budget
+  description: Budget amount set by the user
+- name: account_currency
+  description: Budget amount currency
+- name: exclude_savings
+  description: Whether budget expenses include or exclude SAVINGS_AND_INVESTMENTS
+    transactions transactions.
+- name: enabled
+  description: Whether the budget is enabled or not
+- name: budget_id
+  description: Unique identifier of the user
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

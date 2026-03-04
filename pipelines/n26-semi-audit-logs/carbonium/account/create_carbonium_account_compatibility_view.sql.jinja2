@@ -1,0 +1,46 @@
+DROP VIEW IF EXISTS {{ comp_view_schema|default('etl_reporting', true) }}.{{ comp_view_name }} CASCADE;
+
+CREATE VIEW {{ comp_view_schema|default('etl_reporting', true) }}.{{ comp_view_name }} AS
+WITH last_update AS (
+    SELECT
+        id,
+        max(updated) AS latest_update
+    FROM {{ table_schema|default('ods', true) }}.{{ table_name }}
+    GROUP BY id
+)
+SELECT
+    t.id,
+    CASE
+        WHEN t.type = 'CURRENT' AND t.is_internal = TRUE
+            THEN 'INTERNAL'
+        WHEN t.role = 'IGNORED' AND t.type = 'CURRENT' AND cpa.account_id IS NOT NULL
+            THEN 'PERSONAL'
+        ELSE t.type
+    END AS type,
+    t.legal_entity,
+    t.currency,
+    t.status,
+    t.created,
+    greatest(t.updated, cpa.updated) AS updated,
+    CASE
+        WHEN t.role = 'IGNORED' AND t.type = 'CURRENT' AND (t.is_internal = TRUE OR cpa.account_id IS NOT NULL)
+            THEN 'PRIMARY'
+        ELSE t.role
+    END AS role,
+    t.closed_at,
+    t.opened_at,
+    t.profile_id,
+    t.product_id,
+    t.is_internal,
+    t.batch_id,
+    greatest(t.etl_updated, cpa.etl_updated) AS etl_updated
+FROM {{ table_schema|default('ods', true) }}.{{ table_name }} AS t
+INNER JOIN last_update AS u
+    ON
+        u.id = t.id
+        AND u.latest_update = t.updated
+LEFT JOIN etl_reporting.carbonium_preferred_account AS cpa
+    ON t.id = cpa.account_id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE {{ comp_view_schema|default('etl_reporting', true) }}.{{ comp_view_name }} OWNER TO {{ default_owner }};

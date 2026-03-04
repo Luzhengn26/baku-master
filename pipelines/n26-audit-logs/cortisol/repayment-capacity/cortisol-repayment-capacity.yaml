@@ -1,0 +1,157 @@
+name: Cortisol_Repayment_Capacity
+schedule: 55 13 * * *
+owner: diego.pazosregal@n26.com
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Cortisol
+description: Extract audit logs from Cortisol and filter data from the "repayment_capacity"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 5160m
+  memory: 469Mi
+jobs:
+  create-table-20230510130849:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_cortisol_repayment_capacity_20230510130849_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods
+        table_name: cortisol_repayment_capacity_20230510130849_audit_log
+        source_primary_keys:
+        - id
+        view_schema: etl_reporting
+        view_name: cortisol_repayment_capacity
+        sortkeys:
+        - audit_rev_timestamp
+        distkey: id
+  transform-raw-to-csv-20230510130849:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Cortisol_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)repayment_capacity(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.id
+        - row_data.created
+        - row_data.updated
+        - row_data.user_id
+        - row_data.account_id
+        - row_data.model
+        - row_data.is_valid
+        - row_data.incomes
+        - row_data.expenses
+        - row_data.amount
+        - row_data.currency
+        - row_data.calculated_time
+        - row_data.effective_time
+        - row_data.version
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20230510130849:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20230510130849
+    - transform-raw-to-csv-20230510130849
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods
+      table_name: cortisol_repayment_capacity_20230510130849_audit_log
+      manifest_path: rdbms/Cortisol_Repayment_Capacity/import-to-redshift-20230510130849/manifest
+      source_pipeline_name: Cortisol_Repayment_Capacity
+      source_job_name: transform-raw-to-csv-20230510130849
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - id
+      - created
+      - updated
+      - user_id
+      - account_id
+      - model
+      - is_valid
+      - incomes
+      - expenses
+      - amount
+      - currency
+      - calculated_time
+      - effective_time
+      - version
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP

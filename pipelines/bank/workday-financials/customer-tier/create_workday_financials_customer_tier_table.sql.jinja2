@@ -1,0 +1,36 @@
+CREATE TABLE IF NOT EXISTS {{ table_schema|default('etl_reporting', true) }}.{{ table_name }} (
+    customer_tier_id                            VARCHAR(40),
+    customer_tier_name                          VARCHAR(90),
+    availability_date                           VARCHAR(3),
+    active                                      DATE,
+    dimension_type_code                         VARCHAR(40),
+    dimension_type_name                         VARCHAR(90),
+    level_01_product_id                         VARCHAR(40),
+    level_01_product_name                       VARCHAR(90),
+    level_02_product_id                         VARCHAR(40),
+    level_02_product_name                       VARCHAR(90),
+    level_03_product_id                         VARCHAR(40),
+    level_03_product_name                       VARCHAR(90),
+    level_04_product_id                         VARCHAR(40),
+    level_04_product_name                       VARCHAR(90),
+    level_05_product_id                         VARCHAR(40),
+    level_05_product_name                       VARCHAR(90),
+    batch_id                                    VARCHAR(36) ENCODE RUNLENGTH,
+    etl_source_file                             VARCHAR(256),
+    etl_updated                                 TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL
+)
+{% if distkey is defined -%}
+DISTKEY ({{ distkey }})
+{%- elif diststyle is defined -%}
+DISTSTYLE {{ diststyle.upper() }}
+{% else -%}
+DISTSTYLE AUTO
+{%- endif %}
+{% if sortkeys is defined and sortkeys not in ['none', 'auto'] %}
+SORTKEY ({{ sortkeys|join(', ') }})
+{% else -%}
+SORTKEY AUTO
+{%- endif %}
+ENCODE AUTO;
+
+ALTER TABLE {{ table_schema|default('ods', true) }}.{{ table_name }} OWNER TO {{ default_owner }};

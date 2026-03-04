@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS etl_reporting.cmd_kyc_document_aud CASCADE;
+
+CREATE VIEW etl_reporting.cmd_kyc_document_aud AS
+SELECT
+    k.etl_updated,
+    k.id,
+    NULL AS rev,
+    k.audit_rev_timestamp AS rev_timestamp,
+    COALESCE(DATEADD(MICROSECOND, -1, LEAD(k.audit_rev_timestamp) OVER(PARTITION BY k.user_id ORDER BY k.audit_rev_timestamp)::TIMESTAMP), '2100-01-01 00:00:00+00'::TIMESTAMPTZ) AS end_timestamp,
+    k.user_id,
+    u.user_created::TIMESTAMP WITH TIME ZONE AS user_created,
+    k.kyc_process_id,
+    k.document_number,
+    k.document_type,
+    k.document_country,
+    k.document_issuing_authority,
+    (TIMESTAMP 'EPOCH' + k.document_issuing_date / 1000 * INTERVAL '1 second')::DATE AS document_issuing_date,
+    (TIMESTAMP 'EPOCH' + k.document_expiry_date / 1000 * INTERVAL '1 second')::DATE AS document_expiry_date,
+    k.created,
+    (DATEPART('EPOCH', k.updated) * 1000)::BIGINT AS updated
+FROM etl_reporting.customer_kycdocument_audit_log AS k
+LEFT JOIN etl_reporting.cmd_users AS u
+    ON k.user_id = u.id
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.cmd_kyc_document_aud OWNER TO {{ default_owner }};

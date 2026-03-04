@@ -1,0 +1,30 @@
+name: adamantium_matching_key
+description: Table to keep a list of matching keys for a specific story.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Audit operation type
+- name: link_id
+  description: Unique identifier for each story (referred to as storyId in astatium)
+- name: matching_key_type
+  description: Type of the matching key (e.g. authorisation code, banking network
+    reference)
+- name: matching_key_value
+  description: The value for specific key
+- name: card_id
+  description: Id of the card used for the operation
+- name: created
+  description: Timestamp to determine when the record was created in the database
+- name: updated
+  description: Timestamp to determine when the record was last updated in the database
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

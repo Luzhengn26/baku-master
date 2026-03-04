@@ -1,0 +1,31 @@
+name: brazilium_offboarded_user
+description: This table stores the list of offboarded users with a purpose to not
+  export them to Braze.
+columns:
+- name: audit_event_id
+  description: Audit event identifier
+- name: audit_rev_timestamp
+  description: Audit revision timestamp
+- name: audit_tbl_schema
+  description: Audit table schema
+- name: audit_tbl_name
+  description: Audit table name
+- name: audit_operation
+  description: Type of the audit operation
+- name: id
+  description: This is the primary key of this table.
+- name: user_id
+  description: This is the user identifier used across our systems.
+- name: created
+  description: Timestamp when offboarded user was created
+- name: updated
+  description: Timestamp when row is updated in a a table
+- name: offboarded_at
+  description: Timestamp when the user was offboarded
+- name: is_deleted
+  description: A flag that indicates whether the user was deleted from Braze (our
+    marketing tool)
+- name: batch_id
+  description: ETL batch identifier for tracking data load operations
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

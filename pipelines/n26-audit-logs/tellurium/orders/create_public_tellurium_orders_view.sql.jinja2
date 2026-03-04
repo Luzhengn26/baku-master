@@ -1,0 +1,29 @@
+DROP VIEW IF EXISTS public.tellurium_orders CASCADE;
+
+CREATE VIEW public.tellurium_orders AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+
+    id,
+    user_id,
+    account_id,
+    card_type,
+    card_country,
+    card_design,
+    delivery_method,
+    status,
+    replaced_card_id,
+    replacement_reason,
+    created,
+    updated,
+
+    etl_updated
+FROM etl_reporting.tellurium_orders
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_orders OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.tellurium_orders TO {{ reader }};
+{%- endfor %}

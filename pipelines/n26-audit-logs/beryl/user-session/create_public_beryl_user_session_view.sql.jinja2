@@ -1,0 +1,21 @@
+DROP VIEW IF EXISTS public.beryl_user_session CASCADE;
+
+CREATE VIEW public.beryl_user_session AS
+SELECT
+    etl_updated,
+    audit_rev_timestamp,
+    audit_operation,
+    user_id,
+    external_user_id,
+    --session_id,
+    created,
+    updated,
+    --jsession_id,
+    valid_until
+FROM etl_reporting.beryl_user_session
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.beryl_user_session OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.beryl_user_session TO {{ reader }};
+{%- endfor %}

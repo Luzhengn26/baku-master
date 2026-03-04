@@ -1,0 +1,32 @@
+DROP VIEW IF EXISTS public.au_deleted_holds CASCADE;
+
+CREATE VIEW public.au_deleted_holds  AS
+SELECT
+    au.audit_rev_timestamp,
+    au.audit_operation,
+
+    au.provider_id,
+    au.external_id,
+    au.account_id,
+    au.amount,
+    au.creator_id,
+    au.original_creator_id,
+    au.originally_created,
+    au.originally_updated,
+    au.created,
+    au.updated,
+    au.original_sequence,
+    au.sequence,
+    au.chain_id,
+    au.original_chain_id,
+    au.new_hold_external_id,
+
+    au.etl_updated
+FROM etl_reporting.aurum_deleted_holds AS au
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.au_deleted_holds OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.au_deleted_holds TO {{ reader }};
+{%- endfor %}

@@ -1,0 +1,32 @@
+name: Dutch_Mortgages_Extract_DDS_Archive
+schedule: "0 7 * * *"
+tags:
+  - Export
+  - SFTP
+  - Dutch_Mortgages
+  - Archive_Extraction
+description: "Export and unzip files from archive to S3"
+regions:
+  - fra
+resources:
+  cpu: 540m
+  memory: 613Mi
+jobs:
+  extract-dm-archive-files:
+    job_type: ExtractFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: dutch_mortgages_sftp
+    destination:
+      type: service
+      service_name: baku_s3_csv
+    params:
+      max_batch_size: 100
+      source_url:
+        file_template: ".*Home/n26/IN/DDS/N26_DDS2_full_\\d+.zip$"
+        match_type: regex
+        match_mode: all
+      output:
+        unpack_archive: true
+        data_level: level_3

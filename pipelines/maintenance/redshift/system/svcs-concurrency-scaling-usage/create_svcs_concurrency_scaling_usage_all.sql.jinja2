@@ -1,0 +1,26 @@
+DROP VIEW IF EXISTS sys.svcs_concurrency_scaling_usage_all;
+
+CREATE VIEW sys.svcs_concurrency_scaling_usage_all AS
+SELECT
+    h.start_time,
+    h.end_time,
+    h.queries,
+    h.usage_in_seconds
+FROM sys.svcs_concurrency_scaling_usage_hist AS h
+
+UNION
+
+SELECT
+    scsu.start_time,
+    scsu.end_time,
+    scsu.queries,
+    scsu.usage_in_seconds
+FROM pg_catalog.svcs_concurrency_scaling_usage AS scsu
+LEFT JOIN sys.svcs_concurrency_scaling_usage_hist AS h
+    USING (start_time)
+WHERE h.start_time IS NULL
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE sys.svcs_concurrency_scaling_usage_all OWNER TO {{ default_owner }};
+
+GRANT SELECT ON sys.svcs_concurrency_scaling_usage_all TO GROUP admins;

@@ -1,0 +1,28 @@
+DROP VIEW IF EXISTS public.dwh_wfm_capacity_actuals CASCADE;
+
+CREATE VIEW public.dwh_wfm_capacity_actuals AS
+WITH recent AS (
+    SELECT SUBSTRING(etl_source_file, 26, 10) AS date_of_upload
+    FROM
+        etl_reporting.dwh_wfm_capacity_actuals
+)
+SELECT
+    iso_calendar_week,
+    week_starting_date,
+    team,
+    market,
+    company,
+    field,
+    value,
+    etl_source_file,
+    etl_updated
+FROM
+    etl_reporting.dwh_wfm_capacity_actuals
+WHERE SUBSTRING(etl_source_file, 25, 10) = (SELECT MAX(date_of_upload) FROM recent)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.dwh_wfm_capacity_actuals OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.dwh_wfm_capacity_actuals TO {{ reader }};
+{%- endfor %}

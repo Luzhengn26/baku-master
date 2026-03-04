@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.cbs_overdraft_fee_report CASCADE;
+
+CREATE VIEW public.cbs_overdraft_fee_report AS
+SELECT
+    etl_updated,
+    id,
+    quarter,
+    user_id,
+    mambu_fee,
+    refund,
+    total_fee,
+    status,
+    created,
+    updated,
+    partial_refunds_count,
+    legal_entity
+FROM etl_reporting.cbs_overdraft_fee_report
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.cbs_overdraft_fee_report OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.cbs_overdraft_fee_report TO {{ reader }};
+{%- endfor %}

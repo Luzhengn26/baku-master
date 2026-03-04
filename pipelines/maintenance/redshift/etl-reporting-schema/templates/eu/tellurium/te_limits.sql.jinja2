@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS etl_reporting.te_limits CASCADE;
+
+CREATE VIEW etl_reporting.te_limits  AS
+SELECT
+    te.audit_rev_timestamp,
+    te.audit_operation,
+
+    te.created,
+    te.updated,
+    te.card_id,
+    te.type,
+    te.daily_current,
+    te.synced,
+
+    te.etl_updated
+FROM etl_reporting.tellurium_limits AS te
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE etl_reporting.te_limits OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON etl_reporting.te_limits TO {{ reader }};
+{%- endfor %}

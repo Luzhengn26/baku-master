@@ -1,0 +1,15 @@
+DROP VIEW IF EXISTS public.magneton_questionnaire CASCADE;
+
+CREATE VIEW public.magneton_questionnaire AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    created,
+    updated,
+    question,
+    etl_updated
+FROM etl_reporting.magneton_questionnaire
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.magneton_questionnaire OWNER TO {{ default_owner }};

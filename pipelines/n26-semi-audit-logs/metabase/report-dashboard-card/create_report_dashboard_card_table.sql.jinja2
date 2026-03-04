@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS etl_reporting.{{ table_name }} (
+    source_instance        VARCHAR(256),
+    id                     INTEGER DISTKEY,
+    created_at             TIMESTAMP WITH TIME ZONE ENCODE AZ64,
+    updated_at             TIMESTAMP WITH TIME ZONE ENCODE AZ64,
+    sizex                  INTEGER,
+    sizey                  INTEGER,
+    row                    INTEGER,
+    col                    INTEGER,
+    card_id                INTEGER,
+    dashboard_id           INTEGER,
+    parameter_mappings     VARCHAR(4096),
+    visualization_settings VARCHAR(65535),
+    entity_id              TEXT,
+    batch_id               VARCHAR(256),
+    etl_updated            TIMESTAMP WITH TIME ZONE DEFAULT SYSDATE NOT NULL ENCODE AZ64
+)
+DISTSTYLE KEY
+SORTKEY(source_instance, id, updated_at);
+
+ALTER TABLE etl_reporting.{{ table_name }} OWNER TO {{ default_owner }};

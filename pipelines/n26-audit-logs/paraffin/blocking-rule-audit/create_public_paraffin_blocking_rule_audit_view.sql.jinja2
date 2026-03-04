@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.paraffin_blocking_rule_audit CASCADE;
+
+CREATE VIEW public.paraffin_blocking_rule_audit AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    rule_id,
+    action_type,
+    --account_id,
+    --user_id,
+    --transaction_type,
+    date,
+    reasons,
+    --initiator,
+    process,
+    --salesforce_case_number,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.paraffin_blocking_rule_audit
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.paraffin_blocking_rule_audit OWNER TO {{ default_owner }};

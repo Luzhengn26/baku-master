@@ -1,0 +1,25 @@
+DROP VIEW IF EXISTS public.tellurium_delivery CASCADE;
+
+CREATE VIEW public.tellurium_delivery AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    card_id,
+    expected_delivery_date,
+    production_requested_date,
+    perso_file_transmission_date,
+    perso_response_file_reception_date,
+    created,
+    updated,
+    -- shipping_address,
+    -- tracking_link,
+    -- external_id,
+    etl_updated
+FROM etl_reporting.tellurium_delivery
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.tellurium_delivery OWNER TO {{ default_owner }};
+{% for reader in view_readers %}
+GRANT SELECT ON public.tellurium_delivery TO {{ reader }};
+{%- endfor %}

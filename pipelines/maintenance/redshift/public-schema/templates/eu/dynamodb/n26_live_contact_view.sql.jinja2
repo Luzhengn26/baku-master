@@ -1,0 +1,30 @@
+DROP VIEW IF EXISTS public.n26_live_contact CASCADE;
+
+CREATE VIEW public.n26_live_contact AS (
+    SELECT
+        TIMESTAMP 'epoch' + eventTimestamp / 1000.0 * INTERVAL '1 second' AS eventTimestamp,
+        CASE
+            WHEN (eventname = 'REMOVE') THEN 1
+            ELSE 0
+        END AS removed,
+        id,
+        user_id,
+        -- event_user_id,
+        -- event_id,
+        -- name,
+        version,
+        TIMESTAMP 'epoch' + created_ts / 1000.0 * INTERVAL '1 second' AS created_ts,
+        TIMESTAMP 'epoch' + updated_ts / 1000.0 * INTERVAL '1 second' AS updated_ts,
+        -- account,
+        -- account_hash,
+        batch_id,
+        etl_updated
+    FROM etl_reporting.n26_live_contact
+)
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.n26_live_contact OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.n26_live_contact TO {{ reader }};
+{%- endfor %}

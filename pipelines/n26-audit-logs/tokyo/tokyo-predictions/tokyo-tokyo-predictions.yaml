@@ -1,0 +1,161 @@
+name: Tokyo_Tokyo_Predictions
+owner: null
+tags:
+- Import
+- RDBMS
+- N26_Audit_Log
+- Tokyo
+- Deprecated
+description: Extract audit logs from Tokyo and filter data from the "tokyo_predictions"
+  table.
+allow_parallel_pipelines: false
+default_active_state: true
+regions:
+- fra
+resources:
+  cpu: 1
+  memory: 512Mi
+jobs:
+  create-table-20240513153000:
+    job_type: RunSqlJob
+    depends_on: []
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_tokyo_tokyo_predictions_20240513153000_table.sql.jinja2
+      - ../../audit_log_current_status.sql.jinja2
+      template_variables:
+        table_schema: ods_depr
+        table_name: tokyo_tokyo_predictions_20240513153000_audit_log
+        view_name: tokyo_tokyo_predictions
+        view_schema: etl_reporting_depr
+        source_primary_keys:
+        - created
+        - user_id
+        sortkeys:
+        - created
+        - audit_rev_timestamp
+        distkey: created
+  transform-raw-to-csv-20240513153000:
+    job_type: TransformRawFileJob
+    depends_on: []
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      type: service
+      service_name: baku_s3_streams
+    params:
+      source_pipeline_name: Tokyo_Audit_Log_Dml
+      source_job_name:
+      - extract-postgresql-table
+      source_file_filter: (\_\_|public/)tokyo_predictions(\_\_\d{4}_\d{2}|\/)
+      source_schema: rdbms
+      destination_schema: rdbms
+      max_files_per_batch: 500
+      max_records_per_batch: 10000000
+      data_level: level_3
+      input:
+        header: true
+        source_type: rdbms
+        format: csv
+        delimiter: "\t"
+        nullchar: \N
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data
+        - batch_id
+      output:
+        format: csv
+        fields:
+        - event_id
+        - rev_timestamp
+        - tbl_schema
+        - tbl_name
+        - operation
+        - row_data.created
+        - row_data.user_id
+        - row_data.score
+        - row_data.fraud_label
+        - row_data.model_version
+        - row_data.threshold
+        - row_data.updated
+        - row_data.published
+        - row_data.calibrated_score
+        - row_data.calibration_model
+        - batch_id
+        delimiter: "\t"
+        quotechar: '"'
+        quoting: 0
+        header: true
+        encoding: utf8
+        compression: gzip
+        nullchar: \N
+  import-to-redshift-20240513153000:
+    job_type: CopyFileToRedshiftJob
+    depends_on:
+    - create-table-20240513153000
+    - transform-raw-to-csv-20240513153000
+    source:
+      type: service
+      service_name: baku_s3_streams
+    destination:
+      service_name: redshift_dwh
+    params:
+      schema_name: ods_depr
+      table_name: tokyo_tokyo_predictions_20240513153000_audit_log
+      manifest_path: rdbms/Tokyo_Tokyo_Predictions/import-to-redshift-20240513153000/manifest
+      source_pipeline_name: Tokyo_Tokyo_Predictions
+      source_job_name: transform-raw-to-csv-20240513153000
+      max_files_per_batch: 500
+      max_records_per_batch: 20000000
+      data_quality_checks:
+        source_count_check:
+          on_failure: fail
+      copy_args:
+      - MANIFEST
+      - STATUPDATE ON
+      - COMPUPDATE OFF
+      - FILLRECORD
+      - DATEFORMAT AS 'auto'
+      - TIMEFORMAT AS 'auto'
+      copy_columns:
+      - audit_event_id
+      - audit_rev_timestamp
+      - audit_tbl_schema
+      - audit_tbl_name
+      - audit_operation
+      - created
+      - user_id
+      - score
+      - fraud_label
+      - model_version
+      - threshold
+      - updated
+      - published
+      - calibrated_score
+      - calibration_model
+      - batch_id
+      input:
+        format: csv
+        delimiter: "\t"
+        quotechar: '"'
+        header: true
+        encoding: UTF8
+        compression: GZIP
+  create-public-view-20240513153000:
+    job_type: RunSqlJob
+    depends_on:
+    - create-table-20240513153000
+    database:
+      service_name: redshift_dwh
+    params:
+      run_mode: on-change
+      sql_template_paths:
+      - create_public_tokyo_tokyo_predictions_view.sql.jinja2

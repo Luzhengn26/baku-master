@@ -1,0 +1,23 @@
+DROP VIEW IF EXISTS public.te_flags_limits_audit CASCADE;
+
+CREATE VIEW public.te_flags_limits_audit  AS
+SELECT
+    te.audit_rev_timestamp,
+    te.audit_operation,
+
+    te.id,
+    te.created,
+    te.table_name,
+    te.card_id,
+    te.type,
+    te.new_value,
+
+    te.etl_updated
+FROM etl_reporting.tellurium_flags_limits_audit AS te
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.te_flags_limits_audit OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.te_flags_limits_audit TO {{ reader }};
+{%- endfor %}

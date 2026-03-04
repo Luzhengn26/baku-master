@@ -1,0 +1,42 @@
+name: aspirin_dunning_process
+description: Holds all dunning processes started for accounts.
+columns:
+- name: audit_event_id
+  description: Unique ID of the audit event.
+- name: audit_rev_timestamp
+  description: Timestamp the audit record was made.
+- name: audit_tbl_schema
+  description: Schema of the original audit table.
+- name: audit_tbl_name
+  description: Name of the original audit table.
+- name: audit_operation
+  description: Type of the audit operation.
+- name: id
+  description: Primary key of the dunning process.
+- name: account_id
+  description: Account ID for which this dunning process was created.
+- name: dunning_process_definition
+  description: ID of configuration used to perform this dunning process. Foreign key
+    to dunning_process_definition table.
+- name: started_at
+  description: Timestamp of dunning process start.
+- name: next_step_at
+  description: Timestamp to which next dunning step is scheduled.
+- name: last_executed_step
+  description: ID of last step executed for this dunning. Foreign key to dunning_process_step_definition
+    table.
+- name: next_step
+  description: ID of next step to be executed for this dunning. Foreign key to dunning_process_step_definition
+    table.
+- name: finished_at
+  description: Timestamp of when this dunning process was finished/ended.
+- name: published_at
+  description: Timestamp of when this dunning process was queued for processing.
+- name: created
+  description: Creation timestamp set by database.
+- name: updated
+  description: Last update timestamp set by database.
+- name: batch_id
+  description: Unique identifier for each batch of data that was loaded into the table.
+- name: etl_updated
+  description: Timestamp when the record was last updated in DWH

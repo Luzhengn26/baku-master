@@ -1,0 +1,24 @@
+DROP VIEW IF EXISTS public.customer_kycprovider CASCADE;
+
+CREATE VIEW public.customer_kycprovider AS
+SELECT
+    audit_rev_timestamp,
+    audit_operation,
+    id,
+    provider,
+    type,
+    sla_in_minutes,
+    version,
+    enabled,
+    info_url,
+    created,
+    updated,
+    etl_updated
+FROM etl_reporting.customer_kycprovider
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.customer_kycprovider OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.customer_kycprovider TO {{ reader }};
+{%- endfor %}

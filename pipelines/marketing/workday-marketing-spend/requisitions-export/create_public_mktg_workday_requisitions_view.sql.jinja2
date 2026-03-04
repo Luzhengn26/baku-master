@@ -1,0 +1,45 @@
+DROP VIEW IF EXISTS public.mktg_workday_requisitions CASCADE;
+CREATE VIEW public.mktg_workday_requisitions AS
+WITH latest_state AS (
+    SELECT
+        purchase_order,
+        line,
+        MAX(etl_updated) AS etl_updated
+    FROM etl_reporting.mktg_workday_requisitions
+    GROUP BY purchase_order, line
+)
+SELECT
+    a.company,
+    a.cost_center,
+    a.purchase_order,
+    a.line,
+    a.purchase_order_status,
+    a.po_creation_date,
+    a.po_due_date,
+    a.supplier,
+    a.supplier_invoice_number,
+    a.spend_category,
+    a.spend_category_hierarchy,
+    -- a.buyer,
+    a.quantity_ordered,
+    a.quantity_received,
+    a.actual_amount_invoiced,
+    a.tax_amount,
+    a.purchase_order_amount,
+    a.batch_id,
+    a.etl_source_file,
+    a.etl_updated
+FROM
+    etl_reporting.mktg_workday_requisitions AS a
+INNER JOIN latest_state
+    ON
+        a.purchase_order = latest_state.purchase_order
+        AND a.line = latest_state.line
+        AND a.etl_updated = latest_state.etl_updated
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.mktg_workday_requisitions OWNER TO {{ default_owner }};
+
+{% for reader in view_readers|default(default_view_readers, true) %}
+GRANT SELECT ON public.mktg_workday_requisitions TO {{ reader }};
+{%- endfor %}

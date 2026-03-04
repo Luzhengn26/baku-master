@@ -1,0 +1,22 @@
+-- non-standard compatibility view:
+-- baku1 table is moved to "etl_reporting_depr" schema and view is created against the same in "public" schema
+DROP VIEW IF EXISTS public.st_outbox CASCADE;
+
+CREATE VIEW public.st_outbox AS
+SELECT
+    id,
+    event_key,
+    event_type,
+    stream,
+    created,
+    updated,
+    last_process_attempt,
+    etl_updated
+FROM etl_reporting_depr.st_outbox
+WITH NO SCHEMA BINDING;
+
+ALTER TABLE public.st_outbox OWNER TO {{ default_owner }};
+
+{% for reader in view_readers %}
+GRANT SELECT ON public.st_outbox TO {{ reader }};
+{%- endfor %}

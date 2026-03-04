@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS sys.sys_serverless_usage (
+    start_time                    TIMESTAMP WITHOUT TIME ZONE,
+    end_time                      TIMESTAMP WITHOUT TIME ZONE,
+    compute_seconds               DOUBLE PRECISION,
+    compute_capacity              DOUBLE PRECISION,
+    data_storage                  BIGINT,
+    cross_region_transferred_data BIGINT,
+    charged_seconds               BIGINT,
+    cluster_name                  VARCHAR(10) {{ '' if default_cluster_name| default(none) is none else "DEFAULT '" ~ default_cluster_name ~ "'" }}
+)
+DISTSTYLE EVEN
+SORTKEY (cluster_name, start_time)
+ENCODE AUTO;
+
+ALTER TABLE sys.sys_serverless_usage OWNER TO {{ default_owner }};
